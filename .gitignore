@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Build outputs
+apps/*/dist/
+packages/*/dist/
+.turbo/
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# OS / editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# TypeScript
+*.tsbuildinfo
