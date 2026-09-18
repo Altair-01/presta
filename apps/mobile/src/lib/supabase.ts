@@ -1,0 +1,29 @@
+import 'react-native-url-polyfill/auto';
+import { AppState } from 'react-native';
+import { createClient } from '@supabase/supabase-js';
+import { env } from './env';
+import { secureStorage } from './secureStorage';
+
+/**
+ * Client Supabase unique de l'application.
+ * - Session persistée dans l'enclave sécurisée (Keychain/Keystore), pas en clair.
+ * - Rafraîchissement automatique des tokens quand l'app est au premier plan.
+ * - detectSessionInUrl désactivé (inutile et risqué en mobile natif).
+ */
+export const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  auth: {
+    storage: secureStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
+  },
+});
+
+// Rafraîchit la session tant que l'app est active, la met en pause sinon.
+AppState.addEventListener('change', (state) => {
+  if (state === 'active') {
+    supabase.auth.startAutoRefresh();
+  } else {
+    supabase.auth.stopAutoRefresh();
+  }
+});

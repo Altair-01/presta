@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Presta",
+    "slug": "presta",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "presta",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0D1133",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0D1133",
+      "resizeMode": "contain",
+      "image": "./assets/splash-icon.png"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "sn.presta.app"
+    },
+    "android": {
+      "package": "sn.presta.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0D1133",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "supabaseUrl": "SUPABASE_URL_A_CONFIGURER",
+      "supabaseAnonKey": "SUPABASE_ANON_KEY_A_CONFIGURER"
+    }
+  }
+}
