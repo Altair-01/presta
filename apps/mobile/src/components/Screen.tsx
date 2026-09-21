@@ -12,8 +12,10 @@ interface ScreenProps {
 
 /** Conteneur d'écran : fond de marque + zone sûre. */
 export function Screen({ children, scroll, padded = true, style }: ScreenProps) {
+  // flex: 1 hors défilement, sinon les enfants qui s'étirent (listes, états
+  // centrés) s'écrasent sur la hauteur de leur contenu.
   const inner = (
-    <View style={[padded && styles.padded, style]}>{children}</View>
+    <View style={[!scroll && styles.plein, padded && styles.padded, style]}>{children}</View>
   );
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -34,6 +36,7 @@ export function Screen({ children, scroll, padded = true, style }: ScreenProps) 
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.colors.indigo900 },
+  plein: { flex: 1 },
   padded: { paddingHorizontal: theme.spacing.xl },
   scrollContent: { flexGrow: 1, paddingBottom: theme.spacing.xxxl },
 });

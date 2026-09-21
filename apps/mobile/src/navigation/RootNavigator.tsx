@@ -4,9 +4,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSession } from '../lib/useSession';
 import { AuthScreen } from '../screens/AuthScreen';
 import { CatalogueScreen } from '../screens/CatalogueScreen';
+import { MetiersScreen } from '../screens/MetiersScreen';
+import { PrestatairesScreen } from '../screens/PrestatairesScreen';
 import { theme } from '../theme';
+import type { RootStackParamList } from './types';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const navTheme = {
   ...DefaultTheme,
@@ -21,7 +24,10 @@ const navTheme = {
 };
 
 export function RootNavigator() {
-  const { session, loading } = useSession();
+  // On attend la restauration de session pour éviter un basculement visible du
+  // bouton de connexion, mais le catalogue s'ouvre sans compte : l'écran
+  // d'authentification n'est plus une barrière d'entrée.
+  const { loading } = useSession();
 
   if (loading) {
     return (
@@ -34,11 +40,14 @@ export function RootNavigator() {
   return (
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {session ? (
-          <Stack.Screen name="Catalogue" component={CatalogueScreen} />
-        ) : (
-          <Stack.Screen name="Auth" component={AuthScreen} />
-        )}
+        <Stack.Screen name="Catalogue" component={CatalogueScreen} />
+        <Stack.Screen name="Metiers" component={MetiersScreen} />
+        <Stack.Screen name="Prestataires" component={PrestatairesScreen} />
+        <Stack.Screen
+          name="Auth"
+          component={AuthScreen}
+          options={{ presentation: 'modal' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

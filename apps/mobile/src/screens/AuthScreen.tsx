@@ -8,20 +8,23 @@ import {
   Platform,
   Pressable,
 } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { identifiants, type RoleInscription } from '@presta/schemas';
 import { Screen, Typo, Button } from '../components';
 import { theme, fonts } from '../theme';
 import { supabase } from '../lib/supabase';
+import type { RootStackParamList } from '../navigation/types';
 
 type Role = RoleInscription;
 type Mode = 'signin' | 'signup';
+type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
 
 const ROLES: { value: Role; label: string; hint: string }[] = [
   { value: 'client', label: 'Je réserve', hint: 'Je cherche un prestataire' },
   { value: 'prestataire', label: 'Je suis prestataire', hint: 'Je propose mes services' },
 ];
 
-export function AuthScreen() {
+export function AuthScreen({ navigation }: Props) {
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +44,11 @@ export function AuthScreen() {
     if (mode === 'signin') {
       const { error } = await supabase.auth.signInWithPassword({ email: mail, password: pass });
       setLoading(false);
-      if (error) Alert.alert('Connexion impossible', error.message);
+      if (error) {
+        Alert.alert('Connexion impossible', error.message);
+        return;
+      }
+      navigation.goBack();
       return;
     }
 
@@ -58,15 +65,17 @@ export function AuthScreen() {
       Alert.alert('Inscription impossible', error.message);
       return;
     }
-    // Sans confirmation par e-mail, Supabase ouvre directement une session et
-    // la navigation se fait toute seule : pas d'alerte dans ce cas.
-    if (!data.session) {
-      Alert.alert(
-        'Compte créé',
-        'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.',
-      );
-      setMode('signin');
+    // Sans confirmation par e-mail, Supabase ouvre directement une session :
+    // on referme et l'utilisateur reprend où il en était.
+    if (data.session) {
+      navigation.goBack();
+      return;
     }
+    Alert.alert(
+      'Compte créé',
+      'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.',
+    );
+    setMode('signin');
   }
 
   return (
