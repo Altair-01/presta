@@ -179,6 +179,96 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          auteur_id: string
+          contenu: string
+          created_at: string
+          id: string
+          lu_le: string | null
+          reservation_id: string
+        }
+        Insert: {
+          auteur_id: string
+          contenu: string
+          created_at?: string
+          id?: string
+          lu_le?: string | null
+          reservation_id: string
+        }
+        Update: {
+          auteur_id?: string
+          contenu?: string
+          created_at?: string
+          id?: string
+          lu_le?: string | null
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_auteur_id_fkey"
+            columns: ["auteur_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          corps: string
+          created_at: string
+          destinataire_id: string
+          id: string
+          lue_le: string | null
+          reservation_id: string | null
+          titre: string
+          type: string
+        }
+        Insert: {
+          corps: string
+          created_at?: string
+          destinataire_id: string
+          id?: string
+          lue_le?: string | null
+          reservation_id?: string | null
+          titre: string
+          type: string
+        }
+        Update: {
+          corps?: string
+          created_at?: string
+          destinataire_id?: string
+          id?: string
+          lue_le?: string | null
+          reservation_id?: string | null
+          titre?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_destinataire_id_fkey"
+            columns: ["destinataire_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prestataires: {
         Row: {
           a_partir_de_fcfa: number | null
@@ -287,6 +377,8 @@ export type Database = {
           id: string
           message: string | null
           prestataire_id: string
+          reponse_attendue_avant: string
+          signalee_sans_reponse_le: string | null
           statut: string
           updated_at: string
         }
@@ -298,6 +390,8 @@ export type Database = {
           id?: string
           message?: string | null
           prestataire_id: string
+          reponse_attendue_avant?: string
+          signalee_sans_reponse_le?: string | null
           statut?: string
           updated_at?: string
         }
@@ -309,6 +403,8 @@ export type Database = {
           id?: string
           message?: string | null
           prestataire_id?: string
+          reponse_attendue_avant?: string
+          signalee_sans_reponse_le?: string | null
           statut?: string
           updated_at?: string
         }
@@ -348,7 +444,11 @@ export type Database = {
       }
     }
     Functions: {
+      est_contrepartie: { Args: { profil: string }; Returns: boolean }
+      est_participant: { Args: { reservation: string }; Returns: boolean }
+      fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
+      signaler_demandes_sans_reponse: { Args: never; Returns: number }
     }
     Enums: {
       [_ in never]: never

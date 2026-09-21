@@ -23,9 +23,17 @@ const jourNonPasse = jour.refine(
 
 export const roleInscription = z.enum(['client', 'prestataire']);
 
-export const identifiants = z.object({
+export const connexion = z.object({
   email: z.string().trim().email('Adresse e-mail invalide'),
   password: z.string().min(8, 'Mot de passe : 8 caractères minimum'),
+});
+
+export const inscription = connexion.extend({
+  nom_complet: z
+    .string()
+    .trim()
+    .min(2, 'Indiquez votre nom')
+    .max(120, 'Nom trop long'),
   role: roleInscription,
 });
 
@@ -71,6 +79,15 @@ export const nouvelAvis = z.object({
   commentaire: z.string().trim().max(2000, 'Commentaire trop long').optional(),
 });
 
+export const nouveauMessage = z.object({
+  reservation_id: z.string().uuid(),
+  contenu: z
+    .string()
+    .trim()
+    .min(1, 'Message vide')
+    .max(2000, 'Message trop long (2 000 caractères maximum)'),
+});
+
 export const filtresRecherche = z.object({
   categorie_id: z.string().uuid().optional(),
   quartier: z.string().trim().max(80).optional(),
@@ -79,10 +96,12 @@ export const filtresRecherche = z.object({
   date: jourNonPasse.optional(),
 });
 
-export type Identifiants = z.infer<typeof identifiants>;
+export type Connexion = z.infer<typeof connexion>;
+export type Inscription = z.infer<typeof inscription>;
 export type RoleInscription = z.infer<typeof roleInscription>;
 export type ProfilPrestataire = z.infer<typeof profilPrestataire>;
 export type Disponibilite = z.infer<typeof disponibilite>;
 export type DemandeReservation = z.infer<typeof demandeReservation>;
 export type NouvelAvis = z.infer<typeof nouvelAvis>;
+export type NouveauMessage = z.infer<typeof nouveauMessage>;
 export type FiltresRecherche = z.infer<typeof filtresRecherche>;

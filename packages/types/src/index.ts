@@ -6,12 +6,22 @@ type Tables = Database['public']['Tables'];
 type Views = Database['public']['Views'];
 
 /** Ligne telle qu'elle est lue en base. */
-export type Profil = Tables['profils']['Row'];
+export type Profil = Omit<Tables['profils']['Row'], 'role'> & { role: RoleProfil };
 export type Categorie = Tables['categories']['Row'];
 export type Prestataire = Tables['prestataires']['Row'];
 export type Disponibilite = Tables['disponibilites']['Row'];
-export type Reservation = Tables['reservations']['Row'];
+export type Reservation = Omit<Tables['reservations']['Row'], 'statut' | 'acompte_statut'> & {
+  statut: StatutReservation;
+  acompte_statut: StatutAcompte;
+};
 export type Avis = Tables['avis']['Row'];
+export type Message = Tables['messages']['Row'];
+export type TypeNotification =
+  | 'nouvelle_demande'
+  | 'reservation_confirmee'
+  | 'reservation_refusee'
+  | 'demande_sans_reponse';
+export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Note moyenne et nombre d'avis, calculés par la vue. */
 export type PrestataireNotes = Views['prestataires_notes']['Row'];
@@ -22,9 +32,14 @@ export type NouvelleDisponibilite = Tables['disponibilites']['Insert'];
 export type NouvelleReservation = Tables['reservations']['Insert'];
 export type NouvelAvis = Tables['avis']['Insert'];
 
-export type RoleProfil = Profil['role'];
-export type StatutReservation = Reservation['statut'];
-export type StatutAcompte = Reservation['acompte_statut'];
+/**
+ * Ces colonnes sont des `text` contraints par un `check` en base : le
+ * générateur n'y voit que des chaînes. Unions déclarées ici, en miroir exact
+ * des contraintes des migrations.
+ */
+export type RoleProfil = 'client' | 'prestataire' | 'admin';
+export type StatutReservation = 'en_attente' | 'confirmee' | 'refusee' | 'annulee' | 'terminee';
+export type StatutAcompte = 'non_paye' | 'paye';
 
 /**
  * Une catégorie sans parent est une famille de métiers ; sinon c'est un
