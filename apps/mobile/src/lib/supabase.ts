@@ -1,6 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import { AppState } from 'react-native';
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '@presta/types';
 import { env } from './env';
 import { secureStorage } from './secureStorage';
 
@@ -9,8 +10,9 @@ import { secureStorage } from './secureStorage';
  * - Session persistée dans l'enclave sécurisée (Keychain/Keystore), pas en clair.
  * - Rafraîchissement automatique des tokens quand l'app est au premier plan.
  * - detectSessionInUrl désactivé (inutile et risqué en mobile natif).
+ * - typé sur le schéma généré, pour que les requêtes suivent la base.
  */
-export const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+export const supabase = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
   auth: {
     storage: secureStorage,
     autoRefreshToken: true,

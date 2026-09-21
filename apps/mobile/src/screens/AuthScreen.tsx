@@ -8,19 +8,12 @@ import {
   Platform,
   Pressable,
 } from 'react-native';
-import { z } from 'zod';
+import { identifiants, type RoleInscription } from '@presta/schemas';
 import { Screen, Typo, Button } from '../components';
 import { theme, fonts } from '../theme';
 import { supabase } from '../lib/supabase';
 
-// Validation côté client — jamais de donnée non validée envoyée au backend.
-const credentials = z.object({
-  email: z.string().email("Adresse e-mail invalide"),
-  password: z.string().min(8, 'Mot de passe : 8 caractères minimum'),
-  role: z.enum(['client', 'prestataire']),
-});
-
-type Role = z.infer<typeof credentials>['role'];
+type Role = RoleInscription;
 type Mode = 'signin' | 'signup';
 
 const ROLES: { value: Role; label: string; hint: string }[] = [
@@ -36,7 +29,8 @@ export function AuthScreen() {
   const [loading, setLoading] = useState(false);
 
   async function submit() {
-    const parsed = credentials.safeParse({ email: email.trim(), password, role });
+    // Validation côté client — jamais de donnée non validée envoyée au backend.
+    const parsed = identifiants.safeParse({ email, password, role });
     if (!parsed.success) {
       Alert.alert('Vérifie tes informations', parsed.error.issues[0].message);
       return;

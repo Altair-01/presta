@@ -20,6 +20,12 @@ importers:
       '@presta/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@presta/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+      '@presta/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.86.3(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.2.3))
@@ -74,6 +80,14 @@ importers:
         version: 6.0.3
 
   packages/design-tokens: {}
+
+  packages/schemas:
+    dependencies:
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+
+  packages/types: {}
 
 packages:
 
