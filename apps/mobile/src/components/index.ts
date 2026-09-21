@@ -1,4 +1,11 @@
 export { Typo } from './Typo';
+export { Icone } from './Icone';
+export type { NomIcone } from './Icone';
 export { Button } from './Button';
 export { Screen } from './Screen';
 export { Rangee } from './Rangee';
+export { Champ } from './Champ';
+export { Etat, Chargement } from './Etat';
+export { PastilleStatut, FiletStatut, libellesStatut } from './Statut';
+export { EnTete, BoutonIcone } from './EnTete';
+export { TabBar } from './TabBar';

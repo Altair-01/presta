@@ -1,27 +1,32 @@
-import { ReactNode } from 'react';
-import { StyleSheet, View, ScrollView, ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet, View, ScrollView, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '../theme';
+import { size, spacing, useTheme } from '../theme';
 
 interface ScreenProps {
   children: ReactNode;
   scroll?: boolean;
   padded?: boolean;
+  /** Écran racine d'onglet : le contenu passe sous la tab bar flottante. */
+  sousTabBar?: boolean;
   style?: ViewStyle;
 }
 
-/** Conteneur d'écran : fond de marque + zone sûre. */
-export function Screen({ children, scroll, padded = true, style }: ScreenProps) {
-  // flex: 1 hors défilement, sinon les enfants qui s'étirent (listes, états
-  // centrés) s'écrasent sur la hauteur de leur contenu.
+/** Couche contenu : opaque, pleine largeur, zone sûre en haut. */
+export function Screen({ children, scroll, padded = true, sousTabBar, style }: ScreenProps) {
+  const { c } = useTheme();
+  const bas = sousTabBar ? size.sousTabBar : spacing.xl;
+
+  // flex: 1 hors défilement, sinon listes et états centrés s'écrasent.
   const inner = (
     <View style={[!scroll && styles.plein, padded && styles.padded, style]}>{children}</View>
   );
+
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.plein, { backgroundColor: c.fond }]} edges={['top', 'left', 'right']}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: bas }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -35,8 +40,6 @@ export function Screen({ children, scroll, padded = true, style }: ScreenProps) 
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: theme.colors.indigo900 },
   plein: { flex: 1 },
-  padded: { paddingHorizontal: theme.spacing.xl },
-  scrollContent: { flexGrow: 1, paddingBottom: theme.spacing.xxxl },
+  padded: { paddingHorizontal: spacing.ecran },
 });

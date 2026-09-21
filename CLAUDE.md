@@ -50,14 +50,43 @@ presta/
 - **Paiement** : Wave / Orange Money via webhook. Vérification de signature obligatoire, clé d'idempotence sur chaque transaction, montant toujours recalculé côté serveur (jamais lu depuis le client).
 - **Secrets** : `apps/mobile/.env` (non versionné, modèle dans `.env.example`) lu par `app.config.ts` + secrets Supabase. Rien de sensible dans le dépôt.
 
-## Design
-Palette et ton de marque : indigo profond, laiton, rose bougainvillier, ton os,
-typographie serif display + sans-serif texte (voir `packages/design-tokens`).
-Le mobile doit rester cohérent avec cette identité, pas repartir sur une
-palette générique de starter Expo.
+## Design — refonte 2026
+Référence : le fichier « Presta Konnect - Refonte 2026 » du projet Claude Design.
+Les valeurs exactes (palettes, échelle typo, espacements, rayons, verre) sont
+dans `packages/design-tokens` ; un écran ne référence jamais une teinte en dur,
+il passe par `useTheme()` et ses rôles sémantiques.
+
+- **Clair et sombre à parité**, conçus séparément, selon le réglage du
+  téléphone. Le clair n'est pas une inversion du sombre.
+- **SF Pro partout** (police système iOS), Inter prévue sur Android. Aucune
+  police de marque à l'écran : l'identité passe par la couleur indigo-laiton,
+  le badge vérifié et la densité.
+- **Deux couches** : une tab bar flottante en verre à quatre onglets
+  (Découvrir, Réservations, Messages, Profil), présente sur la seule couche
+  racine ; le contenu reste opaque et passe dessous. Les écrans profonds
+  s'empilent au-dessus et masquent la tab bar.
+- **Verre (Liquid Glass) réservé** à la navigation, aux contrôles flottants et
+  aux feuilles — jamais au contenu. Repli opaque si « Réduire la transparence ».
+- **Un seul élément rose par écran** : le CTA principal ou l'onglet actif,
+  jamais les deux. Sur un écran racine, l'action se fait donc en bouton
+  secondaire. Le laiton porte la confiance (badge vérifié, tarif), rien d'autre.
+- **Accessibilité** : cible tactile de 44 × 44 minimum, aucun état signalé par
+  la seule couleur (forme + mot + couleur), chiffres tabulaires pour montants
+  et dates, rien sous Caption 2 (11 pt).
+
+## Règles métier
+- **Délai de réponse de 48 h** : passé ce délai, une demande sans réponse est
+  signalée au client et aux admins (notification). Elle n'est ni annulée ni
+  relancée automatiquement ; l'équipe décide de la suite.
+- **Messagerie** : un fil par réservation (le fil *est* la réservation). Il
+  s'ouvre dès la demande et passe en lecture seule quand la réservation est
+  refusée, annulée ou terminée.
+- **Remboursement après annulation** : le délai dépend de l'agrégateur de
+  paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
+- **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
 
 ## Catalogue
-Neuf macro-catégories, chacune avec ses métiers en sous-catégories :
+Huit macro-catégories, chacune avec ses métiers en sous-catégories :
 événementiel & mariage · photo, vidéo & contenu · beauté & bien-être ·
 mode & couture · maison & dépannage · services à domicile · auto & transport ·
 cours, digital & services pros.
@@ -67,16 +96,21 @@ retours des premiers prestataires. C'est de la donnée, pas du code — aucune
 catégorie ne doit être codée en dur dans l'app.
 
 ## Écrans MVP mobile, dans cet ordre de priorité
-1. Authentification (e-mail/téléphone via Supabase Auth), avec choix du rôle client ou prestataire
+1. Authentification (e-mail/téléphone via Supabase Auth), avec nom et choix du rôle client ou prestataire
 2. Catalogue par catégorie et sous-catégorie — **consultable sans compte**
 3. Recherche et filtres : catégorie, quartier, budget, note, disponibilité à une date
 4. Fiche prestataire (photos, tarifs, zone d'intervention, avis, badge vérifié)
 5. Vérification de disponibilité à une date
 6. Réservation (demande → confirmation)
 7. Paiement de l'acompte (Wave / Orange Money)
-8. Avis après la prestation (note + commentaire)
-9. Espace prestataire (profil, disponibilité, réservations reçues)
-10. Espace administrateur (validation des profils, gestion du catalogue, modération des avis)
+8. Messagerie client ↔ prestataire et notifications
+9. Avis après la prestation (note + commentaire)
+10. Espace prestataire (profil, disponibilité, réservations reçues)
+11. Splash, onboarding, mot de passe oublié, réglages
+
+L'espace administrateur (validation des profils, gestion du catalogue,
+modération des avis) est **reporté après la bêta** : d'ici là, la validation
+des profils se fait directement en base par l'équipe.
 
 Le compte n'est exigé qu'au moment de réserver : la découverte du catalogue et
 la consultation des fiches restent ouvertes aux visiteurs.
@@ -84,7 +118,7 @@ la consultation des fiches restent ouvertes aux visiteurs.
 ## Ce qui est explicitement hors scope pour la version fin octobre
 - Statistiques de performance prestataire
 - Abonnement / commission avancée
-- Gestion des litiges dans l'espace admin (la validation des profils suffit)
+- Espace administrateur (reporté juste après la bêta)
 - Règlement du solde en ligne (seul l'acompte passe par la plateforme)
 
 ## Non négociables sécurité

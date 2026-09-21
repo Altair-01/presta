@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { View, Pressable, StyleSheet, AccessibilityInfo } from 'react-native';
+import { BlurView } from 'expo-blur';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Typo } from './Typo';
+import { Icone, type NomIcone } from './Icone';
+import { elevation, glass, radius, size, spacing, useTheme } from '../theme';
+import type { OngletsParamList } from '../navigation/types';
+
+const onglets: Record<
+  keyof OngletsParamList,
+  { libelle: string; actif: NomIcone; inactif: NomIcone }
+> = {
+  Decouvrir: { libelle: 'Découvrir', actif: 'compass', inactif: 'compass-outline' },
+  Reservations: { libelle: 'Réservations', actif: 'calendar', inactif: 'calendar-outline' },
+  Messages: { libelle: 'Messages', actif: 'chatbubbles', inactif: 'chatbubbles-outline' },
+  Profil: { libelle: 'Profil', actif: 'person-circle', inactif: 'person-circle-outline' },
+};
+
+function useReduireTransparence() {
+  const [actif, setActif] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceTransparencyEnabled().then(setActif);
+    const abonnement = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setActif);
+    return () => abonnement.remove();
+  }, []);
+  return actif;
+}
+
+/**
+ * Tab bar flottante, recette de verre « navigation ». Couche UI séparée du
+ * contenu, qui passe dessous. L'onglet actif porte le rose et une icône
+ * pleine : la sélection ne repose pas sur la couleur seule.
+ */
+export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
+  const { c, scheme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const opaque = useReduireTransparence();
+
+  return (
+    <View
+      style={[
+        styles.flottante,
+        { bottom: Math.max(insets.bottom, spacing.xs) },
+        { shadowColor: c.ombre },
+        elevation.flottant,
+      ]}
+    >
+      <View style={[styles.coque, { borderColor: c.bordure }]}>
+        {opaque ? (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surfaceHaute }]} />
+        ) : (
+          <>
+            <BlurView
+              intensity={glass.navigation.intensite}
+              tint={scheme === 'dark' ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.verre }]} />
+          </>
+        )}
+
+        {state.routes.map((route, index) => {
+          const cle = route.name as keyof OngletsParamList;
+          const onglet = onglets[cle];
+          const actif = state.index === index;
+          const badge = descriptors[route.key].options.tabBarBadge;
+          const couleur = actif ? c.cta : c.texteTertiaire;
+
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: actif }}
+              accessibilityLabel={
+                badge ? `${onglet.libelle}, ${badge} non lus` : onglet.libelle
+              }
+              onPress={() => {
+                const evenement = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!actif && !evenement.defaultPrevented) navigation.navigate(route.name);
+              }}
+              style={styles.onglet}
+            >
+              <View>
+                <Icone nom={actif ? onglet.actif : onglet.inactif} taille={26} couleur={couleur} />
+                {badge ? (
+                  <View style={[styles.badge, { backgroundColor: c.cta }]}>
+                    <Typo niveau="caption2" couleur={c.surCta} chiffres>
+                      {badge}
+                    </Typo>
+                  </View>
+                ) : null}
+              </View>
+              <Typo
+                niveau="caption2"
+                couleur={couleur}
+                style={actif && { fontWeight: '600' }}
+                numberOfLines={1}
+              >
+                {onglet.libelle}
+              </Typo>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flottante: { position: 'absolute', left: spacing.md, right: spacing.md },
+  coque: {
+    flexDirection: 'row',
+    height: size.tabBar,
+    borderRadius: radius.conteneur,
+    overflow: 'hidden',
+    // Liseré d'un pixel pour détacher la couche du contenu.
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  onglet: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    minHeight: size.cible,
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -10,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

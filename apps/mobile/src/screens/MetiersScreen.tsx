@@ -1,12 +1,13 @@
-import { View, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import { StyleSheet, FlatList, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Button, Rangee } from '../components';
-import { theme } from '../theme';
+import { Screen, Rangee, Etat, Chargement, EnTete } from '../components';
+import { spacing } from '../theme';
 import { useCatalogue } from '../lib/catalogue';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Metiers'>;
 
+/** Second niveau : aucune couleur, le compteur de prestataires hiérarchise. */
 export function MetiersScreen({ route, navigation }: Props) {
   const { familleId, titre } = route.params;
   const { familles, erreur, chargement } = useCatalogue();
@@ -14,61 +15,47 @@ export function MetiersScreen({ route, navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <View style={styles.entete}>
-        <Button variant="ghost" label="‹ Catalogue" onPress={() => navigation.goBack()} />
-        <Typo variant="h1" color={theme.colors.bone} style={styles.titre}>
-          {titre}
-        </Typo>
-        {famille ? (
-          <Typo variant="bodySm" color={theme.colors.boneDim}>
-            {famille.metiers.length} métiers
-          </Typo>
-        ) : null}
-      </View>
-
-      {chargement ? (
-        <View style={styles.centre}>
-          <ActivityIndicator color={theme.colors.brassSoft} />
-        </View>
-      ) : erreur || !famille ? (
-        <View style={styles.centre}>
-          <Typo variant="body" color={theme.colors.boneDim} center>
-            Cette famille de métiers est indisponible.
-          </Typo>
-        </View>
-      ) : (
-        <FlatList
-          data={famille.metiers}
-          keyExtractor={(metier) => metier.id}
-          contentContainerStyle={styles.liste}
-          renderItem={({ item }) => (
-            <Rangee
-              titre={item.label}
-              detail={
-                item.nbPrestataires > 0
-                  ? `${item.nbPrestataires} prestataire${item.nbPrestataires > 1 ? 's' : ''}`
-                  : undefined
-              }
-              enAttente={item.nbPrestataires === 0}
-              onPress={() =>
-                navigation.navigate('Prestataires', { metierId: item.id, titre: item.label })
-              }
+      <FlatList
+        data={famille?.metiers ?? []}
+        keyExtractor={(metier) => metier.id}
+        contentContainerStyle={styles.liste}
+        ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
+        ListHeaderComponent={
+          <EnTete
+            titre={titre}
+            sousTitre={famille ? `${famille.metiers.length} métiers` : undefined}
+          />
+        }
+        ListEmptyComponent={
+          chargement ? (
+            <Chargement />
+          ) : (
+            <Etat
+              icone="alert-circle-outline"
+              titre="Famille indisponible"
+              explication={erreur ?? 'Cette famille de métiers est introuvable.'}
             />
-          )}
-        />
-      )}
+          )
+        }
+        renderItem={({ item }) => (
+          <Rangee
+            titre={item.label}
+            detail={
+              item.nbPrestataires > 0
+                ? `${item.nbPrestataires} prestataire${item.nbPrestataires > 1 ? 's' : ''} vérifié${item.nbPrestataires > 1 ? 's' : ''}`
+                : undefined
+            }
+            enAttente={item.nbPrestataires === 0}
+            onPress={() =>
+              navigation.navigate('Prestataires', { metierId: item.id, titre: item.label })
+            }
+          />
+        )}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  entete: { paddingHorizontal: theme.spacing.xl, paddingTop: theme.spacing.sm },
-  titre: { marginTop: theme.spacing.md },
-  liste: {
-    paddingHorizontal: theme.spacing.xl,
-    paddingTop: theme.spacing.lg,
-    paddingBottom: theme.spacing.xxxl,
-    gap: theme.spacing.sm,
-  },
-  centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: theme.spacing.xl },
+  liste: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl },
 });

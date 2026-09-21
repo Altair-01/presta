@@ -1,214 +1,232 @@
 import { useState } from 'react';
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-} from 'react-native';
+import { View, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { identifiants, type RoleInscription } from '@presta/schemas';
-import { Screen, Typo, Button } from '../components';
-import { theme, fonts } from '../theme';
+import { connexion, inscription, type RoleInscription } from '@presta/schemas';
+import { Typo, Button, Champ, Icone } from '../components';
+import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
 
-type Role = RoleInscription;
-type Mode = 'signin' | 'signup';
 type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
+type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
 
-const ROLES: { value: Role; label: string; hint: string }[] = [
+const ROLES: { value: RoleInscription; label: string; hint: string }[] = [
   { value: 'client', label: 'Je réserve', hint: 'Je cherche un prestataire' },
   { value: 'prestataire', label: 'Je suis prestataire', hint: 'Je propose mes services' },
 ];
 
-export function AuthScreen({ navigation }: Props) {
-  const [mode, setMode] = useState<Mode>('signin');
+/**
+ * Feuille d'authentification, appelée au besoin : le catalogue reste
+ * consultable sans compte.
+ */
+export function AuthScreen({ navigation, route }: Props) {
+  const { c } = useTheme();
+  const [mode, setMode] = useState(route.params?.mode ?? 'connexion');
+  const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<Role>('client');
+  const [role, setRole] = useState<RoleInscription>('client');
+  const [erreurs, setErreurs] = useState<Erreurs>({});
   const [loading, setLoading] = useState(false);
+  const estInscription = mode === 'inscription';
 
   async function submit() {
     // Validation côté client — jamais de donnée non validée envoyée au backend.
-    const parsed = identifiants.safeParse({ email, password, role });
-    if (!parsed.success) {
-      Alert.alert('Vérifie tes informations', parsed.error.issues[0].message);
+    const saisie = estInscription
+      ? inscription.safeParse({ nom_complet: nom, email, password, role })
+      : connexion.safeParse({ email, password });
+
+    if (!saisie.success) {
+      const parChamp: Erreurs = {};
+      for (const probleme of saisie.error.issues) {
+        const champ = probleme.path[0] as keyof Erreurs;
+        parChamp[champ] ??= probleme.message;
+      }
+      setErreurs(parChamp);
       return;
     }
+    setErreurs({});
     setLoading(true);
-    const { email: mail, password: pass, role: choix } = parsed.data;
 
-    if (mode === 'signin') {
-      const { error } = await supabase.auth.signInWithPassword({ email: mail, password: pass });
+    if (!estInscription) {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: saisie.data.email,
+        password: saisie.data.password,
+      });
       setLoading(false);
       if (error) {
-        Alert.alert('Connexion impossible', error.message);
+        setErreurs({ general: 'E-mail ou mot de passe incorrect.' });
         return;
       }
       navigation.goBack();
       return;
     }
 
-    // Le rôle voyage dans les métadonnées ; c'est le trigger handle_new_user
-    // qui tranche, avec une liste blanche (client/prestataire uniquement).
+    const donnees = saisie.data as ReturnType<typeof inscription.parse>;
+    // Le rôle et le nom voyagent dans les métadonnées ; le trigger
+    // handle_new_user les applique, avec une liste blanche pour le rôle.
     const { data, error } = await supabase.auth.signUp({
-      email: mail,
-      password: pass,
-      options: { data: { role: choix } },
+      email: donnees.email,
+      password: donnees.password,
+      options: { data: { role: donnees.role, nom_complet: donnees.nom_complet } },
     });
     setLoading(false);
 
     if (error) {
-      Alert.alert('Inscription impossible', error.message);
+      setErreurs({ general: error.message });
       return;
     }
-    // Sans confirmation par e-mail, Supabase ouvre directement une session :
-    // on referme et l'utilisateur reprend où il en était.
     if (data.session) {
       navigation.goBack();
       return;
     }
-    Alert.alert(
-      'Compte créé',
-      'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.',
-    );
-    setMode('signin');
+    setErreurs({
+      general: 'Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous.',
+    });
+    setMode('connexion');
   }
 
   return (
-    <Screen scroll>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.wrap}
-      >
-        <View style={styles.header}>
-          <Typo variant="display" color={theme.colors.bone}>
-            Presta
-          </Typo>
-          <Typo variant="body" color={theme.colors.boneDim} style={styles.tagline}>
-            Les meilleurs prestataires du Sénégal, au bon moment.
-          </Typo>
+    <KeyboardAvoidingView
+      style={[styles.plein, { backgroundColor: c.fond }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+        <View style={styles.barre}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Fermer"
+            style={styles.fermer}
+          >
+            <Icone nom="close" taille={24} couleur={c.texteSecondaire} />
+          </Pressable>
         </View>
 
-        <View style={styles.form}>
-          <Typo variant="caption" color={theme.colors.brassSoft} style={styles.label}>
-            E-MAIL
-          </Typo>
-          <TextInput
+        <Typo niveau="title1" accessibilityRole="header">
+          {estInscription ? 'Créer un compte' : 'Se connecter'}
+        </Typo>
+        <Typo niveau="subheadline" ton="secondaire">
+          Les meilleurs prestataires du Sénégal, au bon moment.
+        </Typo>
+
+        <View style={styles.formulaire}>
+          {estInscription ? (
+            <Champ
+              libelle="Nom complet"
+              value={nom}
+              onChangeText={setNom}
+              placeholder="Aïssatou Diop"
+              autoComplete="name"
+              textContentType="name"
+              erreur={erreurs.nom_complet}
+            />
+          ) : null}
+          <Champ
+            libelle="E-mail"
             value={email}
             onChangeText={setEmail}
             placeholder="vous@exemple.sn"
-            placeholderTextColor={theme.colors.boneDim}
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
-            style={styles.input}
+            textContentType="emailAddress"
+            erreur={erreurs.email}
           />
-
-          <Typo variant="caption" color={theme.colors.brassSoft} style={styles.label}>
-            MOT DE PASSE
-          </Typo>
-          <TextInput
+          <Champ
+            libelle="Mot de passe"
             value={password}
             onChangeText={setPassword}
-            placeholder="••••••••"
-            placeholderTextColor={theme.colors.boneDim}
+            placeholder="8 caractères minimum"
             secureTextEntry
-            autoComplete="password"
-            style={styles.input}
+            autoComplete={estInscription ? 'new-password' : 'current-password'}
+            textContentType={estInscription ? 'newPassword' : 'password'}
+            erreur={erreurs.password}
           />
 
-          {mode === 'signup' && (
-            <>
-              <Typo variant="caption" color={theme.colors.brassSoft} style={styles.label}>
-                JE M'INSCRIS COMME
-              </Typo>
-              <View style={styles.roles}>
-                {ROLES.map((option) => {
-                  const selected = option.value === role;
-                  return (
-                    <Pressable
-                      key={option.value}
-                      onPress={() => setRole(option.value)}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={`${option.label}. ${option.hint}`}
-                      style={[styles.roleCard, selected && styles.roleCardSelected]}
-                    >
-                      <Typo
-                        variant="bodySm"
-                        color={selected ? theme.colors.bone : theme.colors.boneDim}
-                        style={styles.roleLabel}
-                      >
-                        {option.label}
-                      </Typo>
-                      <Typo variant="caption" color={theme.colors.boneDim}>
-                        {option.hint}
-                      </Typo>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </>
-          )}
+          {estInscription ? (
+            <View style={styles.roles} accessibilityRole="radiogroup">
+              {ROLES.map((option) => {
+                const choisi = option.value === role;
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => setRole(option.value)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: choisi }}
+                    accessibilityLabel={`${option.label}. ${option.hint}`}
+                    style={[
+                      styles.role,
+                      {
+                        backgroundColor: choisi ? c.surfaceAlt : c.surface,
+                        borderColor: choisi ? c.laiton : c.bordure,
+                      },
+                    ]}
+                  >
+                    <Icone
+                      nom={choisi ? 'radio-button-on' : 'radio-button-off'}
+                      taille={20}
+                      couleur={choisi ? c.laitonTexte : c.texteTertiaire}
+                    />
+                    <Typo niveau="headline">{option.label}</Typo>
+                    <Typo niveau="footnote" ton="secondaire">
+                      {option.hint}
+                    </Typo>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+
+          {erreurs.general ? (
+            <Typo niveau="footnote" ton={erreurs.general.startsWith('Compte créé') ? 'succes' : 'erreur'}>
+              {erreurs.general}
+            </Typo>
+          ) : null}
 
           <View style={styles.action}>
             <Button
-              label={mode === 'signin' ? 'Se connecter' : 'Créer mon compte'}
+              label={estInscription ? 'Créer mon compte' : 'Se connecter'}
               onPress={submit}
               loading={loading}
             />
           </View>
-
-          <View style={styles.switch}>
-            <Button
-              variant="ghost"
-              label={
-                mode === 'signin'
-                  ? "Pas encore de compte ? S'inscrire"
-                  : 'Déjà un compte ? Se connecter'
-              }
-              onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-            />
-          </View>
+          <Button
+            variante="discret"
+            label={estInscription ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? S’inscrire'}
+            onPress={() => {
+              setErreurs({});
+              setMode(estInscription ? 'connexion' : 'inscription');
+            }}
+          />
         </View>
-      </KeyboardAvoidingView>
-    </Screen>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: 'center', paddingVertical: theme.spacing.xxxl },
-  header: { marginBottom: theme.spacing.xxxl },
-  tagline: { marginTop: theme.spacing.sm },
-  form: { gap: theme.spacing.xs },
-  label: { marginTop: theme.spacing.lg, marginBottom: theme.spacing.xs, letterSpacing: 1.5 },
-  input: {
-    backgroundColor: theme.colors.indigo800,
-    borderWidth: 1,
-    borderColor: theme.colors.line,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: 14,
-    color: theme.colors.bone,
-    fontFamily: fonts.sans,
-    fontSize: theme.fontSize.body,
+  plein: { flex: 1 },
+  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.xxs },
+  barre: { alignItems: 'center', height: size.cible + spacing.xs, justifyContent: 'center' },
+  fermer: {
+    position: 'absolute',
+    right: -spacing.sm,
+    top: spacing.xs,
+    width: size.cible,
+    height: size.cible,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  roles: { flexDirection: 'row', gap: theme.spacing.md },
-  roleCard: {
+  formulaire: { marginTop: spacing.lg, gap: spacing.md },
+  roles: { flexDirection: 'row', gap: spacing.sm },
+  role: {
     flex: 1,
-    backgroundColor: theme.colors.indigo800,
+    gap: spacing.xxs,
     borderWidth: 1,
-    borderColor: theme.colors.line,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.md,
+    borderRadius: radius.carte,
+    padding: spacing.md,
+    minHeight: size.cible,
   },
-  roleCardSelected: { borderColor: theme.colors.brass, backgroundColor: theme.colors.card },
-  roleLabel: { marginBottom: 2 },
-  action: { marginTop: theme.spacing.xl },
-  switch: { marginTop: theme.spacing.md },
+  action: { marginTop: spacing.xs },
 });

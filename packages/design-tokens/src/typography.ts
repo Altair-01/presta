@@ -1,36 +1,32 @@
 /**
- * Échelle typographique Presta.
- * Titres : serif display (personnalité).
- * Texte : sans-serif (lisibilité).
- * Les familles réelles sont chargées côté app mobile via expo-font ;
- * ici on ne définit que les rôles et l'échelle.
+ * Échelle typographique iOS à onze rôles — refonte 2026.
+ *
+ * SF Pro sur iOS (police système), Inter sur Android à métriques
+ * équivalentes. Aucune police de marque à l'écran : Fraunces et Archivo sont
+ * sorties de l'interface.
+ *
+ * Plancher : rien sous Caption 2, réservé aux métadonnées redondantes. Les
+ * montants en FCFA ne descendent jamais sous Headline.
  */
-export const fontFamily = {
-  serif: 'Fraunces', // titres, chiffres marquants
-  sans: 'Archivo', // texte courant, boutons, labels
-} as const;
+export interface RoleTypo {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: '400' | '500' | '600' | '700';
+  letterSpacing: number;
+}
 
-export const fontSize = {
-  display: 40,
-  h1: 30,
-  h2: 22,
-  h3: 18,
-  body: 16,
-  bodySm: 14,
-  caption: 12,
-  micro: 10,
-} as const;
+export const typeScale = {
+  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.4 },
+  title1: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.3 },
+  title2: { fontSize: 22, lineHeight: 28, fontWeight: '600', letterSpacing: -0.2 },
+  title3: { fontSize: 20, lineHeight: 25, fontWeight: '600', letterSpacing: -0.15 },
+  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.1 },
+  body: { fontSize: 17, lineHeight: 24, fontWeight: '400', letterSpacing: -0.1 },
+  callout: { fontSize: 16, lineHeight: 21, fontWeight: '400', letterSpacing: -0.05 },
+  subheadline: { fontSize: 15, lineHeight: 20, fontWeight: '400', letterSpacing: 0 },
+  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: 0 },
+  caption1: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.1 },
+  caption2: { fontSize: 11, lineHeight: 13, fontWeight: '500', letterSpacing: 0.2 },
+} as const satisfies Record<string, RoleTypo>;
 
-export const fontWeight = {
-  regular: '400',
-  medium: '500',
-  semibold: '600',
-  bold: '700',
-} as const;
-
-export const lineHeight = {
-  tight: 1.1,
-  snug: 1.3,
-  normal: 1.5,
-  relaxed: 1.65,
-} as const;
+export type RoleTypographique = keyof typeof typeScale;

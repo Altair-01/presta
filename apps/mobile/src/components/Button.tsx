@@ -1,50 +1,77 @@
-import { Pressable, StyleSheet, ActivityIndicator, View, Text } from 'react-native';
-import { theme, fonts } from '../theme';
+import { Pressable, StyleSheet, ActivityIndicator, View } from 'react-native';
+import { Typo } from './Typo';
+import { Icone, type NomIcone } from './Icone';
+import { radius, size, spacing, useTheme } from '../theme';
+
+type Variante = 'primaire' | 'secondaire' | 'discret' | 'destructif';
 
 interface ButtonProps {
   label: string;
   onPress?: () => void;
-  variant?: 'primary' | 'ghost';
+  variante?: Variante;
+  icone?: NomIcone;
   loading?: boolean;
   disabled?: boolean;
+  /** Largeur du contenu au lieu de la pleine largeur. */
+  compact?: boolean;
 }
 
+/**
+ * Bouton 50 px, pilule. Le primaire est l'unique élément rose de l'écran :
+ * sur les écrans racine, où l'onglet actif porte déjà le rose, on utilise le
+ * secondaire.
+ */
 export function Button({
   label,
   onPress,
-  variant = 'primary',
+  variante = 'primaire',
+  icone,
   loading,
   disabled,
+  compact,
 }: ButtonProps) {
-  const isPrimary = variant === 'primary';
-  const isDisabled = disabled || loading;
+  const { c } = useTheme();
+  const inactif = disabled || loading;
+
+  const fond = (presse: boolean) => {
+    if (variante === 'primaire') return presse ? c.ctaPresse : c.cta;
+    if (variante === 'secondaire') return presse ? c.surfaceAlt : c.surface;
+    return 'transparent';
+  };
+  const texte =
+    variante === 'primaire'
+      ? c.surCta
+      : variante === 'destructif'
+        ? c.erreur
+        : variante === 'discret'
+          ? c.laitonTexte
+          : c.texte;
 
   return (
     <Pressable
       onPress={onPress}
-      disabled={isDisabled}
+      disabled={inactif}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!inactif, busy: !!loading }}
       style={({ pressed }) => [
         styles.base,
-        isPrimary ? styles.primary : styles.ghost,
-        pressed && !isDisabled && styles.pressed,
-        isDisabled && styles.disabled,
+        compact && styles.compact,
+        { backgroundColor: fond(pressed) },
+        variante === 'secondaire' && { borderWidth: 1, borderColor: c.bordure },
+        variante === 'destructif' && { borderWidth: 1, borderColor: c.erreur },
+        disabled && !loading && { opacity: 0.4 },
       ]}
     >
-      <View style={styles.content}>
-        {loading && (
-          <ActivityIndicator
-            size="small"
-            color={isPrimary ? theme.colors.white : theme.colors.bone}
-            style={styles.spinner}
-          />
-        )}
-        <Text
-          style={[styles.label, { color: isPrimary ? theme.colors.white : theme.colors.bone }]}
-        >
-          {label}
-        </Text>
+      <View style={styles.contenu}>
+        {loading ? (
+          <ActivityIndicator size="small" color={texte} />
+        ) : icone ? (
+          <Icone nom={icone} taille={18} couleur={texte} />
+        ) : null}
+        <Typo niveau="headline" couleur={texte}>
+          {loading ? 'Patientez…' : label}
+        </Typo>
       </View>
     </Pressable>
   );
@@ -52,25 +79,12 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: theme.radius.pill,
-    paddingVertical: 14,
-    paddingHorizontal: theme.spacing.xl,
+    minHeight: size.bouton,
+    borderRadius: radius.pilule,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: theme.colors.bloom },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: theme.colors.line,
-  },
-  pressed: { opacity: 0.85 },
-  disabled: { opacity: 0.5 },
-  content: { flexDirection: 'row', alignItems: 'center' },
-  spinner: { marginRight: theme.spacing.sm },
-  label: {
-    fontFamily: fonts.sans,
-    fontSize: theme.fontSize.body,
-    fontWeight: '600',
-  },
+  compact: { alignSelf: 'flex-start', minHeight: size.cible, paddingHorizontal: spacing.md },
+  contenu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

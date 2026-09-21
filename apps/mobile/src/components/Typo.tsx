@@ -1,54 +1,49 @@
-import { Text, TextProps, StyleSheet } from 'react-native';
-import { theme, fonts } from '../theme';
+import { Text, type TextProps } from 'react-native';
+import { typeScale, useTheme, type Palette } from '../theme';
+import type { RoleTypographique } from '@presta/design-tokens';
 
-type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'body' | 'bodySm' | 'caption';
+type Ton = 'primaire' | 'secondaire' | 'tertiaire' | 'desactive' | 'laiton' | 'erreur' | 'succes';
 
 interface TypoProps extends TextProps {
-  variant?: Variant;
-  color?: string;
-  center?: boolean;
-  serif?: boolean;
+  niveau?: RoleTypographique;
+  ton?: Ton;
+  /** Couleur explicite, prioritaire sur le ton (libellés sur rose ou laiton). */
+  couleur?: string;
+  centre?: boolean;
+  /** Chiffres tabulaires : montants, notes et dates s'alignent d'une carte à l'autre. */
+  chiffres?: boolean;
 }
 
-const sizeFor: Record<Variant, number> = {
-  display: theme.fontSize.display,
-  h1: theme.fontSize.h1,
-  h2: theme.fontSize.h2,
-  h3: theme.fontSize.h3,
-  body: theme.fontSize.body,
-  bodySm: theme.fontSize.bodySm,
-  caption: theme.fontSize.caption,
+const tons: Record<Ton, (c: Palette) => string> = {
+  primaire: (c) => c.texte,
+  secondaire: (c) => c.texteSecondaire,
+  tertiaire: (c) => c.texteTertiaire,
+  desactive: (c) => c.texteDesactive,
+  laiton: (c) => c.laitonTexte,
+  erreur: (c) => c.erreur,
+  succes: (c) => c.succes,
 };
 
-// Les titres utilisent le serif d'affichage ; le texte, le sans.
-const isHeading = (v: Variant) => v === 'display' || v === 'h1' || v === 'h2' || v === 'h3';
-
 export function Typo({
-  variant = 'body',
-  color = theme.colors.bone,
-  center,
-  serif,
+  niveau = 'body',
+  ton = 'primaire',
+  couleur,
+  centre,
+  chiffres,
   style,
   ...rest
 }: TypoProps) {
-  const useSerif = serif ?? isHeading(variant);
+  const { c } = useTheme();
   return (
     <Text
       style={[
-        {
-          fontFamily: useSerif ? fonts.serif : fonts.sans,
-          fontSize: sizeFor[variant],
-          color,
-          fontWeight: isHeading(variant) ? '700' : '400',
-        },
-        center && styles.center,
+        typeScale[niveau],
+        { color: couleur ?? tons[ton](c) },
+        centre && { textAlign: 'center' },
+        chiffres && { fontVariant: ['tabular-nums'] },
         style,
       ]}
       {...rest}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  center: { textAlign: 'center' },
-});

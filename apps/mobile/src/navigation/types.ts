@@ -1,6 +1,22 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
+/** Couche racine : les quatre onglets, sous la tab bar flottante. */
+export type OngletsParamList = {
+  Decouvrir: undefined;
+  Reservations: undefined;
+  Messages: undefined;
+  Profil: undefined;
+};
+
+/**
+ * Pile au-dessus des onglets : les écrans profonds masquent la tab bar, qui
+ * n'appartient qu'à la couche racine.
+ */
 export type RootStackParamList = {
-  Catalogue: undefined;
+  Onglets: NavigatorScreenParams<OngletsParamList>;
   Metiers: { familleId: string; titre: string };
   Prestataires: { metierId: string; titre: string };
-  Auth: undefined;
+  Fil: { reservationId: string };
+  Notifications: undefined;
+  Auth: { mode?: 'connexion' | 'inscription' } | undefined;
 };

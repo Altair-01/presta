@@ -1,58 +1,71 @@
+import type { ReactNode } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { Typo } from './Typo';
-import { theme } from '../theme';
+import { Icone } from './Icone';
+import { radius, size, spacing, useTheme } from '../theme';
 
 interface RangeeProps {
   titre: string;
   detail?: string;
-  /** Carré laiton à initiale — réservé aux familles (premier niveau). */
+  /** Carré laiton à initiale — réservé aux familles du catalogue. */
   initiale?: string;
-  /** Métier sans prestataire : visible mais en retrait. */
+  /** Élément à gauche (avatar, icône), à la place de l'initiale. */
+  avant?: ReactNode;
+  /** Valeur alignée à droite (réglages). */
+  valeur?: string;
+  /** Métier sans prestataire : visible en retrait, non actionnable. */
   enAttente?: boolean;
   onPress?: () => void;
 }
 
-export function Rangee({ titre, detail, initiale, enAttente, onPress }: RangeeProps) {
+export function Rangee({ titre, detail, initiale, avant, valeur, enAttente, onPress }: RangeeProps) {
+  const { c } = useTheme();
+  const actionnable = !!onPress && !enAttente;
+
   return (
     <Pressable
-      onPress={enAttente ? undefined : onPress}
-      disabled={enAttente}
-      accessibilityRole="button"
-      accessibilityLabel={detail ? `${titre}, ${detail}` : titre}
+      onPress={actionnable ? onPress : undefined}
+      disabled={!actionnable}
+      accessibilityRole={actionnable ? 'button' : undefined}
+      accessibilityLabel={[titre, detail, enAttente ? 'bientôt disponible' : valeur]
+        .filter(Boolean)
+        .join(', ')}
       style={({ pressed }) => [
         styles.rangee,
-        pressed && !enAttente && styles.pressee,
-        enAttente && styles.enAttente,
+        { backgroundColor: pressed && actionnable ? c.surfaceAlt : c.surface },
       ]}
     >
       {initiale ? (
-        <View style={styles.carre}>
-          <Typo variant="h3" color={theme.colors.indigo900} serif>
+        <View style={[styles.carre, { backgroundColor: c.laiton }]}>
+          <Typo niveau="headline" couleur={c.surLaiton}>
             {initiale}
           </Typo>
         </View>
-      ) : null}
+      ) : (
+        avant
+      )}
 
       <View style={styles.texte}>
-        <Typo variant="body" color={theme.colors.bone}>
+        <Typo niveau="body" ton={enAttente ? 'tertiaire' : 'primaire'}>
           {titre}
         </Typo>
         {detail ? (
-          <Typo variant="caption" color={theme.colors.boneDim} style={styles.detail}>
+          <Typo niveau="footnote" ton="secondaire">
             {detail}
           </Typo>
         ) : null}
       </View>
 
       {enAttente ? (
-        <Typo variant="caption" color={theme.colors.boneDim}>
+        <Typo niveau="footnote" ton="tertiaire">
           bientôt
         </Typo>
-      ) : (
-        <Typo variant="h3" color={theme.colors.boneDim}>
-          ›
+      ) : valeur ? (
+        <Typo niveau="subheadline" ton="secondaire">
+          {valeur}
         </Typo>
-      )}
+      ) : null}
+      {actionnable ? <Icone nom="chevron-forward" taille={18} couleur={c.texteTertiaire} /> : null}
     </Pressable>
   );
 }
@@ -61,24 +74,18 @@ const styles = StyleSheet.create({
   rangee: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.md,
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.line,
-    borderWidth: 1,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: 14,
+    gap: spacing.sm,
+    minHeight: size.cible + 12,
+    borderRadius: radius.carte,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
-  pressee: { borderColor: theme.colors.brass, opacity: 0.9 },
-  enAttente: { opacity: 0.45 },
   carre: {
     width: 40,
     height: 40,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.brassSoft,
+    borderRadius: radius.champ,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  texte: { flex: 1 },
-  detail: { marginTop: 2 },
+  texte: { flex: 1, gap: 2 },
 });
