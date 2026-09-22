@@ -56,6 +56,7 @@ export function PrestatairesScreen({ route, navigation }: Props) {
           <Rangee
             titre={item.nom_entreprise}
             detail={[item.quartier, item.ville].filter(Boolean).join(' · ') || undefined}
+            onPress={() => navigation.navigate('Fiche', { prestataireId: item.id })}
           />
         )}
       />

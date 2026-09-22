@@ -16,6 +16,10 @@ export type RootStackParamList = {
   Onglets: NavigatorScreenParams<OngletsParamList>;
   Metiers: { familleId: string; titre: string };
   Prestataires: { metierId: string; titre: string };
+  Fiche: { prestataireId: string };
+  Demande: { prestataireId: string };
+  MaFiche: undefined;
+  MesDisponibilites: undefined;
   Fil: { reservationId: string };
   Notifications: undefined;
   Auth: { mode?: 'connexion' | 'inscription' } | undefined;

@@ -1,0 +1,180 @@
+import { View, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import type { JourCalendrier } from '@presta/types';
+import { Typo } from './Typo';
+import { Icone } from './Icone';
+import { radius, size, spacing, useTheme } from '../theme';
+import { iso } from '../lib/calendrier';
+
+const ENTETES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
+  'septembre', 'octobre', 'novembre', 'décembre'];
+const LIBELLES = { libre: 'libre', pris: 'déjà réservé', ferme: 'fermé', passe: 'passé' };
+
+interface CalendrierProps {
+  annee: number;
+  mois: number;
+  jours: Record<string, JourCalendrier> | null;
+  /** Date choisie, ou début de période. */
+  debut: string | null;
+  /** Fin de période (mode plusieurs jours). */
+  fin?: string | null;
+  onChoisir: (jour: string) => void;
+  onMois: (decalage: -1 | 1) => void;
+  /** Mode prestataire : tous les jours futurs sont sélectionnables. */
+  toutSelectionnable?: boolean;
+}
+
+/**
+ * Calendrier de disponibilité. Chaque état cumule forme et couleur, jamais la
+ * couleur seule : libre = plein, pris = barré, fermé = atténué, passé =
+ * pointillé.
+ */
+export function Calendrier({
+  annee,
+  mois,
+  jours,
+  debut,
+  fin,
+  onChoisir,
+  onMois,
+  toutSelectionnable,
+}: CalendrierProps) {
+  const { c } = useTheme();
+  const premier = new Date(annee, mois, 1);
+  const decalage = (premier.getDay() + 6) % 7; // lundi en premier
+  const nbJours = new Date(annee, mois + 1, 0).getDate();
+  const aujourdHui = iso(new Date());
+  const moisCourant = annee === new Date().getFullYear() && mois === new Date().getMonth();
+
+  const cases: (string | null)[] = [
+    ...Array<null>(decalage).fill(null),
+    ...Array.from({ length: nbJours }, (_, i) => iso(new Date(annee, mois, i + 1))),
+  ];
+
+  return (
+    <View style={[styles.carte, { backgroundColor: c.surface }]}>
+      <View style={styles.entete}>
+        <Pressable
+          onPress={() => onMois(-1)}
+          disabled={moisCourant}
+          accessibilityRole="button"
+          accessibilityLabel="Mois précédent"
+          style={[styles.fleche, moisCourant && { opacity: 0.3 }]}
+        >
+          <Icone nom="chevron-back" taille={22} couleur={c.texte} />
+        </Pressable>
+        <Typo niveau="headline">
+          {MOIS[mois]} {annee}
+        </Typo>
+        <Pressable
+          onPress={() => onMois(1)}
+          accessibilityRole="button"
+          accessibilityLabel="Mois suivant"
+          style={styles.fleche}
+        >
+          <Icone nom="chevron-forward" taille={22} couleur={c.texte} />
+        </Pressable>
+      </View>
+
+      <View style={styles.grille}>
+        {ENTETES.map((e, i) => (
+          <View key={`e${i}`} style={styles.cellule}>
+            <Typo niveau="caption1" ton="tertiaire">
+              {e}
+            </Typo>
+          </View>
+        ))}
+        {cases.map((jour, i) => {
+          if (!jour) return <View key={`v${i}`} style={styles.cellule} />;
+          const info = jours?.[jour];
+          const etat = info?.etat ?? (jour < aujourdHui ? 'passe' : 'libre');
+          const choisi = jour === debut || jour === fin;
+          const dansPeriode = !!(debut && fin && jour > debut && jour < fin);
+          const selectionnable = etat === 'libre' || (toutSelectionnable && etat !== 'passe');
+          const s = choisi ? c.jours.choisi : c.jours[etat === 'ferme' ? 'passe' : etat];
+
+          return (
+            <View key={jour} style={styles.cellule}>
+              <Pressable
+                onPress={() => onChoisir(jour)}
+                disabled={!selectionnable}
+                accessibilityRole="button"
+                accessibilityState={{ selected: choisi, disabled: !selectionnable }}
+                accessibilityLabel={`${Number(jour.slice(8))} ${MOIS[mois]}, ${
+                  choisi ? 'choisi' : LIBELLES[etat as keyof typeof LIBELLES]
+                }`}
+                style={[
+                  styles.jour,
+                  {
+                    backgroundColor: dansPeriode ? c.surfaceHaute : s.fond,
+                    borderColor: s.bordure,
+                    borderStyle: etat === 'passe' && !choisi ? 'dashed' : 'solid',
+                    opacity: etat === 'ferme' && !choisi ? 0.45 : 1,
+                  },
+                ]}
+              >
+                <Typo
+                  niveau="subheadline"
+                  couleur={s.texte}
+                  chiffres
+                  style={
+                    etat === 'pris' && !choisi
+                      ? { textDecorationLine: 'line-through' }
+                      : choisi && { fontWeight: '600' }
+                  }
+                >
+                  {Number(jour.slice(8))}
+                </Typo>
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+
+      {jours === null ? (
+        <ActivityIndicator color={c.laitonTexte} style={styles.chargement} />
+      ) : null}
+
+      {jours !== null ? (
+        <View style={styles.legende}>
+          {(['libre', 'pris', 'ferme'] as const).map((e) => (
+            <View key={e} style={styles.legendeItem}>
+              <View
+                style={[
+                  styles.puce,
+                  {
+                    backgroundColor: c.jours[e === 'ferme' ? 'passe' : e].fond,
+                    borderColor: c.jours[e === 'ferme' ? 'passe' : e].bordure,
+                  },
+                ]}
+              />
+              <Typo niveau="caption1" ton="secondaire">
+                {LIBELLES[e]}
+              </Typo>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  carte: { borderRadius: radius.carte, padding: spacing.sm },
+  entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  fleche: { width: size.cible, height: size.cible, alignItems: 'center', justifyContent: 'center' },
+  grille: { flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.xxs },
+  cellule: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 3 },
+  jour: {
+    width: size.cible,
+    height: size.cible,
+    borderRadius: radius.champ,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chargement: { position: 'absolute', top: '50%', alignSelf: 'center' },
+  legende: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xs, paddingHorizontal: spacing.xxs },
+  legendeItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  puce: { width: 12, height: 12, borderRadius: 3, borderWidth: 1 },
+});

@@ -1,5 +1,5 @@
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
-import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
@@ -16,6 +16,10 @@ import { MessagesScreen } from '../screens/MessagesScreen';
 import { FilScreen } from '../screens/FilScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ProfilScreen } from '../screens/ProfilScreen';
+import { FicheScreen } from '../screens/FicheScreen';
+import { DemandeScreen } from '../screens/DemandeScreen';
+import { MaFicheScreen } from '../screens/MaFicheScreen';
+import { MesDisponibilitesScreen } from '../screens/MesDisponibilitesScreen';
 import type { OngletsParamList, RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -38,15 +42,14 @@ function Onglets() {
 }
 
 export function RootNavigator() {
-  const { c, scheme } = useTheme();
+  const { c } = useTheme();
   // Attente de la restauration de session, pour éviter un basculement visible
   // des écrans connectés ; aucun écran n'exige pour autant un compte.
   const { loading } = useSession();
 
-  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
-    ...base,
-    colors: { ...base.colors, background: c.fond, card: c.fond, text: c.texte, primary: c.cta, border: c.separateur },
+    ...DarkTheme,
+    colors: { ...DarkTheme.colors, background: c.fond, card: c.fond, text: c.texte, primary: c.cta, border: c.separateur },
   };
 
   if (loading) {
@@ -59,11 +62,15 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navTheme}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Onglets" component={Onglets} />
         <Stack.Screen name="Metiers" component={MetiersScreen} />
         <Stack.Screen name="Prestataires" component={PrestatairesScreen} />
+        <Stack.Screen name="Fiche" component={FicheScreen} />
+        <Stack.Screen name="Demande" component={DemandeScreen} />
+        <Stack.Screen name="MaFiche" component={MaFicheScreen} />
+        <Stack.Screen name="MesDisponibilites" component={MesDisponibilitesScreen} />
         <Stack.Screen name="Fil" component={FilScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         {/* 'modal' : feuille de page sur iOS. 'formSheet' laissait le

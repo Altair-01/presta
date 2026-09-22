@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { StyleSheet, View } from 'react-native';
 import { Screen, Typo, Rangee, Button, EnTete } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useProfil } from '../lib/profil';
+import { useMaFiche } from '../lib/prestataire';
 import { useNav } from '../navigation/hooks';
 import { Avatar } from './MessagesScreen';
 
@@ -22,12 +24,14 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 
 export function ProfilScreen() {
   const navigation = useNav();
-  const { c, scheme } = useTheme();
+  const { c } = useTheme();
   const { session, profil } = useProfil();
+  const { fiche, recharger } = useMaFiche();
+  // Retour de « Ma fiche » : l'état (créée, publiée) doit suivre.
+  useFocusEffect(useCallback(() => recharger(), [recharger]));
 
   const preferences = (
     <Groupe titre="Préférences">
-      <Rangee titre="Apparence" valeur={`Automatique · ${scheme === 'dark' ? 'sombre' : 'clair'}`} />
       <Rangee titre="Langue" valeur="Français" />
     </Groupe>
   );
@@ -74,6 +78,21 @@ export function ProfilScreen() {
           </Typo>
         </View>
       </View>
+
+      {profil?.role === 'prestataire' ? (
+        <Groupe titre="Espace prestataire">
+          <Rangee
+            titre={fiche ? 'Ma fiche' : 'Créer ma fiche'}
+            valeur={fiche ? (fiche.verifie ? 'Publiée' : 'En vérification') : undefined}
+            onPress={() => navigation.navigate('MaFiche')}
+          />
+          <Rangee
+            titre="Mes disponibilités"
+            detail={fiche ? undefined : 'Créez d’abord votre fiche'}
+            onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
+          />
+        </Groupe>
+      ) : null}
 
       <Groupe titre="Compte">
         <Rangee titre="Notifications" onPress={() => navigation.navigate('Notifications')} />

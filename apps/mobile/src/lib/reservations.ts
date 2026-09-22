@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
+import { dateCourte } from './format';
 
 export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
@@ -57,6 +58,23 @@ export function useMesReservations() {
   useEffect(charger, [charger]);
 
   return { reservations, erreur, recharger: charger };
+}
+
+/** « sam. 3 oct. · 14h00 – 17h00 (3 h) » — même libellé que côté serveur. */
+export function resumeCreneau(
+  r: Pick<Reservation, 'type_creneau' | 'date_evenement' | 'heure_debut' | 'duree_heures' | 'date_fin'>,
+): string {
+  if (r.type_creneau === 'horaire' && r.heure_debut && r.duree_heures) {
+    const debut = Number(r.heure_debut.slice(0, 2)) * 60 + Number(r.heure_debut.slice(3, 5));
+    const fin = debut + Number(r.duree_heures) * 60;
+    const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+    const duree = String(Number(r.duree_heures)).replace('.', ',');
+    return `${dateCourte(r.date_evenement)} · ${h(debut)} – ${h(fin)} (${duree} h)`;
+  }
+  if (r.type_creneau === 'periode' && r.date_fin) {
+    return `du ${dateCourte(r.date_evenement)} au ${dateCourte(r.date_fin)}`;
+  }
+  return `${dateCourte(r.date_evenement)} · journée entière`;
 }
 
 export async function chargerReservation(id: string): Promise<ReservationListee | null> {

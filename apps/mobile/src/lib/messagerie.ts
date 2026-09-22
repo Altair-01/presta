@@ -82,7 +82,7 @@ export function useFils() {
       )
       .order('created_at', { ascending: false });
 
-    const messages = data ?? [];
+    const messages = (data ?? []) as Message[];
     const resultat = reservations.map((reservation) => {
       const duFil = messages.filter((m) => m.reservation_id === reservation.id);
       return {
@@ -141,7 +141,7 @@ export function useFil(reservationId: string) {
       .eq('reservation_id', reservationId)
       .order('created_at')
       .then(({ data }) => {
-        setMessages(data ?? []);
+        setMessages((data ?? []) as Message[]);
         marquerLus();
       });
 
@@ -184,7 +184,7 @@ export function useFil(reservationId: string) {
       if (error) return 'Message non envoyé. Vérifiez votre connexion.';
       // Ajout immédiat, sans attendre l'écho du temps réel (dédoublonné par id).
       setMessages((courants) =>
-        courants?.some((m) => m.id === data.id) ? courants : [...(courants ?? []), data],
+        courants?.some((m) => m.id === data.id) ? courants : [...(courants ?? []), data as Message],
       );
       return null;
     },

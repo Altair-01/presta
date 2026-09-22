@@ -56,8 +56,9 @@ Les valeurs exactes (palettes, échelle typo, espacements, rayons, verre) sont
 dans `packages/design-tokens` ; un écran ne référence jamais une teinte en dur,
 il passe par `useTheme()` et ses rôles sémantiques.
 
-- **Clair et sombre à parité**, conçus séparément, selon le réglage du
-  téléphone. Le clair n'est pas une inversion du sombre.
+- **Thème sombre uniquement**, sobre, quel que soit le réglage du téléphone
+  (`userInterfaceStyle: "dark"`). La palette claire reste dans les tokens mais
+  n'est branchée sur aucun écran.
 - **SF Pro partout** (police système iOS), Inter prévue sur Android. Aucune
   police de marque à l'écran : l'identité passe par la couleur indigo-laiton,
   le badge vérifié et la densité.
@@ -78,9 +79,18 @@ il passe par `useTheme()` et ses rôles sémantiques.
 - **Délai de réponse de 48 h** : passé ce délai, une demande sans réponse est
   signalée au client et aux admins (notification). Elle n'est ni annulée ni
   relancée automatiquement ; l'équipe décide de la suite.
-- **Messagerie** : un fil par réservation (le fil *est* la réservation). Il
-  s'ouvre dès la demande et passe en lecture seule quand la réservation est
-  refusée, annulée ou terminée.
+- **Messagerie** : un fil par réservation (le fil *est* la réservation). Aucune
+  conversation sans créneau : c'est la demande qui ouvre le fil, et son premier
+  message (type `demande`, écrit par le trigger) récapitule créneau, lieu,
+  nombre de personnes et message du client. Le fil passe en lecture seule quand
+  la réservation est refusée, annulée ou terminée.
+- **Créneaux** : journée entière, horaire (date + heure de début + durée, sans
+  passer minuit) ou période sur plusieurs jours. Vérifiés côté serveur
+  (`reservations_verifier_creneau`) à la demande et à la confirmation.
+- **Disponibilités** : planning hebdomadaire (`disponibilites_hebdo`) plus
+  exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
+  hebdomadaire, le prestataire est réputé toujours disponible. Seules les
+  réservations confirmées occupent un créneau.
 - **Remboursement après annulation** : le délai dépend de l'agrégateur de
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.

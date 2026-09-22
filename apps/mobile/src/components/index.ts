@@ -9,3 +9,6 @@ export { Etat, Chargement } from './Etat';
 export { PastilleStatut, FiletStatut, libellesStatut } from './Statut';
 export { EnTete, BoutonIcone } from './EnTete';
 export { TabBar } from './TabBar';
+export { Calendrier } from './Calendrier';
+export { Segment } from './Segment';
+export { BadgeVerifie, Chip } from './Badge';

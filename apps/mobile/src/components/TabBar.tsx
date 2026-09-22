@@ -34,7 +34,7 @@ function useReduireTransparence() {
  * pleine : la sélection ne repose pas sur la couleur seule.
  */
 export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
-  const { c, scheme } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const opaque = useReduireTransparence();
 
@@ -54,7 +54,7 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
           <>
             <BlurView
               intensity={glass.navigation.intensite}
-              tint={scheme === 'dark' ? 'dark' : 'light'}
+              tint="dark"
               style={StyleSheet.absoluteFill}
             />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: c.verre }]} />

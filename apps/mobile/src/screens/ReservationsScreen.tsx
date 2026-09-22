@@ -12,9 +12,8 @@ import {
 } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { useSession } from '../lib/useSession';
-import { useMesReservations, type ReservationListee } from '../lib/reservations';
+import { useMesReservations, resumeCreneau, type ReservationListee } from '../lib/reservations';
 import { interlocuteur } from '../lib/messagerie';
-import { dateCourte } from '../lib/format';
 import { useNav } from '../navigation/hooks';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
@@ -111,7 +110,7 @@ export function ReservationsScreen() {
                 <PastilleStatut statut={item.statut} />
               </View>
               <Typo niveau="subheadline" ton="secondaire">
-                {[dateCourte(item.date_evenement), item.categorie].filter(Boolean).join(' · ')}
+                {[resumeCreneau(item), item.categorie].filter(Boolean).join(' · ')}
               </Typo>
               <Typo niveau="footnote" ton="tertiaire">
                 {noteDe(item)}

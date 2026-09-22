@@ -13,11 +13,49 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, EnTete, PastilleStatut, Chargement } from '../components';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, filOuvert, interlocuteur } from '../lib/messagerie';
-import { chargerReservation, type ReservationListee } from '../lib/reservations';
-import { dateCourte } from '../lib/format';
+import { chargerReservation, resumeCreneau, type ReservationListee } from '../lib/reservations';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
+
+/**
+ * Premier message du fil : la demande elle-même, affichée en carte à partir
+ * des champs de la réservation plutôt que du texte brut.
+ */
+function CarteDemande({ reservation, horodatage }: { reservation: ReservationListee; horodatage: string }) {
+  const { c } = useTheme();
+  const lignes: [string, string][] = [
+    ['Créneau', resumeCreneau(reservation)],
+    ...(reservation.lieu ? [['Lieu', reservation.lieu] as [string, string]] : []),
+    ...(reservation.nb_personnes ? [['Personnes', String(reservation.nb_personnes)] as [string, string]] : []),
+  ];
+  return (
+    <View style={[styles.demande, { backgroundColor: c.surface, borderColor: c.laiton }]}>
+      <View style={styles.demandeTitre}>
+        <Icone nom="calendar-outline" taille={18} couleur={c.laitonTexte} />
+        <Typo niveau="headline">Demande de réservation</Typo>
+      </View>
+      {lignes.map(([libelle, valeur]) => (
+        <View key={libelle} style={styles.demandeLigne}>
+          <Typo niveau="footnote" ton="secondaire" style={styles.demandeLibelle}>
+            {libelle}
+          </Typo>
+          <Typo niveau="subheadline" chiffres style={styles.plein}>
+            {valeur}
+          </Typo>
+        </View>
+      ))}
+      {reservation.message ? (
+        <Typo niveau="body" style={styles.demandeMessage}>
+          {reservation.message}
+        </Typo>
+      ) : null}
+      <Typo niveau="caption1" ton="tertiaire" chiffres>
+        Envoyée le {new Date(horodatage).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+      </Typo>
+    </View>
+  );
+}
 
 export function FilScreen({ route }: Props) {
   const { reservationId } = route.params;
@@ -56,9 +94,7 @@ export function FilScreen({ route }: Props) {
             titre={reservation ? interlocuteur(reservation, uid) : '…'}
             sousTitre={
               reservation
-                ? [dateCourte(reservation.date_evenement), reservation.categorie]
-                    .filter(Boolean)
-                    .join(' · ')
+                ? [resumeCreneau(reservation), reservation.categorie].filter(Boolean).join(' · ')
                 : undefined
             }
           />
@@ -80,6 +116,9 @@ export function FilScreen({ route }: Props) {
               </Typo>
             }
             renderItem={({ item }) => {
+              if (item.type === 'demande' && reservation) {
+                return <CarteDemande reservation={reservation} horodatage={item.created_at} />;
+              }
               const deMoi = item.auteur_id === uid;
               return (
                 <View style={[styles.rangee, deMoi && styles.rangeeMoi]}>
@@ -167,6 +206,11 @@ export function FilScreen({ route }: Props) {
 
 const styles = StyleSheet.create({
   plein: { flex: 1 },
+  demande: { alignSelf: 'stretch', borderWidth: 1, borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
+  demandeTitre: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  demandeLigne: { flexDirection: 'row', gap: spacing.sm },
+  demandeLibelle: { width: 80, paddingTop: 2 },
+  demandeMessage: { marginTop: spacing.xxs },
   entete: {
     paddingHorizontal: spacing.ecran,
     paddingBottom: spacing.sm,
