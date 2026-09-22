@@ -1,9 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   Screen,
   Typo,
+  Button,
   Etat,
   Chargement,
   EnTete,
@@ -12,14 +13,29 @@ import {
 } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { useSession } from '../lib/useSession';
-import { useMesReservations, resumeCreneau, type ReservationListee } from '../lib/reservations';
+import {
+  useMesReservations,
+  resumeCreneau,
+  repondreDemande,
+  estLePrestataire,
+  type ReservationListee,
+} from '../lib/reservations';
 import { interlocuteur } from '../lib/messagerie';
 import { useNav } from '../navigation/hooks';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
-function noteDe(r: ReservationListee): string {
+function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
   switch (r.statut) {
     case 'en_attente':
+      if (pourLePrestataire) {
+        return r.signalee_sans_reponse_le
+          ? 'Sans réponse depuis 48 h · le client et l’équipe sont prévenus'
+          : `À répondre avant ${new Date(r.reponse_attendue_avant).toLocaleString('fr-FR', {
+              weekday: 'short',
+              hour: 'numeric',
+              minute: '2-digit',
+            })}`;
+      }
       return r.signalee_sans_reponse_le
         ? 'Sans réponse sous 48 h · l’équipe Presta Konnect est prévenue'
         : `Réponse attendue avant ${new Date(r.reponse_attendue_avant).toLocaleString('fr-FR', {
@@ -28,9 +44,14 @@ function noteDe(r: ReservationListee): string {
             minute: '2-digit',
           })}`;
     case 'confirmee':
+      if (pourLePrestataire) {
+        return r.acompte_statut === 'paye'
+          ? 'Acompte réglé · créneau bloqué dans votre planning'
+          : 'Créneau bloqué · acompte attendu du client';
+      }
       return r.acompte_statut === 'paye' ? 'Acompte réglé · date sécurisée' : 'Acompte à régler';
     case 'refusee':
-      return 'Date indisponible chez ce prestataire';
+      return pourLePrestataire ? 'Demande refusée' : 'Date indisponible chez ce prestataire';
     case 'annulee':
       return 'Réservation annulée';
     case 'terminee':
@@ -45,7 +66,22 @@ export function ReservationsScreen() {
   const { reservations, erreur, recharger } = useMesReservations();
   const uid = session?.user.id;
 
+  const [reponse, setReponse] = useState<{ id: string; erreur?: string } | null>(null);
+
+  // Les demandes reçues encore sans réponse passent en tête : c'est la seule
+  // chose que le prestataire doit traiter.
+  const aRepondre = (r: ReservationListee) => estLePrestataire(r, uid) && r.statut === 'en_attente';
+  const aTraiter = (reservations ?? []).filter(aRepondre);
+  const triees = [...aTraiter, ...(reservations ?? []).filter((r) => !aRepondre(r))];
+
   useFocusEffect(useCallback(() => recharger(), [recharger]));
+
+  async function repondre(r: ReservationListee, statut: 'confirmee' | 'refusee') {
+    setReponse({ id: r.id });
+    const erreur = await repondreDemande(r.id, statut);
+    setReponse(erreur ? { id: r.id, erreur } : null);
+    recharger();
+  }
 
   if (!session) {
     return (
@@ -64,11 +100,21 @@ export function ReservationsScreen() {
   return (
     <Screen padded={false}>
       <FlatList
-        data={reservations ?? []}
+        data={triees}
         keyExtractor={(r) => r.id}
         contentContainerStyle={styles.liste}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
-        ListHeaderComponent={<EnTete racine titre="Réservations" />}
+        ListHeaderComponent={
+          <EnTete
+            racine
+            titre="Réservations"
+            sousTitre={
+              aTraiter.length
+                ? `${aTraiter.length} demande${aTraiter.length > 1 ? 's attendent' : ' attend'} votre réponse`
+                : undefined
+            }
+          />
+        }
         ListEmptyComponent={
           erreur ? (
             <Etat
@@ -113,8 +159,37 @@ export function ReservationsScreen() {
                 {[resumeCreneau(item), item.categorie].filter(Boolean).join(' · ')}
               </Typo>
               <Typo niveau="footnote" ton="tertiaire">
-                {noteDe(item)}
+                {noteDe(item, estLePrestataire(item, uid))}
               </Typo>
+
+              {aRepondre(item) ? (
+                <View style={styles.actions}>
+                  <View style={styles.plein}>
+                    <Button
+                      variante="secondaire"
+                      compact
+                      icone="checkmark-circle-outline"
+                      label="Confirmer"
+                      loading={reponse?.id === item.id && !reponse.erreur}
+                      onPress={() => repondre(item, 'confirmee')}
+                    />
+                  </View>
+                  <View style={styles.plein}>
+                    <Button
+                      variante="discret"
+                      compact
+                      icone="close-circle-outline"
+                      label="Refuser"
+                      onPress={() => repondre(item, 'refusee')}
+                    />
+                  </View>
+                </View>
+              ) : null}
+              {reponse?.id === item.id && reponse.erreur ? (
+                <Typo niveau="footnote" ton="erreur">
+                  {reponse.erreur}
+                </Typo>
+              ) : null}
             </View>
           </Pressable>
         )}
@@ -133,6 +208,8 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.sm,
   },
   corps: { flex: 1, gap: spacing.xxs },
+  actions: { flexDirection: 'row', gap: spacing.xs, paddingTop: spacing.xs },
+  plein: { flex: 1 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   nom: { flex: 1 },
 });

@@ -81,3 +81,25 @@ export async function chargerReservation(id: string): Promise<ReservationListee 
   const { data } = await supabase.from('reservations').select(SELECTION).eq('id', id).single();
   return data ? aplatir(data as unknown as Brut) : null;
 }
+
+/**
+ * Réponse du prestataire à une demande. Le serveur revérifie le créneau à la
+ * confirmation : une seule réservation peut occuper un créneau donné.
+ * Renvoie un message d'erreur lisible, ou null si tout s'est bien passé.
+ */
+export async function repondreDemande(
+  id: string,
+  statut: 'confirmee' | 'refusee',
+): Promise<string | null> {
+  const { error } = await supabase.from('reservations').update({ statut }).eq('id', id);
+  if (!error) return null;
+  if (error.hint === 'creneau_indisponible') {
+    return 'Ce créneau vient d’être confirmé pour une autre réservation.';
+  }
+  return 'Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.';
+}
+
+/** Vrai si l'utilisateur est le prestataire de cette réservation. */
+export function estLePrestataire(r: ReservationListee, uid?: string): boolean {
+  return !!uid && r.prestataire?.profil_id === uid;
+}

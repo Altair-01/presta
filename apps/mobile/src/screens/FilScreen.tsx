@@ -10,10 +10,16 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, EnTete, PastilleStatut, Chargement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement } from '../components';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, filOuvert, interlocuteur } from '../lib/messagerie';
-import { chargerReservation, resumeCreneau, type ReservationListee } from '../lib/reservations';
+import {
+  chargerReservation,
+  resumeCreneau,
+  repondreDemande,
+  estLePrestataire,
+  type ReservationListee,
+} from '../lib/reservations';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
@@ -66,6 +72,7 @@ export function FilScreen({ route }: Props) {
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [reponse, setReponse] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
   const liste = useRef<FlatList>(null);
 
   useEffect(() => {
@@ -73,6 +80,15 @@ export function FilScreen({ route }: Props) {
   }, [reservationId]);
 
   const ouvert = reservation ? filOuvert(reservation.statut) : false;
+  // Le prestataire répond depuis la conversation, sans repasser par la liste.
+  const aRepondre = !!reservation && estLePrestataire(reservation, uid) && reservation.statut === 'en_attente';
+
+  async function repondre(statut: 'confirmee' | 'refusee') {
+    setReponse({ encours: true });
+    const erreur = await repondreDemande(reservationId, statut);
+    setReponse({ encours: false, erreur: erreur ?? undefined });
+    if (!erreur) chargerReservation(reservationId).then(setReservation);
+  }
   const dernierDeMoi = [...(messages ?? [])].reverse().find((m) => m.auteur_id === uid);
 
   async function soumettre() {
@@ -144,6 +160,37 @@ export function FilScreen({ route }: Props) {
           />
         )}
 
+        {aRepondre ? (
+          <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="footnote" ton="secondaire">
+              Cette demande attend votre réponse. Confirmer bloque le créneau dans votre planning.
+            </Typo>
+            {reponse.erreur ? (
+              <Typo niveau="footnote" ton="erreur">
+                {reponse.erreur}
+              </Typo>
+            ) : null}
+            <View style={styles.actions}>
+              <View style={styles.plein}>
+                <Button
+                  label="Confirmer"
+                  icone="checkmark-circle-outline"
+                  loading={reponse.encours}
+                  onPress={() => repondre('confirmee')}
+                />
+              </View>
+              <View style={styles.plein}>
+                <Button
+                  variante="secondaire"
+                  label="Refuser"
+                  icone="close-circle-outline"
+                  onPress={() => repondre('refusee')}
+                />
+              </View>
+            </View>
+          </View>
+        ) : null}
+
         {reservation && !ouvert ? (
           <View style={[styles.clos, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
             <Icone nom="lock-closed-outline" taille={16} couleur={c.texteTertiaire} />
@@ -205,6 +252,14 @@ export function FilScreen({ route }: Props) {
 }
 
 const styles = StyleSheet.create({
+  reponse: {
+    paddingHorizontal: spacing.ecran,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+    gap: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  actions: { flexDirection: 'row', gap: spacing.xs },
   plein: { flex: 1 },
   demande: { alignSelf: 'stretch', borderWidth: 1, borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
   demandeTitre: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

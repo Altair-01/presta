@@ -99,6 +99,10 @@ il passe par `useTheme()` et ses rôles sémantiques.
 - **Créneaux** : journée entière, horaire (date + heure de début + durée, sans
   passer minuit) ou période sur plusieurs jours. Vérifiés côté serveur
   (`reservations_verifier_creneau`) à la demande et à la confirmation.
+- **Réponse du prestataire** : il confirme ou refuse depuis l'onglet
+  Réservations (demandes reçues en tête) ou depuis la conversation. Confirmer
+  revérifie le créneau côté serveur : un créneau ne peut être confirmé qu'une
+  fois, et le refus ferme le fil.
 - **Disponibilités** : planning hebdomadaire (`disponibilites_hebdo`) plus
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
   hebdomadaire, le prestataire est réputé toujours disponible. Seules les
@@ -106,6 +110,13 @@ il passe par `useTheme()` et ses rôles sémantiques.
 - **Remboursement après annulation** : le délai dépend de l'agrégateur de
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
+
+## Accueil
+La recherche est la page : quoi (métier, famille ou nom), où (quartier, ville
+ou zone d'intervention), quand (état du prestataire ce jour-là). Le tri met les
+disponibles en tête, puis les mieux notés (`rechercher_prestataires`, sans
+accents). Suivent les catégories et les prestataires populaires, tous lus en
+base — aucun compteur écrit en dur.
 
 ## Catalogue
 Huit macro-catégories, chacune avec ses métiers en sous-catégories :
