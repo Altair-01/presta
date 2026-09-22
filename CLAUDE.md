@@ -111,9 +111,16 @@ il passe par `useTheme()` et ses rôles sémantiques.
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
 
+## Couverture géographique
+Les 14 régions du Sénégal (table `regions`), pas seulement Dakar. Chaque fiche
+est rattachée à une région ; le quartier et la ville la précisent. La pastille
+de l'accueil change de région ou couvre tout le pays, et le choix est retenu
+d'une session à l'autre.
+
 ## Accueil
 La recherche est la page : quoi (métier, famille ou nom), où (quartier, ville
-ou zone d'intervention), quand (état du prestataire ce jour-là). Le tri met les
+ou zone d'intervention), quand (état du prestataire ce jour-là), dans la
+région choisie ou dans tout le pays. Le tri met les
 disponibles en tête, puis les mieux notés (`rechercher_prestataires`, sans
 accents). Suivent les catégories et les prestataires populaires, tous lus en
 base — aucun compteur écrit en dur.

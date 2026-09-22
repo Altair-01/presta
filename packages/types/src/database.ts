@@ -332,6 +332,7 @@ export type Database = {
           photos: string[]
           profil_id: string
           quartier: string | null
+          region: string
           updated_at: string
           verifie: boolean
           verifie_at: string | null
@@ -349,6 +350,7 @@ export type Database = {
           photos?: string[]
           profil_id: string
           quartier?: string | null
+          region?: string
           updated_at?: string
           verifie?: boolean
           verifie_at?: string | null
@@ -366,6 +368,7 @@ export type Database = {
           photos?: string[]
           profil_id?: string
           quartier?: string | null
+          region?: string
           updated_at?: string
           verifie?: boolean
           verifie_at?: string | null
@@ -386,6 +389,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "profils"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prestataires_region_fkey"
+            columns: ["region"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -416,6 +426,24 @@ export type Database = {
           role?: string
           telephone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      regions: {
+        Row: {
+          code: string
+          nom: string
+          sort_order: number
+        }
+        Insert: {
+          code: string
+          nom: string
+          sort_order: number
+        }
+        Update: {
+          code?: string
+          nom?: string
+          sort_order?: number
         }
         Relationships: []
       }
@@ -555,7 +583,13 @@ export type Database = {
         }[]
       }
       rechercher_prestataires: {
-        Args: { jour?: string; limite?: number; terme?: string; zone?: string }
+        Args: {
+          jour?: string
+          limite?: number
+          region?: string
+          terme?: string
+          zone?: string
+        }
         Returns: {
           a_partir_de_fcfa: number
           etat_jour: string
@@ -566,6 +600,7 @@ export type Database = {
           note_moyenne: number
           photo: string
           quartier: string
+          region: string
           ville: string
         }[]
       }

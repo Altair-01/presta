@@ -16,16 +16,23 @@ export type ResultatRecherche = {
   etat_jour: EtatJour | null;
   /** Première photo de la fiche, s'il y en a une. */
   photo: string | null;
+  region: string;
 };
 
-export type Criteres = { terme?: string; zone?: string; jour?: string | null };
+export type Criteres = {
+  terme?: string;
+  zone?: string;
+  /** null = tout le Sénégal. */
+  region?: string | null;
+  jour?: string | null;
+};
 
 /**
  * Recherche quoi / où / quand, côté serveur (rechercher_prestataires) : seuls
  * les prestataires vérifiés, disponibles ce jour-là en tête, puis les mieux
  * notés. Sans critère : les prestataires populaires.
  */
-export function useRecherche({ terme, zone, jour }: Criteres, limite = 20) {
+export function useRecherche({ terme, zone, region, jour }: Criteres, limite = 20) {
   const [resultats, setResultats] = useState<ResultatRecherche[] | null>(null);
   const [erreur, setErreur] = useState(false);
 
@@ -36,6 +43,7 @@ export function useRecherche({ terme, zone, jour }: Criteres, limite = 20) {
       .rpc('rechercher_prestataires', {
         terme: terme?.trim() || undefined,
         zone: zone?.trim() || undefined,
+        region: region ?? undefined,
         jour: jour ?? undefined,
         limite,
       })
@@ -43,7 +51,7 @@ export function useRecherche({ terme, zone, jour }: Criteres, limite = 20) {
         if (error) setErreur(true);
         else setResultats((data ?? []) as ResultatRecherche[]);
       });
-  }, [terme, zone, jour, limite]);
+  }, [terme, zone, region, jour, limite]);
 
   useEffect(charger, [charger]);
   return { resultats, erreur, recharger: charger };

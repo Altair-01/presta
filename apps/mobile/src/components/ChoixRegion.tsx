@@ -1,0 +1,103 @@
+import { Modal, View, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Typo } from './Typo';
+import { Icone } from './Icone';
+import { BoutonIcone } from './EnTete';
+import { Chargement } from './Etat';
+import { radius, size, spacing, useTheme } from '../theme';
+import type { Region } from '../lib/regions';
+
+/** Feuille de choix de la région, ou de tout le pays. */
+export function ChoixRegion({
+  visible,
+  regions,
+  region,
+  onChoisir,
+  onFermer,
+}: {
+  visible: boolean;
+  regions: Region[] | null;
+  region: string | null | undefined;
+  onChoisir: (code: string | null) => void;
+  onFermer: () => void;
+}) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const choisir = (code: string | null) => {
+    onChoisir(code);
+    onFermer();
+  };
+
+  const ligne = (code: string | null, nom: string, detail?: string) => {
+    const actif = region === code || (code === null && region === null);
+    return (
+      <Pressable
+        key={code ?? 'tout'}
+        onPress={() => choisir(code)}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: actif }}
+        style={({ pressed }) => [styles.ligne, { backgroundColor: pressed ? c.surfaceAlt : 'transparent' }]}
+      >
+        <View style={styles.texte}>
+          <Typo niveau="body">{nom}</Typo>
+          {detail ? (
+            <Typo niveau="footnote" ton="tertiaire">
+              {detail}
+            </Typo>
+          ) : null}
+        </View>
+        {actif ? <Icone nom="checkmark" taille={20} couleur={c.laitonTexte} /> : null}
+      </Pressable>
+    );
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onFermer}>
+      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel="Fermer" />
+      <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
+        <View style={styles.entete}>
+          <Typo niveau="title3" style={styles.plein}>
+            Votre région
+          </Typo>
+          <BoutonIcone icone="close" libelle="Fermer" onPress={onFermer} />
+        </View>
+        {regions === null ? (
+          <Chargement />
+        ) : (
+          <ScrollView style={styles.liste} contentContainerStyle={styles.contenu}>
+            {ligne(null, 'Tout le Sénégal', 'Chercher dans les 14 régions')}
+            <View style={[styles.separateur, { backgroundColor: c.separateur }]} />
+            {regions.map((r) => ligne(r.code, r.nom))}
+          </ScrollView>
+        )}
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  voile: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
+  feuille: {
+    maxHeight: '75%',
+    borderTopLeftRadius: radius.feuille,
+    borderTopRightRadius: radius.feuille,
+    paddingTop: spacing.sm,
+  },
+  entete: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.ecran },
+  plein: { flex: 1 },
+  liste: { flexGrow: 0 },
+  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.md },
+  ligne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: size.cible,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    marginHorizontal: -spacing.xs,
+    borderRadius: radius.champ,
+  },
+  texte: { flex: 1 },
+  separateur: { height: StyleSheet.hairlineWidth, marginVertical: spacing.xs },
+});

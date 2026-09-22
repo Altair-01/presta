@@ -14,3 +14,4 @@ export { Segment } from './Segment';
 export { BadgeVerifie, Chip } from './Badge';
 export { CartePrestataire, IndicateurDispo } from './CartePrestataire';
 export { ChoixJour, libelleJour, aujourdhui } from './ChoixJour';
+export { ChoixRegion } from './ChoixRegion';

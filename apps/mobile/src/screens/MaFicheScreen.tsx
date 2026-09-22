@@ -8,6 +8,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
 import { useCatalogue, sansAccent } from '../lib/catalogue';
+import { useRegions } from '../lib/regions';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
@@ -18,6 +19,7 @@ export function MaFicheScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { fiche, uid } = useMaFiche();
   const { familles } = useCatalogue();
+  const regions = useRegions();
 
   const [nom, setNom] = useState('');
   const [metierId, setMetierId] = useState<string | null>(null);
@@ -25,6 +27,7 @@ export function MaFicheScreen({ navigation }: Props) {
   const [description, setDescription] = useState('');
   const [quartier, setQuartier] = useState('');
   const [ville, setVille] = useState('Dakar');
+  const [region, setRegion] = useState('dakar');
   const [tarif, setTarif] = useState('');
   const [zones, setZones] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
@@ -36,6 +39,7 @@ export function MaFicheScreen({ navigation }: Props) {
     setMetierId(fiche.category_id);
     setDescription(fiche.description ?? '');
     setQuartier(fiche.quartier ?? '');
+    setRegion(fiche.region);
     setVille(fiche.ville ?? '');
     setTarif(fiche.a_partir_de_fcfa === null ? '' : String(fiche.a_partir_de_fcfa));
     setZones(fiche.zones_intervention.join(', '));
@@ -53,6 +57,7 @@ export function MaFicheScreen({ navigation }: Props) {
     const saisie = fichePrestataire.safeParse({
       nom_entreprise: nom,
       category_id: metierId ?? '',
+      region,
       description: description.trim() || undefined,
       quartier: quartier.trim() || undefined,
       ville: ville.trim() || undefined,
@@ -138,6 +143,17 @@ export function MaFicheScreen({ navigation }: Props) {
                 </View>
               </>
             )}
+          </View>
+
+          <View style={styles.bloc}>
+            <Typo niveau="footnote" ton="secondaire">
+              Région
+            </Typo>
+            <View style={styles.chips}>
+              {(regions ?? []).map((r) => (
+                <Chip key={r.code} libelle={r.nom} actif={r.code === region} onPress={() => setRegion(r.code)} />
+              ))}
+            </View>
           </View>
 
           <Champ

@@ -10,6 +10,7 @@ import {
   BoutonIcone,
   CartePrestataire,
   ChoixJour,
+  ChoixRegion,
   libelleJour,
   aujourdhui,
 } from '../components';
@@ -17,10 +18,9 @@ import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useCatalogue, chercherMetiers } from '../lib/catalogue';
 import { useRecherche } from '../lib/recherche';
 import { useNotifications } from '../lib/notifications';
+import { useRegions, useRegionChoisie, nomRegion } from '../lib/regions';
 import { useSession } from '../lib/useSession';
 import { useNav } from '../navigation/hooks';
-
-const VILLE = 'Dakar';
 
 /** « Événementiel & mariage » → « Événementiel », pour les tuiles. */
 const court = (label: string) => label.split(/\s*[&,]\s*/)[0];
@@ -53,17 +53,21 @@ export function AccueilScreen() {
   const { session } = useSession();
   const { nonLues } = useNotifications();
   const { familles } = useCatalogue();
-  const populaires = useRecherche({}, 10);
+  const regions = useRegions();
+  const { region, choisir } = useRegionChoisie();
+  const populaires = useRecherche({ region }, 10);
 
   const [terme, setTerme] = useState('');
   const [zone, setZone] = useState('');
   const [jour, setJour] = useState<string | null>(aujourdhui());
   const [choixJour, setChoixJour] = useState(false);
+  const [choixRegion, setChoixRegion] = useState(false);
 
   const suggestions = familles ? (chercherMetiers(familles, terme) ?? []).slice(0, 6) : [];
   const dejaChoisi = suggestions.some((s) => s.metier.label === terme);
 
-  const rechercher = () => navigation.navigate('Resultats', { terme: terme.trim(), zone: zone.trim(), jour });
+  const rechercher = () =>
+    navigation.navigate('Resultats', { terme: terme.trim(), zone: zone.trim(), region, jour });
 
   return (
     <Screen padded={false}>
@@ -83,14 +87,21 @@ export function AccueilScreen() {
               onPress={() => navigation.navigate('Notifications')}
             />
           ) : null}
-          <View
-            style={[styles.ville, { backgroundColor: c.surface, borderColor: c.bordure }]}
-            accessible
-            accessibilityLabel={`Ville : ${VILLE}`}
+          <Pressable
+            onPress={() => setChoixRegion(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`Région : ${nomRegion(regions, region)}. Changer de région`}
+            style={({ pressed }) => [
+              styles.ville,
+              { backgroundColor: pressed ? c.surfaceAlt : c.surface, borderColor: c.bordure },
+            ]}
           >
             <Icone nom="location-outline" taille={15} couleur={c.laitonTexte} />
-            <Typo niveau="subheadline">{VILLE}</Typo>
-          </View>
+            <Typo niveau="subheadline" numberOfLines={1} style={styles.region}>
+              {nomRegion(regions, region)}
+            </Typo>
+            <Icone nom="chevron-down" taille={14} couleur={c.texteTertiaire} />
+          </Pressable>
         </View>
 
         <View style={styles.hero}>
@@ -188,7 +199,7 @@ export function AccueilScreen() {
         <View style={styles.section}>
           <EnTeteSection
             titre="Populaires"
-            onToutVoir={populaires.resultats?.length ? () => navigation.navigate('Resultats', {}) : undefined}
+            onToutVoir={populaires.resultats?.length ? () => navigation.navigate('Resultats', { region }) : undefined}
           />
           {populaires.resultats === null && !populaires.erreur ? (
             <Chargement />
@@ -215,6 +226,13 @@ export function AccueilScreen() {
       </ScrollView>
 
       <ChoixJour visible={choixJour} jour={jour} onChoisir={setJour} onFermer={() => setChoixJour(false)} />
+      <ChoixRegion
+        visible={choixRegion}
+        regions={regions}
+        region={region}
+        onChoisir={choisir}
+        onFermer={() => setChoixRegion(false)}
+      />
     </Screen>
   );
 }
@@ -264,5 +282,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gras: { fontWeight: '600' },
+  region: { maxWidth: 120 },
   marge: { paddingHorizontal: spacing.ecran },
 });

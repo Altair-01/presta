@@ -63,6 +63,8 @@ export const profilPrestataire = z.object({
  */
 export const fichePrestataire = profilPrestataire.extend({
   category_id: z.guid('Choisissez votre métier'),
+  // Code de la région (table regions) ; la ville et le quartier la précisent.
+  region: z.string().trim().min(2, 'Choisissez votre région'),
 });
 
 export const disponibilite = z.object({
