@@ -75,7 +75,7 @@ il passe par `useTheme()` et ses rôles sémantiques.
   police de marque à l'écran : l'identité passe par la couleur indigo-laiton,
   le badge vérifié et la densité.
 - **Deux couches** : une tab bar flottante en verre à quatre onglets
-  (Découvrir, Réservations, Messages, Profil), présente sur la seule couche
+  (Accueil, Réservations, Messages, Profil), présente sur la seule couche
   racine ; le contenu reste opaque et passe dessous. Les écrans profonds
   s'empilent au-dessus et masquent la tab bar.
 - **Verre (Liquid Glass) réservé** à la navigation, aux contrôles flottants et
