@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Requis pour Expo / React Native en monorepo pnpm :
+# Metro attend un node_modules à plat, comme npm/yarn.
+nodeLinker: hoisted
