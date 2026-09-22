@@ -24,7 +24,7 @@ const jourNonPasse = jour.refine(
 export const roleInscription = z.enum(['client', 'prestataire']);
 
 export const connexion = z.object({
-  email: z.string().trim().email('Adresse e-mail invalide'),
+  email: z.string().trim().pipe(z.email('Adresse e-mail invalide')),
   password: z.string().min(8, 'Mot de passe : 8 caractères minimum'),
 });
 
@@ -57,9 +57,12 @@ export const profilPrestataire = z.object({
   zones_intervention: z.array(z.string().trim().min(1)).max(30).default([]),
 });
 
-/** Création ou édition de la fiche : le métier est obligatoire. */
+/**
+ * Création ou édition de la fiche : le métier est obligatoire. Identifiants en
+ * z.guid() : z.uuid() refuse des valeurs que le type uuid de Postgres accepte.
+ */
 export const fichePrestataire = profilPrestataire.extend({
-  category_id: z.string().uuid('Choisissez votre métier'),
+  category_id: z.guid('Choisissez votre métier'),
 });
 
 export const disponibilite = z.object({
@@ -73,7 +76,7 @@ const heure = z.string().regex(HEURE, 'Heure attendue au format HH:MM');
 const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
 const detailsDemande = {
-  prestataire_id: z.string().uuid(),
+  prestataire_id: z.guid(),
   date_evenement: jourNonPasse,
   lieu: z.string().trim().max(200, 'Lieu trop long').optional(),
   nb_personnes: z.number().int().min(1, 'Au moins une personne').max(10000).optional(),
@@ -99,14 +102,14 @@ export const demandeReservation = z
   .superRefine((d, ctx) => {
     if (d.type_creneau === 'horaire' && minutes(d.heure_debut) + d.duree_heures * 60 > 24 * 60) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Le créneau doit se terminer avant minuit',
         path: ['duree_heures'],
       });
     }
     if (d.type_creneau === 'periode' && d.date_fin <= d.date_evenement) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'La date de fin doit suivre la date de début',
         path: ['date_fin'],
       });
@@ -121,12 +124,12 @@ export const plageHebdo = z
     heure_fin: heure,
   })
   .refine((p) => minutes(p.heure_fin) > minutes(p.heure_debut), {
-    message: 'La fin doit suivre le début',
+    error: 'La fin doit suivre le début',
     path: ['heure_fin'],
   });
 
 export const nouvelAvis = z.object({
-  reservation_id: z.string().uuid(),
+  reservation_id: z.guid(),
   note: z
     .number()
     .int()
@@ -136,7 +139,7 @@ export const nouvelAvis = z.object({
 });
 
 export const nouveauMessage = z.object({
-  reservation_id: z.string().uuid(),
+  reservation_id: z.guid(),
   contenu: z
     .string()
     .trim()
@@ -145,7 +148,7 @@ export const nouveauMessage = z.object({
 });
 
 export const filtresRecherche = z.object({
-  categorie_id: z.string().uuid().optional(),
+  categorie_id: z.guid().optional(),
   quartier: z.string().trim().max(80).optional(),
   budget_max_fcfa: z.number().int().min(0).optional(),
   note_min: z.number().min(1).max(5).optional(),
