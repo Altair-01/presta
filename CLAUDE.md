@@ -43,6 +43,18 @@ presta/
     functions/      ← Edge Functions (webhooks Wave/Orange Money, logique serveur sensible)
 ```
 
+## Environnement de dev
+- **Node 24 LTS** via nvm (`.nvmrc`), pnpm 10 via corepack (`packageManager`).
+  `nodeLinker: hoisted` est dans `pnpm-workspace.yaml` (Metro exige un
+  `node_modules` à plat).
+- **Expo SDK 57** : les versions des modules natifs suivent le SDK, on les met à
+  jour avec `npx expo install --check`, jamais à la main au-delà.
+- **Supabase CLI** (brew) + Docker pour la base locale. `pnpm --filter @presta/types gen`
+  régénère les types après une migration. Ne jamais lancer `supabase config push`.
+- Lancer l'app : `cd apps/mobile && npx expo start --clear --port 8081`, puis
+  `exp://127.0.0.1:8081` dans le simulateur. `apps/mobile/.env` pointe vers le
+  projet distant ; les comptes `@demo.sn` n'existent qu'en local.
+
 ## Stack technique (déjà tranchée — ne pas rouvrir le débat sans raison forte)
 - **Mobile** : Expo (React Native) + TypeScript, React Navigation, `expo-secure-store` pour tout token sensible.
 - **Backend** : Supabase (Postgres managé + Auth + Storage + Edge Functions). Row Level Security activée sur **chaque** table dès sa création, pas ajoutée après coup.
