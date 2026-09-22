@@ -19,7 +19,15 @@ export type ResultatRecherche = {
   region: string;
 };
 
-export type Criteres = {
+/** Filtres facultatifs, appliqués par-dessus les critères de recherche. */
+export type Filtres = {
+  budget_max?: number;
+  note_min?: number;
+  /** Ne garder que les prestataires libres à la date demandée. */
+  dispo_seulement?: boolean;
+};
+
+export type Criteres = Filtres & {
   terme?: string;
   zone?: string;
   /** null = tout le Sénégal. */
@@ -32,7 +40,10 @@ export type Criteres = {
  * les prestataires vérifiés, disponibles ce jour-là en tête, puis les mieux
  * notés. Sans critère : les prestataires populaires.
  */
-export function useRecherche({ terme, zone, region, jour }: Criteres, limite = 20) {
+export function useRecherche(
+  { terme, zone, region, jour, budget_max, note_min, dispo_seulement }: Criteres,
+  limite = 20,
+) {
   const [resultats, setResultats] = useState<ResultatRecherche[] | null>(null);
   const [erreur, setErreur] = useState(false);
 
@@ -45,13 +56,16 @@ export function useRecherche({ terme, zone, region, jour }: Criteres, limite = 2
         zone: zone?.trim() || undefined,
         region: region ?? undefined,
         jour: jour ?? undefined,
+        budget_max,
+        note_min,
+        dispo_seulement: dispo_seulement || undefined,
         limite,
       })
       .then(({ data, error }) => {
         if (error) setErreur(true);
         else setResultats((data ?? []) as ResultatRecherche[]);
       });
-  }, [terme, zone, region, jour, limite]);
+  }, [terme, zone, region, jour, budget_max, note_min, dispo_seulement, limite]);
 
   useEffect(charger, [charger]);
   return { resultats, erreur, recharger: charger };

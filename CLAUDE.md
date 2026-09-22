@@ -120,7 +120,11 @@ d'une session à l'autre.
 ## Accueil
 La recherche est la page : quoi (métier, famille ou nom), où (quartier, ville
 ou zone d'intervention), quand (état du prestataire ce jour-là), dans la
-région choisie ou dans tout le pays. Le tri met les
+région choisie ou dans tout le pays.
+
+Les filtres (budget maximum, note minimale, disponibles seulement) s'appliquent
+par-dessus, depuis l'écran Résultats. Pas de filtre « profils vérifiés » : la
+recherche ne renvoie jamais qu'eux. Le tri met les
 disponibles en tête, puis les mieux notés (`rechercher_prestataires`, sans
 accents). Suivent les catégories et les prestataires populaires, tous lus en
 base — aucun compteur écrit en dur.

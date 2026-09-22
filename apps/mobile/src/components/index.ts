@@ -15,3 +15,4 @@ export { BadgeVerifie, Chip } from './Badge';
 export { CartePrestataire, IndicateurDispo } from './CartePrestataire';
 export { ChoixJour, libelleJour, aujourdhui } from './ChoixJour';
 export { ChoixRegion } from './ChoixRegion';
+export { Filtres, nbFiltres } from './Filtres';

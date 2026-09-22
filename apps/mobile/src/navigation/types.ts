@@ -15,7 +15,17 @@ export type OngletsParamList = {
 export type RootStackParamList = {
   Onglets: NavigatorScreenParams<OngletsParamList>;
   Familles: undefined;
-  Resultats: { terme?: string; zone?: string; region?: string | null; jour?: string | null } | undefined;
+  Resultats:
+    | {
+        terme?: string;
+        zone?: string;
+        region?: string | null;
+        jour?: string | null;
+        budget_max?: number;
+        note_min?: number;
+        dispo_seulement?: boolean;
+      }
+    | undefined;
   Metiers: { familleId: string; titre: string };
   Prestataires: { metierId: string; titre: string };
   Fiche: { prestataireId: string };

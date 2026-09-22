@@ -584,8 +584,11 @@ export type Database = {
       }
       rechercher_prestataires: {
         Args: {
+          budget_max?: number
+          dispo_seulement?: boolean
           jour?: string
           limite?: number
+          note_min?: number
           region?: string
           terme?: string
           zone?: string
