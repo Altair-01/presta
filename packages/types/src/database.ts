@@ -139,6 +139,8 @@ export type Database = {
           created_at: string
           date: string
           disponible: boolean
+          heure_debut: string | null
+          heure_fin: string | null
           id: string
           note: string | null
           prestataire_id: string
@@ -148,6 +150,8 @@ export type Database = {
           created_at?: string
           date: string
           disponible?: boolean
+          heure_debut?: string | null
+          heure_fin?: string | null
           id?: string
           note?: string | null
           prestataire_id: string
@@ -157,6 +161,8 @@ export type Database = {
           created_at?: string
           date?: string
           disponible?: boolean
+          heure_debut?: string | null
+          heure_fin?: string | null
           id?: string
           note?: string | null
           prestataire_id?: string
@@ -179,6 +185,48 @@ export type Database = {
           },
         ]
       }
+      disponibilites_hebdo: {
+        Row: {
+          created_at: string
+          heure_debut: string
+          heure_fin: string
+          id: string
+          jour_semaine: number
+          prestataire_id: string
+        }
+        Insert: {
+          created_at?: string
+          heure_debut: string
+          heure_fin: string
+          id?: string
+          jour_semaine: number
+          prestataire_id: string
+        }
+        Update: {
+          created_at?: string
+          heure_debut?: string
+          heure_fin?: string
+          id?: string
+          jour_semaine?: number
+          prestataire_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disponibilites_hebdo_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disponibilites_hebdo_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           auteur_id: string
@@ -187,6 +235,7 @@ export type Database = {
           id: string
           lu_le: string | null
           reservation_id: string
+          type: string
         }
         Insert: {
           auteur_id: string
@@ -195,6 +244,7 @@ export type Database = {
           id?: string
           lu_le?: string | null
           reservation_id: string
+          type?: string
         }
         Update: {
           auteur_id?: string
@@ -203,6 +253,7 @@ export type Database = {
           id?: string
           lu_le?: string | null
           reservation_id?: string
+          type?: string
         }
         Relationships: [
           {
@@ -374,12 +425,18 @@ export type Database = {
           client_id: string
           created_at: string
           date_evenement: string
+          date_fin: string | null
+          duree_heures: number | null
+          heure_debut: string | null
           id: string
+          lieu: string | null
           message: string | null
+          nb_personnes: number | null
           prestataire_id: string
           reponse_attendue_avant: string
           signalee_sans_reponse_le: string | null
           statut: string
+          type_creneau: string
           updated_at: string
         }
         Insert: {
@@ -387,12 +444,18 @@ export type Database = {
           client_id: string
           created_at?: string
           date_evenement: string
+          date_fin?: string | null
+          duree_heures?: number | null
+          heure_debut?: string | null
           id?: string
+          lieu?: string | null
           message?: string | null
+          nb_personnes?: number | null
           prestataire_id: string
           reponse_attendue_avant?: string
           signalee_sans_reponse_le?: string | null
           statut?: string
+          type_creneau?: string
           updated_at?: string
         }
         Update: {
@@ -400,12 +463,18 @@ export type Database = {
           client_id?: string
           created_at?: string
           date_evenement?: string
+          date_fin?: string | null
+          duree_heures?: number | null
+          heure_debut?: string | null
           id?: string
+          lieu?: string | null
           message?: string | null
+          nb_personnes?: number | null
           prestataire_id?: string
           reponse_attendue_avant?: string
           signalee_sans_reponse_le?: string | null
           statut?: string
+          type_creneau?: string
           updated_at?: string
         }
         Relationships: [
@@ -444,10 +513,51 @@ export type Database = {
       }
     }
     Functions: {
+      calendrier_prestataire: {
+        Args: { au: string; du: string; presta: string }
+        Returns: {
+          etat: string
+          jour: string
+          occupations: Json
+          ouvertures: Json
+        }[]
+      }
+      creneau_disponible: {
+        Args: {
+          date_debut: string
+          date_fin: string
+          duree_heures: number
+          heure_debut: string
+          presta: string
+          sauf?: string
+          type_creneau: string
+        }
+        Returns: boolean
+      }
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
+      heure_courte: { Args: { h: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
+      jour_court: { Args: { d: string }; Returns: string }
+      occupations_du_jour: {
+        Args: { jour: string; presta: string; sauf?: string }
+        Returns: {
+          debut: number
+          fin: number
+        }[]
+      }
+      ouvertures_du_jour: {
+        Args: { jour: string; presta: string }
+        Returns: {
+          debut: number
+          fin: number
+        }[]
+      }
+      resume_creneau: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: string
+      }
       signaler_demandes_sans_reponse: { Args: never; Returns: number }
     }
     Enums: {

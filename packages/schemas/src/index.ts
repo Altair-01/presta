@@ -57,17 +57,73 @@ export const profilPrestataire = z.object({
   zones_intervention: z.array(z.string().trim().min(1)).max(30).default([]),
 });
 
+/** Création ou édition de la fiche : le métier est obligatoire. */
+export const fichePrestataire = profilPrestataire.extend({
+  category_id: z.string().uuid('Choisissez votre métier'),
+});
+
 export const disponibilite = z.object({
   date: jour,
   disponible: z.boolean(),
   note: z.string().trim().max(280).optional(),
 });
 
-export const demandeReservation = z.object({
+const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const heure = z.string().regex(HEURE, 'Heure attendue au format HH:MM');
+const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+
+const detailsDemande = {
   prestataire_id: z.string().uuid(),
   date_evenement: jourNonPasse,
+  lieu: z.string().trim().max(200, 'Lieu trop long').optional(),
+  nb_personnes: z.number().int().min(1, 'Au moins une personne').max(10000).optional(),
   message: z.string().trim().max(2000, 'Message trop long').optional(),
-});
+};
+
+/**
+ * Demande de réservation, sous l'une des trois formes de créneau. Mêmes
+ * règles que la contrainte reservations_creneau_coherent : une plage
+ * horaire ne passe pas minuit, une période couvre au moins deux jours.
+ */
+export const demandeReservation = z
+  .discriminatedUnion('type_creneau', [
+    z.object({ ...detailsDemande, type_creneau: z.literal('journee') }),
+    z.object({
+      ...detailsDemande,
+      type_creneau: z.literal('horaire'),
+      heure_debut: heure,
+      duree_heures: z.number().min(0.5, 'Durée minimale : 30 minutes').max(24),
+    }),
+    z.object({ ...detailsDemande, type_creneau: z.literal('periode'), date_fin: jour }),
+  ])
+  .superRefine((d, ctx) => {
+    if (d.type_creneau === 'horaire' && minutes(d.heure_debut) + d.duree_heures * 60 > 24 * 60) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Le créneau doit se terminer avant minuit',
+        path: ['duree_heures'],
+      });
+    }
+    if (d.type_creneau === 'periode' && d.date_fin <= d.date_evenement) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'La date de fin doit suivre la date de début',
+        path: ['date_fin'],
+      });
+    }
+  });
+
+/** Une plage d'ouverture hebdomadaire (1 = lundi). */
+export const plageHebdo = z
+  .object({
+    jour_semaine: z.number().int().min(1).max(7),
+    heure_debut: heure,
+    heure_fin: heure,
+  })
+  .refine((p) => minutes(p.heure_fin) > minutes(p.heure_debut), {
+    message: 'La fin doit suivre le début',
+    path: ['heure_fin'],
+  });
 
 export const nouvelAvis = z.object({
   reservation_id: z.string().uuid(),
@@ -104,4 +160,5 @@ export type Disponibilite = z.infer<typeof disponibilite>;
 export type DemandeReservation = z.infer<typeof demandeReservation>;
 export type NouvelAvis = z.infer<typeof nouvelAvis>;
 export type NouveauMessage = z.infer<typeof nouveauMessage>;
+export type PlageHebdo = z.infer<typeof plageHebdo>;
 export type FiltresRecherche = z.infer<typeof filtresRecherche>;

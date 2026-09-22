@@ -10,12 +10,25 @@ export type Profil = Omit<Tables['profils']['Row'], 'role'> & { role: RoleProfil
 export type Categorie = Tables['categories']['Row'];
 export type Prestataire = Tables['prestataires']['Row'];
 export type Disponibilite = Tables['disponibilites']['Row'];
-export type Reservation = Omit<Tables['reservations']['Row'], 'statut' | 'acompte_statut'> & {
+export type Reservation = Omit<
+  Tables['reservations']['Row'],
+  'statut' | 'acompte_statut' | 'type_creneau'
+> & {
   statut: StatutReservation;
   acompte_statut: StatutAcompte;
+  type_creneau: TypeCreneau;
 };
 export type Avis = Tables['avis']['Row'];
-export type Message = Tables['messages']['Row'];
+export type Message = Omit<Tables['messages']['Row'], 'type'> & { type: TypeMessage };
+export type DisponibiliteHebdo = Tables['disponibilites_hebdo']['Row'];
+
+/** Un jour du calendrier d'un prestataire ; plages en minutes depuis minuit. */
+export type JourCalendrier = {
+  jour: string;
+  etat: 'passe' | 'ferme' | 'pris' | 'libre';
+  ouvertures: [number, number][];
+  occupations: [number, number][];
+};
 export type TypeNotification =
   | 'nouvelle_demande'
   | 'reservation_confirmee'
@@ -40,6 +53,10 @@ export type NouvelAvis = Tables['avis']['Insert'];
 export type RoleProfil = 'client' | 'prestataire' | 'admin';
 export type StatutReservation = 'en_attente' | 'confirmee' | 'refusee' | 'annulee' | 'terminee';
 export type StatutAcompte = 'non_paye' | 'paye';
+/** journee : une date · horaire : date + heure + durée · periode : plusieurs jours. */
+export type TypeCreneau = 'journee' | 'horaire' | 'periode';
+/** « demande » : premier message du fil, écrit par le serveur à partir de la demande. */
+export type TypeMessage = 'texte' | 'demande';
 
 /**
  * Une catégorie sans parent est une famille de métiers ; sinon c'est un
