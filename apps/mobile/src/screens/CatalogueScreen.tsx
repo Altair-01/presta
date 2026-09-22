@@ -1,16 +1,25 @@
 import { useState } from 'react';
 import { StyleSheet, FlatList, View } from 'react-native';
-import { Screen, Rangee, Champ, Etat, Chargement, EnTete, BoutonIcone } from '../components';
-import { size, spacing } from '../theme';
+import { Screen, Rangee, Champ, Etat, Chargement, Typo, Icone, BoutonIcone } from '../components';
+import { radius, size, spacing, useTheme } from '../theme';
 import { useCatalogue, chercherMetiers } from '../lib/catalogue';
 import { useNotifications } from '../lib/notifications';
-import { useSession } from '../lib/useSession';
+import { useProfil } from '../lib/profil';
 import { useNav } from '../navigation/hooks';
 
-/** Onglet Découvrir : recherche en tête, puis les familles de métiers. */
+const VILLE = 'Dakar';
+
+function salutation(nomComplet?: string | null) {
+  const moment = new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour';
+  const prenom = nomComplet?.trim().split(/\s+/)[0];
+  return prenom ? `${moment} ${prenom}` : moment;
+}
+
+/** Accueil (onglet Découvrir) : salutation, ville, recherche, familles de métiers. */
 export function CatalogueScreen() {
   const navigation = useNav();
-  const { session } = useSession();
+  const { c } = useTheme();
+  const { session, profil } = useProfil();
   const { familles, erreur, chargement, recharger } = useCatalogue();
   const { nonLues } = useNotifications();
   const [saisie, setSaisie] = useState('');
@@ -20,31 +29,48 @@ export function CatalogueScreen() {
 
   const entete = (
     <View style={styles.entete}>
-      <EnTete
-        racine
-        titre="Découvrir"
-        sousTitre={nbMetiers > 0 ? `${nbMetiers} métiers, prestataires vérifiés` : undefined}
-        droite={
-          session ? (
-            <BoutonIcone
-              icone="notifications-outline"
-              libelle="Notifications"
-              badge={nonLues}
-              onPress={() => navigation.navigate('Notifications')}
-            />
-          ) : undefined
-        }
-      />
+      <View style={styles.titres}>
+        <View style={styles.plein}>
+          <Typo niveau="subheadline" ton="secondaire">
+            {salutation(profil?.nom_complet)}
+          </Typo>
+          <Typo niveau="largeTitle" accessibilityRole="header">
+            Découvrir
+          </Typo>
+        </View>
+        {session ? (
+          <BoutonIcone
+            icone="notifications-outline"
+            libelle="Notifications"
+            badge={nonLues}
+            onPress={() => navigation.navigate('Notifications')}
+          />
+        ) : null}
+        <View
+          style={[styles.ville, { backgroundColor: c.surface, borderColor: c.bordure }]}
+          accessible
+          accessibilityLabel={`Ville : ${VILLE}`}
+        >
+          <Icone nom="location-outline" taille={16} couleur={c.laitonTexte} />
+          <Typo niveau="subheadline">{VILLE}</Typo>
+        </View>
+      </View>
       <Champ
+        pilule
         icone="search"
         value={saisie}
         onChangeText={setSaisie}
-        placeholder="Chercher un métier (ex : plombier)"
+        placeholder={nbMetiers > 0 ? `Chercher parmi ${nbMetiers} métiers` : 'Chercher un métier'}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel="Chercher un métier"
       />
+      {!resultats && familles ? (
+        <Typo niveau="footnote" ton="tertiaire" style={styles.section}>
+          FAMILLES DE MÉTIERS
+        </Typo>
+      ) : null}
     </View>
   );
 
@@ -108,8 +134,9 @@ export function CatalogueScreen() {
           renderItem={({ item }) => (
             <Rangee
               titre={item.label}
-              detail={`${item.metiers.length} métiers`}
-              initiale={item.label.charAt(0)}
+              detail={item.metiers.slice(0, 3).map((m) => m.label.split(' / ')[0]).join(', ')}
+              compteur={String(item.metiers.length)}
+              losange
               onPress={() =>
                 navigation.navigate('Metiers', { familleId: item.id, titre: item.label })
               }
@@ -126,7 +153,19 @@ function Separation() {
 }
 
 const styles = StyleSheet.create({
-  entete: { marginBottom: spacing.lg },
+  entete: { gap: spacing.md, paddingTop: spacing.md, marginBottom: spacing.xs },
+  titres: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
+  plein: { flex: 1, gap: spacing.xxs },
+  ville: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: size.cible,
+    paddingHorizontal: 14,
+    borderRadius: radius.pilule,
+    borderWidth: 1,
+  },
+  section: { letterSpacing: 0.8, fontWeight: '600', marginTop: spacing.xs },
   liste: {
     paddingHorizontal: spacing.ecran,
     paddingBottom: size.sousTabBar,

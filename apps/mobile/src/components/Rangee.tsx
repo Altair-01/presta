@@ -7,8 +7,10 @@ import { radius, size, spacing, useTheme } from '../theme';
 interface RangeeProps {
   titre: string;
   detail?: string;
-  /** Carré laiton à initiale — réservé aux familles du catalogue. */
-  initiale?: string;
+  /** Losange laiton — réservé aux familles du catalogue. */
+  losange?: boolean;
+  /** Compteur laiton aligné à droite (nombre de métiers). */
+  compteur?: string;
   /** Élément à gauche (avatar, icône), à la place de l'initiale. */
   avant?: ReactNode;
   /** Valeur alignée à droite (réglages). */
@@ -18,7 +20,7 @@ interface RangeeProps {
   onPress?: () => void;
 }
 
-export function Rangee({ titre, detail, initiale, avant, valeur, enAttente, onPress }: RangeeProps) {
+export function Rangee({ titre, detail, losange, compteur, avant, valeur, enAttente, onPress }: RangeeProps) {
   const { c } = useTheme();
   const actionnable = !!onPress && !enAttente;
 
@@ -27,7 +29,7 @@ export function Rangee({ titre, detail, initiale, avant, valeur, enAttente, onPr
       onPress={actionnable ? onPress : undefined}
       disabled={!actionnable}
       accessibilityRole={actionnable ? 'button' : undefined}
-      accessibilityLabel={[titre, detail, enAttente ? 'bientôt disponible' : valeur]
+      accessibilityLabel={[titre, detail, enAttente ? 'bientôt disponible' : valeur ?? compteur]
         .filter(Boolean)
         .join(', ')}
       style={({ pressed }) => [
@@ -35,22 +37,14 @@ export function Rangee({ titre, detail, initiale, avant, valeur, enAttente, onPr
         { backgroundColor: pressed && actionnable ? c.surfaceAlt : c.surface },
       ]}
     >
-      {initiale ? (
-        <View style={[styles.carre, { backgroundColor: c.laiton }]}>
-          <Typo niveau="headline" couleur={c.surLaiton}>
-            {initiale}
-          </Typo>
-        </View>
-      ) : (
-        avant
-      )}
+      {losange ? <View style={[styles.losange, { backgroundColor: c.laiton }]} /> : avant}
 
       <View style={styles.texte}>
-        <Typo niveau="body" ton={enAttente ? 'tertiaire' : 'primaire'}>
+        <Typo niveau={losange ? 'headline' : 'body'} ton={enAttente ? 'tertiaire' : 'primaire'}>
           {titre}
         </Typo>
         {detail ? (
-          <Typo niveau="footnote" ton="secondaire">
+          <Typo niveau="footnote" ton={losange ? 'tertiaire' : 'secondaire'} numberOfLines={losange ? 1 : undefined}>
             {detail}
           </Typo>
         ) : null}
@@ -59,6 +53,10 @@ export function Rangee({ titre, detail, initiale, avant, valeur, enAttente, onPr
       {enAttente ? (
         <Typo niveau="footnote" ton="tertiaire">
           bientôt
+        </Typo>
+      ) : compteur ? (
+        <Typo niveau="footnote" couleur={c.laitonTexte} chiffres>
+          {compteur}
         </Typo>
       ) : valeur ? (
         <Typo niveau="subheadline" ton="secondaire">
@@ -80,12 +78,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  carre: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.champ,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  losange: { width: 10, height: 10, borderRadius: 3, transform: [{ rotate: '45deg' }] },
   texte: { flex: 1, gap: 2 },
 });
