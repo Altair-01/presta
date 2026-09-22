@@ -55,7 +55,8 @@ function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
     case 'annulee':
       return 'Réservation annulée';
     case 'terminee':
-      return 'Prestation terminée';
+      if (pourLePrestataire) return 'Prestation terminée';
+      return r.avis ? `Prestation terminée · votre avis : ${r.avis.note}/5` : 'Prestation terminée';
   }
 }
 
@@ -161,6 +162,20 @@ export function ReservationsScreen() {
               <Typo niveau="footnote" ton="tertiaire">
                 {noteDe(item, estLePrestataire(item, uid))}
               </Typo>
+
+              {item.statut === 'terminee' && !estLePrestataire(item, uid) && !item.avis ? (
+                <View style={styles.actions}>
+                  <View style={styles.plein}>
+                    <Button
+                      variante="secondaire"
+                      compact
+                      icone="star-outline"
+                      label="Laisser un avis"
+                      onPress={() => navigation.navigate('Avis', { reservationId: item.id })}
+                    />
+                  </View>
+                </View>
+              ) : null}
 
               {aRepondre(item) ? (
                 <View style={styles.actions}>

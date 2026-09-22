@@ -107,6 +107,13 @@ il passe par `useTheme()` et ses rôles sémantiques.
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
   hebdomadaire, le prestataire est réputé toujours disponible. Seules les
   réservations confirmées occupent un créneau.
+- **Fin de prestation** : une réservation confirmée passe en terminée toute
+  seule une fois le créneau écoulé (`cloturer_prestations`, cron horaire), et le
+  client reçoit une invitation à laisser son avis.
+- **Avis** : un seul par réservation, uniquement par le client, uniquement
+  après une prestation terminée (contrôlé en base). Publics, avec le prénom et
+  les initiales de l'auteur (vue `avis_publics`) — jamais le nom complet ni
+  l'e-mail. Ils alimentent la note moyenne, le tri et les filtres.
 - **Remboursement après annulation** : le délai dépend de l'agrégateur de
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.

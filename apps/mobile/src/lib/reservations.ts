@@ -8,20 +8,25 @@ export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
   client: { nom_complet: string | null } | null;
   categorie: string | null;
+  /** Avis déjà déposé sur cette réservation, s'il existe. */
+  avis: { note: number } | null;
 };
 
 const SELECTION =
-  '*, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet)';
+  '*, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
 
 type Brut = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string; categories: { label: string } | null } | null;
   client: { nom_complet: string | null } | null;
+  // Relation un à un (reservation_id est unique) : PostgREST renvoie un objet.
+  avis: { note: number } | null;
 };
 
 function aplatir(r: Brut): ReservationListee {
-  const { prestataire, ...reste } = r;
+  const { prestataire, avis, ...reste } = r;
   return {
     ...reste,
+    avis: avis ?? null,
     prestataire: prestataire
       ? { nom_entreprise: prestataire.nom_entreprise, profil_id: prestataire.profil_id }
       : null,

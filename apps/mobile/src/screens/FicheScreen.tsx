@@ -3,11 +3,12 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Prestataire, PrestataireNotes } from '@presta/types';
-import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone, Etoiles } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
-import { fcfa } from '../lib/format';
+import { fcfa, dateCourte, initiales as initialesDe } from '../lib/format';
+import { useAvis } from '../lib/avis';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fiche'>;
@@ -20,6 +21,7 @@ export function FicheScreen({ route, navigation }: Props) {
   const { session } = useSession();
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   const [notes, setNotes] = useState<PrestataireNotes | null>(null);
+  const { avis } = useAvis(prestataireId);
 
   useEffect(() => {
     supabase
@@ -102,6 +104,55 @@ export function FicheScreen({ route, navigation }: Props) {
           </View>
         ) : null}
 
+        {avis?.length ? (
+          <View style={styles.section}>
+            <Typo niveau="title3">Avis</Typo>
+            <View style={styles.repartition}>
+              {[5, 4, 3, 2, 1].map((n) => {
+                const part = avis.filter((a) => a.note === n).length / avis.length;
+                return (
+                  <View key={n} style={styles.barreLigne}>
+                    <Typo niveau="caption1" ton="secondaire" chiffres style={styles.barreNote}>
+                      {n}
+                    </Typo>
+                    <View style={[styles.barre, { backgroundColor: c.surfaceAlt }]}>
+                      <View
+                        style={[styles.barrePleine, { backgroundColor: c.laiton, width: `${Math.round(part * 100)}%` }]}
+                      />
+                    </View>
+                    <Typo niveau="caption1" ton="tertiaire" chiffres style={styles.barrePart}>
+                      {Math.round(part * 100)} %
+                    </Typo>
+                  </View>
+                );
+              })}
+            </View>
+            {avis.map((a) => (
+              <View key={a.id} style={[styles.avis, { backgroundColor: c.surface }]}>
+                <View style={styles.avisEntete}>
+                  <View style={[styles.avatar, { backgroundColor: c.surfaceHaute }]}>
+                    <Typo niveau="footnote" ton="secondaire">
+                      {a.initiales || initialesDe(a.prenom)}
+                    </Typo>
+                  </View>
+                  <View style={styles.plein}>
+                    <Typo niveau="subheadline">{a.prenom || 'Client'}</Typo>
+                    <Typo niveau="caption1" ton="tertiaire">
+                      {dateCourte(a.created_at)} · prestation réalisée
+                    </Typo>
+                  </View>
+                  <Etoiles note={a.note} taille={14} />
+                </View>
+                {a.commentaire ? (
+                  <Typo niveau="body" ton="secondaire">
+                    {a.commentaire}
+                  </Typo>
+                ) : null}
+              </View>
+            ))}
+          </View>
+        ) : null}
+
         {fiche.zones_intervention.length > 0 ? (
           <View style={styles.section}>
             <Typo niveau="title3">Zone d’intervention</Typo>
@@ -127,6 +178,16 @@ export function FicheScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  plein: { flex: 1 },
+  repartition: { gap: 4, paddingVertical: spacing.xxs },
+  barreLigne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  barreNote: { width: 10 },
+  barre: { flex: 1, height: 6, borderRadius: 3, overflow: 'hidden' },
+  barrePleine: { height: 6, borderRadius: 3 },
+  barrePart: { width: 46, textAlign: 'right' },
+  avis: { borderRadius: radius.carte, padding: spacing.sm, gap: spacing.xs },
+  avisEntete: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.md },
   ligne: { flexDirection: 'row', alignItems: 'center' },
   note: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },

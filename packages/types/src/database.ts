@@ -531,6 +531,41 @@ export type Database = {
       }
     }
     Views: {
+      avis_publics: {
+        Row: {
+          commentaire: string | null
+          created_at: string | null
+          id: string | null
+          initiales: string | null
+          note: number | null
+          prenom: string | null
+          prestataire_id: string | null
+          reservation_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avis_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avis_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+          {
+            foreignKeyName: "avis_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prestataires_notes: {
         Row: {
           nb_avis: number | null
@@ -550,6 +585,7 @@ export type Database = {
           ouvertures: Json
         }[]
       }
+      cloturer_prestations: { Args: never; Returns: number }
       creneau_disponible: {
         Args: {
           date_debut: string
@@ -565,6 +601,10 @@ export type Database = {
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
+      fin_creneau: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: string
+      }
       heure_courte: { Args: { h: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       jour_court: { Args: { d: string }; Returns: string }

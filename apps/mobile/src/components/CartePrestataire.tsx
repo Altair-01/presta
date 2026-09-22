@@ -61,7 +61,10 @@ interface CarteProps {
 export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur, aujourdhui = false }: CarteProps) {
   const { c } = useTheme();
   const lieu = [p.quartier, p.ville].filter(Boolean).join(', ');
-  const note = p.note_moyenne !== null && p.nb_avis > 0 ? String(p.note_moyenne).replace('.', ',') : null;
+  const note =
+    p.note_moyenne !== null && p.nb_avis > 0
+      ? Number(p.note_moyenne).toLocaleString('fr-FR', { minimumFractionDigits: 1 })
+      : null;
 
   return (
     <Pressable

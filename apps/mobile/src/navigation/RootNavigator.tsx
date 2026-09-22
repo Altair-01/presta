@@ -16,6 +16,7 @@ import { PrestatairesScreen } from '../screens/PrestatairesScreen';
 import { ReservationsScreen } from '../screens/ReservationsScreen';
 import { MessagesScreen } from '../screens/MessagesScreen';
 import { FilScreen } from '../screens/FilScreen';
+import { AvisScreen } from '../screens/AvisScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ProfilScreen } from '../screens/ProfilScreen';
 import { FicheScreen } from '../screens/FicheScreen';
@@ -76,6 +77,7 @@ export function RootNavigator() {
         <Stack.Screen name="MaFiche" component={MaFicheScreen} />
         <Stack.Screen name="MesDisponibilites" component={MesDisponibilitesScreen} />
         <Stack.Screen name="Fil" component={FilScreen} />
+        <Stack.Screen name="Avis" component={AvisScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         {/* 'modal' : feuille de page sur iOS. 'formSheet' laissait le
             contenu vide (react-native-screens, nouvelle architecture). */}

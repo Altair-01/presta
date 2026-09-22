@@ -11,6 +11,7 @@ const accents: Record<TypeNotification, (c: Palette) => string> = {
   reservation_confirmee: (c) => c.succes,
   reservation_refusee: (c) => c.erreur,
   demande_sans_reponse: (c) => c.avertissement,
+  prestation_terminee: (c) => c.laiton,
 };
 
 export function NotificationsScreen() {
@@ -51,7 +52,9 @@ export function NotificationsScreen() {
               disabled={!item.reservation_id}
               onPress={() =>
                 item.reservation_id &&
-                navigation.navigate('Fil', { reservationId: item.reservation_id })
+                (item.type === 'prestation_terminee'
+                  ? navigation.navigate('Avis', { reservationId: item.reservation_id })
+                  : navigation.navigate('Fil', { reservationId: item.reservation_id }))
               }
               accessibilityRole={item.reservation_id ? 'button' : undefined}
               accessibilityLabel={`${nouvelle ? 'Nouveau. ' : ''}${item.titre}. ${item.corps}`}

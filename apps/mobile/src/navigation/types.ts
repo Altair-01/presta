@@ -33,6 +33,7 @@ export type RootStackParamList = {
   MaFiche: undefined;
   MesDisponibilites: undefined;
   Fil: { reservationId: string };
+  Avis: { reservationId: string };
   Notifications: undefined;
   Auth: { mode?: 'connexion' | 'inscription' } | undefined;
 };

@@ -33,8 +33,12 @@ export type TypeNotification =
   | 'nouvelle_demande'
   | 'reservation_confirmee'
   | 'reservation_refusee'
-  | 'demande_sans_reponse';
+  | 'demande_sans_reponse'
+  | 'prestation_terminee';
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
+
+/** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */
+export type AvisPublic = Views['avis_publics']['Row'];
 
 /** Note moyenne et nombre d'avis, calculés par la vue. */
 export type PrestataireNotes = Views['prestataires_notes']['Row'];
