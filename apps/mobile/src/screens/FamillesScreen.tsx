@@ -1,27 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, FlatList, View } from 'react-native';
-import { Screen, Rangee, Champ, Etat, Chargement, Typo, Icone, BoutonIcone } from '../components';
-import { radius, size, spacing, useTheme } from '../theme';
+import { Screen, Rangee, Champ, Etat, Chargement, Typo, EnTete } from '../components';
+import { spacing } from '../theme';
 import { useCatalogue, chercherMetiers } from '../lib/catalogue';
-import { useNotifications } from '../lib/notifications';
-import { useProfil } from '../lib/profil';
 import { useNav } from '../navigation/hooks';
 
-const VILLE = 'Dakar';
-
-function salutation(nomComplet?: string | null) {
-  const moment = new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour';
-  const prenom = nomComplet?.trim().split(/\s+/)[0];
-  return prenom ? `${moment} ${prenom}` : moment;
-}
-
-/** Accueil (onglet Découvrir) : salutation, ville, recherche, familles de métiers. */
-export function CatalogueScreen() {
+/** Toutes les familles de métiers, avec recherche à plat sur les 72 métiers. */
+export function FamillesScreen() {
   const navigation = useNav();
-  const { c } = useTheme();
-  const { session, profil } = useProfil();
   const { familles, erreur, chargement, recharger } = useCatalogue();
-  const { nonLues } = useNotifications();
   const [saisie, setSaisie] = useState('');
 
   const resultats = familles ? chercherMetiers(familles, saisie) : null;
@@ -29,32 +16,7 @@ export function CatalogueScreen() {
 
   const entete = (
     <View style={styles.entete}>
-      <View style={styles.titres}>
-        <View style={styles.plein}>
-          <Typo niveau="subheadline" ton="secondaire">
-            {salutation(profil?.nom_complet)}
-          </Typo>
-          <Typo niveau="largeTitle" accessibilityRole="header">
-            Découvrir
-          </Typo>
-        </View>
-        {session ? (
-          <BoutonIcone
-            icone="notifications-outline"
-            libelle="Notifications"
-            badge={nonLues}
-            onPress={() => navigation.navigate('Notifications')}
-          />
-        ) : null}
-        <View
-          style={[styles.ville, { backgroundColor: c.surface, borderColor: c.bordure }]}
-          accessible
-          accessibilityLabel={`Ville : ${VILLE}`}
-        >
-          <Icone nom="location-outline" taille={16} couleur={c.laitonTexte} />
-          <Typo niveau="subheadline">{VILLE}</Typo>
-        </View>
-      </View>
+      <EnTete titre="Catégories" />
       <Champ
         pilule
         icone="search"
@@ -76,7 +38,7 @@ export function CatalogueScreen() {
 
   if (chargement || erreur) {
     return (
-      <Screen sousTabBar>
+      <Screen>
         {entete}
         {chargement ? (
           <Chargement />
@@ -153,22 +115,11 @@ function Separation() {
 }
 
 const styles = StyleSheet.create({
-  entete: { gap: spacing.md, paddingTop: spacing.md, marginBottom: spacing.xs },
-  titres: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  plein: { flex: 1, gap: spacing.xxs },
-  ville: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: size.cible,
-    paddingHorizontal: 14,
-    borderRadius: radius.pilule,
-    borderWidth: 1,
-  },
+  entete: { gap: spacing.md, marginBottom: spacing.xs },
   section: { letterSpacing: 0.8, fontWeight: '600', marginTop: spacing.xs },
   liste: {
     paddingHorizontal: spacing.ecran,
-    paddingBottom: size.sousTabBar,
+    paddingBottom: spacing.xxxl,
     gap: 0,
   },
 });

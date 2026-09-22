@@ -7,7 +7,7 @@ import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie } f
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
-import { useCatalogue } from '../lib/catalogue';
+import { useCatalogue, sansAccent } from '../lib/catalogue';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
@@ -46,8 +46,8 @@ export function MaFicheScreen({ navigation }: Props) {
     [familles],
   );
   const metierChoisi = metiers.find((m) => m.id === metierId);
-  const terme = recherche.trim().toLowerCase();
-  const suggestions = terme.length >= 2 ? metiers.filter((m) => m.label.toLowerCase().includes(terme)).slice(0, 8) : [];
+  const terme = sansAccent(recherche.trim());
+  const suggestions = terme.length >= 2 ? metiers.filter((m) => sansAccent(m.label).includes(terme)).slice(0, 8) : [];
 
   async function enregistrer() {
     const saisie = fichePrestataire.safeParse({

@@ -22,6 +22,8 @@ interface CalendrierProps {
   onMois: (decalage: -1 | 1) => void;
   /** Mode prestataire : tous les jours futurs sont sélectionnables. */
   toutSelectionnable?: boolean;
+  /** Simple choix de date, sans états de disponibilité : pas de légende. */
+  sansLegende?: boolean;
 }
 
 /**
@@ -38,6 +40,7 @@ export function Calendrier({
   onChoisir,
   onMois,
   toutSelectionnable,
+  sansLegende,
 }: CalendrierProps) {
   const { c } = useTheme();
   const premier = new Date(annee, mois, 1);
@@ -135,7 +138,7 @@ export function Calendrier({
         <ActivityIndicator color={c.laitonTexte} style={styles.chargement} />
       ) : null}
 
-      {jours !== null ? (
+      {jours !== null && !sansLegende ? (
         <View style={styles.legende}>
           {(['libre', 'pris', 'ferme'] as const).map((e) => (
             <View key={e} style={styles.legendeItem}>

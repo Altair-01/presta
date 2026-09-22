@@ -35,6 +35,8 @@ export interface Palette {
   surCta: string;
   laiton: string;
   laitonTexte: string;
+  /** Fond teinté laiton (pastille d'initiale des catégories). */
+  laitonVoile: string;
   /** Libellé posé sur le laiton plein (badge vérifié). */
   surLaiton: string;
 
@@ -72,6 +74,7 @@ export const dark: Palette = {
   surCta: '#0D1133',
   laiton: '#C9A04B',
   laitonTexte: '#E0C084',
+  laitonVoile: 'rgba(201,160,75,0.18)',
   surLaiton: '#0D1133',
 
   succes: '#5FBF8B',
@@ -115,6 +118,7 @@ export const light: Palette = {
   surCta: '#FFFFFF',
   laiton: '#C9A04B',
   laitonTexte: '#8A6B1F',
+  laitonVoile: 'rgba(201,160,75,0.14)',
   surLaiton: '#0D1133',
 
   succes: '#1F7A4F',

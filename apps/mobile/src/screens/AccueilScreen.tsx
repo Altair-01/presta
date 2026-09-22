@@ -1,0 +1,268 @@
+import { useState } from 'react';
+import { View, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
+import {
+  Screen,
+  Typo,
+  Icone,
+  Button,
+  Chip,
+  Chargement,
+  BoutonIcone,
+  CartePrestataire,
+  ChoixJour,
+  libelleJour,
+  aujourdhui,
+} from '../components';
+import { radius, size, spacing, typeScale, useTheme } from '../theme';
+import { useCatalogue, chercherMetiers } from '../lib/catalogue';
+import { useRecherche } from '../lib/recherche';
+import { useNotifications } from '../lib/notifications';
+import { useSession } from '../lib/useSession';
+import { useNav } from '../navigation/hooks';
+
+const VILLE = 'Dakar';
+
+/** « Événementiel & mariage » → « Événementiel », pour les tuiles. */
+const court = (label: string) => label.split(/\s*[&,]\s*/)[0];
+
+function EnTeteSection({ titre, onToutVoir }: { titre: string; onToutVoir?: () => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={styles.enteteSection}>
+      <Typo niveau="title3" accessibilityRole="header">
+        {titre}
+      </Typo>
+      {onToutVoir ? (
+        <Pressable onPress={onToutVoir} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Tout voir : ${titre}`}>
+          <Typo niveau="subheadline" couleur={c.laitonTexte}>
+            Tout voir
+          </Typo>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Accueil : la recherche est la page. Tout ce qui suit le formulaire quoi /
+ * où / quand existe pour y ramener — catégories et prestataires populaires.
+ */
+export function AccueilScreen() {
+  const navigation = useNav();
+  const { c } = useTheme();
+  const { session } = useSession();
+  const { nonLues } = useNotifications();
+  const { familles } = useCatalogue();
+  const populaires = useRecherche({}, 10);
+
+  const [terme, setTerme] = useState('');
+  const [zone, setZone] = useState('');
+  const [jour, setJour] = useState<string | null>(aujourdhui());
+  const [choixJour, setChoixJour] = useState(false);
+
+  const suggestions = familles ? (chercherMetiers(familles, terme) ?? []).slice(0, 6) : [];
+  const dejaChoisi = suggestions.some((s) => s.metier.label === terme);
+
+  const rechercher = () => navigation.navigate('Resultats', { terme: terme.trim(), zone: zone.trim(), jour });
+
+  return (
+    <Screen padded={false}>
+      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+        <View style={styles.barre}>
+          <View style={[styles.logo, { backgroundColor: c.laiton }]}>
+            <Icone nom="checkmark" taille={18} couleur={c.surLaiton} />
+          </View>
+          <Typo niveau="title3" style={styles.plein}>
+            Presta
+          </Typo>
+          {session ? (
+            <BoutonIcone
+              icone="notifications-outline"
+              libelle="Notifications"
+              badge={nonLues}
+              onPress={() => navigation.navigate('Notifications')}
+            />
+          ) : null}
+          <View
+            style={[styles.ville, { backgroundColor: c.surface, borderColor: c.bordure }]}
+            accessible
+            accessibilityLabel={`Ville : ${VILLE}`}
+          >
+            <Icone nom="location-outline" taille={15} couleur={c.laitonTexte} />
+            <Typo niveau="subheadline">{VILLE}</Typo>
+          </View>
+        </View>
+
+        <View style={styles.hero}>
+          <Typo niveau="title1" accessibilityRole="header">
+            Trouvez le bon prestataire
+          </Typo>
+
+          <View style={[styles.recherche, { backgroundColor: c.verre, borderColor: c.bordure }]}>
+            <View style={[styles.champ, { backgroundColor: c.fond }]}>
+              <Typo niveau="caption2" couleur={c.laitonTexte} style={styles.etiquette}>
+                QUE RECHERCHEZ-VOUS ?
+              </Typo>
+              <TextInput
+                value={terme}
+                onChangeText={setTerme}
+                placeholder="Plombier, photographe…"
+                placeholderTextColor={c.texteTertiaire}
+                autoCorrect={false}
+                returnKeyType="search"
+                onSubmitEditing={rechercher}
+                accessibilityLabel="Que recherchez-vous ?"
+                style={[typeScale.callout, styles.saisie, { color: c.texte }]}
+              />
+            </View>
+            {suggestions.length && !dejaChoisi ? (
+              <View style={styles.suggestions}>
+                {suggestions.map(({ metier }) => (
+                  <Chip key={metier.id} libelle={metier.label} onPress={() => setTerme(metier.label)} />
+                ))}
+              </View>
+            ) : null}
+            <View style={styles.ligne}>
+              <View style={[styles.champ, styles.plein, { backgroundColor: c.fond }]}>
+                <Typo niveau="caption2" couleur={c.laitonTexte} style={styles.etiquette}>
+                  OÙ ?
+                </Typo>
+                <TextInput
+                  value={zone}
+                  onChangeText={setZone}
+                  placeholder="Quartier, ville"
+                  placeholderTextColor={c.texteTertiaire}
+                  autoCorrect={false}
+                  returnKeyType="search"
+                  onSubmitEditing={rechercher}
+                  accessibilityLabel="Où ?"
+                  style={[typeScale.callout, styles.saisie, { color: c.texte }]}
+                />
+              </View>
+              <Pressable
+                onPress={() => setChoixJour(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`Quand ? ${libelleJour(jour)}`}
+                style={[styles.champ, styles.plein, { backgroundColor: c.fond }]}
+              >
+                <Typo niveau="caption2" couleur={c.laitonTexte} style={styles.etiquette}>
+                  QUAND ?
+                </Typo>
+                <Typo niveau="callout" numberOfLines={1}>
+                  {libelleJour(jour)}
+                </Typo>
+              </Pressable>
+            </View>
+            <Button label="Rechercher" icone="search" onPress={rechercher} />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <EnTeteSection titre="Catégories" onToutVoir={() => navigation.navigate('Familles')} />
+          {familles ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
+              {familles.map((f) => (
+                <Pressable
+                  key={f.id}
+                  onPress={() => navigation.navigate('Metiers', { familleId: f.id, titre: f.label })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${f.label}, ${f.metiers.length} métiers`}
+                  style={({ pressed }) => [styles.tuile, { backgroundColor: pressed ? c.surfaceAlt : c.surface }]}
+                >
+                  <View style={[styles.initiale, { borderColor: c.laiton, backgroundColor: c.laitonVoile }]}>
+                    <Typo niveau="subheadline" couleur={c.laitonTexte} style={styles.gras}>
+                      {f.label.charAt(0)}
+                    </Typo>
+                  </View>
+                  <Typo niveau="footnote" style={styles.gras} numberOfLines={2}>
+                    {court(f.label)}
+                  </Typo>
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : (
+            <Chargement />
+          )}
+        </View>
+
+        <View style={styles.section}>
+          <EnTeteSection
+            titre="Populaires"
+            onToutVoir={populaires.resultats?.length ? () => navigation.navigate('Resultats', {}) : undefined}
+          />
+          {populaires.resultats === null && !populaires.erreur ? (
+            <Chargement />
+          ) : populaires.resultats?.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
+              {populaires.resultats.map((p) => (
+                <CartePrestataire
+                  key={p.id}
+                  prestataire={p}
+                  largeur={250}
+                  onOuvrir={() => navigation.navigate('Fiche', { prestataireId: p.id })}
+                  onReserver={() => navigation.navigate('Demande', { prestataireId: p.id })}
+                />
+              ))}
+            </ScrollView>
+          ) : (
+            <Typo niveau="subheadline" ton="secondaire" style={styles.marge}>
+              {populaires.erreur
+                ? 'Prestataires indisponibles. Vérifiez votre connexion.'
+                : 'Les premiers prestataires vérifiés arrivent bientôt.'}
+            </Typo>
+          )}
+        </View>
+      </ScrollView>
+
+      <ChoixJour visible={choixJour} jour={jour} onChoisir={setJour} onFermer={() => setChoixJour(false)} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  contenu: { paddingBottom: size.sousTabBar, gap: spacing.lg },
+  barre: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.ecran,
+    paddingTop: spacing.sm,
+  },
+  logo: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  plein: { flex: 1 },
+  ville: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: size.cible,
+    paddingHorizontal: 13,
+    borderRadius: radius.pilule,
+    borderWidth: 1,
+  },
+  hero: { paddingHorizontal: spacing.ecran, gap: spacing.sm },
+  recherche: { padding: spacing.xs, borderRadius: radius.feuille, borderWidth: 1, gap: 7 },
+  champ: { minHeight: 54, paddingHorizontal: 14, paddingVertical: spacing.xs, borderRadius: radius.champ, gap: 2, justifyContent: 'center' },
+  etiquette: { fontWeight: '600', letterSpacing: 0.6 },
+  saisie: { padding: 0 },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingHorizontal: spacing.xxs },
+  ligne: { flexDirection: 'row', gap: spacing.xs },
+  section: { gap: spacing.sm },
+  enteteSection: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.ecran,
+  },
+  defile: { paddingHorizontal: spacing.ecran, gap: spacing.sm },
+  tuile: { width: 116, padding: spacing.sm, borderRadius: radius.carte, gap: spacing.xs },
+  initiale: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gras: { fontWeight: '600' },
+  marge: { paddingHorizontal: spacing.ecran },
+});

@@ -58,14 +58,18 @@ export function useCatalogue() {
   return { familles, erreur, chargement: familles === null && erreur === null, recharger };
 }
 
+/** Minuscules sans accents : « Décorateur » et « decorateur » se valent. */
+export const sansAccent = (t: string) =>
+  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 /** Recherche à plat sur les 72 métiers, depuis le premier niveau. */
 export function chercherMetiers(familles: Famille[], saisie: string) {
-  const terme = saisie.trim().toLowerCase();
+  const terme = sansAccent(saisie.trim());
   if (terme.length < 2) return null;
 
   return familles.flatMap((famille) =>
     famille.metiers
-      .filter((metier) => metier.label.toLowerCase().includes(terme))
+      .filter((metier) => sansAccent(metier.label).includes(terme))
       .map((metier) => ({ metier, famille })),
   );
 }

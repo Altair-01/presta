@@ -8,7 +8,9 @@ import { useNonLus } from '../lib/messagerie';
 import { TabBar } from '../components';
 import { useTheme } from '../theme';
 import { AuthScreen } from '../screens/AuthScreen';
-import { CatalogueScreen } from '../screens/CatalogueScreen';
+import { AccueilScreen } from '../screens/AccueilScreen';
+import { FamillesScreen } from '../screens/FamillesScreen';
+import { ResultatsScreen } from '../screens/ResultatsScreen';
 import { MetiersScreen } from '../screens/MetiersScreen';
 import { PrestatairesScreen } from '../screens/PrestatairesScreen';
 import { ReservationsScreen } from '../screens/ReservationsScreen';
@@ -29,7 +31,7 @@ function Onglets() {
   const nonLus = useNonLus();
   return (
     <Tabs.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
-      <Tabs.Screen name="Decouvrir" component={CatalogueScreen} />
+      <Tabs.Screen name="Decouvrir" component={AccueilScreen} />
       <Tabs.Screen name="Reservations" component={ReservationsScreen} />
       <Tabs.Screen
         name="Messages"
@@ -65,6 +67,8 @@ export function RootNavigator() {
       <StatusBar style="light" />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Onglets" component={Onglets} />
+        <Stack.Screen name="Familles" component={FamillesScreen} />
+        <Stack.Screen name="Resultats" component={ResultatsScreen} />
         <Stack.Screen name="Metiers" component={MetiersScreen} />
         <Stack.Screen name="Prestataires" component={PrestatairesScreen} />
         <Stack.Screen name="Fiche" component={FicheScreen} />

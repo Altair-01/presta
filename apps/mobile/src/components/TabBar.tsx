@@ -12,7 +12,7 @@ const onglets: Record<
   keyof OngletsParamList,
   { libelle: string; actif: NomIcone; inactif: NomIcone }
 > = {
-  Decouvrir: { libelle: 'Découvrir', actif: 'compass', inactif: 'compass-outline' },
+  Decouvrir: { libelle: 'Accueil', actif: 'home', inactif: 'home-outline' },
   Reservations: { libelle: 'Réservations', actif: 'calendar', inactif: 'calendar-outline' },
   Messages: { libelle: 'Messages', actif: 'chatbubbles', inactif: 'chatbubbles-outline' },
   Profil: { libelle: 'Profil', actif: 'person-circle', inactif: 'person-circle-outline' },

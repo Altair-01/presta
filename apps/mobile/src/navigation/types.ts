@@ -14,6 +14,8 @@ export type OngletsParamList = {
  */
 export type RootStackParamList = {
   Onglets: NavigatorScreenParams<OngletsParamList>;
+  Familles: undefined;
+  Resultats: { terme?: string; zone?: string; jour?: string | null } | undefined;
   Metiers: { familleId: string; titre: string };
   Prestataires: { metierId: string; titre: string };
   Fiche: { prestataireId: string };
