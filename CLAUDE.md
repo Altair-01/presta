@@ -130,6 +130,26 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
+## Tester sur Android
+Émulateur en ligne de commande, sans Android Studio :
+`ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`, appareil virtuel
+`presta` (Pixel 7, API 36, 1080×2400). `emulator -avd presta`, puis
+`adb shell am start -a android.intent.action.VIEW -d "exp://10.0.2.2:8081" host.exp.exponent`.
+
+Trois pièges coûteux :
+- `.env` doit pointer vers **10.0.2.2**, pas 127.0.0.1 : c'est l'adresse de la
+  machine hôte vue depuis l'émulateur.
+- Expo Go se télécharge **par SDK**, pas en « dernière version » : la build
+  générique refuse le projet. Prendre `sdkVersions['57.0.0'].androidClientUrl`
+  dans `https://api.expo.dev/v2/versions/latest`.
+- `expo start` reste bloqué indéfiniment sur un appel réseau sortant ;
+  `--offline` le débloque sans rien retirer d'utile en local.
+
+Expo Go sur Android n'a plus les notifications distantes depuis le SDK 53, et
+le module tombe dès son import — d'où le chargement paresseux dans
+`src/lib/push.ts`. La vérification du push demande donc une vraie build, et
+côté Android des identifiants FCM déposés chez Expo.
+
 ## Pièces jointes des conversations
 Bucket `messages`, **privé** : une conversation n'est pas publique. Le chemin
 `messages/<reservation_id>/<fichier>` porte l'autorisation — seuls les deux
