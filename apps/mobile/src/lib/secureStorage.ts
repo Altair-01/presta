@@ -8,8 +8,15 @@ import * as SecureStore from 'expo-secure-store';
  * (access token + refresh token) peut dépasser cette taille. On découpe donc
  * la valeur en fragments indexés, tous stockés dans l'enclave sécurisée.
  * Les tokens ne transitent jamais par AsyncStorage (non chiffré).
+ *
+ * WHEN_UNLOCKED_THIS_DEVICE_ONLY : la session reste sur l'appareil où elle a
+ * été ouverte — elle n'est pas reprise depuis une sauvegarde restaurée
+ * ailleurs, et n'est lisible que téléphone déverrouillé.
  */
 const CHUNK_SIZE = 2000;
+const OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
 
 function chunkKey(key: string, index: number): string {
   return `${key}__chunk_${index}`;
@@ -41,15 +48,15 @@ export const secureStorage = {
     await this.removeItem(key);
 
     if (value.length <= CHUNK_SIZE) {
-      await SecureStore.setItemAsync(key, value);
+      await SecureStore.setItemAsync(key, value, OPTIONS);
       return;
     }
     const count = Math.ceil(value.length / CHUNK_SIZE);
     for (let i = 0; i < count; i++) {
       const slice = value.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-      await SecureStore.setItemAsync(chunkKey(key, i), slice);
+      await SecureStore.setItemAsync(chunkKey(key, i), slice, OPTIONS);
     }
-    await SecureStore.setItemAsync(`${key}__count`, String(count));
+    await SecureStore.setItemAsync(`${key}__count`, String(count), OPTIONS);
   },
 
   async removeItem(key: string): Promise<void> {

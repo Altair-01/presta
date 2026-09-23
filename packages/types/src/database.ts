@@ -406,7 +406,6 @@ export type Database = {
           id: string
           nom_complet: string | null
           role: string
-          telephone: string | null
           updated_at: string
         }
         Insert: {
@@ -415,7 +414,6 @@ export type Database = {
           id: string
           nom_complet?: string | null
           role?: string
-          telephone?: string | null
           updated_at?: string
         }
         Update: {
@@ -424,10 +422,35 @@ export type Database = {
           id?: string
           nom_complet?: string | null
           role?: string
-          telephone?: string | null
           updated_at?: string
         }
         Relationships: []
+      }
+      profils_contact: {
+        Row: {
+          profil_id: string
+          telephone: string | null
+          updated_at: string
+        }
+        Insert: {
+          profil_id: string
+          telephone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          profil_id?: string
+          telephone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profils_contact_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: true
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       regions: {
         Row: {
@@ -540,7 +563,6 @@ export type Database = {
           note: number | null
           prenom: string | null
           prestataire_id: string | null
-          reservation_id: string | null
         }
         Relationships: [
           {
@@ -556,13 +578,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "prestataires_notes"
             referencedColumns: ["prestataire_id"]
-          },
-          {
-            foreignKeyName: "avis_reservation_id_fkey"
-            columns: ["reservation_id"]
-            isOneToOne: true
-            referencedRelation: "reservations"
-            referencedColumns: ["id"]
           },
         ]
       }
@@ -622,6 +637,7 @@ export type Database = {
           fin: number
         }[]
       }
+      photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
       rechercher_prestataires: {
         Args: {
           budget_max?: number
@@ -653,6 +669,10 @@ export type Database = {
       }
       sans_accent: { Args: { t: string }; Returns: string }
       signaler_demandes_sans_reponse: { Args: never; Returns: number }
+      textes_bornes: {
+        Args: { maxi: number; valeurs: string[] }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

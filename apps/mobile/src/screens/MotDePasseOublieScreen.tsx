@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Screen, Typo, Button, Champ, EnTete, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
+import { marquerRecuperationDemandee } from '../lib/lienRecuperation';
 import { useSession } from '../lib/useSession';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -44,6 +45,8 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
 
     setEnvoi(true);
     setErreur(null);
+    // Trace locale : seul un lien que nous avons demandé sera accepté au retour.
+    await marquerRecuperationDemandee();
     const { error } = await supabase.auth.resetPasswordForEmail(saisie.data, {
       redirectTo: Linking.createURL('nouveau-mot-de-passe'),
     });

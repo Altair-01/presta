@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { z } from 'zod';
+import { motDePasse } from '@presta/schemas';
 import { Screen, Typo, Button, Champ, EnTete } from '../components';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NouveauMotDePasse'>;
-
-const motDePasse = z.string().min(8, 'Mot de passe : 8 caractères minimum');
 
 /**
  * Ouvert par le lien reçu par e-mail : la session de récupération est déjà
@@ -44,7 +42,7 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
         libelle="Mot de passe"
         value={valeur}
         onChangeText={setValeur}
-        placeholder="8 caractères minimum"
+        placeholder="8 caractères, une majuscule, un chiffre"
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"

@@ -73,7 +73,12 @@ export function AuthScreen({ navigation, route }: Props) {
     setLoading(false);
 
     if (error) {
-      setErreurs({ general: error.message });
+      // Message volontairement neutre : dire « cette adresse a déjà un
+      // compte » reviendrait à confirmer qui est inscrit chez nous.
+      setErreurs({
+        general:
+          'Inscription impossible pour le moment. Vérifiez votre adresse, ou connectez-vous si vous avez déjà un compte.',
+      });
       return;
     }
     if (data.session) {
@@ -137,7 +142,7 @@ export function AuthScreen({ navigation, route }: Props) {
             libelle="Mot de passe"
             value={password}
             onChangeText={setPassword}
-            placeholder="8 caractères minimum"
+            placeholder={estInscription ? '8 caractères, une majuscule, un chiffre' : 'Votre mot de passe'}
             secureTextEntry
             autoComplete={estInscription ? 'new-password' : 'current-password'}
             textContentType={estInscription ? 'newPassword' : 'password'}

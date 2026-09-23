@@ -23,12 +23,26 @@ const jourNonPasse = jour.refine(
 
 export const roleInscription = z.enum(['client', 'prestataire']);
 
+/**
+ * Exigence de *création* d'un mot de passe, alignée sur le serveur Auth
+ * (`password_requirements`) : la règle est annoncée par le formulaire, pas
+ * découverte au retour de l'API. Elle ne s'applique jamais à la connexion —
+ * un compte plus ancien doit pouvoir se connecter avec ce qu'il a choisi.
+ */
+export const motDePasse = z
+  .string()
+  .min(8, 'Mot de passe : 8 caractères minimum')
+  .regex(/[a-z]/, 'Ajoutez une minuscule')
+  .regex(/[A-Z]/, 'Ajoutez une majuscule')
+  .regex(/[0-9]/, 'Ajoutez un chiffre');
+
 export const connexion = z.object({
   email: z.string().trim().pipe(z.email('Adresse e-mail invalide')),
-  password: z.string().min(8, 'Mot de passe : 8 caractères minimum'),
+  password: z.string().min(1, 'Saisissez votre mot de passe'),
 });
 
 export const inscription = connexion.extend({
+  password: motDePasse,
   nom_complet: z
     .string()
     .trim()

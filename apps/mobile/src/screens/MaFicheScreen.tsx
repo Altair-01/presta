@@ -104,7 +104,13 @@ export function MaFicheScreen({ navigation }: Props) {
           />
 
           {fiche?.verifie ? (
-            <BadgeVerifie taille="bandeau" depuis={fiche.verifie_at} />
+            <>
+              <BadgeVerifie taille="bandeau" depuis={fiche.verifie_at} />
+              <Typo niveau="footnote" ton="secondaire">
+                Changer votre nom d’entreprise, votre métier ou votre région remet la fiche en vérification : le badge
+                garantit ce que l’équipe a contrôlé.
+              </Typo>
+            </>
           ) : fiche ? (
             <View style={[styles.info, { backgroundColor: c.surface }]}>
               <Typo niveau="subheadline" ton="secondaire">

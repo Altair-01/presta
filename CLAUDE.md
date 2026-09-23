@@ -184,6 +184,18 @@ la consultation des fiches restent ouvertes aux visiteurs.
 - Espace administrateur (reporté juste après la bêta)
 - Règlement du solde en ligne (seul l'acompte passe par la plateforme)
 
+## Sécurité — acquis de l'audit du 23/09/2026
+Rapport : `docs/audit-securite-2026-09-23.md`. Trois règles en sont sorties, à tenir pour
+tout nouveau développement :
+- **Ce que le serveur décide, le client ne l'envoie pas.** Délai de réponse, statut de
+  paiement, badge vérifié, horodatages : imposés par trigger, jamais acceptés à l'insertion.
+  Une politique d'insertion doit être aussi stricte que le trigger de mise à jour.
+- **Toute colonne texte ou tableau a une borne en base.** Les limites Zod ne protègent que le
+  formulaire ; l'API est joignable directement avec la clé publique.
+- **Une donnée personnelle ne s'ouvre pas « par relation ».** La contrepartie d'une
+  réservation voit un nom, pas une fiche de contact (`profils_contact` est privée).
+Le badge vérifié retombe si le nom d'entreprise, le métier ou la région changent.
+
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.
 - Toute entrée utilisateur validée par un schéma Zod avant d'atteindre la base.

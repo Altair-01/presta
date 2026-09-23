@@ -124,6 +124,10 @@ export function DemandeScreen({ route, navigation }: Props) {
       if (error.hint === 'creneau_indisponible') {
         setErreur('Ce créneau vient d’être pris. Choisissez-en un autre.');
         recharger();
+      } else if (error.hint === 'trop_de_demandes') {
+        setErreur(
+          'Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.',
+        );
       } else {
         setErreur('Demande non envoyée. Vérifiez votre connexion, puis réessayez.');
       }
