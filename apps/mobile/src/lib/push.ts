@@ -1,22 +1,47 @@
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
+import type * as NotificationsModule from 'expo-notifications';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 
-/** Une notification reçue application ouverte s'affiche quand même. */
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
-
 export type DestinationPush = { type?: string; reservation_id?: string };
+
+/**
+ * Expo Go sur Android a retiré les notifications distantes au SDK 53, et ne se
+ * contente pas de les ignorer : le module lève une erreur dès son chargement,
+ * ce qui fait tomber l'application au démarrage. Le simple `import` suffit à
+ * déclencher la panne — d'où le chargement paresseux plus bas.
+ *
+ * Cela ne concerne que le test dans Expo Go : une vraie build embarque le
+ * module natif et reprend le chemin normal. En attendant, les notifications
+ * restent consultables dans l'écran Notifications.
+ */
+const NOTIFICATIONS_INDISPONIBLES =
+  Platform.OS === 'android' &&
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+let module: typeof NotificationsModule | null = null;
+
+/** Le module, ou null là où il ne peut pas être chargé. */
+function notifications(): typeof NotificationsModule | null {
+  if (NOTIFICATIONS_INDISPONIBLES) return null;
+  if (!module) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    module = require('expo-notifications') as typeof NotificationsModule;
+    /** Une notification reçue application ouverte s'affiche quand même. */
+    module.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      }),
+    });
+  }
+  return module;
+}
 
 /**
  * Identifiant du projet EAS, exigé par Expo pour délivrer un jeton. Tant que
@@ -30,6 +55,8 @@ function projetEas(): string | undefined {
 }
 
 async function obtenirJeton(): Promise<string | null> {
+  const Notifications = notifications();
+  if (!Notifications) return null;
   // Un simulateur ne reçoit pas de notification distante : inutile d'insister.
   if (!Device.isDevice) return null;
   const projectId = projetEas();
@@ -96,6 +123,9 @@ export function usePush(ouvrir: (destination: DestinationPush) => void) {
   }, [uid]);
 
   useEffect(() => {
+    const Notifications = notifications();
+    if (!Notifications) return;
+
     const touchee = Notifications.addNotificationResponseReceivedListener((reponse) => {
       const donnees = reponse.notification.request.content.data as DestinationPush;
       ouvrirRef.current(donnees ?? {});
