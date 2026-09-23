@@ -19,7 +19,10 @@ export type Reservation = Omit<
   type_creneau: TypeCreneau;
 };
 export type Avis = Tables['avis']['Row'];
-export type Message = Omit<Tables['messages']['Row'], 'type'> & { type: TypeMessage };
+export type Message = Omit<Tables['messages']['Row'], 'type' | 'media_type'> & {
+  type: TypeMessage;
+  media_type: TypeMedia | null;
+};
 export type DisponibiliteHebdo = Tables['disponibilites_hebdo']['Row'];
 
 /** Un jour du calendrier d'un prestataire ; plages en minutes depuis minuit. */
@@ -60,7 +63,8 @@ export type StatutAcompte = 'non_paye' | 'paye';
 /** journee : une date · horaire : date + heure + durée · periode : plusieurs jours. */
 export type TypeCreneau = 'journee' | 'horaire' | 'periode';
 /** « demande » : premier message du fil, écrit par le serveur à partir de la demande. */
-export type TypeMessage = 'texte' | 'demande';
+export type TypeMessage = 'texte' | 'demande' | 'media';
+export type TypeMedia = 'image' | 'video';
 
 /**
  * Une catégorie sans parent est une famille de métiers ; sinon c'est un

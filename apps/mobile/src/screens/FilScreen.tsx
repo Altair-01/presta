@@ -3,11 +3,14 @@ import {
   StyleSheet,
   FlatList,
   View,
+  Image,
   TextInput,
   Pressable,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement } from '../components';
@@ -20,6 +23,8 @@ import {
   estLePrestataire,
   type ReservationListee,
 } from '../lib/reservations';
+import { choisirPieceJointe, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
+import type { Message } from '@presta/types';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
@@ -63,6 +68,45 @@ function CarteDemande({ reservation, horodatage }: { reservation: ReservationLis
   );
 }
 
+/**
+ * Pièce jointe d'un message. Le bucket est privé : on demande une URL signée,
+ * valable une heure, plutôt que d'exposer un lien permanent.
+ */
+function PieceJointe({ message }: { message: Message }) {
+  const { c } = useTheme();
+  const url = useUrlSignee(message.media_chemin);
+  const lecteur = useVideoPlayer(message.media_type === 'video' ? url : null);
+
+  if (!url) {
+    return (
+      <View style={[styles.media, styles.mediaVide, { backgroundColor: c.surfaceAlt }]}>
+        <ActivityIndicator color={c.laitonTexte} />
+      </View>
+    );
+  }
+
+  if (message.media_type === 'video') {
+    return (
+      <VideoView
+        player={lecteur}
+        style={styles.media}
+        nativeControls
+        contentFit="cover"
+        accessibilityLabel="Vidéo envoyée dans la conversation"
+      />
+    );
+  }
+
+  return (
+    <Image
+      source={{ uri: url }}
+      style={styles.media}
+      resizeMode="cover"
+      accessibilityLabel="Photo envoyée dans la conversation"
+    />
+  );
+}
+
 export function FilScreen({ route }: Props) {
   const { reservationId } = route.params;
   const { c } = useTheme();
@@ -73,6 +117,7 @@ export function FilScreen({ route }: Props) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [reponse, setReponse] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
+  const [envoiPiece, setEnvoiPiece] = useState(false);
   const liste = useRef<FlatList>(null);
 
   useEffect(() => {
@@ -90,6 +135,17 @@ export function FilScreen({ route }: Props) {
     if (!erreur) chargerReservation(reservationId).then(setReservation);
   }
   const dernierDeMoi = [...(messages ?? [])].reverse().find((m) => m.auteur_id === uid);
+
+  async function joindre() {
+    if (!uid) return;
+    const choix = await choisirPieceJointe();
+    if (!choix) return;
+    setEnvoiPiece(true);
+    setErreur(null);
+    const probleme = await envoyerPieceJointe(choix, reservationId, uid);
+    setEnvoiPiece(false);
+    if (probleme) setErreur(probleme);
+  }
 
   async function soumettre() {
     setEnvoi(true);
@@ -141,11 +197,16 @@ export function FilScreen({ route }: Props) {
                   <View
                     style={[
                       styles.bulle,
+                      item.type === 'media' && styles.bullePiece,
                       { backgroundColor: deMoi ? c.surfaceHaute : c.surface },
                       deMoi ? styles.bulleMoi : styles.bulleAutre,
                     ]}
                   >
-                    <Typo niveau="body">{item.contenu}</Typo>
+                    {item.type === 'media' ? (
+                      <PieceJointe message={item} />
+                    ) : (
+                      <Typo niveau="body">{item.contenu}</Typo>
+                    )}
                   </View>
                   <Typo niveau="caption1" ton="tertiaire" chiffres>
                     {new Date(item.created_at).toLocaleTimeString('fr-FR', {
@@ -211,6 +272,19 @@ export function FilScreen({ route }: Props) {
               </Typo>
             ) : null}
             <View style={styles.ligneSaisie}>
+              <Pressable
+                onPress={joindre}
+                disabled={envoiPiece}
+                accessibilityRole="button"
+                accessibilityLabel="Joindre une photo ou une vidéo"
+                style={[styles.joindre, { backgroundColor: c.surface, borderColor: c.bordure }]}
+              >
+                {envoiPiece ? (
+                  <ActivityIndicator color={c.laitonTexte} />
+                ) : (
+                  <Icone nom="image-outline" taille={22} couleur={c.texteSecondaire} />
+                )}
+              </Pressable>
               <TextInput
                 value={saisie}
                 onChangeText={setSaisie}
@@ -295,6 +369,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: spacing.sm,
+  },
+  bullePiece: { padding: 4 },
+  media: { width: 220, height: 165, borderRadius: radius.champ, overflow: 'hidden' },
+  mediaVide: { alignItems: 'center', justifyContent: 'center' },
+  joindre: {
+    width: size.cible, height: size.cible, borderRadius: radius.pilule, borderWidth: 1,
+    alignItems: 'center', justifyContent: 'center',
   },
   envoyer: {
     width: size.cible,

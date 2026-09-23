@@ -5,6 +5,7 @@ import { useSession } from '../lib/useSession';
 import { useFils, interlocuteur } from '../lib/messagerie';
 import { initiales, momentRelatif } from '../lib/format';
 import { resumeCreneau } from '../lib/reservations';
+import { resumeMedia } from '../lib/pieceJointe';
 import { useNav } from '../navigation/hooks';
 
 export function Avatar({ nom }: { nom: string }) {
@@ -71,10 +72,13 @@ export function MessagesScreen() {
         renderItem={({ item }) => {
           const nom = interlocuteur(item.reservation, uid);
           const nonLu = item.nonLus > 0;
+          const prefixe = item.dernier?.auteur_id === uid ? 'Vous : ' : '';
           const extrait =
             !item.dernier || item.dernier.type === 'demande'
               ? `Demande · ${resumeCreneau(item.reservation)}`
-              : `${item.dernier.auteur_id === uid ? 'Vous : ' : ''}${item.dernier.contenu}`;
+              : item.dernier.type === 'media'
+                ? `${prefixe}${resumeMedia(item.dernier.media_type)}`
+                : `${prefixe}${item.dernier.contenu}`;
           return (
             <Pressable
               onPress={() => navigation.navigate('Fil', { reservationId: item.reservation.id })}

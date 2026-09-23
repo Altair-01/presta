@@ -118,6 +118,15 @@ il passe par `useTheme()` et ses rôles sémantiques.
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
 
+## Pièces jointes des conversations
+Bucket `messages`, **privé** : une conversation n'est pas publique. Le chemin
+`messages/<reservation_id>/<fichier>` porte l'autorisation — seuls les deux
+participants déposent et lisent, et la lecture passe par une URL signée d'une
+heure, jamais par un lien permanent. 25 Mo, photos et vidéos MP4/MOV.
+Les photos sont converties en JPEG et redimensionnées avant envoi : l'iPhone
+produit du HEIC, illisible ailleurs et inutilement lourd sur une connexion
+mobile.
+
 ## Photos des fiches
 Bucket Supabase Storage `fiches`, lecture publique. Chaque prestataire écrit dans
 `fiches/<profil_id>/` : c'est le nom du dossier qui porte l'autorisation, personne

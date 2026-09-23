@@ -234,15 +234,19 @@ export type Database = {
           created_at: string
           id: string
           lu_le: string | null
+          media_chemin: string | null
+          media_type: string | null
           reservation_id: string
           type: string
         }
         Insert: {
           auteur_id: string
-          contenu: string
+          contenu?: string
           created_at?: string
           id?: string
           lu_le?: string | null
+          media_chemin?: string | null
+          media_type?: string | null
           reservation_id: string
           type?: string
         }
@@ -252,6 +256,8 @@ export type Database = {
           created_at?: string
           id?: string
           lu_le?: string | null
+          media_chemin?: string | null
+          media_type?: string | null
           reservation_id?: string
           type?: string
         }
@@ -615,6 +621,7 @@ export type Database = {
       }
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
+      est_participant_du_chemin: { Args: { chemin: string }; Returns: boolean }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       fin_creneau: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }

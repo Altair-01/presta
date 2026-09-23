@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
-import { File } from 'expo-file-system';
 import { supabase } from './supabase';
+import { normaliserImage } from './image';
 
 const BUCKET = 'fiches';
 /** Même plafond que le bucket, pour refuser avant l'envoi plutôt qu'après. */
@@ -42,19 +42,12 @@ export async function envoyerPhoto(
   asset: ImagePicker.ImagePickerAsset,
   uid: string,
 ): Promise<{ photo?: Photo; erreur?: string }> {
-  const type = asset.mimeType ?? 'image/jpeg';
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) {
-    return { erreur: 'Format accepté : JPEG, PNG ou WebP.' };
-  }
-
-  const fichier = new File(asset.uri);
-  const octets = await fichier.bytes();
+  const { octets, type } = await normaliserImage(asset.uri);
   if (octets.byteLength > TAILLE_MAX) {
     return { erreur: 'Photo trop lourde : 5 Mo au maximum.' };
   }
 
-  const extension = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-  const chemin = `${uid}/${Date.now()}.${extension}`;
+  const chemin = `${uid}/${Date.now()}.jpg`;
 
   const { error } = await supabase.storage.from(BUCKET).upload(chemin, octets, {
     contentType: type,
