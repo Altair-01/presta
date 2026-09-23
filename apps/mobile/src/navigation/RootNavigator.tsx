@@ -1,9 +1,12 @@
+import { useCallback, useRef } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, type NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { useSession } from '../lib/useSession';
+import { useOnboarding } from '../lib/onboarding';
+import { useLienRecuperation } from '../lib/lienRecuperation';
 import { useNonLus } from '../lib/messagerie';
 import { TabBar } from '../components';
 import { useTheme } from '../theme';
@@ -17,6 +20,10 @@ import { ReservationsScreen } from '../screens/ReservationsScreen';
 import { MessagesScreen } from '../screens/MessagesScreen';
 import { FilScreen } from '../screens/FilScreen';
 import { AvisScreen } from '../screens/AvisScreen';
+import { ReglagesScreen } from '../screens/ReglagesScreen';
+import { MotDePasseOublieScreen } from '../screens/MotDePasseOublieScreen';
+import { NouveauMotDePasseScreen } from '../screens/NouveauMotDePasseScreen';
+import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ProfilScreen } from '../screens/ProfilScreen';
 import { FicheScreen } from '../screens/FicheScreen';
@@ -49,13 +56,18 @@ export function RootNavigator() {
   // Attente de la restauration de session, pour éviter un basculement visible
   // des écrans connectés ; aucun écran n'exige pour autant un compte.
   const { loading } = useSession();
+  const { vu, marquerVu } = useOnboarding();
+  const nav = useRef<NavigationContainerRef<RootStackParamList>>(null);
+
+  // Lien reçu par e-mail : la session est posée, on va choisir le mot de passe.
+  useLienRecuperation(useCallback(() => nav.current?.navigate('NouveauMotDePasse'), []));
 
   const navTheme = {
     ...DarkTheme,
     colors: { ...DarkTheme.colors, background: c.fond, card: c.fond, text: c.texte, primary: c.cta, border: c.separateur },
   };
 
-  if (loading) {
+  if (loading || vu === undefined) {
     return (
       <View style={[styles.center, { backgroundColor: c.fond }]}>
         <ActivityIndicator color={c.laitonTexte} />
@@ -63,8 +75,17 @@ export function RootNavigator() {
     );
   }
 
+  if (!vu) {
+    return (
+      <>
+        <StatusBar style="light" />
+        <OnboardingScreen onTermine={marquerVu} />
+      </>
+    );
+  }
+
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer theme={navTheme} ref={nav}>
       <StatusBar style="light" />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Onglets" component={Onglets} />
@@ -78,6 +99,9 @@ export function RootNavigator() {
         <Stack.Screen name="MesDisponibilites" component={MesDisponibilitesScreen} />
         <Stack.Screen name="Fil" component={FilScreen} />
         <Stack.Screen name="Avis" component={AvisScreen} />
+        <Stack.Screen name="Reglages" component={ReglagesScreen} />
+        <Stack.Screen name="MotDePasseOublie" component={MotDePasseOublieScreen} />
+        <Stack.Screen name="NouveauMotDePasse" component={NouveauMotDePasseScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         {/* 'modal' : feuille de page sur iOS. 'formSheet' laissait le
             contenu vide (react-native-screens, nouvelle architecture). */}

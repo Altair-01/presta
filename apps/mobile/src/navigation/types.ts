@@ -35,5 +35,8 @@ export type RootStackParamList = {
   Fil: { reservationId: string };
   Avis: { reservationId: string };
   Notifications: undefined;
+  Reglages: undefined;
+  MotDePasseOublie: undefined;
+  NouveauMotDePasse: undefined;
   Auth: { mode?: 'connexion' | 'inscription' } | undefined;
 };

@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { z } from 'zod';
+import { Screen, Typo, Button, Champ, EnTete } from '../components';
+import { supabase } from '../lib/supabase';
+import type { RootStackParamList } from '../navigation/types';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'NouveauMotDePasse'>;
+
+const motDePasse = z.string().min(8, 'Mot de passe : 8 caractères minimum');
+
+/**
+ * Ouvert par le lien reçu par e-mail : la session de récupération est déjà
+ * posée (voir lib/lienRecuperation), il ne reste qu'à choisir le mot de passe.
+ */
+export function NouveauMotDePasseScreen({ navigation }: Props) {
+  const [valeur, setValeur] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+
+  async function enregistrer() {
+    const saisie = motDePasse.safeParse(valeur);
+    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
+
+    setEnvoi(true);
+    setErreur(null);
+    const { error } = await supabase.auth.updateUser({ password: saisie.data });
+    setEnvoi(false);
+
+    if (error) {
+      return setErreur(
+        error.status === 422
+          ? 'Choisissez un mot de passe différent de l’ancien.'
+          : 'Le lien a peut-être expiré. Demandez-en un nouveau.',
+      );
+    }
+    navigation.navigate('Onglets', { screen: 'Profil' });
+  }
+
+  return (
+    <Screen>
+      <EnTete titre="Nouveau mot de passe" sousTitre="Vous resterez connecté sur cet appareil." />
+      <Champ
+        libelle="Mot de passe"
+        value={valeur}
+        onChangeText={setValeur}
+        placeholder="8 caractères minimum"
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        returnKeyType="done"
+        onSubmitEditing={enregistrer}
+        erreur={erreur ?? undefined}
+      />
+      <Typo niveau="footnote" ton="secondaire">
+        Les autres appareils déjà connectés le restent : déconnectez-vous depuis Profil si besoin.
+      </Typo>
+      <Button label="Enregistrer" onPress={enregistrer} loading={envoi} />
+    </Screen>
+  );
+}

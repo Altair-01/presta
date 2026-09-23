@@ -191,6 +191,13 @@ export function AuthScreen({ navigation, route }: Props) {
               loading={loading}
             />
           </View>
+          {estInscription ? null : (
+            <Button
+              variante="discret"
+              label="Mot de passe oublié"
+              onPress={() => navigation.navigate('MotDePasseOublie')}
+            />
+          )}
           <Button
             variante="discret"
             label={estInscription ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? S’inscrire'}

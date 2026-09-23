@@ -146,6 +146,18 @@ La liste des métiers n'est pas figée : elle s'enrichit selon la demande et les
 retours des premiers prestataires. C'est de la donnée, pas du code — aucune
 catégorie ne doit être codée en dur dans l'app.
 
+## Entrée dans l'application
+Introduction en trois écrans, vue une seule fois (`presta.onboarding.vu`), puis
+l'accueil. Le catalogue se parcourt sans compte ; celui-ci n'est demandé qu'au
+moment de réserver.
+
+Mot de passe oublié : le lien envoyé par Supabase ouvre l'application sur
+« Nouveau mot de passe » (schéma `presta://`, `exp://` en développement). Seuls
+les liens de type `recovery` ouvrent une session — jamais un lien quelconque.
+**Avant la bêta** : déclarer `presta://nouveau-mot-de-passe` dans les URL de
+redirection du projet Supabase distant (tableau de bord), sinon le lien
+retombera sur `site_url`.
+
 ## Écrans MVP mobile, dans cet ordre de priorité
 1. Authentification (e-mail/téléphone via Supabase Auth), avec nom et choix du rôle client ou prestataire
 2. Catalogue par catégorie et sous-catégorie — **consultable sans compte**

@@ -96,9 +96,8 @@ export function ProfilScreen() {
 
       <Groupe titre="Compte">
         <Rangee titre="Notifications" onPress={() => navigation.navigate('Notifications')} />
+        <Rangee titre="Réglages" onPress={() => navigation.navigate('Reglages')} />
       </Groupe>
-
-      {preferences}
 
       <View style={styles.deconnexion}>
         <Button variante="destructif" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />
