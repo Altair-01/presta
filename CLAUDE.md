@@ -118,6 +118,18 @@ il passe par `useTheme()` et ses rôles sémantiques.
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
 
+## Notifications push
+Les notifications partent de la base : un trigger sur `notifications` appelle
+l'API push d'Expo (pg_net) pour tous les appareils du destinataire, table
+`appareils` (RLS propriétaire). Une tâche horaire purge les jetons qu'Expo
+signale comme morts (`DeviceNotRegistered`).
+
+**Limite connue** : le jeton exige un `projectId` EAS, et Expo Go ne reçoit plus
+de push distant depuis le SDK 53. Tant que la tâche EAS Build n'est pas faite,
+l'enregistrement est ignoré silencieusement — l'application fonctionne, les
+notifications restent consultables dans l'écran Notifications. Le chemin serveur,
+lui, est vérifié.
+
 ## Pièces jointes des conversations
 Bucket `messages`, **privé** : une conversation n'est pas publique. Le chemin
 `messages/<reservation_id>/<fichier>` porte l'autorisation — seuls les deux

@@ -16,7 +16,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "sn.presta.app"
+      "bundleIdentifier": "sn.presta.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Presta Konnect accède à vos photos pour illustrer votre fiche et joindre une image à une conversation."
+      }
     },
     "android": {
       "package": "sn.presta.app",
@@ -34,6 +37,16 @@
     "extra": {
       "supabaseUrl": "SUPABASE_URL_A_CONFIGURER",
       "supabaseAnonKey": "SUPABASE_ANON_KEY_A_CONFIGURER"
-    }
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#C9A04B",
+          "defaultChannel": "default"
+        }
+      ]
+    ]
   }
 }

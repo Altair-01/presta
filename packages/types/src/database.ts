@@ -34,6 +34,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      appareils: {
+        Row: {
+          created_at: string
+          jeton: string
+          plateforme: string
+          profil_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          jeton: string
+          plateforme: string
+          profil_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          jeton?: string
+          plateforme?: string
+          profil_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appareils_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       avis: {
         Row: {
           client_id: string
@@ -645,6 +677,7 @@ export type Database = {
         }[]
       }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
+      purger_appareils_invalides: { Args: never; Returns: number }
       rechercher_prestataires: {
         Args: {
           budget_max?: number

@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSession } from '../lib/useSession';
 import { useOnboarding } from '../lib/onboarding';
 import { useLienRecuperation } from '../lib/lienRecuperation';
+import { usePush, type DestinationPush } from '../lib/push';
 import { useNonLus } from '../lib/messagerie';
 import { TabBar } from '../components';
 import { useTheme } from '../theme';
@@ -61,6 +62,17 @@ export function RootNavigator() {
 
   // Lien reçu par e-mail : la session est posée, on va choisir le mot de passe.
   useLienRecuperation(useCallback(() => nav.current?.navigate('NouveauMotDePasse'), []));
+
+  // Notification touchée : on ouvre ce qu'elle annonce, pas l'accueil.
+  usePush(
+    useCallback((destination: DestinationPush) => {
+      if (!destination.reservation_id) return nav.current?.navigate('Notifications');
+      if (destination.type === 'prestation_terminee') {
+        return nav.current?.navigate('Avis', { reservationId: destination.reservation_id });
+      }
+      nav.current?.navigate('Fil', { reservationId: destination.reservation_id });
+    }, []),
+  );
 
   const navTheme = {
     ...DarkTheme,
