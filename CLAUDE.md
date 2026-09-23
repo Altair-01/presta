@@ -134,7 +134,11 @@ lui, est vérifié.
 Bucket `messages`, **privé** : une conversation n'est pas publique. Le chemin
 `messages/<reservation_id>/<fichier>` porte l'autorisation — seuls les deux
 participants déposent et lisent, et la lecture passe par une URL signée d'une
-heure, jamais par un lien permanent. 25 Mo, photos et vidéos MP4/MOV.
+heure, jamais par un lien permanent. 25 Mo, photos et vidéos MP4, MOV, M4V,
+3GP et 3G2 — la liste couvre les appareils photo d'iPhone comme d'Android.
+Elle s'arrête au format lisible des deux côtés : WebM et MKV, courants sur
+Android, ne s'ouvrent pas nativement sur iOS, et un refus clair à l'envoi vaut
+mieux qu'une vidéo muette à l'arrivée.
 Les photos sont converties en JPEG et redimensionnées avant envoi : l'iPhone
 produit du HEIC, illisible ailleurs et inutilement lourd sur une connexion
 mobile.

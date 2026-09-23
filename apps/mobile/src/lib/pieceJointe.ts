@@ -10,10 +10,30 @@ const TAILLE_MAX = 25 * 1024 * 1024;
 /** Une URL signée vit une heure : assez pour lire un fil, pas pour circuler. */
 const VALIDITE_S = 3600;
 
-/** Formats vidéo acceptés tels quels ; les photos passent toutes en JPEG. */
+/**
+ * Formats vidéo acceptés tels quels ; les photos passent toutes en JPEG.
+ *
+ * La liste couvre ce que produisent les appareils photo d'iPhone et d'Android.
+ * Elle s'arrête au format lisible des deux côtés : un WebM ou un MKV, courants
+ * sur Android pour les captures d'écran et les fichiers téléchargés, ne
+ * s'ouvrent pas nativement sur iPhone. Mieux vaut le dire à l'envoi que de
+ * livrer au correspondant une vignette qui ne se lance jamais.
+ */
 const VIDEOS: Record<string, string> = {
   'video/mp4': 'mp4',
   'video/quicktime': 'mov',
+  'video/x-m4v': 'm4v',
+  'video/3gpp': '3gp',
+  'video/3gpp2': '3g2',
+};
+
+/** Android ne renseigne pas toujours le type : on se rabat sur l'extension. */
+const TYPES_PAR_EXTENSION: Record<string, string> = {
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
+  m4v: 'video/x-m4v',
+  '3gp': 'video/3gpp',
+  '3g2': 'video/3gpp2',
 };
 
 /** Choix d'une photo ou d'une vidéo courte dans la galerie. */
@@ -27,6 +47,21 @@ export async function choisirPieceJointe(): Promise<ImagePicker.ImagePickerAsset
     videoMaxDuration: 60,
   });
   return resultat.canceled ? null : resultat.assets[0];
+}
+
+/** Type et extension d'une vidéo, ou null si le format n'est pas lisible partout. */
+function formatVideo(
+  asset: ImagePicker.ImagePickerAsset,
+): { type: string; extension: string } | null {
+  const declare = (asset.mimeType ?? '').toLowerCase();
+  if (declare) {
+    const extension = VIDEOS[declare];
+    return extension ? { type: declare, extension } : null;
+  }
+
+  const suffixe = asset.uri.split('?')[0].split('.').pop()?.toLowerCase() ?? '';
+  const type = TYPES_PAR_EXTENSION[suffixe];
+  return type ? { type, extension: suffixe } : null;
 }
 
 /**
@@ -46,10 +81,12 @@ export async function envoyerPieceJointe(
   let extension: string;
 
   if (estVideo) {
-    type = asset.mimeType ?? 'video/mp4';
-    const suffixe = VIDEOS[type];
-    if (!suffixe) return 'Vidéo acceptée au format MP4 ou MOV.';
-    extension = suffixe;
+    const format = formatVideo(asset);
+    if (!format) {
+      return 'Ce format vidéo ne se lit pas sur tous les téléphones. Envoyez un MP4 ou un MOV.';
+    }
+    type = format.type;
+    extension = format.extension;
     octets = await new File(asset.uri).bytes();
   } else {
     // Le HEIC de l'iPhone n'est lisible ni par notre stockage ni par tous les
