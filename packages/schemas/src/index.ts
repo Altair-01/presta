@@ -69,6 +69,8 @@ export const profilPrestataire = z.object({
     .max(100_000_000, 'Montant invalide')
     .optional(),
   zones_intervention: z.array(z.string().trim().min(1)).max(30).default([]),
+  // Les URL sont produites par notre propre stockage ; la base refuse les autres.
+  photos: z.array(z.url()).max(10).default([]),
 });
 
 /**

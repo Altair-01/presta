@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Image, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
 import { useCatalogue, sansAccent } from '../lib/catalogue';
 import { useRegions } from '../lib/regions';
+import { choisirPhoto, envoyerPhoto, supprimerPhoto, PHOTOS_MAX } from '../lib/photos';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
@@ -30,6 +31,8 @@ export function MaFicheScreen({ navigation }: Props) {
   const [region, setRegion] = useState('dakar');
   const [tarif, setTarif] = useState('');
   const [zones, setZones] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [photoEnCours, setPhotoEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
@@ -43,6 +46,7 @@ export function MaFicheScreen({ navigation }: Props) {
     setVille(fiche.ville ?? '');
     setTarif(fiche.a_partir_de_fcfa === null ? '' : String(fiche.a_partir_de_fcfa));
     setZones(fiche.zones_intervention.join(', '));
+    setPhotos(fiche.photos);
   }, [fiche]);
 
   const metiers = useMemo(
@@ -52,6 +56,25 @@ export function MaFicheScreen({ navigation }: Props) {
   const metierChoisi = metiers.find((m) => m.id === metierId);
   const terme = sansAccent(recherche.trim());
   const suggestions = terme.length >= 2 ? metiers.filter((m) => sansAccent(m.label).includes(terme)).slice(0, 8) : [];
+
+  async function ajouterPhoto() {
+    if (!uid || photos.length >= PHOTOS_MAX) return;
+    const choix = await choisirPhoto();
+    if (!choix) return;
+
+    setPhotoEnCours(true);
+    setErreur(null);
+    const { photo, erreur: probleme } = await envoyerPhoto(choix, uid);
+    setPhotoEnCours(false);
+    if (probleme || !photo) return setErreur(probleme ?? 'Envoi impossible.');
+    setPhotos((actuelles) => [...actuelles, photo.url]);
+  }
+
+  function retirerPhoto(url: string) {
+    // La fiche fait foi : on retire d'abord de la liste, on efface ensuite.
+    setPhotos((actuelles) => actuelles.filter((p) => p !== url));
+    supprimerPhoto(url);
+  }
 
   async function enregistrer() {
     const saisie = fichePrestataire.safeParse({
@@ -63,6 +86,7 @@ export function MaFicheScreen({ navigation }: Props) {
       ville: ville.trim() || undefined,
       a_partir_de_fcfa: tarif ? Number(tarif) : undefined,
       zones_intervention: zones.split(',').map((z) => z.trim()).filter(Boolean),
+      photos,
     });
     if (!saisie.success) return setErreur(saisie.error.issues[0].message);
     if (!uid) return;
@@ -153,6 +177,48 @@ export function MaFicheScreen({ navigation }: Props) {
 
           <View style={styles.bloc}>
             <Typo niveau="footnote" ton="secondaire">
+              Photos ({photos.length} / {PHOTOS_MAX})
+            </Typo>
+            <Typo niveau="caption1" ton="tertiaire">
+              La première photo est celle que les clients voient dans les résultats.
+            </Typo>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
+              {photos.map((url) => (
+                <View key={url} style={styles.vignette}>
+                  <Image source={{ uri: url }} style={styles.image} resizeMode="cover" />
+                  <Pressable
+                    onPress={() => retirerPhoto(url)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retirer cette photo"
+                    hitSlop={8}
+                    style={[styles.retirer, { backgroundColor: c.fond }]}
+                  >
+                    <Icone nom="close" taille={16} couleur={c.texte} />
+                  </Pressable>
+                </View>
+              ))}
+              {photos.length < PHOTOS_MAX ? (
+                <Pressable
+                  onPress={ajouterPhoto}
+                  disabled={photoEnCours}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ajouter une photo"
+                  style={({ pressed }) => [
+                    styles.ajout,
+                    { borderColor: c.bordure, backgroundColor: pressed ? c.surfaceAlt : c.surface },
+                  ]}
+                >
+                  <Icone nom={photoEnCours ? 'cloud-upload-outline' : 'add'} taille={24} couleur={c.laitonTexte} />
+                  <Typo niveau="caption1" ton="secondaire">
+                    {photoEnCours ? 'Envoi…' : 'Ajouter'}
+                  </Typo>
+                </Pressable>
+              ) : null}
+            </ScrollView>
+          </View>
+
+          <View style={styles.bloc}>
+            <Typo niveau="footnote" ton="secondaire">
               Région
             </Typo>
             <View style={styles.chips}>
@@ -217,5 +283,17 @@ const styles = StyleSheet.create({
   famille: { flexShrink: 1 },
   ligne: { flexDirection: 'row', gap: spacing.sm },
   multiligne: { minHeight: 88, textAlignVertical: 'top' },
+  photos: { gap: spacing.xs, paddingVertical: spacing.xxs },
+  vignette: { width: 108, height: 81, borderRadius: radius.champ, overflow: 'hidden' },
+  image: { width: '100%', height: '100%' },
+  retirer: {
+    position: 'absolute', top: 4, right: 4,
+    width: 24, height: 24, borderRadius: 12,
+    alignItems: 'center', justifyContent: 'center', opacity: 0.9,
+  },
+  ajout: {
+    width: 108, height: 81, borderRadius: radius.champ, borderWidth: 1, borderStyle: 'dashed',
+    alignItems: 'center', justifyContent: 'center', gap: 2,
+  },
   action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
 });

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { View, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
 import {
   Screen,
@@ -56,6 +57,10 @@ export function AccueilScreen() {
   const regions = useRegions();
   const { region, choisir } = useRegionChoisie();
   const populaires = useRecherche({ region }, 10);
+
+  // De retour sur l'accueil : une fiche a pu changer, une photo être ajoutée.
+  const rechargerPopulaires = populaires.recharger;
+  useFocusEffect(useCallback(() => rechargerPopulaires(), [rechargerPopulaires]));
 
   const [terme, setTerme] = useState('');
   const [zone, setZone] = useState('');

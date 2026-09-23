@@ -118,6 +118,12 @@ il passe par `useTheme()` et ses rôles sémantiques.
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
 - **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
 
+## Photos des fiches
+Bucket Supabase Storage `fiches`, lecture publique. Chaque prestataire écrit dans
+`fiches/<profil_id>/` : c'est le nom du dossier qui porte l'autorisation, personne
+n'écrit chez un autre. 5 Mo et JPEG/PNG/WebP au plus, 10 photos par fiche. La base
+refuse toute URL de photo qui ne vient pas de ce stockage.
+
 ## Couverture géographique
 Les 14 régions du Sénégal (table `regions`), pas seulement Dakar. Chaque fiche
 est rattachée à une région ; le quartier et la ville la précisent. La pastille
