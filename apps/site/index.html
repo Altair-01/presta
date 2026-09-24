@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Presta Konnect réunit des prestataires sénégalais dont l'identité et le travail ont été vérifiés, dans les quatorze régions.">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Presta Konnect">
 <meta property="og:description" content="Le bon prestataire, vérifié avant d'arriver chez vous.">
@@ -84,17 +85,15 @@
     gap: 16px;
     padding-block: 14px;
   }
-  .marque { display: flex; align-items: center; gap: 11px; font-family: var(--police); font-size: 20px; font-weight: 600; }
-  .sceau {
-    width: 34px; height: 34px;
-    border-radius: 10px;
-    background: var(--laiton);
-    color: var(--nuit);
-    display: grid; place-items: center;
-    font-size: 18px; font-weight: 700;
-    font-family: var(--police);
-    flex: none;
+  /* Logo repris du document d'identité : le « p » géométrique, barre crème et
+     disque laiton, posé sur le bleu nuit. */
+  .marque {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 27px; font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--creme);
   }
+  .marque .signe { width: 38px; height: 38px; flex: none; }
   .barre nav { display: flex; gap: 22px; font-size: 15px; color: var(--creme-2); }
   .barre nav a { text-decoration: none; }
   .barre nav a:hover { color: var(--creme); }
@@ -128,7 +127,8 @@
 
   @media (max-width: 720px) {
     .barre { flex-wrap: wrap; gap: 10px 12px; padding-block: 12px; }
-    .marque { font-size: 18px; }
+    .marque { font-size: 23px; }
+    .marque .signe { width: 33px; height: 33px; }
     .barre nav {
       order: 3;
       width: 100%;
@@ -167,8 +167,8 @@
 
   /* Écrans très étroits : la marque cède avant de bousculer le bouton. */
   @media (max-width: 380px) {
-    .marque { font-size: 16px; gap: 9px; min-width: 0; }
-    .marque .sceau { width: 30px; height: 30px; font-size: 16px; }
+    .marque { font-size: 21px; min-width: 0; }
+    .marque .signe { width: 30px; height: 30px; }
     .ouverture h1 { font-size: 34px; }
   }
 
@@ -217,7 +217,9 @@
     border-radius: 14px;
     cursor: not-allowed;
   }
-  .boutique svg { width: 19px; height: 19px; flex: none; color: var(--creme-3); }
+  .boutique svg { flex: none; }
+  .boutique .signe-apple { width: 23px; height: 23px; color: var(--creme-2); margin-bottom: 2px; }
+  .boutique .signe-play { width: 21px; height: 21px; }
   .boutique small {
     display: block;
     font-size: 11px; font-weight: 600;
@@ -225,6 +227,31 @@
     color: var(--creme-3);
   }
   .boutique b { display: block; font-size: 16px; font-weight: 600; color: var(--creme-2); }
+
+  /* Les deux boutiques tiennent côte à côte, même sur un petit écran. */
+  @media (max-width: 430px) {
+    .boutiques { gap: 10px; }
+    .boutique { padding: 8px 13px 9px; gap: 9px; }
+    .boutique b { font-size: 15px; }
+    .boutique small { font-size: 10px; letter-spacing: 0.06em; }
+    .boutique .signe-apple { width: 21px; height: 21px; }
+    .boutique .signe-play { width: 19px; height: 19px; }
+  }
+
+  .telecharger {
+    border-top: 1px solid var(--trait);
+    padding-block: clamp(44px, 5.5vw, 68px);
+    text-align: center;
+  }
+  .telecharger h2 { font-size: clamp(24px, 3vw, 31px); letter-spacing: -0.015em; }
+  .telecharger p { color: var(--creme-2); margin-top: 10px; max-width: 46ch; margin-inline: auto; }
+  .telecharger .boutiques { justify-content: center; margin-top: 26px; }
+
+  /* Sur téléphone, deux boutons de largeurs différentes font désordre. */
+  @media (max-width: 560px) {
+    .actions { gap: 11px; }
+    .actions .bouton { flex: 1 1 100%; justify-content: center; }
+  }
 
   /* ---------- Promesses ---------- */
   .promesses {
@@ -364,7 +391,7 @@
 <body>
 <header class="bande">
   <div class="dedans barre">
-    <div class="marque"><span class="sceau" aria-hidden="true">✓</span> Presta&nbsp;Konnect</div>
+    <div class="marque"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta</span></div>
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
       <span></span><span></span><span></span>
     </button>
@@ -389,16 +416,6 @@
     <div class="actions">
       <a class="bouton plein" href="#metiers">Trouver un prestataire</a>
       <a class="bouton vide" href="#prestataires">Je suis prestataire</a>
-    </div>
-    <div class="boutiques" role="group" aria-label="Téléchargement de l'application">
-      <span class="boutique" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M12 8v7m0 0 2.5-2.5M12 15l-2.5-2.5"></path></svg>
-        <span><small>Télécharger sur</small><b>l'App Store</b></span>
-      </span>
-      <span class="boutique" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M12 8v7m0 0 2.5-2.5M12 15l-2.5-2.5"></path></svg>
-        <span><small>Disponible sur</small><b>Google Play</b></span>
-      </span>
     </div>
   </div>
 </section>
@@ -560,10 +577,27 @@
   </div>
 </section>
 
+<section class="bande telecharger">
+  <div class="dedans">
+    <h2>Sur iPhone et sur Android</h2>
+    <p>Gratuite, en français, et pensée pour des connexions qui ne sont pas toujours bonnes.</p>
+    <div class="boutiques" role="group" aria-label="Téléchargement de l'application">
+      <span class="boutique" aria-disabled="true">
+        <svg class="signe-apple" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z"></path></svg>
+        <span><small>Télécharger sur</small><b>l'App Store</b></span>
+      </span>
+      <span class="boutique" aria-disabled="true">
+        <svg class="signe-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M16.81 15.12 6.05 21.34l8.49-8.49 2.27 2.27Z"></path><path fill="#4285F4" d="M3 20.5V3.5c0-.59.34-1.11.84-1.35L13.69 12 3.84 21.85C3.34 21.6 3 21.09 3 20.5Z"></path><path fill="#FBBC04" d="M20.16 10.81c.34.27.59.69.59 1.19s-.22.9-.57 1.18l-2.29 1.32L15.39 12l2.5-2.5 2.27 1.31Z"></path><path fill="#EA4335" d="M6.05 2.66 16.81 8.88l-2.27 2.27L6.05 2.66Z"></path></svg>
+        <span><small>Disponible sur</small><b>Google Play</b></span>
+      </span>
+    </div>
+  </div>
+</section>
+
 <footer class="bande">
   <div class="dedans">
     <div class="pied-haut">
-      <div class="marque"><span class="sceau" aria-hidden="true">✓</span> Presta&nbsp;Konnect</div>
+      <div class="marque"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta</span></div>
       <p class="bientot">Mentions légales, conditions d'utilisation et politique
         de confidentialité : en cours de publication.</p>
     </div>
