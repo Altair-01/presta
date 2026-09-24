@@ -131,8 +131,19 @@ notifications restent consultables dans l'écran Notifications. Le chemin serveu
 lui, est vérifié.
 
 ## Site vitrine
-`apps/site/` : trois fichiers statiques, aucune compilation. Publié sur Vercel
+`apps/site/` : des fichiers statiques, aucune compilation. Publié sur Vercel
 à l'adresse `presta-konnect.vercel.app`.
+
+Deux langues, deux pages : `/` en français, `/en.html` en anglais. `menu.js`
+lit les langues du navigateur dans leur ordre de préférence et envoie le
+visiteur sur la bonne — avant le premier rendu, sinon la page défilerait dans
+la mauvaise langue avant de basculer. Dès qu'il choisit lui-même, le choix est
+retenu et la détection ne le déplace plus. Français par défaut quand ni l'une
+ni l'autre n'apparaît.
+
+Les deux pages se regénèrent avec `python3 apps/site/generer-site.py` : le
+français vient de la maquette, l'anglais de `corps-en.html`, et le style leur
+est commun. Éditer `index.html` ou `en.html` à la main serait écrasé.
 
 Même identité que l'application : la palette vient des jetons de design, et la
 typographie suit la même règle — police système d'Apple d'abord, Inter en repli

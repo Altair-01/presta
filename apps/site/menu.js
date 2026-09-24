@@ -31,3 +31,44 @@ document.addEventListener('DOMContentLoaded', function () {
     if (window.innerWidth > 720) etat(false);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Langue. Deux pages : « / » en français, « /en.html » en anglais. On regarde
+// les langues du navigateur dans leur ordre de préférence et on envoie le
+// visiteur sur la bonne — une seule fois. Dès qu'il choisit lui-même, son
+// choix est retenu et la détection ne le déplace plus jamais.
+// Ce bloc s'exécute avant le premier rendu : sinon on verrait la page défiler
+// dans la mauvaise langue avant de basculer.
+// ---------------------------------------------------------------------------
+(function () {
+  var CLE = 'presta.langue';
+  var surAnglais = /\/en(\.html)?$/.test(location.pathname);
+
+  try {
+    if (localStorage.getItem(CLE)) return;
+  } catch (e) {
+    // Navigation privée ou stockage bloqué : on laisse la détection agir.
+  }
+
+  var langues = navigator.languages || [navigator.language || ''];
+  var voulue = 'fr';
+  for (var i = 0; i < langues.length; i++) {
+    if (/^fr/i.test(langues[i])) { voulue = 'fr'; break; }
+    if (/^en/i.test(langues[i])) { voulue = 'en'; break; }
+  }
+
+  if (voulue === 'en' && !surAnglais) location.replace('/en.html');
+  else if (voulue === 'fr' && surAnglais) location.replace('/');
+})();
+
+document.addEventListener('DOMContentLoaded', function () {
+  var bascule = document.querySelector('[data-langue]');
+  if (!bascule) return;
+  bascule.addEventListener('click', function () {
+    try {
+      localStorage.setItem('presta.langue', bascule.getAttribute('data-langue'));
+    } catch (e) {
+      // Sans stockage, la détection reprendra la main au prochain passage.
+    }
+  });
+});

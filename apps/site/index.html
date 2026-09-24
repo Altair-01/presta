@@ -6,6 +6,9 @@
 <meta name="description" content="Presta Konnect réunit des prestataires sénégalais dont l'identité et le travail ont été vérifiés, dans les quatorze régions.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="https://presta-konnect.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://presta-konnect.vercel.app/en.html">
+<link rel="alternate" hreflang="x-default" href="https://presta-konnect.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Presta Konnect">
 <meta property="og:description" content="Le bon prestataire, vérifié avant d'arriver chez vous.">
@@ -382,6 +385,15 @@
     html { scroll-behavior: auto; }
     * { transition: none !important; animation: none !important; }
   }
+
+  .langue {
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 14px;
+    color: var(--creme-2);
+  }
+  .langue:hover { color: var(--creme); border-color: var(--creme-3); }
 </style>
 <style>
   html { -webkit-text-size-adjust: 100%; }
@@ -400,6 +412,7 @@
       <a href="#regions">Régions</a>
       <a href="#demarche">Comment ça marche</a>
       <a class="nav-cta" href="#prestataires">Prestataires</a>
+      <a class="langue" data-langue="en" href="/en.html" hreflang="en" lang="en">English</a>
     </nav>
   </div>
 </header>
