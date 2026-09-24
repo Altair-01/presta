@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Presta Konnect réunit des prestataires sénégalais dont l'identité et le travail ont été vérifiés. Bêta en cours, dans les quatorze régions.">
-<!-- Brouillon : on ne veut pas être référencé tant que le contenu n'est pas validé. -->
+<meta name="description" content="Presta Konnect réunit des prestataires sénégalais dont l'identité et le travail ont été vérifiés, dans les quatorze régions.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Presta Konnect">
@@ -206,6 +205,27 @@
   .bouton.vide:hover { border-color: var(--creme-2); }
   .bouton:focus-visible { outline: 2px solid var(--laiton-clair); outline-offset: 3px; }
 
+  /* Boutiques. Ce sont des `span`, pas des liens : tant que les applications
+     ne sont pas publiées, un lien mort vaut moins qu'un état annoncé. Le jour
+     de la sortie, on remplace par les badges officiels de chaque boutique,
+     qui ont leurs propres règles d'usage. */
+  .boutiques { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .boutique {
+    display: inline-flex; align-items: center; gap: 11px;
+    padding: 9px 18px 10px;
+    border: 1px solid var(--trait);
+    border-radius: 14px;
+    cursor: not-allowed;
+  }
+  .boutique svg { width: 19px; height: 19px; flex: none; color: var(--creme-3); }
+  .boutique small {
+    display: block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--creme-3);
+  }
+  .boutique b { display: block; font-size: 16px; font-weight: 600; color: var(--creme-2); }
+
   /* ---------- Promesses ---------- */
   .promesses {
     display: grid;
@@ -291,10 +311,10 @@
   .public .bouton { align-self: flex-start; margin-top: 6px; }
   @media (max-width: 820px) { .publics { grid-template-columns: 1fr; } }
 
-  /* ---------- Bêta ---------- */
-  .beta { border-block: 1px solid var(--trait); }
-  .beta-grille { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: start; }
-  @media (max-width: 820px) { .beta-grille { grid-template-columns: 1fr; } }
+  /* ---------- Démarche ---------- */
+  .demarche { border-block: 1px solid var(--trait); }
+  .demarche-grille { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: start; }
+  @media (max-width: 820px) { .demarche-grille { grid-template-columns: 1fr; } }
   .etapes { display: grid; gap: 0; margin-top: 8px; }
   .etape { display: grid; grid-template-columns: 30px 1fr; gap: 16px; padding-block: 18px; border-bottom: 1px solid var(--trait); }
   .etape:last-child { border-bottom: none; }
@@ -351,15 +371,15 @@
     <nav id="menu">
       <a href="#metiers">Métiers</a>
       <a href="#regions">Régions</a>
-      <a href="#prestataires">Prestataires</a>
-      <a class="nav-cta" href="#beta">Bêta</a>
+      <a href="#demarche">Comment ça marche</a>
+      <a class="nav-cta" href="#prestataires">Prestataires</a>
     </nav>
   </div>
 </header>
 
 <section class="bande ouverture">
   <div class="dedans">
-    <p class="oeil">Bêta privée · Sénégal</p>
+    <p class="oeil">Partout au Sénégal</p>
     <h1>Le bon prestataire, <em>vérifié avant</em> d'arriver chez vous.</h1>
     <p class="chapeau">
       Un plombier à Grand Yoff, une décoratrice pour un mariage à Thiès, un photographe
@@ -367,8 +387,18 @@
       travail ont été contrôlés — et vous répond sous 48 heures.
     </p>
     <div class="actions">
-      <a class="bouton plein" href="#beta">Rejoindre la bêta</a>
+      <a class="bouton plein" href="#metiers">Trouver un prestataire</a>
       <a class="bouton vide" href="#prestataires">Je suis prestataire</a>
+    </div>
+    <div class="boutiques" role="group" aria-label="Téléchargement de l'application">
+      <span class="boutique" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M12 8v7m0 0 2.5-2.5M12 15l-2.5-2.5"></path></svg>
+        <span><small>Télécharger sur</small><b>l'App Store</b></span>
+      </span>
+      <span class="boutique" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M12 8v7m0 0 2.5-2.5M12 15l-2.5-2.5"></path></svg>
+        <span><small>Disponible sur</small><b>Google Play</b></span>
+      </span>
     </div>
   </div>
 </section>
@@ -467,6 +497,42 @@
   </div>
 </section>
 
+<section class="bande bloc demarche" id="demarche">
+  <div class="dedans demarche-grille">
+    <div>
+      <p class="oeil">Comment ça marche</p>
+      <h2 class="titre-bloc">Trois gestes, du besoin au rendez-vous</h2>
+      <p class="intro-bloc">
+        Pas de compte à créer pour regarder, pas d'appel dans le vide, pas de devis qui
+        se perd dans une discussion.
+      </p>
+      <div class="etapes">
+        <div class="etape">
+          <b>01</b>
+          <p><strong>Vous cherchez.</strong> Par métier, par quartier, par date. Les tarifs sont affichés, à partir du premier prix.</p>
+        </div>
+        <div class="etape">
+          <b>02</b>
+          <p><strong>Vous demandez une date.</strong> Le prestataire tient son calendrier : vous ne demandez que des créneaux réellement ouverts.</p>
+        </div>
+        <div class="etape">
+          <b>03</b>
+          <p><strong>Vous échangez, puis vous notez.</strong> Photos, vidéos et précisions restent avec la réservation. L'avis n'est possible qu'après la prestation.</p>
+        </div>
+      </div>
+    </div>
+    <div class="encart">
+      <h3>Une question ?</h3>
+      <p>Écrivez-nous, nous répondons en français et en wolof.</p>
+      <p><span class="a-remplir">adresse à définir</span></p>
+      <p>
+        Prestataires : préparez de quoi justifier votre activité et quelques photos de
+        vos réalisations. C'est ce qui ouvre le badge vérifié.
+      </p>
+    </div>
+  </div>
+</section>
+
 <section class="bande bloc" id="prestataires">
   <div class="dedans">
     <p class="oeil">Deux façons d'y entrer</p>
@@ -479,7 +545,7 @@
           <li>Comparez les tarifs affichés en FCFA, à partir du premier prix</li>
           <li>Demandez une réservation, échangez, puis laissez un avis</li>
         </ul>
-        <a class="bouton vide" href="#beta">Essayer la bêta</a>
+        <a class="bouton vide" href="#metiers">Voir les métiers</a>
       </div>
       <div class="public mis-en-avant">
         <h3>Vous êtes prestataire</h3>
@@ -488,44 +554,8 @@
           <li>Un calendrier de disponibilités que vous tenez vous-même</li>
           <li>Des demandes qualifiées, pas des appels au hasard</li>
         </ul>
-        <a class="bouton plein" href="#beta">Rejoindre les premiers</a>
+        <a class="bouton plein" href="#demarche">Créer ma fiche</a>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="bande bloc beta" id="beta">
-  <div class="dedans beta-grille">
-    <div>
-      <p class="oeil">La bêta</p>
-      <h2 class="titre-bloc">On ouvre d'abord à un petit nombre</h2>
-      <p class="intro-bloc">
-        Le temps de vérifier les premiers profils, d'écouter les premiers retours et de
-        corriger ce qui doit l'être.
-      </p>
-      <div class="etapes">
-        <div class="etape">
-          <b>01</b>
-          <p><strong>Vous nous écrivez.</strong> Dites-nous si vous venez en tant que client ou prestataire, et dans quelle région.</p>
-        </div>
-        <div class="etape">
-          <b>02</b>
-          <p><strong>On vous envoie l'application.</strong> Android d'abord, installée directement. iPhone suit dès que la validation d'Apple est obtenue.</p>
-        </div>
-        <div class="etape">
-          <b>03</b>
-          <p><strong>Vous nous dites ce qui cloche.</strong> Un mot mal tourné, un bouton qui ne réagit pas, une lenteur : tout compte.</p>
-        </div>
-      </div>
-    </div>
-    <div class="encart">
-      <h3>Nous écrire</h3>
-      <p>Adresse de contact de la bêta :</p>
-      <p><span class="a-remplir">adresse à définir</span></p>
-      <p>
-        Prestataires : préparez de quoi justifier votre activité et quelques photos de
-        vos réalisations. C'est ce qui ouvre le badge vérifié.
-      </p>
     </div>
   </div>
 </section>
