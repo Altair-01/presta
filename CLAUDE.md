@@ -134,6 +134,10 @@ lui, est vérifié.
 `apps/site/` : trois fichiers statiques, aucune compilation. Publié sur Vercel
 à l'adresse `presta-konnect.vercel.app`.
 
+Même identité que l'application : la palette vient des jetons de design, et la
+typographie suit la même règle — police système d'Apple d'abord, Inter en repli
+à métriques équivalentes. Aucune police de marque, à l'écran comme sur le site.
+
     set -a; . ~/Developer/presta-cles/vercel.env; set +a
     cd apps/site && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"
 
