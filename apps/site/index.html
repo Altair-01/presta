@@ -97,16 +97,35 @@
   .barre nav { display: flex; gap: 22px; font-size: 15px; color: var(--creme-2); }
   .barre nav a { text-decoration: none; }
   .barre nav a:hover { color: var(--creme); }
+  /* Sur téléphone la navigation passe sous la marque, en onglets défilants :
+     masquée, elle laissait le visiteur dérouler toute la page pour trouver
+     une section. Pas de script — les en-têtes du site n'en autorisent aucun. */
   @media (max-width: 720px) {
-    .barre nav a:not(.nav-cta) { display: none; }
-    .nav-cta {
-      border: 1px solid var(--trait-fort);
-      border-radius: 999px;
-      padding: 7px 16px;
-      color: var(--creme);
-      font-weight: 600;
+    .barre { flex-wrap: wrap; gap: 10px 12px; padding-block: 12px; }
+    .marque { font-size: 18px; }
+    .barre nav {
+      order: 3;
+      width: 100%;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .barre nav::-webkit-scrollbar { display: none; }
+    .barre nav a {
+      flex: none;
+      white-space: nowrap;
+      border: 1px solid var(--trait);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+    }
+    .barre nav a.nav-cta { border-color: var(--laiton); color: var(--laiton-clair); font-weight: 600; }
   }
+
+  /* L'en-tête collant recouvrirait le titre de la section visée. */
+  section[id] { scroll-margin-top: 92px; }
+  @media (max-width: 720px) { section[id] { scroll-margin-top: 116px; } }
 
   /* ---------- Ouverture ---------- */
   .ouverture { padding-block: clamp(56px, 9vw, 104px) clamp(48px, 7vw, 88px); }
@@ -258,7 +277,10 @@
   footer a:hover { color: var(--creme); }
   .mention { margin-top: 26px; max-width: 70ch; line-height: 1.55; }
 
+  html { scroll-behavior: smooth; }
+
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     * { transition: none !important; animation: none !important; }
   }
 </style>
@@ -275,7 +297,7 @@
       <a href="#metiers">Métiers</a>
       <a href="#regions">Régions</a>
       <a href="#prestataires">Prestataires</a>
-      <a class="nav-cta" href="#beta">Rejoindre la bêta</a>
+      <a class="nav-cta" href="#beta">Bêta</a>
     </nav>
   </div>
 </header>
