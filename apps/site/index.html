@@ -11,6 +11,7 @@
 <meta property="og:description" content="Le bon prestataire, vérifié avant d'arriver chez vous.">
 <meta property="og:locale" content="fr_SN">
 <meta name="theme-color" content="#0D1133">
+<script src="menu.js"></script>
 <title>Presta Konnect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,9 +98,34 @@
   .barre nav { display: flex; gap: 22px; font-size: 15px; color: var(--creme-2); }
   .barre nav a { text-decoration: none; }
   .barre nav a:hover { color: var(--creme); }
-  /* Sur téléphone la navigation passe sous la marque, en onglets défilants :
-     masquée, elle laissait le visiteur dérouler toute la page pour trouver
-     une section. Pas de script — les en-têtes du site n'en autorisent aucun. */
+  /* Bouton de menu : visible sur téléphone, et seulement si le script tourne.
+     Sans lui, la navigation reste une barre d'onglets défilante — utilisable,
+     simplement moins confortable. */
+  .menu-bouton {
+    display: none;
+    flex: none;
+    width: 42px; height: 42px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--trait-fort);
+    border-radius: 12px;
+    color: var(--creme);
+    cursor: pointer;
+    align-items: center; justify-content: center;
+    gap: 4px; flex-direction: column;
+  }
+  .menu-bouton span {
+    display: block;
+    width: 17px; height: 1.5px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .menu-bouton[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .menu-bouton[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-bouton[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+  .menu-bouton:focus-visible { outline: 2px solid var(--laiton-clair); outline-offset: 2px; }
+
   @media (max-width: 720px) {
     .barre { flex-wrap: wrap; gap: 10px 12px; padding-block: 12px; }
     .marque { font-size: 18px; }
@@ -121,6 +147,29 @@
       font-size: 14px;
     }
     .barre nav a.nav-cta { border-color: var(--laiton); color: var(--laiton-clair); font-weight: 600; }
+
+    .js .menu-bouton { display: flex; }
+    .js .barre nav { display: none; }
+    .js .barre nav.ouvert {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: visible;
+      padding-block: 6px 4px;
+    }
+    .js .barre nav.ouvert a {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+  }
+
+  /* Écrans très étroits : la marque cède avant de bousculer le bouton. */
+  @media (max-width: 380px) {
+    .marque { font-size: 16px; gap: 9px; min-width: 0; }
+    .marque .sceau { width: 30px; height: 30px; font-size: 16px; }
+    .ouverture h1 { font-size: 34px; }
   }
 
   /* L'en-tête collant recouvrirait le titre de la section visée. */
@@ -293,7 +342,10 @@
 <header class="bande">
   <div class="dedans barre">
     <div class="marque"><span class="sceau" aria-hidden="true">✓</span> Presta&nbsp;Konnect</div>
-    <nav>
+    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="menu">
       <a href="#metiers">Métiers</a>
       <a href="#regions">Régions</a>
       <a href="#prestataires">Prestataires</a>

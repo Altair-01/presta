@@ -141,6 +141,12 @@ Le jeton reste hors du dépôt, comme la clé Android. `vercel.json` ne déclare
 compilation ni dossier de sortie — les fichiers sont déjà servables — et
 surtout pas `cleanUrls`, qui renvoyait la racine du site sur une 404.
 
+La politique de sécurité n'autorise que les scripts servis par le site
+(`script-src 'self'`), jamais un script écrit dans le HTML : d'où `menu.js` en
+fichier séparé. Reste fermé tout ce que la page n'utilise pas — envoi de
+formulaire, affichage dans un cadre, sources externes autres que les polices.
+Une mesure d'audience demandera d'ouvrir le domaine de l'outil choisi.
+
 La page est en `noindex`, doublé d'un `robots.txt` fermé : le texte attend la
 validation de la cliente, et le pied de page annonce des documents légaux qui
 ne sont pas encore publiés. Les deux sont à lever ensemble.
