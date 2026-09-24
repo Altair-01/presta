@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Prestataires de démonstration pour la bêta.
+"""Prestataires de démonstration.
 
-La base distante est vide : un testeur qui installe l'application n'a rien à
-chercher ni à réserver. Ce script y place une poignée de profils, le temps que
-de vrais prestataires soient recrutés et vérifiés.
+Une base vide ne montre rien : pas de prestataire à chercher, rien à réserver.
+Ce script y place une poignée de profils, le temps que de vrais prestataires
+soient recrutés et vérifiés.
 
 Ces profils annoncent ce qu'ils sont : leur description le dit, pour qu'aucun
 testeur ne croie réserver chez quelqu'un de réel. Ils portent tout de même le
 badge « Vérifié », sans quoi ils resteraient invisibles — l'accueil et la
 recherche ne montrent que des profils vérifiés.
 
-    python3 scripts/demo-prestataires.py --creer
+    python3 scripts/demo-prestataires.py --creer            # base distante
+    python3 scripts/demo-prestataires.py --creer --local    # base locale
+    python3 scripts/demo-prestataires.py --photos           # couvertures manquantes
     python3 scripts/demo-prestataires.py --supprimer
 
 Les identifiants des comptes créés sont écrits hors du dépôt, dans
-~/Developer/presta-cles/. Ils permettent de se connecter en tant que prestataire
-pour répondre aux testeurs.
+~/Developer/presta-cles/. Ils permettent de se connecter en tant que
+prestataire pour répondre aux testeurs.
 """
 import json
 import os
@@ -26,8 +28,10 @@ import urllib.error
 import urllib.request
 from datetime import date, timedelta
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from couvertures import couverture  # noqa: E402
+
 REF = "cvqzuwkmphngmutdpule"
-URL = f"https://{REF}.supabase.co"
 DOMAINE = "demo.presta-konnect.sn"
 MENTION = (
     "Profil de démonstration, mis en place pour la bêta : "
@@ -59,36 +63,41 @@ PROFILS = [
 ]
 
 
-def cle_service() -> str:
-    """Récupérée à la volée : aucun secret ne traîne sur le disque.
+def cible(local: bool):
+    """Adresse et clé d'administration de la base visée."""
+    if local:
+        sortie = subprocess.run(['supabase', 'status', '-o', 'json'],
+                                capture_output=True, text=True, check=True,
+                                cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        etat = json.loads(sortie.stdout)
+        return etat['API_URL'], etat['SECRET_KEY']
 
-    `-o json` est indispensable : sans lui, la CLI détecte un terminal humain
-    et affiche un tableau illisible par un programme.
-    """
+    # `-o json` est indispensable : sans lui, la CLI détecte un terminal humain
+    # et affiche un tableau illisible par un programme.
     sortie = subprocess.run(
         ["supabase", "projects", "api-keys", "--project-ref", REF, "-o", "json"],
         capture_output=True, text=True, check=True).stdout
     try:
         charge = json.loads(sortie)
-        # Selon le format demandé, la CLI répond un tableau nu ou un objet.
         cles = charge["keys"] if isinstance(charge, dict) else charge
     except (json.JSONDecodeError, KeyError, TypeError):
         raise SystemExit(
             "Réponse inattendue de la CLI Supabase :\n" + sortie[:300]
-            + "\nÊtes-vous connecté ? `supabase login`"
-        )
+            + "\nÊtes-vous connecté ? `supabase login`")
     for k in cles:
         if k.get("id") == "service_role":
-            return k["api_key"]
+            return f"https://{REF}.supabase.co", k["api_key"]
     raise SystemExit("Clé service_role introuvable.")
 
 
-def appel(cle, methode, chemin, corps=None, entetes=None):
-    donnees = json.dumps(corps).encode() if corps is not None else None
-    requete = urllib.request.Request(URL + chemin, data=donnees, method=methode)
+def appel(base, cle, methode, chemin, corps=None, entetes=None, brut=None):
+    donnees = brut if brut is not None else (
+        json.dumps(corps).encode() if corps is not None else None)
+    requete = urllib.request.Request(base + chemin, data=donnees, method=methode)
     requete.add_header("apikey", cle)
     requete.add_header("Authorization", "Bearer " + cle)
-    requete.add_header("Content-Type", "application/json")
+    if brut is None:
+        requete.add_header("Content-Type", "application/json")
     for nom, valeur in (entetes or {}).items():
         requete.add_header(nom, valeur)
     try:
@@ -96,28 +105,44 @@ def appel(cle, methode, chemin, corps=None, entetes=None):
             texte = reponse.read().decode()
             return json.loads(texte) if texte.strip() else None
     except urllib.error.HTTPError as erreur:
-        detail = erreur.read().decode()[:300]
-        raise SystemExit(f"{methode} {chemin} → {erreur.code} {detail}")
+        raise SystemExit(f"{methode} {chemin} → {erreur.code} {erreur.read().decode()[:300]}")
 
 
-def creer(cle):
+def poser_couverture(base, cle, profil_id, nom):
+    """Dépose l'image et renvoie son adresse publique."""
+    chemin = f"{profil_id}/couverture.jpg"
+    appel(base, cle, "POST", f"/storage/v1/object/fiches/{chemin}",
+          brut=couverture(nom),
+          entetes={"Content-Type": "image/jpeg", "x-upsert": "true"})
+    return f"{base}/storage/v1/object/public/fiches/{chemin}"
+
+
+def creer(base, cle, local=False):
     categories = {c["key"]: c["id"]
-                  for c in appel(cle, "GET", "/rest/v1/categories?select=id,key")}
+                  for c in appel(base, cle, "GET", "/rest/v1/categories?select=id,key")}
+    existants = {p["nom_entreprise"]
+                 for p in appel(base, cle, "GET", "/rest/v1/prestataires?select=nom_entreprise")}
     dossier = os.path.expanduser("~/Developer/presta-cles")
     os.makedirs(dossier, exist_ok=True)
-    lignes = ["# Comptes prestataires de démonstration — bêta Presta Konnect.",
+    lignes = ["# Comptes prestataires de démonstration — Presta Konnect.",
               "# Permettent de répondre aux testeurs depuis l'application.", ""]
+    faits = 0
 
     for cat, entreprise, gerant, region, ville, quartier, prix, description in PROFILS:
+        if entreprise in existants:
+            print(f"  {entreprise} : déjà présent, ignoré")
+            continue
+
         email = f"{cat}@{DOMAINE}"
         motdepasse = secrets.token_urlsafe(12)
-        compte = appel(cle, "POST", "/auth/v1/admin/users", {
+        compte = appel(base, cle, "POST", "/auth/v1/admin/users", {
             "email": email,
             "password": motdepasse,
             "email_confirm": True,
             "user_metadata": {"role": "prestataire", "nom_complet": gerant},
         })
-        appel(cle, "POST", "/rest/v1/prestataires", {
+        image = poser_couverture(base, cle, compte["id"], entreprise)
+        appel(base, cle, "POST", "/rest/v1/prestataires", {
             "profil_id": compte["id"],
             "category_id": categories[cat],
             "nom_entreprise": entreprise,
@@ -127,9 +152,11 @@ def creer(cle):
             "quartier": quartier,
             "a_partir_de_fcfa": prix,
             "verifie": True,
+            "photos": [image],
+            "cover_image_url": image,
         })
 
-        fiche = appel(cle, "GET",
+        fiche = appel(base, cle, "GET",
                       f"/rest/v1/prestataires?select=id&profil_id=eq.{compte['id']}")[0]
         # Trois semaines d'ouverture, fermé le dimanche : de quoi réserver.
         creneaux = [
@@ -138,30 +165,60 @@ def creer(cle):
             for jour in (date.today() + timedelta(days=n) for n in range(1, 22))
             if jour.weekday() != 6
         ]
-        appel(cle, "POST", "/rest/v1/disponibilites", creneaux)
+        appel(base, cle, "POST", "/rest/v1/disponibilites", creneaux)
 
         lignes.append(f"{entreprise} — {email} — {motdepasse}")
         print(f"  {entreprise} ({ville})")
+        faits += 1
 
-    chemin = os.path.join(dossier, "comptes-demo.txt")
-    with open(chemin, "w") as fichier:
-        fichier.write("\n".join(lignes) + "\n")
-    os.chmod(chemin, 0o600)
-    print(f"\n{len(PROFILS)} profils créés. Identifiants : {chemin}")
+    if faits:
+        # Un fichier par base : sinon l'un écrase les mots de passe de l'autre.
+        chemin = os.path.join(
+            dossier, "comptes-demo-local.txt" if local else "comptes-demo.txt")
+        with open(chemin, "w") as fichier:
+            fichier.write("\n".join(lignes) + "\n")
+        os.chmod(chemin, 0o600)
+        print(f"\n{faits} profils créés. Identifiants : {chemin}")
+    else:
+        print("\nRien à créer.")
 
 
-def supprimer(cle):
-    comptes = appel(cle, "GET", "/auth/v1/admin/users?per_page=200")["users"]
+def photos(base, cle):
+    """Donne une couverture aux fiches qui n'en ont pas."""
+    fiches = appel(base, cle, "GET",
+                   "/rest/v1/prestataires?select=id,profil_id,nom_entreprise,photos")
+    faits = 0
+    for f in fiches:
+        if f.get("photos"):
+            continue
+        image = poser_couverture(base, cle, f["profil_id"], f["nom_entreprise"])
+        appel(base, cle, "PATCH", f"/rest/v1/prestataires?id=eq.{f['id']}",
+              {"photos": [image], "cover_image_url": image})
+        print(f"  {f['nom_entreprise']}")
+        faits += 1
+    print(f"\n{faits} couvertures posées.")
+
+
+def supprimer(base, cle):
+    comptes = appel(base, cle, "GET", "/auth/v1/admin/users?per_page=200")["users"]
     efface = 0
     for compte in comptes:
         if (compte.get("email") or "").endswith("@" + DOMAINE):
-            appel(cle, "DELETE", f"/auth/v1/admin/users/{compte['id']}")
+            appel(base, cle, "DELETE", f"/auth/v1/admin/users/{compte['id']}")
             efface += 1
     print(f"{efface} comptes supprimés ; profils et fiches suivent en cascade.")
 
 
 if __name__ == "__main__":
-    action = sys.argv[1] if len(sys.argv) > 1 else ""
-    if action not in ("--creer", "--supprimer"):
+    args = sys.argv[1:]
+    local = "--local" in args
+    actions = {"--creer": creer, "--photos": photos, "--supprimer": supprimer}
+    choisies = [a for a in args if a in actions]
+    if len(choisies) != 1:
         raise SystemExit(__doc__)
-    (creer if action == "--creer" else supprimer)(cle_service())
+    base, cle = cible(local)
+    print(f"base : {base}\n")
+    if choisies[0] == "--creer":
+        creer(base, cle, local)
+    else:
+        actions[choisies[0]](base, cle)
