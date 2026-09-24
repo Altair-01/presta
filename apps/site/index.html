@@ -97,7 +97,16 @@
   .barre nav { display: flex; gap: 22px; font-size: 15px; color: var(--creme-2); }
   .barre nav a { text-decoration: none; }
   .barre nav a:hover { color: var(--creme); }
-  @media (max-width: 720px) { .barre nav { display: none; } }
+  @media (max-width: 720px) {
+    .barre nav a:not(.nav-cta) { display: none; }
+    .nav-cta {
+      border: 1px solid var(--trait-fort);
+      border-radius: 999px;
+      padding: 7px 16px;
+      color: var(--creme);
+      font-weight: 600;
+    }
+  }
 
   /* ---------- Ouverture ---------- */
   .ouverture { padding-block: clamp(56px, 9vw, 104px) clamp(48px, 7vw, 88px); }
@@ -244,7 +253,7 @@
   /* ---------- Pied ---------- */
   footer { padding-block: 44px 56px; color: var(--creme-3); font-size: 14px; }
   .pied-haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: baseline; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+  .bientot { color: var(--creme-2); }
   footer a { text-decoration: none; color: var(--creme-2); }
   footer a:hover { color: var(--creme); }
   .mention { margin-top: 26px; max-width: 70ch; line-height: 1.55; }
@@ -266,7 +275,7 @@
       <a href="#metiers">Métiers</a>
       <a href="#regions">Régions</a>
       <a href="#prestataires">Prestataires</a>
-      <a href="#beta">Bêta</a>
+      <a class="nav-cta" href="#beta">Rejoindre la bêta</a>
     </nav>
   </div>
 </header>
@@ -448,11 +457,8 @@
   <div class="dedans">
     <div class="pied-haut">
       <div class="marque"><span class="sceau" aria-hidden="true">✓</span> Presta&nbsp;Konnect</div>
-      <nav>
-        <a href="#metiers">Mentions légales</a>
-        <a href="#metiers">Conditions d'utilisation</a>
-        <a href="#metiers">Politique de confidentialité</a>
-      </nav>
+      <p class="bientot">Mentions légales, conditions d'utilisation et politique
+        de confidentialité : en cours de publication.</p>
     </div>
     <p class="mention">
       Presta Konnect met en relation des clients et des prestataires indépendants ; elle
