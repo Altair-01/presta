@@ -187,6 +187,31 @@ Au passage, `com.apple.provenance` est présent sur tous les fichiers de cette
 machine, y compris hors synchronisation. Il est inoffensif : ce n'est pas lui
 qu'il faut soupçonner.
 
+## Cycle de vie des scènes, sur iOS
+Depuis iOS 26, une application compilée avec le SDK récent qui ne déclare pas
+`UIApplicationSceneManifest` est arrêtée par le système dès le lancement —
+écran noir, puis retour à l'accueil. Expo SDK 57 embarque le délégué de scène
+mais ne génère ni la déclaration ni l'AppDelegate qui va avec.
+
+`apps/mobile/plugins/cycle-de-vie-scene.js` comble les deux manques : le
+dossier `ios/` étant régénéré à chaque prebuild, la correction ne peut pas y
+vivre. Le greffon se désactive tout seul le jour où Expo s'en chargera, et
+échoue bruyamment si le gabarit change — mieux vaut une erreur de compilation
+qu'une application qui ne démarre plus.
+
+Sur simulateur, compiler **avec signature ad hoc** :
+
+    xcodebuild ... CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-"
+
+Sans signature, iOS refuse l'accès au trousseau : `expo-secure-store` échoue
+sur « A required entitlement is not present », la session ne se restaure jamais
+et l'application reste sur son écran de chargement.
+
+## Icônes
+`python3 apps/mobile/scripts/generer-icones.py` les redessine toutes depuis le
+logo de l'identité visuelle — trois formes sur une grille de 32. Les exporter à
+la main les ferait dériver les unes des autres.
+
 ## EAS et TestFlight
 `apps/mobile/eas.json` définit trois profils. **development** produit une build
 de développement, seule façon de vérifier les notifications push sur un

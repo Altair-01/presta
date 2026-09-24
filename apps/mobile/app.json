@@ -46,7 +46,8 @@
           "color": "#C9A04B",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "./plugins/cycle-de-vie-scene"
     ]
   }
 }
