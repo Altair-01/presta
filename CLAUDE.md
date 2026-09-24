@@ -130,6 +130,21 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
+## Site vitrine
+`apps/site/` : trois fichiers statiques, aucune compilation. Publié sur Vercel
+à l'adresse `presta-konnect.vercel.app`.
+
+    set -a; . ~/Developer/presta-cles/vercel.env; set +a
+    cd apps/site && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+
+Le jeton reste hors du dépôt, comme la clé Android. `vercel.json` ne déclare ni
+compilation ni dossier de sortie — les fichiers sont déjà servables — et
+surtout pas `cleanUrls`, qui renvoyait la racine du site sur une 404.
+
+La page est en `noindex`, doublé d'un `robots.txt` fermé : le texte attend la
+validation de la cliente, et le pied de page annonce des documents légaux qui
+ne sont pas encore publiés. Les deux sont à lever ensemble.
+
 ## Le projet ne vit pas dans un dossier synchronisé
 Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau
 et Documents » active. Deux pannes en ont découlé, sans rapport apparent entre
