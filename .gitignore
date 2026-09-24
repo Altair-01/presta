@@ -36,3 +36,4 @@ supabase/.temp
 
 # TypeScript
 *.tsbuildinfo
+/builds

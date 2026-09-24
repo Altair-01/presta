@@ -130,6 +130,26 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
+## Diffuser une build Android
+`./scripts/build-android.sh` produit un APK signé, installable directement par
+un testeur — sans EAS, sans compte de store, sans délai de revue. C'est la voie
+retenue pour la bêta tant que les comptes Apple et Google ne sont pas au nom de
+l'entreprise.
+
+Le dossier `android/` n'est pas versionné : il est régénéré à chaque build. La
+signature ne peut donc pas y vivre, elle est injectée à l'appel de Gradle. **La
+clé reste hors du dépôt**, dans `~/Desktop/presta-cles/android/`.
+
+Cette clé est l'identité de l'application sur Android. La perdre signifie qu'on
+ne peut plus publier de mise à jour par-dessus une version installée : les
+testeurs devraient désinstaller et tout perdre. Elle doit être sauvegardée et
+remise à l'entreprise.
+
+Ce qui manque à une build ainsi diffusée : les notifications push, qui
+demandent un identifiant de projet EAS et, côté Android, des identifiants FCM.
+L'application fonctionne sans, les notifications restent consultables dans
+l'écran Notifications.
+
 ## Tester sur Android
 Émulateur en ligne de commande, sans Android Studio :
 `ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`, appareil virtuel
