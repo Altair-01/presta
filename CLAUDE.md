@@ -130,6 +130,27 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
+## Le projet ne vit pas dans un dossier synchronisé
+Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau
+et Documents » active. Deux pannes en ont découlé, sans rapport apparent entre
+elles :
+
+- des fichiers de `node_modules` avec une taille annoncée mais un contenu vide.
+  iCloud les avait évacués vers le nuage pour faire de la place, ne laissant
+  qu'une coquille. Réinstaller n'y changeait rien ;
+- `codesign` refusant de signer, sur « resource fork, Finder information, or
+  similar detritus ». iCloud appose `com.apple.FinderInfo` et un attribut de
+  fournisseur de fichiers, que la signature rejette.
+
+Le projet vit donc dans `~/Developer/presta`, et les clés dans
+`~/Developer/presta-cles`. À ne pas remettre sur le Bureau : cinq gigaoctets de
+dépendances et d'artefacts n'ont rien à faire dans iCloud, et la panne
+reviendrait.
+
+Au passage, `com.apple.provenance` est présent sur tous les fichiers de cette
+machine, y compris hors synchronisation. Il est inoffensif : ce n'est pas lui
+qu'il faut soupçonner.
+
 ## EAS et TestFlight
 `apps/mobile/eas.json` définit trois profils. **development** produit une build
 de développement, seule façon de vérifier les notifications push sur un
@@ -157,7 +178,7 @@ l'entreprise.
 
 Le dossier `android/` n'est pas versionné : il est régénéré à chaque build. La
 signature ne peut donc pas y vivre, elle est injectée à l'appel de Gradle. **La
-clé reste hors du dépôt**, dans `~/Desktop/presta-cles/android/`.
+clé reste hors du dépôt**, dans `~/Developer/presta-cles/android/`.
 
 Cette clé est l'identité de l'application sur Android. La perdre signifie qu'on
 ne peut plus publier de mise à jour par-dessus une version installée : les

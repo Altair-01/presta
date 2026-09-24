@@ -9,7 +9,7 @@ set -euo pipefail
 
 RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOBILE="$RACINE/apps/mobile"
-CLE="${PRESTA_CLE_ENV:-$HOME/Desktop/presta-cles/android/cle.env}"
+CLE="${PRESTA_CLE_ENV:-$HOME/Developer/presta-cles/android/cle.env}"
 
 if [ ! -f "$CLE" ]; then
   echo "Clé de signature introuvable : $CLE" >&2

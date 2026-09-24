@@ -14,7 +14,7 @@ recherche ne montrent que des profils vérifiés.
     python3 scripts/demo-prestataires.py --supprimer
 
 Les identifiants des comptes créés sont écrits hors du dépôt, dans
-~/Desktop/presta-cles/. Ils permettent de se connecter en tant que prestataire
+~/Developer/presta-cles/. Ils permettent de se connecter en tant que prestataire
 pour répondre aux testeurs.
 """
 import json
@@ -103,7 +103,7 @@ def appel(cle, methode, chemin, corps=None, entetes=None):
 def creer(cle):
     categories = {c["key"]: c["id"]
                   for c in appel(cle, "GET", "/rest/v1/categories?select=id,key")}
-    dossier = os.path.expanduser("~/Desktop/presta-cles")
+    dossier = os.path.expanduser("~/Developer/presta-cles")
     os.makedirs(dossier, exist_ok=True)
     lignes = ["# Comptes prestataires de démonstration — bêta Presta Konnect.",
               "# Permettent de répondre aux testeurs depuis l'application.", ""]
