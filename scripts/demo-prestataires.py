@@ -60,11 +60,24 @@ PROFILS = [
 
 
 def cle_service() -> str:
-    """Récupérée à la volée : aucun secret ne traîne sur le disque."""
+    """Récupérée à la volée : aucun secret ne traîne sur le disque.
+
+    `-o json` est indispensable : sans lui, la CLI détecte un terminal humain
+    et affiche un tableau illisible par un programme.
+    """
     sortie = subprocess.run(
-        ["supabase", "projects", "api-keys", "--project-ref", REF],
+        ["supabase", "projects", "api-keys", "--project-ref", REF, "-o", "json"],
         capture_output=True, text=True, check=True).stdout
-    for k in json.loads(sortie)["keys"]:
+    try:
+        charge = json.loads(sortie)
+        # Selon le format demandé, la CLI répond un tableau nu ou un objet.
+        cles = charge["keys"] if isinstance(charge, dict) else charge
+    except (json.JSONDecodeError, KeyError, TypeError):
+        raise SystemExit(
+            "Réponse inattendue de la CLI Supabase :\n" + sortie[:300]
+            + "\nÊtes-vous connecté ? `supabase login`"
+        )
+    for k in cles:
         if k.get("id") == "service_role":
             return k["api_key"]
     raise SystemExit("Clé service_role introuvable.")
