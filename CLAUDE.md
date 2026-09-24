@@ -130,6 +130,25 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
+## EAS et TestFlight
+`apps/mobile/eas.json` définit trois profils. **development** produit une build
+de développement, seule façon de vérifier les notifications push sur un
+téléphone réel. **preview** produit un APK et une build iOS en distribution
+interne, sans passer par les stores. **production** vise TestFlight et Google
+Play.
+
+`appVersionSource: remote` laisse EAS gérer les numéros de build : TestFlight
+refuse deux envois portant le même, et les incrémenter à la main est une source
+d'erreurs sûre.
+
+Le `.env` n'étant pas versionné, une build dans le nuage ne le voit pas. Les
+variables se poussent chez EAS par profil :
+`eas env:push production --path apps/mobile/.env`.
+
+Le compte Expo, comme les comptes Apple et Google, doit appartenir à
+l'entreprise et non au développeur — sinon l'identifiant du projet, dont
+dépendent les notifications push, reste attaché à une personne.
+
 ## Diffuser une build Android
 `./scripts/build-android.sh` produit un APK signé, installable directement par
 un testeur — sans EAS, sans compte de store, sans délai de revue. C'est la voie
