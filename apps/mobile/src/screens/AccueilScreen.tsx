@@ -5,6 +5,7 @@ import {
   Screen,
   Typo,
   Icone,
+  Logo,
   Button,
   Chip,
   Chargement,
@@ -78,9 +79,7 @@ export function AccueilScreen() {
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
         <View style={styles.barre}>
-          <View style={[styles.logo, { backgroundColor: c.laiton }]}>
-            <Icone nom="checkmark" taille={18} couleur={c.surLaiton} />
-          </View>
+          <Logo taille={32} />
           <Typo niveau="title3" style={styles.plein}>
             Presta
           </Typo>
@@ -251,7 +250,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.ecran,
     paddingTop: spacing.sm,
   },
-  logo: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   plein: { flex: 1 },
   ville: {
     flexDirection: 'row',
