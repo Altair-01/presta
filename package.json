@@ -13,7 +13,8 @@
   "devDependencies": {
     "eas-cli": "^24.7.0",
     "turbo": "^2.11.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vercel": "^60.0.0"
   },
   "engines": {
     "node": "^22.13 || ^24"
