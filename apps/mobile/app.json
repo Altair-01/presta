@@ -18,7 +18,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Presta Konnect accède à vos photos pour illustrer votre fiche et joindre une image à une conversation."
+        "NSPhotoLibraryUsageDescription": "Presta Konnect accède à vos photos pour illustrer votre fiche et joindre une image à une conversation.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

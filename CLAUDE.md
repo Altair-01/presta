@@ -187,6 +187,15 @@ Au passage, `com.apple.provenance` est présent sur tous les fichiers de cette
 machine, y compris hors synchronisation. Il est inoffensif : ce n'est pas lui
 qu'il faut soupçonner.
 
+## Conformité à l'exportation
+`ITSAppUsesNonExemptEncryption = false` dans `app.json`. L'application ne
+chiffre rien elle-même : HTTPS et le trousseau viennent d'iOS, et les URL
+signées des pièces jointes sont signées par le serveur. C'est le cas exempté.
+
+Sans cette clé, App Store Connect repose la question à chaque envoi. Avec elle,
+plus jamais — mais elle devient fausse le jour où l'on chiffrerait quelque
+chose nous-mêmes, un fil de messages de bout en bout par exemple.
+
 ## Signer pour TestFlight
 Le compte Apple est de type **Individuel** : Apple n'y permet pas de donner à
 un membre l'accès au portail des certificats. La clé d'API le remplace, dans
