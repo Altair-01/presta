@@ -10,6 +10,7 @@ import { useSession } from '../lib/useSession';
 import { fcfa, dateCourte, initiales as initialesDe } from '../lib/format';
 import { useAvis } from '../lib/avis';
 import { ouvrirConversation } from '../lib/messagerie';
+import { useFavori } from '../lib/favoris';
 import { usePrestations, prixAffiche, dureeAffichee, actionPrincipale, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -26,6 +27,7 @@ export function FicheScreen({ route, navigation }: Props) {
   const { avis } = useAvis(prestataireId);
   const { prestations } = usePrestations(prestataireId);
   const [ouverture, setOuverture] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
+  const { favori, basculer, connecte } = useFavori(prestataireId);
 
   // Une question avant de réserver : la conversation s'ouvre sans engagement.
   async function ecrire() {
@@ -76,7 +78,23 @@ export function FicheScreen({ route, navigation }: Props) {
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnTete titre={fiche.nom_entreprise} sousTitre={[fiche.categories?.label, lieu].filter(Boolean).join(' · ')} />
+        <EnTete
+          titre={fiche.nom_entreprise}
+          sousTitre={[fiche.categories?.label, lieu].filter(Boolean).join(' · ')}
+          droite={
+            !estProprietaire ? (
+              <Pressable
+                onPress={connecte ? basculer : () => navigation.navigate('Auth', { mode: 'connexion' })}
+                accessibilityRole="button"
+                accessibilityLabel={favori ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                accessibilityState={{ selected: favori }}
+                hitSlop={8}
+              >
+                <Icone nom={favori ? 'heart' : 'heart-outline'} taille={26} couleur={favori ? c.laiton : c.texte} />
+              </Pressable>
+            ) : undefined
+          }
+        />
 
         <View style={styles.ligne}>
           {nbAvis > 0 ? (

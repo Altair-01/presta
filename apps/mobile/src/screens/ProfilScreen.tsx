@@ -125,6 +125,7 @@ export function ProfilScreen() {
       ) : null}
 
       <Groupe titre="Compte">
+        <Rangee titre="Mes favoris" onPress={() => navigation.navigate('Favoris')} />
         <Rangee titre="Notifications" onPress={() => navigation.navigate('Notifications')} />
         <Rangee titre="Réglages" onPress={() => navigation.navigate('Reglages')} />
       </Groupe>

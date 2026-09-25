@@ -305,6 +305,46 @@ export type Database = {
           },
         ]
       }
+      favoris: {
+        Row: {
+          created_at: string
+          prestataire_id: string
+          profil_id: string
+        }
+        Insert: {
+          created_at?: string
+          prestataire_id: string
+          profil_id: string
+        }
+        Update: {
+          created_at?: string
+          prestataire_id?: string
+          profil_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favoris_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favoris_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+          {
+            foreignKeyName: "favoris_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           auteur_id: string

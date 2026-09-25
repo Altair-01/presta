@@ -40,6 +40,7 @@ export type RootStackParamList = {
   Fil: { conversationId: string } | { reservationId: string };
   Devis: { reservationId: string };
   Verification: undefined;
+  Favoris: undefined;
   Verifications: undefined;
   ExamenVerification: { prestataireId: string };
   Avis: { reservationId: string };

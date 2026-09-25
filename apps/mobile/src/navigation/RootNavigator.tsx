@@ -22,6 +22,7 @@ import { MessagesScreen } from '../screens/MessagesScreen';
 import { FilScreen } from '../screens/FilScreen';
 import { DevisScreen } from '../screens/DevisScreen';
 import { VerificationScreen } from '../screens/VerificationScreen';
+import { FavorisScreen } from '../screens/FavorisScreen';
 import { ExamenVerificationsScreen } from '../screens/ExamenVerificationsScreen';
 import { ExamenVerificationScreen } from '../screens/ExamenVerificationScreen';
 import { AvisScreen } from '../screens/AvisScreen';
@@ -123,6 +124,7 @@ export function RootNavigator() {
         <Stack.Screen name="Fil" component={FilScreen} />
         <Stack.Screen name="Devis" component={DevisScreen} />
         <Stack.Screen name="Verification" component={VerificationScreen} />
+        <Stack.Screen name="Favoris" component={FavorisScreen} />
         <Stack.Screen name="Verifications" component={ExamenVerificationsScreen} />
         <Stack.Screen name="ExamenVerification" component={ExamenVerificationScreen} />
         <Stack.Screen name="Avis" component={AvisScreen} />
