@@ -25,6 +25,8 @@ export type Filtres = {
   note_min?: number;
   /** Ne garder que les prestataires libres à la date demandée. */
   dispo_seulement?: boolean;
+  /** Ne garder que ceux qui interviennent en urgence. */
+  urgence?: boolean;
 };
 
 export type Criteres = Filtres & {
@@ -41,7 +43,7 @@ export type Criteres = Filtres & {
  * notés. Sans critère : les prestataires populaires.
  */
 export function useRecherche(
-  { terme, zone, region, jour, budget_max, note_min, dispo_seulement }: Criteres,
+  { terme, zone, region, jour, budget_max, note_min, dispo_seulement, urgence }: Criteres,
   limite = 20,
 ) {
   const [resultats, setResultats] = useState<ResultatRecherche[] | null>(null);
@@ -59,13 +61,14 @@ export function useRecherche(
         budget_max,
         note_min,
         dispo_seulement: dispo_seulement || undefined,
+        urgence: urgence || undefined,
         limite,
       })
       .then(({ data, error }) => {
         if (error) setErreur(true);
         else setResultats((data ?? []) as ResultatRecherche[]);
       });
-  }, [terme, zone, region, jour, budget_max, note_min, dispo_seulement, limite]);
+  }, [terme, zone, region, jour, budget_max, note_min, dispo_seulement, urgence, limite]);
 
   useEffect(charger, [charger]);
   return { resultats, erreur, recharger: charger };

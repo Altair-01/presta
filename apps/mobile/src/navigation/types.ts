@@ -24,6 +24,7 @@ export type RootStackParamList = {
         budget_max?: number;
         note_min?: number;
         dispo_seulement?: boolean;
+        urgence?: boolean;
       }
     | undefined;
   Metiers: { familleId: string; titre: string };

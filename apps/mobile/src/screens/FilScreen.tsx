@@ -27,6 +27,7 @@ import {
   momentDemande,
   repondreDemande,
   marquerTerminee,
+  libelleSerie,
   estLePrestataire,
   type ReservationListee,
 } from '../lib/reservations';
@@ -71,6 +72,9 @@ function CarteDemande({
   const lignes: [string, string][] = [
     ...(r.prestation_titre ? [['Prestation', r.prestation_titre] as [string, string]] : []),
     moment,
+    ...(libelleSerie(r.serie_frequence, r.serie_occurrences)
+      ? [['Répétition', libelleSerie(r.serie_frequence, r.serie_occurrences)!] as [string, string]]
+      : []),
     ...reponses.map((x) => [x.libelle, x.valeur] as [string, string]),
     // Demande libre, sans prestation : les anciens champs.
     ...(!r.prestation_titre && r.lieu ? [['Lieu', r.lieu] as [string, string]] : []),
@@ -79,7 +83,9 @@ function CarteDemande({
     ...(options.length
       ? [['Options', options.map((o) => (o.quantite > 1 ? `${o.libelle} × ${o.quantite}` : o.libelle)).join(', ')] as [string, string]]
       : []),
-    ...(estimation ? [['Estimation', estimation] as [string, string]] : []),
+    ...(estimation
+      ? [['Estimation', r.serie_occurrences ? `${estimation} par date` : estimation] as [string, string]]
+      : []),
   ];
   return (
     <View style={[styles.demande, { backgroundColor: c.surface, borderColor: c.laiton }]}>
@@ -288,11 +294,19 @@ export function FilScreen({ route, navigation }: Props) {
   const parProposition = new Map(propositions.map((p) => [p.id, p]));
 
   const parId = new Map(reservations.map((r) => [r.id, r]));
-  const enCours = reservations.find((r) => r.statut === 'en_attente' || r.statut === 'confirmee') ?? null;
+  // La prochaine date en cours : une série en compte plusieurs.
+  const enCours =
+    reservations
+      .filter((r) => r.statut === 'en_attente' || r.statut === 'confirmee')
+      .sort((a, b) => a.date_evenement.localeCompare(b.date_evenement))[0] ?? null;
   // En tête : la réservation en cours, sinon la dernière.
   const courante = enCours ?? reservations[0] ?? null;
   // Le prestataire répond depuis la conversation, sans repasser par la liste.
-  const aRepondre = reservations.find((r) => r.statut === 'en_attente' && estLePrestataire(r, uid)) ?? null;
+  // Une série se décide sur sa première date : les suivantes suivent.
+  const aRepondre =
+    reservations.find(
+      (r) => r.statut === 'en_attente' && estLePrestataire(r, uid) && (r.serie_rang ?? 1) === 1,
+    ) ?? null;
   const devisEnAttente = aRepondre
     ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null
     : null;

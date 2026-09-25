@@ -204,6 +204,7 @@ export const prestation = z
     mecanique: z.enum(['instantanee', 'demande', 'devis']),
     forme: z.enum(['creneau', 'journee', 'recurrence', 'urgence', 'delai']),
     accepte_urgence: z.boolean(),
+    accepte_recurrence: z.boolean(),
     regle_prix: z.enum(['fixe', 'unite', 'heure', 'fourchette', 'devis']),
     prix_fcfa: montant.optional(),
     prix_max_fcfa: montant.optional(),

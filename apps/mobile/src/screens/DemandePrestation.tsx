@@ -12,6 +12,7 @@ import { dateCourte, fcfa } from '../lib/format';
 import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
+import { LIBELLES_FREQUENCE, libelleSerie, type FrequenceSerie } from '../lib/reservations';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
 
@@ -30,6 +31,7 @@ const ERREURS: Record<string, string> = {
   prestation_invalide: 'Cette prestation n’est plus proposée. Revenez à la fiche du prestataire.',
   option_invalide: 'Une option n’est plus proposée. Retirez-la, puis réessayez.',
   urgence_non_proposee: 'Ce prestataire n’intervient pas en urgence pour cette prestation.',
+  serie_non_proposee: 'Cette prestation ne se réserve pas en série.',
 };
 
 /** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */
@@ -55,6 +57,8 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   const { jours, recharger } = useCalendrier(prestataireId, annee, mois);
 
   const [urgence, setUrgence] = useState(false);
+  const [repetition, setRepetition] = useState<FrequenceSerie | null>(null);
+  const [fois, setFois] = useState(4);
   const [periode, setPeriode] = useState<'journee' | 'periode'>('journee');
   const [debut, setDebut] = useState<string | null>(null);
   const [fin, setFin] = useState<string | null>(null);
@@ -72,6 +76,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   // Une date de livraison n'est pas un rendez-vous : le calendrier du
   // prestataire ne s'applique pas, tout jour à venir se choisit.
   const joursAffiches: Record<string, JourCalendrier> | null = livraison ? null : jours;
+  // La même prestation à intervalle régulier : ménage du mardi, cours du samedi.
+  const serieOuverte = p.accepte_recurrence && !urgence && !livraison && periode === 'journee';
+  const serie = serieOuverte && repetition ? { frequence: repetition, occurrences: fois } : null;
 
   // Pour une livraison, la date du calendrier répond aussi aux questions de date.
   const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
@@ -146,6 +153,12 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
     return `${dateCourte(debut)} · journée entière`;
   }
 
+  function recapitulatifComplet(): string | null {
+    const base = recapitulatif();
+    const repete = serie ? libelleSerie(serie.frequence, serie.occurrences) : null;
+    return base && repete ? `${base} · ${repete}` : base;
+  }
+
   async function envoyer() {
     setErreur(null);
 
@@ -204,6 +217,8 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
         lieu: lieu ? reponsesEnvoyees[lieu.cle].slice(0, 200) : null,
         nb_personnes: personnes ? Number(reponsesEnvoyees[personnes.cle]) || null : null,
         message: message.trim() || null,
+        serie_frequence: serie?.frequence ?? null,
+        serie_occurrences: serie?.occurrences ?? null,
       })
       .select('id')
       .single();
@@ -214,6 +229,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
       setErreur(
         (error.hint && ERREURS[error.hint]) ||
           (error.hint === 'reponse_manquante' ? error.message : null) ||
+          (error.hint === 'serie_indisponible'
+            ? `${error.message}. Choisissez un autre jour, ou moins de répétitions.`
+            : null) ||
           'Demande non envoyée. Vérifiez votre connexion, puis réessayez.',
       );
       return;
@@ -230,7 +248,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
-  const recap = recapitulatif();
+  const recap = recapitulatifComplet();
   const sousTitre = [prixAffiche(p), dureeAffichee(p.duree_minutes)].filter(Boolean).join(' · ');
 
   return (
@@ -300,6 +318,30 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                     Plus de créneau de {dureeAffichee(p.duree_minutes)} libre ce jour-là. Choisissez un autre jour.
                   </Typo>
                 )
+              ) : null}
+            </View>
+          ) : null}
+
+          {serieOuverte ? (
+            <View style={styles.section}>
+              <Typo niveau="headline">Répéter</Typo>
+              <View style={styles.chips}>
+                <Chip libelle="Une fois" actif={repetition === null} onPress={() => setRepetition(null)} />
+                {(Object.keys(LIBELLES_FREQUENCE) as FrequenceSerie[]).map((f) => (
+                  <Chip key={f} libelle={LIBELLES_FREQUENCE[f]} actif={repetition === f} onPress={() => setRepetition(f)} />
+                ))}
+              </View>
+              {repetition ? (
+                <>
+                  <Typo niveau="subheadline" ton="secondaire">
+                    Combien de fois, en comptant la première ?
+                  </Typo>
+                  <View style={styles.chips}>
+                    {[2, 4, 6, 8, 12].map((n) => (
+                      <Chip key={n} libelle={`${n} fois`} actif={fois === n} onPress={() => setFois(n)} />
+                    ))}
+                  </View>
+                </>
               ) : null}
             </View>
           ) : null}
@@ -397,6 +439,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
               {estimation ? (
                 <Typo niveau="footnote" ton="laiton" chiffres>
                   Estimation : {estimation}
+                  {serie ? ' par date' : ''}
                 </Typo>
               ) : null}
             </View>

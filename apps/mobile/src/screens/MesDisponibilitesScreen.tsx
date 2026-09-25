@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Disponibilite } from '@presta/types';
 import { plageHebdo } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Calendrier, Icone, Chargement, Etat } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Icone, Chargement, Etat, Chip } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
@@ -63,6 +63,11 @@ export function MesDisponibilitesScreen(_: Props) {
   const [jourChoisi, setJourChoisi] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ton: 'succes' | 'erreur'; texte: string } | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  // Clients servis en même temps : un salon à trois fauteuils en prend trois à 10 h.
+  const [capacite, setCapacite] = useState(1);
+  useEffect(() => {
+    if (fiche) setCapacite(fiche.capacite);
+  }, [fiche]);
   const { jours, recharger: rechargerCalendrier } = useCalendrier(fiche?.id, annee, mois);
 
   const charger = useCallback(async () => {
@@ -112,9 +117,13 @@ export function MesDisponibilitesScreen(_: Props) {
     const insertion = plages.length
       ? await supabase.from('disponibilites_hebdo').insert(plages.map((p) => ({ ...p, prestataire_id: fiche.id })))
       : { error: null };
+    const enMemeTemps =
+      capacite === fiche.capacite
+        ? { error: null }
+        : await supabase.from('prestataires').update({ capacite }).eq('id', fiche.id);
     setEnvoi(false);
     setMessage(
-      suppression.error || insertion.error
+      suppression.error || insertion.error || enMemeTemps.error
         ? { ton: 'erreur', texte: 'Planning non enregistré. Vérifiez votre connexion.' }
         : { ton: 'succes', texte: 'Planning enregistré.' },
     );
@@ -202,6 +211,26 @@ export function MesDisponibilitesScreen(_: Props) {
             </View>
           ))}
         </View>
+        <View style={styles.capacite}>
+          <Typo niveau="headline">Clients en même temps</Typo>
+          <Typo niveau="footnote" ton="secondaire">
+            Au-delà, le créneau est complet. Un seul si vous travaillez seul ; plus si vous avez des fauteuils ou une
+            équipe.
+          </Typo>
+          <View style={styles.chips}>
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <Chip
+                key={n}
+                libelle={String(n)}
+                actif={capacite === n}
+                onPress={() => {
+                  setMessage(null);
+                  setCapacite(n);
+                }}
+              />
+            ))}
+          </View>
+        </View>
         {message ? (
           <Typo niveau="footnote" ton={message.ton}>
             {message.texte}
@@ -266,6 +295,8 @@ export function MesDisponibilitesScreen(_: Props) {
 }
 
 const styles = StyleSheet.create({
+  capacite: { gap: spacing.xs, marginTop: spacing.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   plein: { flex: 1 },
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, gap: spacing.sm },
   info: { flexDirection: 'row', gap: spacing.xs, borderRadius: radius.carte, borderWidth: 1, padding: spacing.md },

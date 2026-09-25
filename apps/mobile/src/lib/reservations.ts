@@ -135,6 +135,21 @@ export function natureDemande(r: ReservationListee): string {
   return 'Demande de réservation';
 }
 
+export type FrequenceSerie = 'hebdo' | 'bimensuel' | 'mensuel';
+
+export const LIBELLES_FREQUENCE: Record<FrequenceSerie, string> = {
+  hebdo: 'Chaque semaine',
+  bimensuel: 'Toutes les deux semaines',
+  mensuel: 'Chaque mois',
+};
+
+/** « chaque semaine, 4 fois » — même libellé que côté serveur. */
+export function libelleSerie(frequence: string | null, occurrences: number | null): string | null {
+  if (!frequence || !occurrences) return null;
+  const libelle = LIBELLES_FREQUENCE[frequence as FrequenceSerie];
+  return libelle ? `${libelle.toLowerCase()}, ${occurrences} fois` : null;
+}
+
 /** Le moment demandé, en une ligne : une urgence ou une livraison n'ont pas de créneau. */
 export function momentDemande(r: ReservationListee): string {
   if (r.urgence) return 'Dès que possible';

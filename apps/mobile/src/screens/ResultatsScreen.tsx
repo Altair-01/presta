@@ -36,6 +36,7 @@ export function ResultatsScreen({ route, navigation }: Props) {
       budget_max: f.budget_max,
       note_min: f.note_min,
       dispo_seulement: f.dispo_seulement,
+      urgence: f.urgence,
     });
 
   const titre = terme || 'Prestataires';

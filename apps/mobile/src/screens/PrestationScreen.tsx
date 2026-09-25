@@ -59,6 +59,7 @@ export function PrestationScreen({ route, navigation }: Props) {
   const [mecanique, setMecanique] = useState<Mecanique>('demande');
   const [forme, setForme] = useState<FormeTemps>('journee');
   const [urgence, setUrgence] = useState(false);
+  const [recurrence, setRecurrence] = useState(false);
   const [regle, setRegle] = useState<ReglePrix>('fixe');
   const [prix, setPrix] = useState('');
   const [prixMax, setPrixMax] = useState('');
@@ -89,6 +90,7 @@ export function PrestationScreen({ route, navigation }: Props) {
           setMecanique(data.mecanique as Mecanique);
           setForme(data.forme as FormeTemps);
           setUrgence(data.accepte_urgence);
+          setRecurrence(data.accepte_recurrence);
           setRegle(data.regle_prix as ReglePrix);
           setPrix(data.prix_fcfa === null ? '' : String(data.prix_fcfa));
           setPrixMax(data.prix_max_fcfa === null ? '' : String(data.prix_max_fcfa));
@@ -109,6 +111,8 @@ export function PrestationScreen({ route, navigation }: Props) {
           // Une forme non proposée ici retombe sur la plus proche.
           setForme(FORMES.some((f) => f.valeur === g.forme) ? g.forme : 'journee');
           setUrgence(g.accepte_urgence);
+          // Métier fait de passages réguliers (ménage, cours) : la série est proposée d'office.
+          setRecurrence(g.forme === 'recurrence');
           setRegle(g.regle_prix);
           setUnite(g.unite ?? '');
           setDuree(g.duree_minutes ? String(g.duree_minutes) : '');
@@ -133,6 +137,7 @@ export function PrestationScreen({ route, navigation }: Props) {
       mecanique,
       forme,
       accepte_urgence: urgence,
+      accepte_recurrence: forme !== 'delai' && recurrence,
       regle_prix: regle,
       prix_fcfa: nombre(prix),
       prix_max_fcfa: regle === 'fourchette' ? nombre(prixMax) : undefined,
@@ -274,6 +279,23 @@ export function PrestationScreen({ route, navigation }: Props) {
                 accessibilityLabel="J’interviens en urgence"
               />
             </View>
+            {forme !== 'delai' ? (
+              <View style={styles.bascule}>
+                <View style={styles.plein}>
+                  <Typo niveau="body">Réservable en série</Typo>
+                  <Typo niveau="footnote" ton="secondaire">
+                    Le client réserve plusieurs dates d’un coup : chaque semaine, toutes les deux semaines ou chaque mois.
+                  </Typo>
+                </View>
+                <Switch
+                  value={recurrence}
+                  onValueChange={setRecurrence}
+                  trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+                  thumbColor={c.texte}
+                  accessibilityLabel="Réservable en série"
+                />
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.section}>

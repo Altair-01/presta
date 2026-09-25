@@ -26,6 +26,12 @@ import { useNav } from '../navigation/hooks';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
 function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
+  // Dates suivantes d'une série : elles suivent la première.
+  if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
+    const rang = `Date ${r.serie_rang} sur ${r.serie_occurrences}`;
+    if (r.statut === 'en_attente') return `${rang} · suit la réponse à la première date`;
+    if (r.statut === 'confirmee') return `${rang} · date confirmée`;
+  }
   switch (r.statut) {
     case 'en_attente':
       if (pourLePrestataire) {
@@ -81,7 +87,9 @@ export function ReservationsScreen() {
 
   // Les demandes reçues encore sans réponse passent en tête : c'est la seule
   // chose que le prestataire doit traiter.
-  const aRepondre = (r: ReservationListee) => estLePrestataire(r, uid) && r.statut === 'en_attente';
+  // Une série se décide sur sa première date : les suivantes suivent.
+  const aRepondre = (r: ReservationListee) =>
+    estLePrestataire(r, uid) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
   const aTraiter = (reservations ?? []).filter(aRepondre);
   const triees = [...aTraiter, ...(reservations ?? []).filter((r) => !aRepondre(r))];
 

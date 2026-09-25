@@ -20,7 +20,7 @@ const NOTES: { libelle: string; valeur: number | null }[] = [
 
 /** Nombre de critères actifs, pour la pastille du bouton Filtres. */
 export function nbFiltres(f: FiltresRecherche): number {
-  return [f.budget_max, f.note_min, f.dispo_seulement || null].filter(Boolean).length;
+  return [f.budget_max, f.note_min, f.dispo_seulement || null, f.urgence || null].filter(Boolean).length;
 }
 
 /**
@@ -132,6 +132,22 @@ export function Filtres({
               trackColor={{ true: c.laiton, false: c.surfaceAlt }}
               thumbColor={c.texte}
               accessibilityLabel="Disponibles seulement"
+            />
+          </View>
+
+          <View style={styles.ligne}>
+            <View style={styles.plein}>
+              <Typo niveau="headline">C’est urgent</Typo>
+              <Typo niveau="footnote" ton="secondaire">
+                Seulement les prestataires qui interviennent en urgence, dès que possible.
+              </Typo>
+            </View>
+            <Switch
+              value={!!brouillon.urgence}
+              onValueChange={(v) => modifier({ urgence: v })}
+              trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+              thumbColor={c.texte}
+              accessibilityLabel="Urgence"
             />
           </View>
 

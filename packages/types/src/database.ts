@@ -466,6 +466,7 @@ export type Database = {
       prestataires: {
         Row: {
           a_partir_de_fcfa: number | null
+          capacite: number
           category_id: string
           cover_image_url: string | null
           created_at: string
@@ -484,6 +485,7 @@ export type Database = {
         }
         Insert: {
           a_partir_de_fcfa?: number | null
+          capacite?: number
           category_id: string
           cover_image_url?: string | null
           created_at?: string
@@ -502,6 +504,7 @@ export type Database = {
         }
         Update: {
           a_partir_de_fcfa?: number | null
+          capacite?: number
           category_id?: string
           cover_image_url?: string | null
           created_at?: string
@@ -588,6 +591,7 @@ export type Database = {
       }
       prestations: {
         Row: {
+          accepte_recurrence: boolean
           accepte_urgence: boolean
           actif: boolean
           champs: Json
@@ -607,6 +611,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          accepte_recurrence?: boolean
           accepte_urgence?: boolean
           actif?: boolean
           champs?: Json
@@ -626,6 +631,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accepte_recurrence?: boolean
           accepte_urgence?: boolean
           actif?: boolean
           champs?: Json
@@ -803,6 +809,10 @@ export type Database = {
           reponse_attendue_avant: string
           reponses: Json
           reponses_libellees: Json
+          serie_frequence: string | null
+          serie_id: string | null
+          serie_occurrences: number | null
+          serie_rang: number | null
           signalee_sans_reponse_le: string | null
           statut: string
           terminee_le: string | null
@@ -837,6 +847,10 @@ export type Database = {
           reponse_attendue_avant?: string
           reponses?: Json
           reponses_libellees?: Json
+          serie_frequence?: string | null
+          serie_id?: string | null
+          serie_occurrences?: number | null
+          serie_rang?: number | null
           signalee_sans_reponse_le?: string | null
           statut?: string
           terminee_le?: string | null
@@ -871,6 +885,10 @@ export type Database = {
           reponse_attendue_avant?: string
           reponses?: Json
           reponses_libellees?: Json
+          serie_frequence?: string | null
+          serie_id?: string | null
+          serie_occurrences?: number | null
+          serie_rang?: number | null
           signalee_sans_reponse_le?: string | null
           statut?: string
           terminee_le?: string | null
@@ -1034,6 +1052,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      decaler_serie: {
+        Args: { frequence: string; jour: string; rang: number }
+        Returns: string
+      }
       dossier_modifiable: { Args: { prestataire: string }; Returns: boolean }
       dossiers_a_examiner: {
         Args: never
@@ -1062,6 +1084,10 @@ export type Database = {
       heure_courte: { Args: { h: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       jour_court: { Args: { d: string }; Returns: string }
+      libelle_serie: {
+        Args: { frequence: string; occurrences: number }
+        Returns: string
+      }
       ma_fiche: { Args: never; Returns: string }
       occupations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
@@ -1111,6 +1137,7 @@ export type Database = {
           note_min?: number
           region?: string
           terme?: string
+          urgence?: boolean
           zone?: string
         }
         Returns: {
@@ -1136,6 +1163,13 @@ export type Database = {
         Returns: string
       }
       sans_accent: { Args: { t: string }; Returns: string }
+      saturations_du_jour: {
+        Args: { jour: string; presta: string; sauf?: string }
+        Returns: {
+          debut: number
+          fin: number
+        }[]
+      }
       signaler_demandes_sans_reponse: { Args: never; Returns: number }
       soumettre_verification: { Args: never; Returns: undefined }
       textes_bornes: {
