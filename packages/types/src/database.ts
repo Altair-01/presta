@@ -131,6 +131,7 @@ export type Database = {
       categories: {
         Row: {
           created_at: string
+          gabarit: Json
           hint: string | null
           id: string
           key: string
@@ -140,6 +141,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          gabarit?: Json
           hint?: string | null
           id?: string
           key: string
@@ -149,6 +151,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          gabarit?: Json
           hint?: string | null
           id?: string
           key?: string
@@ -434,6 +437,125 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "regions"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      prestation_options: {
+        Row: {
+          actif: boolean
+          created_at: string
+          duree_minutes: number
+          id: string
+          libelle: string
+          ordre: number
+          prestation_id: string
+          prix_fcfa: number
+          quantite_max: number
+        }
+        Insert: {
+          actif?: boolean
+          created_at?: string
+          duree_minutes?: number
+          id?: string
+          libelle: string
+          ordre?: number
+          prestation_id: string
+          prix_fcfa?: number
+          quantite_max?: number
+        }
+        Update: {
+          actif?: boolean
+          created_at?: string
+          duree_minutes?: number
+          id?: string
+          libelle?: string
+          ordre?: number
+          prestation_id?: string
+          prix_fcfa?: number
+          quantite_max?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prestation_options_prestation_id_fkey"
+            columns: ["prestation_id"]
+            isOneToOne: false
+            referencedRelation: "prestations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prestations: {
+        Row: {
+          accepte_urgence: boolean
+          actif: boolean
+          champs: Json
+          created_at: string
+          description: string | null
+          duree_minutes: number | null
+          forme: string
+          id: string
+          mecanique: string
+          ordre: number
+          prestataire_id: string
+          prix_fcfa: number | null
+          prix_max_fcfa: number | null
+          regle_prix: string
+          titre: string
+          unite: string | null
+          updated_at: string
+        }
+        Insert: {
+          accepte_urgence?: boolean
+          actif?: boolean
+          champs?: Json
+          created_at?: string
+          description?: string | null
+          duree_minutes?: number | null
+          forme?: string
+          id?: string
+          mecanique?: string
+          ordre?: number
+          prestataire_id: string
+          prix_fcfa?: number | null
+          prix_max_fcfa?: number | null
+          regle_prix?: string
+          titre: string
+          unite?: string | null
+          updated_at?: string
+        }
+        Update: {
+          accepte_urgence?: boolean
+          actif?: boolean
+          champs?: Json
+          created_at?: string
+          description?: string | null
+          duree_minutes?: number | null
+          forme?: string
+          id?: string
+          mecanique?: string
+          ordre?: number
+          prestataire_id?: string
+          prix_fcfa?: number | null
+          prix_max_fcfa?: number | null
+          regle_prix?: string
+          titre?: string
+          unite?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prestations_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prestations_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
           },
         ]
       }
