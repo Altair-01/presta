@@ -47,7 +47,8 @@
           "defaultChannel": "default"
         }
       ],
-      "./plugins/cycle-de-vie-scene"
+      "./plugins/cycle-de-vie-scene",
+      "./plugins/signature-ios"
     ]
   }
 }

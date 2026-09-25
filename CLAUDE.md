@@ -187,6 +187,44 @@ Au passage, `com.apple.provenance` est présent sur tous les fichiers de cette
 machine, y compris hors synchronisation. Il est inoffensif : ce n'est pas lui
 qu'il faut soupçonner.
 
+## Signer pour TestFlight
+Le compte Apple est de type **Individuel** : Apple n'y permet pas de donner à
+un membre l'accès au portail des certificats. La clé d'API le remplace, dans
+`~/Developer/presta-cles/apple.env` et `~/.appstoreconnect/private_keys/`.
+
+La signature est **manuelle**. La signature automatique de Xcode réclame un
+profil de *développement*, donc un appareil déclaré dans l'équipe — que nous
+n'avons pas, et qui n'a aucun rapport avec un envoi sur TestFlight.
+
+Préparation, une seule fois :
+
+    node scripts/apple-api.mjs enregistrer        # identifiant de lot et push
+    node scripts/apple-signature.mjs creer        # certificat et profil
+
+puis l'identité dans un trousseau dédié, pour ne pas toucher au trousseau
+personnel ni demander son mot de passe :
+
+    security create-keychain -p presta presta.keychain-db
+    security set-keychain-settings -lut 21600 presta.keychain-db
+    security unlock-keychain -p presta presta.keychain-db
+    security import ~/Developer/presta-cles/apple/distribution.p12 \
+      -k presta.keychain-db -P presta -T /usr/bin/codesign -A
+    security find-certificate -a -c "Apple Worldwide Developer Relations" -p > /tmp/wwdr.pem
+    security import /tmp/wwdr.pem -k presta.keychain-db -T /usr/bin/codesign -A
+    security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k presta presta.keychain-db
+    security list-keychains -d user -s presta.keychain-db ~/Library/Keychains/login.keychain-db
+
+Les deux dernières lignes comptent. Sans l'intermédiaire d'Apple, `codesign`
+échoue sur « unable to build chain to self-signed root ». Et la liste des
+trousseaux doit être écrite proprement : une entrée mal formée rend l'identité
+introuvable, sans message clair.
+
+Ensuite, `./scripts/build-ios.sh` produit l'archive et l'`.ipa`.
+
+La clé privée du certificat est dans `~/Developer/presta-cles/apple/`. C'est
+l'identité de signature de l'entreprise, au même titre que la clé Android, et
+Apple limite le nombre de certificats de distribution.
+
 ## Cycle de vie des scènes, sur iOS
 Depuis iOS 26, une application compilée avec le SDK récent qui ne déclare pas
 `UIApplicationSceneManifest` est arrêtée par le système dès le lancement —
