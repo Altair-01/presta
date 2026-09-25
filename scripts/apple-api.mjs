@@ -9,6 +9,7 @@
  *   node scripts/apple-api.mjs etat            # équipe, identifiants déclarés
  *   node scripts/apple-api.mjs enregistrer     # déclare sn.presta.app et le push
  *   node scripts/apple-api.mjs builds          # builds envoyées, la plus récente d'abord
+ *   node scripts/apple-api.mjs groupes         # groupes de testeurs et leurs builds
  *
  * La clé privée ne quitte jamais la machine : elle sert à signer un jeton de
  * vingt minutes, et c'est ce jeton qui part chez Apple.
@@ -145,10 +146,21 @@ async function builds(jwt) {
   }
 }
 
-const actions = { etat, enregistrer, builds };
+async function groupes(jwt) {
+  const apps = await appel(jwt, 'GET', `/v1/apps?filter[bundleId]=${encodeURIComponent(IDENTIFIANT)}&limit=1`);
+  const r = await appel(jwt, 'GET', `/v1/apps/${apps.data[0].id}/betaGroups`);
+  for (const g of r.data) {
+    const b = await appel(jwt, 'GET', `/v1/betaGroups/${g.id}/builds?limit=10`);
+    const a = g.attributes;
+    console.log(`${a.name} · ${a.isInternalGroup ? 'interne' : 'externe'} · distribution auto : ${a.hasAccessToAllBuilds ? 'oui' : 'non'}`);
+    console.log(`  builds : ${b.data.map((x) => x.attributes.version).join(', ') || 'aucune'}`);
+  }
+}
+
+const actions = { etat, enregistrer, builds, groupes };
 const action = actions[process.argv[2]];
 if (!action) {
-  console.error('Usage : node scripts/apple-api.mjs <etat|enregistrer|builds>');
+  console.error('Usage : node scripts/apple-api.mjs <etat|enregistrer|builds|groupes>');
   process.exit(1);
 }
 action(jeton(reglages())).catch((e) => {
