@@ -109,7 +109,7 @@ export function MesDisponibilitesScreen(_: Props) {
     for (const p of plages) {
       const v = plageHebdo.safeParse(p);
       if (!v.success) {
-        return setMessage({ ton: 'erreur', texte: `${JOURS[p.jour_semaine - 1]} : ${v.error.issues[0].message}` });
+        return setMessage({ ton: 'erreur', texte: `${JOURS[p.jour_semaine - 1]} : ${t(v.error.issues[0].message)}` });
       }
     }
     setEnvoi(true);

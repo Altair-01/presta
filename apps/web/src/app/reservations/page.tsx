@@ -1,0 +1,119 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { User } from '@supabase/supabase-js';
+import { supabaseNavigateur } from '@/lib/supabase/client';
+import { libelleStatut, resumeCreneau, SELECTION_RESERVATION, type ReservationListee } from '@/lib/reservations';
+import type { Outils } from '@/lib/outils';
+import { Connecte } from '@/components/Connecte';
+import { useOutils } from '@/components/Langue';
+
+/** La ligne d'état sous chaque réservation, selon le côté où l'on se trouve. */
+function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): string {
+  const { t, fcfa } = o;
+  const date = (d: string) => new Date(d).toLocaleString(o.locale, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
+    const rang = t('Date {rang} sur {total}', { rang: r.serie_rang, total: r.serie_occurrences });
+    if (r.statut === 'en_attente') return t('{rang} · suit la réponse à la première date', { rang });
+    if (r.statut === 'confirmee') return t('{rang} · date confirmée', { rang });
+  }
+  switch (r.statut) {
+    case 'en_attente':
+      if (pourLePrestataire) {
+        return r.signalee_sans_reponse_le
+          ? t('Sans réponse depuis 48 h · le client et l’équipe sont prévenus')
+          : t('À répondre avant {date}', { date: date(r.reponse_attendue_avant) });
+      }
+      return r.signalee_sans_reponse_le
+        ? t('Sans réponse sous 48 h · l’équipe Presta Konnect est prévenue')
+        : (r.vue_le ? `${t('Vue par le prestataire')} · ` : '') + t('Réponse attendue avant {date}', { date: date(r.reponse_attendue_avant) });
+    case 'confirmee':
+      return [
+        pourLePrestataire ? t('Créneau bloqué dans votre planning') : t('Date confirmée'),
+        r.prix_convenu_fcfa !== null ? t('prix convenu : {fcfa}', { fcfa: fcfa(r.prix_convenu_fcfa) }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    case 'refusee':
+      return pourLePrestataire ? t('Demande refusée') : t('Date indisponible chez ce prestataire');
+    case 'annulee':
+      return t('Réservation annulée');
+    case 'terminee':
+      return !pourLePrestataire && r.avis ? t('Prestation terminée · votre avis : {note}/5', { note: r.avis.note }) : t('Prestation terminée');
+  }
+  return '';
+}
+
+function Liste({ moi }: { moi: User }) {
+  const o = useOutils();
+  const { t } = o;
+  const [reservations, setReservations] = useState<ReservationListee[] | null>(null);
+  const charger = useCallback(() => {
+    supabaseNavigateur()
+      .from('reservations')
+      .select(SELECTION_RESERVATION)
+      .order('date_evenement', { ascending: false })
+      .then(({ data }) => setReservations((data ?? []) as unknown as ReservationListee[]));
+  }, []);
+  useEffect(charger, [charger]);
+
+  if (reservations === null) return <div className="page" aria-busy="true" />;
+  const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
+  const aRepondre = (r: ReservationListee) => estPrestataire(r) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
+  const triees = [...reservations.filter(aRepondre), ...reservations.filter((r) => !aRepondre(r))];
+  const nbATraiter = reservations.filter(aRepondre).length;
+
+  return (
+    <div className="page etroite">
+      <h1>{t('Réservations')}</h1>
+      {nbATraiter ? (
+        <p className="laiton">
+          {nbATraiter > 1 ? t('{n} demandes attendent votre réponse', { n: nbATraiter }) : t('{n} demande attend votre réponse', { n: nbATraiter })}
+        </p>
+      ) : null}
+      {triees.length === 0 ? (
+        <div className="vide">
+          <h2>{t('Aucune réservation')}</h2>
+          <p>{t('Choisissez un prestataire dans Découvrir pour envoyer votre première demande.')}</p>
+          <Link className="bouton vide" href="/recherche">
+            {t('Rechercher')}
+          </Link>
+        </div>
+      ) : (
+        <div className="pile">
+          {triees.map((r) => {
+            const pro = estPrestataire(r);
+            return (
+              <article key={r.id} className="carte">
+                <div className="ligne entre">
+                  <strong>{pro ? r.client?.nom_complet ?? t('Client') : r.prestataire?.nom_entreprise ?? t('Prestataire')}</strong>
+                  <span className={`statut ${r.statut}`}>{libelleStatut(o, r.statut)}</span>
+                </div>
+                <span className="secondaire">
+                  {[resumeCreneau(o, r), r.prestation_titre ?? o.catalogue(r.prestataire?.categories?.label)].filter(Boolean).join(' · ')}
+                </span>
+                <span className="tertiaire">{noteDe(o, r, pro)}</span>
+                <div className="ligne">
+                  {r.conversation_id ? (
+                    <Link className={`bouton ${aRepondre(r) ? 'plein' : 'vide'} petit`} href={`/messages/${r.conversation_id}`}>
+                      {aRepondre(r) ? t('Confirmer') + ' / ' + t('Refuser') : t('Messages')}
+                    </Link>
+                  ) : null}
+                  {r.statut === 'terminee' && !pro && !r.avis ? (
+                    <Link className="bouton vide petit" href={`/avis/${r.id}`}>
+                      {t('Laisser un avis')}
+                    </Link>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Reservations() {
+  return <Connecte>{(moi) => <Liste moi={moi} />}</Connecte>;
+}

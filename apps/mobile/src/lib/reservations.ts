@@ -3,7 +3,7 @@ import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { dateCourte } from './format';
-import { t } from './langue';
+import { locale, t } from './langue';
 
 export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
@@ -74,7 +74,7 @@ export function resumeCreneau(
     const debut = Number(r.heure_debut.slice(0, 2)) * 60 + Number(r.heure_debut.slice(3, 5));
     const fin = debut + Number(r.duree_heures) * 60;
     const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
-    const duree = String(Number(r.duree_heures)).replace('.', ',');
+    const duree = Number(r.duree_heures).toLocaleString(locale());
     return `${dateCourte(r.date_evenement)} · ${h(debut)} – ${h(fin)} (${duree} h)`;
   }
   if (r.type_creneau === 'periode' && r.date_fin) {

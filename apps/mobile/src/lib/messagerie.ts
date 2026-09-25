@@ -232,7 +232,7 @@ export function useFil(conversationId: string | null) {
     async (contenu: string) => {
       if (!conversationId) return t('Conversation en cours de chargement');
       const saisie = nouveauMessage.safeParse({ conversation_id: conversationId, contenu });
-      if (!saisie.success) return saisie.error.issues[0].message;
+      if (!saisie.success) return t(saisie.error.issues[0].message);
       if (!uid) return t('Connectez-vous pour écrire');
 
       const { data, error } = await supabase

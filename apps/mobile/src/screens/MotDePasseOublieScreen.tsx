@@ -42,7 +42,7 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
 
   async function envoyer() {
     const saisie = email.safeParse(adresse.trim());
-    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
 
     setEnvoi(true);
     setErreur(null);

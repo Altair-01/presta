@@ -229,9 +229,14 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
       if (error.hint === 'creneau_indisponible') recharger();
       setErreur(
         (error.hint && ERREURS[error.hint]) ||
-          (error.hint === 'reponse_manquante' ? error.message : null) ||
+          // Messages du serveur, en français : on en garde la donnée, pas la phrase.
+          (error.hint === 'reponse_manquante'
+            ? t('Répondez à « {libelle} ».', { libelle: error.message.replace(/^Réponse manquante : /, '') })
+            : null) ||
           (error.hint === 'serie_indisponible'
-            ? `${error.message}. Choisissez un autre jour, ou moins de répétitions.`
+            ? t('Le prestataire n’est pas libre le {date}. Choisissez un autre jour, ou moins de répétitions.', {
+                date: error.message.match(/\d{2}\/\d{2}\/\d{4}/)?.[0] ?? '',
+              })
             : null) ||
           t('Demande non envoyée. Vérifiez votre connexion, puis réessayez.'),
       );

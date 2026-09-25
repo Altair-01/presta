@@ -35,6 +35,16 @@ for (const d of dossiers) {
   }
 }
 
+// Messages des schémas de validation, affichés via t() par l'app et le web.
+{
+  const source = readFileSync(join(racine, 'packages/schemas/src/index.ts'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '');
+  for (const m of source.matchAll(/'([A-ZÀ-Ý][^'\n]*)'/g)) {
+    if (!textes.has(m[1])) textes.set(m[1], 'packages/schemas/src/index.ts');
+  }
+}
+
 if (process.argv.includes('--tous')) {
   console.log(JSON.stringify([...textes.keys()], null, 1));
 } else {

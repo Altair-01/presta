@@ -146,12 +146,12 @@ export function PrestationScreen({ route, navigation }: Props) {
       duree_minutes: forme === 'creneau' ? nombre(duree) : undefined,
       actif,
     });
-    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
 
     const optionsValides = [];
     for (const [i, o] of options.entries()) {
       const r = schemaOption.safeParse({ libelle: o.libelle, prix_fcfa: nombre(o.prix) ?? 0 });
-      if (!r.success) return setErreur(t('Option {n} : {message}', { n: i + 1, message: r.error.issues[0].message }));
+      if (!r.success) return setErreur(t('Option {n} : {message}', { n: i + 1, message: t(r.error.issues[0].message) }));
       optionsValides.push({ id: o.id, ...r.data, ordre: i });
     }
 

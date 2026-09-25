@@ -19,7 +19,7 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
 
   async function enregistrer() {
     const saisie = motDePasse.safeParse(valeur);
-    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
 
     setEnvoi(true);
     setErreur(null);

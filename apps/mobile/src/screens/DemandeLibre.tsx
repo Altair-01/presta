@@ -105,7 +105,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
     if (!debut) return setErreur(t('Choisissez une date.'));
     if (mode === 'horaire' && heure === null) return setErreur(t('Choisissez une heure de début.'));
     if (mode === 'periode' && !fin) return setErreur(t('Choisissez la date de fin.'));
-    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
 
     if (!session) {
       // Le compte n'est demandé qu'ici ; la saisie reste en place derrière.

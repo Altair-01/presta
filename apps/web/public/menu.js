@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // ---------------------------------------------------------------------------
-// Langue. Deux pages : « / » en français, « /en.html » en anglais. On regarde
+// Langue. Deux pages : « / » en français, « /en » en anglais. On regarde
 // les langues du navigateur dans leur ordre de préférence et on envoie le
 // visiteur sur la bonne — une seule fois. Dès qu'il choisit lui-même, son
 // choix est retenu et la détection ne le déplace plus jamais.
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
 (function () {
   var CLE = 'presta.langue';
   var chemin = location.pathname;
-  var surAnglais = /\/en(\.html)?$/.test(chemin);
+  var surAnglais = /^\/en(\.html)?\/?$/.test(chemin);
   var surAccueil = surAnglais || chemin === '/' || /\/index\.html$/.test(chemin);
   if (!surAccueil) return;
 
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (/^en/i.test(langues[i])) { voulue = 'en'; break; }
   }
 
-  if (voulue === 'en' && !surAnglais) location.replace('/en.html');
+  if (voulue === 'en' && !surAnglais) location.replace('/en');
   else if (voulue === 'fr' && surAnglais) location.replace('/');
 })();
 
@@ -70,6 +70,12 @@ document.addEventListener('DOMContentLoaded', function () {
   bascule.addEventListener('click', function () {
     try {
       localStorage.setItem('presta.langue', bascule.getAttribute('data-langue'));
+    } catch (e) {
+      // Sans stockage, la détection reprendra la main au prochain passage.
+    }
+    // La plateforme lit le même choix, dans un cookie.
+    try {
+      document.cookie = 'langue=' + bascule.getAttribute('data-langue') + '; path=/; max-age=31536000; samesite=lax';
     } catch (e) {
       // Sans stockage, la détection reprendra la main au prochain passage.
     }

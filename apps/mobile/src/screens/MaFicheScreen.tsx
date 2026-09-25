@@ -91,7 +91,7 @@ export function MaFicheScreen({ navigation }: Props) {
       zones_intervention: zones.split(',').map((z) => z.trim()).filter(Boolean),
       photos,
     });
-    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
     if (!uid) return;
 
     setEnvoi(true);

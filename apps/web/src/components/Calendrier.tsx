@@ -1,0 +1,123 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import type { JourCalendrier } from '@presta/types';
+import { supabaseNavigateur } from '@/lib/supabase/client';
+import { iso } from '@/lib/calendrier';
+import { useOutils } from './Langue';
+
+/**
+ * Mois du prestataire : jours libres, complets, fermés. `toutSelectionnable`
+ * ignore son planning (une date de livraison n'est pas un rendez-vous).
+ */
+export function Calendrier({
+  prestataireId,
+  debut,
+  fin,
+  onChoisir,
+  onJours,
+  toutSelectionnable = false,
+  recharge = 0,
+}: {
+  prestataireId: string;
+  debut: string | null;
+  fin?: string | null;
+  onChoisir: (jour: string) => void;
+  onJours?: (jours: Record<string, JourCalendrier>) => void;
+  toutSelectionnable?: boolean;
+  recharge?: number;
+}) {
+  const o = useOutils();
+  const maintenant = new Date();
+  const [mois, setMois] = useState({ a: maintenant.getFullYear(), m: maintenant.getMonth() });
+  const [jours, setJours] = useState<Record<string, JourCalendrier> | null>(null);
+  const aujourdhui = iso(maintenant);
+
+  useEffect(() => {
+    const du = iso(new Date(mois.a, mois.m, 1));
+    const au = iso(new Date(mois.a, mois.m + 1, 0));
+    setJours(null);
+    supabaseNavigateur()
+      .rpc('calendrier_prestataire', { presta: prestataireId, du, au })
+      .then(({ data }) => {
+        const parJour: Record<string, JourCalendrier> = {};
+        for (const j of (data ?? []) as JourCalendrier[]) parJour[j.jour] = j;
+        setJours(parJour);
+        onJours?.(parJour);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prestataireId, mois, recharge]);
+
+  const entetes = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) =>
+        new Date(2024, 0, 1 + i).toLocaleDateString(o.locale, { weekday: 'narrow' }).toUpperCase(),
+      ),
+    [o.locale],
+  );
+  const premier = new Date(mois.a, mois.m, 1);
+  const decalage = (premier.getDay() + 6) % 7;
+  const nbJours = new Date(mois.a, mois.m + 1, 0).getDate();
+  const titre = premier.toLocaleDateString(o.locale, { month: 'long', year: 'numeric' });
+  const moisPasse = mois.a < maintenant.getFullYear() || (mois.a === maintenant.getFullYear() && mois.m <= maintenant.getMonth());
+
+  return (
+    <div className="calendrier">
+      <div className="ligne entre">
+        <button
+          type="button"
+          className="bouton discret"
+          disabled={moisPasse}
+          onClick={() => setMois(({ a, m }) => (m === 0 ? { a: a - 1, m: 11 } : { a, m: m - 1 }))}
+          aria-label={o.t('Mois précédent')}
+        >
+          ‹
+        </button>
+        <strong style={{ textTransform: 'capitalize' }}>{titre}</strong>
+        <button
+          type="button"
+          className="bouton discret"
+          onClick={() => setMois(({ a, m }) => (m === 11 ? { a: a + 1, m: 0 } : { a, m: m + 1 }))}
+          aria-label={o.t('Mois suivant')}
+        >
+          ›
+        </button>
+      </div>
+      <div className="jours" aria-busy={jours === null}>
+        {entetes.map((e, i) => (
+          <span key={i} className="entete-jour">
+            {e}
+          </span>
+        ))}
+        {Array.from({ length: decalage }, (_, i) => (
+          <span key={`v${i}`} />
+        ))}
+        {Array.from({ length: nbJours }, (_, i) => {
+          const jour = iso(new Date(mois.a, mois.m, i + 1));
+          const etat = toutSelectionnable ? (jour >= aujourdhui ? 'libre' : 'passe') : jours?.[jour]?.etat ?? 'passe';
+          const choisi = jour === debut || jour === fin || (debut && fin && jour > debut && jour < fin);
+          const libelle = { libre: o.t('libre'), pris: o.t('déjà réservé'), ferme: o.t('fermé'), passe: o.t('passé') }[etat];
+          return (
+            <button
+              key={jour}
+              type="button"
+              className={`${etat}${choisi ? ' choisi' : ''}`}
+              disabled={etat !== 'libre'}
+              aria-pressed={Boolean(choisi)}
+              aria-label={`${o.dateCourte(jour)}, ${libelle}`}
+              onClick={() => onChoisir(jour)}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+      {!toutSelectionnable ? (
+        <p className="tertiaire legende">
+          <span className="libre">{o.t('libre')}</span>
+          <span className="pris">{o.t('déjà réservé')}</span>
+          <span className="ferme">{o.t('fermé')}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}

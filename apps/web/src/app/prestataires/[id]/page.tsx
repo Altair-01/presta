@@ -1,0 +1,175 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { PrestationAvecOptions } from '@presta/types';
+import { supabaseServeur } from '@/lib/supabase/serveur';
+import { outilsServeur } from '@/lib/langue-serveur';
+import { actionDe, actionPrincipale, dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
+import { ActionsFiche } from './ActionsFiche';
+
+type Params = { params: Promise<{ id: string }> };
+
+type AvisPublic = { id: string; note: number; commentaire: string | null; created_at: string; prenom: string; initiales: string };
+
+async function charger(id: string) {
+  const supabase = await supabaseServeur();
+  const [fiche, notes, prestations, avis] = await Promise.all([
+    supabase.from('prestataires').select('*, categories(label)').eq('id', id).maybeSingle(),
+    supabase.from('prestataires_notes').select('*').eq('prestataire_id', id).maybeSingle(),
+    supabase.from('prestations').select('*, prestation_options(*)').eq('prestataire_id', id).eq('actif', true).order('created_at'),
+    supabase
+      .from('avis_publics')
+      .select('id, note, commentaire, created_at, prenom, initiales')
+      .eq('prestataire_id', id)
+      .order('created_at', { ascending: false })
+      .limit(20),
+  ]);
+  return {
+    fiche: fiche.data,
+    notes: notes.data,
+    prestations: (prestations.data ?? []) as unknown as PrestationAvecOptions[],
+    avis: (avis.data ?? []) as AvisPublic[],
+  };
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { id } = await params;
+  const { fiche } = await charger(id);
+  const o = await outilsServeur();
+  if (!fiche) return { title: o.t('Fiche introuvable') };
+  return {
+    title: fiche.nom_entreprise,
+    description: [o.catalogue(fiche.categories?.label), fiche.quartier, fiche.ville].filter(Boolean).join(' · '),
+  };
+}
+
+export default async function Fiche({ params }: Params) {
+  const { id } = await params;
+  const o = await outilsServeur();
+  const { t } = o;
+  const { fiche, notes, prestations, avis } = await charger(id);
+  if (!fiche) notFound();
+
+  const lieu = [fiche.quartier, fiche.ville].filter(Boolean).join(', ');
+  const nbAvis = Number(notes?.nb_avis ?? 0);
+  const couverture = fiche.photos?.[0] ?? fiche.cover_image_url;
+
+  return (
+    <div className="page">
+      {couverture ? (
+        <div
+          role="img"
+          aria-label={fiche.nom_entreprise}
+          style={{ aspectRatio: '16 / 5', borderRadius: 20, background: `var(--surface) url(${couverture}) center / cover` }}
+        />
+      ) : null}
+      <div className="deux-colonnes">
+        <div className="pile large">
+          <div className="pile">
+            <h1>{fiche.nom_entreprise}</h1>
+            <p className="secondaire">{[o.catalogue(fiche.categories?.label), lieu].filter(Boolean).join(' · ')}</p>
+            <div className="ligne">
+              {fiche.verifie ? <span className="verifie">✓ {t('Profil vérifié par l’équipe')}</span> : null}
+              <span className="secondaire chiffres">
+                {nbAvis > 0
+                  ? `★ ${Number(notes?.note_moyenne).toLocaleString(o.locale, { minimumFractionDigits: 1 })} ${t('· {n} avis', { n: nbAvis })}`
+                  : t('Nouveau sur Presta Konnect')}
+              </span>
+            </div>
+          </div>
+
+          {prestations.length ? (
+            <section className="pile">
+              <h2>{t('Prestations')}</h2>
+              {prestations.map((p) => (
+                <Link key={p.id} href={`/prestataires/${id}/reserver?prestation=${p.id}`} className="carte" style={{ textDecoration: 'none' }}>
+                  <div className="ligne entre">
+                    <h3>{p.titre}</h3>
+                    <span className="laiton chiffres">{prixAffiche(o, p)}</span>
+                  </div>
+                  {p.description ? <p className="secondaire">{p.description}</p> : null}
+                  <p className="tertiaire">
+                    {[
+                      dureeAffichee(p.duree_minutes),
+                      libelleForme(o, p.forme),
+                      p.prestation_options.length
+                        ? p.prestation_options.length > 1
+                          ? t('{n} options', { n: p.prestation_options.length })
+                          : t('{n} option', { n: p.prestation_options.length })
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <span className="lien petit">{actionDe(o, p.mecanique)} →</span>
+                </Link>
+              ))}
+            </section>
+          ) : null}
+
+          {fiche.description ? (
+            <section className="pile">
+              <h2>{t('Présentation')}</h2>
+              <p className="secondaire" style={{ whiteSpace: 'pre-line' }}>
+                {fiche.description}
+              </p>
+            </section>
+          ) : null}
+
+          {fiche.zones_intervention?.length ? (
+            <section className="pile">
+              <h2>{t('Zone d’intervention')}</h2>
+              <div className="puces">
+                {fiche.zones_intervention.map((z: string) => (
+                  <span key={z} className="puce">
+                    {z}
+                  </span>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section className="pile">
+            <h2>{t('Avis')}</h2>
+            {avis.length === 0 ? (
+              <p className="secondaire">{t('Nouveau sur Presta Konnect')}</p>
+            ) : (
+              avis.map((a) => (
+                <article key={a.id} className="carte">
+                  <div className="ligne entre">
+                    <strong>
+                      {a.prenom} {a.initiales}
+                    </strong>
+                    <span className="laiton" aria-label={t('{note} sur 5', { note: a.note })}>
+                      {'★'.repeat(a.note)}
+                      <span className="tertiaire">{'★'.repeat(5 - a.note)}</span>
+                    </span>
+                  </div>
+                  <span className="tertiaire">{t('{date} · prestation réalisée', { date: o.dateCourte(a.created_at) })}</span>
+                  {a.commentaire ? <p className="secondaire">{a.commentaire}</p> : null}
+                </article>
+              ))
+            )}
+          </section>
+        </div>
+
+        <aside className="carte" style={{ position: 'sticky', top: 84 }}>
+          {fiche.a_partir_de_fcfa !== null ? (
+            <div>
+              <span className="tertiaire">{t('Tarif indicatif')}</span>
+              <p className="laiton chiffres" style={{ fontSize: 22, fontWeight: 600 }}>
+                {t('à partir de {prix}', { prix: o.fcfa(fiche.a_partir_de_fcfa) })}
+              </p>
+            </div>
+          ) : null}
+          <ActionsFiche
+            prestataireId={id}
+            proprietaireId={fiche.profil_id}
+            action={actionPrincipale(o, prestations)}
+            prestationUnique={prestations.length === 1 ? prestations[0].id : null}
+          />
+        </aside>
+      </div>
+    </div>
+  );
+}

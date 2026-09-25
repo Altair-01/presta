@@ -1,0 +1,124 @@
+import type { Metadata } from 'next';
+import { termeDeRecherche } from '@presta/i18n';
+import { supabaseServeur } from '@/lib/supabase/serveur';
+import { outilsServeur, tServeur } from '@/lib/langue-serveur';
+import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await tServeur();
+  return { title: t('Rechercher') };
+}
+
+type Parametres = { q?: string; zone?: string; region?: string; jour?: string; urgence?: string; budget?: string; note?: string };
+
+export default async function Recherche({ searchParams }: { searchParams: Promise<Parametres> }) {
+  const p = await searchParams;
+  const o = await outilsServeur();
+  const { t } = o;
+  const supabase = await supabaseServeur();
+
+  const [{ data: regions }, { data, error }] = await Promise.all([
+    supabase.from('regions').select('code, nom').order('sort_order'),
+    supabase.rpc('rechercher_prestataires', {
+      terme: p.q?.trim() ? termeDeRecherche(o.langue, p.q.trim()) : undefined,
+      zone: p.zone?.trim() || undefined,
+      region: p.region || undefined,
+      jour: p.jour || undefined,
+      budget_max: p.budget ? Number(p.budget) : undefined,
+      note_min: p.note ? Number(p.note) : undefined,
+      urgence: p.urgence === '1' || undefined,
+      limite: 50,
+    }),
+  ]);
+  const resultats = (data ?? []) as FicheListee[];
+  const criteres = Boolean(p.q || p.zone || p.region || p.jour || p.urgence || p.budget || p.note);
+
+  return (
+    <div className="page">
+      <h1>{criteres ? t('Prestataires') : t('Trouvez le bon prestataire')}</h1>
+
+      <form className="recherche" action="/recherche" method="get" role="search">
+        <label className="champ">
+          {t('Que recherchez-vous ?')}
+          <input name="q" defaultValue={p.q} placeholder={t('Plombier, photographe…')} />
+        </label>
+        <label className="champ">
+          {t('Où ?')}
+          <input name="zone" defaultValue={p.zone} placeholder={t('Quartier, ville')} />
+        </label>
+        <label className="champ">
+          {t('Quand ?')}
+          <input type="date" name="jour" defaultValue={p.jour} />
+        </label>
+        <button className="bouton plein" type="submit">
+          {t('Rechercher')}
+        </button>
+        <details style={{ gridColumn: '1 / -1' }}>
+          <summary className="lien petit">{t('Filtres')}</summary>
+          <div className="ligne" style={{ marginTop: 12, alignItems: 'end' }}>
+            <label className="champ">
+              {t('Région')}
+              <select name="region" defaultValue={p.region ?? ''}>
+                <option value="">{t('Tout le Sénégal')}</option>
+                {(regions ?? []).map((r) => (
+                  <option key={r.code} value={r.code}>
+                    {r.nom}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="champ">
+              {t('Budget')}
+              <select name="budget" defaultValue={p.budget ?? ''}>
+                <option value="">{t('Sans limite')}</option>
+                {[25000, 50000, 100000, 250000].map((b) => (
+                  <option key={b} value={b}>
+                    ≤ {o.fcfa(b)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="champ">
+              {t('Note minimale')}
+              <select name="note" defaultValue={p.note ?? ''}>
+                <option value="">{t('Toutes')}</option>
+                <option value="4">{t('4 et plus')}</option>
+                <option value="4.5">{t('4,5 et plus')}</option>
+              </select>
+            </label>
+            <label className="bascule" style={{ alignItems: 'center', minHeight: 46 }}>
+              <input type="checkbox" name="urgence" value="1" defaultChecked={p.urgence === '1'} />
+              <span>{t('C’est urgent')}</span>
+            </label>
+          </div>
+        </details>
+      </form>
+
+      {error ? (
+        <div className="vide">
+          <h2>{t('La recherche n’a pas abouti')}</h2>
+          <p>{t('Un incident de connexion. Vos critères sont conservés.')}</p>
+        </div>
+      ) : resultats.length === 0 ? (
+        <div className="vide">
+          <h2>{p.q ? t('Aucun « {terme} » {ou}', { terme: p.q, ou: t('au Sénégal') }) : t('Aucun résultat avec ces filtres')}</h2>
+          <p>{t('Élargissez la zone, ou essayez un métier proche.')}</p>
+          <a className="bouton vide" href="/categories">
+            {t('Voir les catégories')}
+          </a>
+        </div>
+      ) : (
+        <>
+          <p className="secondaire">
+            {resultats.length > 1 ? t('{n} vérifiés', { n: resultats.length }) : t('{n} vérifié', { n: resultats.length })}
+          </p>
+          <div className="grille">
+            {resultats.map((r) => (
+              <CarteFiche key={r.id} p={r} o={o} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -41,7 +41,7 @@ export function AuthScreen({ navigation, route }: Props) {
       const parChamp: Erreurs = {};
       for (const probleme of saisie.error.issues) {
         const champ = probleme.path[0] as keyof Erreurs;
-        parChamp[champ] ??= probleme.message;
+        parChamp[champ] ??= t(probleme.message);
       }
       setErreurs(parChamp);
       return;

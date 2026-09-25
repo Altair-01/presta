@@ -1,0 +1,150 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { connexion, inscription } from '@presta/schemas';
+import { supabaseNavigateur } from '@/lib/supabase/client';
+import { useT } from './Langue';
+
+type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
+
+/**
+ * Connexion et inscription : mêmes règles que l'application (schémas partagés,
+ * rôle et nom transmis dans les métadonnées, messages neutres).
+ */
+export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) {
+  const t = useT();
+  const router = useRouter();
+  const parametres = useSearchParams();
+  const retour = parametres.get('retour') || '/recherche';
+  const [role, setRole] = useState<'client' | 'prestataire'>(parametres.get('profil') === 'prestataire' ? 'prestataire' : 'client');
+  const [erreurs, setErreurs] = useState<Erreurs>({});
+  const [info, setInfo] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const estInscription = mode === 'inscription';
+
+  async function soumettre(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const valeurs = {
+      email: String(f.get('email') ?? '').trim(),
+      password: String(f.get('password') ?? ''),
+      ...(estInscription ? { nom_complet: String(f.get('nom_complet') ?? '').trim(), role } : {}),
+    };
+    const saisie = (estInscription ? inscription : connexion).safeParse(valeurs);
+    if (!saisie.success) {
+      const parChamp: Erreurs = {};
+      for (const p of saisie.error.issues) parChamp[p.path[0] as keyof Erreurs] ??= t(p.message);
+      setErreurs(parChamp);
+      return;
+    }
+    setErreurs({});
+    setInfo(null);
+    setEnvoi(true);
+    const supabase = supabaseNavigateur();
+
+    if (!estInscription) {
+      const { error } = await supabase.auth.signInWithPassword({ email: valeurs.email, password: valeurs.password });
+      setEnvoi(false);
+      if (error) return setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
+      router.replace(retour);
+      router.refresh();
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: valeurs.email,
+      password: valeurs.password,
+      options: {
+        data: { role, nom_complet: valeurs.nom_complet },
+        emailRedirectTo: `${location.origin}/auth/callback?suite=${encodeURIComponent(retour)}`,
+      },
+    });
+    setEnvoi(false);
+    if (error) {
+      // Neutre : ne pas confirmer qu'une adresse a déjà un compte.
+      return setErreurs({
+        general: t('Inscription impossible pour le moment. Vérifiez votre adresse, ou connectez-vous si vous avez déjà un compte.'),
+      });
+    }
+    if (data.session) {
+      router.replace(role === 'prestataire' ? '/espace/fiche' : retour);
+      router.refresh();
+      return;
+    }
+    setInfo(t('Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous.'));
+  }
+
+  return (
+    <form className="carte pile large" onSubmit={soumettre} noValidate>
+      <div className="pile">
+        <h1 style={{ fontSize: 30 }}>{estInscription ? t('Créer un compte') : t('Se connecter')}</h1>
+        <p className="secondaire">{t('Les meilleurs prestataires du Sénégal, au bon moment.')}</p>
+      </div>
+
+      {estInscription ? (
+        <>
+          <div className="puces" role="radiogroup">
+            {(['client', 'prestataire'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className="puce"
+                role="radio"
+                aria-checked={role === r}
+                aria-pressed={role === r}
+                onClick={() => setRole(r)}
+              >
+                {r === 'client' ? t('Je réserve') : t('Je suis prestataire')}
+              </button>
+            ))}
+          </div>
+          <label className="champ">
+            {t('Nom complet')}
+            <input name="nom_complet" autoComplete="name" placeholder={t('Aïssatou Diop')} />
+            {erreurs.nom_complet ? <span className="erreur">{erreurs.nom_complet}</span> : null}
+          </label>
+        </>
+      ) : null}
+
+      <label className="champ">
+        {t('E-mail')}
+        <input name="email" type="email" autoComplete="email" placeholder={t('vous@exemple.sn')} />
+        {erreurs.email ? <span className="erreur">{erreurs.email}</span> : null}
+      </label>
+      <label className="champ">
+        {t('Mot de passe')}
+        <input
+          name="password"
+          type="password"
+          autoComplete={estInscription ? 'new-password' : 'current-password'}
+          placeholder={estInscription ? t('8 caractères, une majuscule, un chiffre') : t('Votre mot de passe')}
+        />
+        {erreurs.password ? <span className="erreur">{erreurs.password}</span> : null}
+      </label>
+
+      {erreurs.general ? <p className="erreur">{erreurs.general}</p> : null}
+      {info ? <p className="succes">{info}</p> : null}
+
+      <button className="bouton plein large" type="submit" disabled={envoi}>
+        {estInscription ? t('Créer mon compte') : t('Se connecter')}
+      </button>
+      <div className="ligne entre">
+        {estInscription ? (
+          <Link className="lien" href={`/connexion?retour=${encodeURIComponent(retour)}`}>
+            {t('Déjà un compte ? Se connecter')}
+          </Link>
+        ) : (
+          <>
+            <Link className="lien" href={`/inscription?retour=${encodeURIComponent(retour)}`}>
+              {t('Pas encore de compte ? S’inscrire')}
+            </Link>
+            <Link className="lien" href="/mot-de-passe-oublie">
+              {t('Mot de passe oublié')}
+            </Link>
+          </>
+        )}
+      </div>
+    </form>
+  );
+}

@@ -1,0 +1,54 @@
+'use client';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { outils } from '@/lib/outils';
+import { useRouter } from 'next/navigation';
+import { libelleCatalogue, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
+
+const Contexte = createContext<Langue>('fr');
+
+export function FournisseurLangue({ langue, children }: { langue: Langue; children: ReactNode }) {
+  return <Contexte.Provider value={langue}>{children}</Contexte.Provider>;
+}
+
+export function useLangue(): Langue {
+  return useContext(Contexte);
+}
+
+/** `t()` pour un composant client. */
+export function useT() {
+  const langue = useLangue();
+  return useCallback((texte: string, variables?: Variables) => traduire(langue, texte, variables), [langue]);
+}
+
+/** Formats de la langue courante : dates, montants, libellés du catalogue. */
+export function useFormats() {
+  const langue = useLangue();
+  const locale = localeDe(langue);
+  return {
+    locale,
+    fcfa: (v: number) => montant(langue, v),
+    catalogue: (label: string | null | undefined) => libelleCatalogue(langue, label),
+    dateCourte: (jour: string) =>
+      new Date(`${jour.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+  };
+}
+
+/** Change la langue : cookie lu par le serveur, et même choix que le site vitrine. */
+export function useChangerLangue() {
+  const router = useRouter();
+  return (l: Langue) => {
+    document.cookie = `langue=${l}; path=/; max-age=31536000; samesite=lax`;
+    try {
+      localStorage.setItem('presta.langue', l);
+    } catch {
+      // Stockage bloqué : le cookie suffit à la plateforme.
+    }
+    router.refresh();
+  };
+}
+
+/** Outils de langue pour un composant client (mêmes fonctions que côté serveur). */
+export function useOutils() {
+  const langue = useLangue();
+  return useMemo(() => outils(langue), [langue]);
+}
