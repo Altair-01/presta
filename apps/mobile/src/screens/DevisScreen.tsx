@@ -11,15 +11,16 @@ import { useSession } from '../lib/useSession';
 import { fcfa } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Devis'>;
 
 type Ligne = { libelle: string; montant: string };
 
 const VALIDITES = [
-  { valeur: '3', libelle: '3 jours' },
-  { valeur: '7', libelle: '7 jours' },
-  { valeur: '14', libelle: '14 jours' },
+  { valeur: '3', libelle: t('3 jours') },
+  { valeur: '7', libelle: t('7 jours') },
+  { valeur: '14', libelle: t('14 jours') },
 ] as const;
 type Validite = (typeof VALIDITES)[number]['valeur'];
 
@@ -55,7 +56,7 @@ export function DevisScreen({ route, navigation }: Props) {
         // Première version : ce que le client a demandé, au prix estimé.
         const premiere: Ligne[] = [
           {
-            libelle: r.prestation_titre ?? r.categorie ?? 'Prestation',
+            libelle: r.prestation_titre ?? r.categorie ?? t('Prestation'),
             montant: r.estimation_fcfa ? String(r.estimation_fcfa) : '',
           },
         ];
@@ -67,7 +68,7 @@ export function DevisScreen({ route, navigation }: Props) {
   if (reservation === undefined) {
     return (
       <Screen>
-        <EnTete titre="Devis" />
+        <EnTete titre={t('Devis')} />
         <Chargement />
       </Screen>
     );
@@ -82,11 +83,11 @@ export function DevisScreen({ route, navigation }: Props) {
       .map((l) => ({ libelle: l.libelle.trim(), montant_fcfa: montantDe(l.montant) }))
       .filter((l) => l.libelle || l.montant_fcfa);
     if (propres.length === 0 || propres.some((l) => !l.libelle)) {
-      setErreur('Chaque ligne a besoin d’un libellé et d’un montant.');
+      setErreur(t('Chaque ligne a besoin d’un libellé et d’un montant.'));
       return;
     }
     if (total <= 0) {
-      setErreur('Le total du devis doit être supérieur à zéro.');
+      setErreur(t('Le total du devis doit être supérieur à zéro.'));
       return;
     }
     setEnvoi(true);
@@ -102,7 +103,7 @@ export function DevisScreen({ route, navigation }: Props) {
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
-            titre={remplace ? 'Modifier le devis' : 'Envoyer un devis'}
+            titre={remplace ? t('Modifier le devis') : t('Envoyer un devis')}
             sousTitre={
               reservation
                 ? [interlocuteur(reservation, session?.user.id), momentDemande(reservation)].join(' · ')
@@ -111,26 +112,25 @@ export function DevisScreen({ route, navigation }: Props) {
           />
           {remplace ? (
             <Typo niveau="footnote" ton="secondaire">
-              Le devis déjà envoyé sera remplacé par celui-ci.
-            </Typo>
+              {t('Le devis déjà envoyé sera remplacé par celui-ci.')}</Typo>
           ) : null}
 
           <View style={styles.section}>
-            <Typo niveau="title3">Détail</Typo>
+            <Typo niveau="title3">{t('Détail')}</Typo>
             {lignes.map((l, i) => (
               <View key={i} style={[styles.ligne, { backgroundColor: c.surface }]}>
                 <View style={styles.plein}>
                   <Champ
-                    libelle={`Ligne ${i + 1}`}
+                    libelle={t('Ligne {n}', { n: i + 1 })}
                     value={l.libelle}
                     onChangeText={(t) => changer(i, 'libelle', t)}
-                    placeholder="Repas pour 80 personnes"
+                    placeholder={t('Repas pour 80 personnes')}
                     maxLength={120}
                   />
                   <Champ
                     value={l.montant}
                     onChangeText={(t) => changer(i, 'montant', t.replace(/\D/g, ''))}
-                    placeholder="Montant en FCFA"
+                    placeholder={t('Montant en FCFA')}
                     keyboardType="number-pad"
                     maxLength={8}
                   />
@@ -139,7 +139,7 @@ export function DevisScreen({ route, navigation }: Props) {
                   <Pressable
                     onPress={() => setLignes((x) => x.filter((_, j) => j !== i))}
                     accessibilityRole="button"
-                    accessibilityLabel={`Retirer la ligne ${i + 1}`}
+                    accessibilityLabel={t('Retirer la ligne {n}', { n: i + 1 })}
                     hitSlop={8}
                   >
                     <Icone nom="trash-outline" taille={20} couleur={c.texteTertiaire} />
@@ -149,7 +149,7 @@ export function DevisScreen({ route, navigation }: Props) {
             ))}
             {lignes.length < 20 ? (
               <Button
-                label="Ajouter une ligne"
+                label={t('Ajouter une ligne')}
                 variante="discret"
                 icone="add"
                 compact
@@ -159,15 +159,15 @@ export function DevisScreen({ route, navigation }: Props) {
           </View>
 
           <View style={styles.section}>
-            <Typo niveau="title3">Valable</Typo>
+            <Typo niveau="title3">{t('Valable')}</Typo>
             <Segment options={[...VALIDITES]} valeur={validite} onChange={setValidite} />
           </View>
 
           <Champ
-            libelle="Message au client"
+            libelle={t('Message au client')}
             value={message}
             onChangeText={setMessage}
-            placeholder="Conditions, ce qui est compris ou non"
+            placeholder={t('Conditions, ce qui est compris ou non')}
             multiline
             maxLength={1000}
             style={styles.long}
@@ -177,7 +177,7 @@ export function DevisScreen({ route, navigation }: Props) {
         <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           <View style={[styles.recap, { backgroundColor: c.surface }]}>
             <Typo niveau="subheadline" chiffres>
-              Total : {fcfa(total)}
+              {t('Total : {prix}', { prix: fcfa(total) })}
             </Typo>
           </View>
           {erreur ? (
@@ -185,7 +185,7 @@ export function DevisScreen({ route, navigation }: Props) {
               {erreur}
             </Typo>
           ) : null}
-          <Button label={remplace ? 'Envoyer le nouveau devis' : 'Envoyer le devis'} onPress={envoyer} loading={envoi} />
+          <Button label={remplace ? t('Envoyer le nouveau devis') : t('Envoyer le devis')} onPress={envoyer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>
     </Screen>

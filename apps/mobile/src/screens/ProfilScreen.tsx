@@ -9,8 +9,9 @@ import { useMaFiche } from '../lib/prestataire';
 import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification } from '../lib/verification';
 import { useNav } from '../navigation/hooks';
 import { Avatar } from './MessagesScreen';
+import { nomLangue, proposerLangues, t } from '../lib/langue';
 
-const libellesRole = { client: 'Client', prestataire: 'Prestataire', admin: 'Équipe Presta Konnect' };
+const libellesRole = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') };
 
 function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -40,29 +41,28 @@ export function ProfilScreen() {
   );
 
   const preferences = (
-    <Groupe titre="Préférences">
-      <Rangee titre="Langue" valeur="Français" />
+    <Groupe titre={t('Préférences')}>
+      <Rangee titre={t('Langue')} valeur={nomLangue()} onPress={proposerLangues} />
     </Groupe>
   );
 
   if (!session) {
     return (
       <Screen scroll sousTabBar>
-        <EnTete racine titre="Profil" />
+        <EnTete racine titre={t('Profil')} />
         <View style={[styles.carte, { backgroundColor: c.surface }]}>
-          <Typo niveau="title3">Bienvenue sur Presta Konnect</Typo>
+          <Typo niveau="title3">{t('Bienvenue sur Presta Konnect')}</Typo>
           <Typo niveau="subheadline" ton="secondaire">
-            Créez un compte pour réserver, échanger avec les prestataires et suivre vos demandes.
-          </Typo>
+            {t('Créez un compte pour réserver, échanger avec les prestataires et suivre vos demandes.')}</Typo>
           <View style={styles.actions}>
             <Button
               variante="secondaire"
-              label="Se connecter"
+              label={t('Se connecter')}
               onPress={() => navigation.navigate('Auth', { mode: 'connexion' })}
             />
             <Button
               variante="discret"
-              label="Créer un compte"
+              label={t('Créer un compte')}
               onPress={() => navigation.navigate('Auth', { mode: 'inscription' })}
             />
           </View>
@@ -72,11 +72,11 @@ export function ProfilScreen() {
     );
   }
 
-  const nom = profil?.nom_complet ?? session.user.email ?? 'Mon compte';
+  const nom = profil?.nom_complet ?? session.user.email ?? t('Mon compte');
 
   return (
     <Screen scroll sousTabBar>
-      <EnTete racine titre="Profil" />
+      <EnTete racine titre={t('Profil')} />
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
         <Avatar nom={nom} />
         <View style={styles.plein}>
@@ -89,49 +89,49 @@ export function ProfilScreen() {
       </View>
 
       {profil?.role === 'prestataire' ? (
-        <Groupe titre="Espace prestataire">
+        <Groupe titre={t('Espace prestataire')}>
           <Rangee
-            titre={fiche ? 'Ma fiche' : 'Créer ma fiche'}
-            valeur={fiche ? (fiche.verifie ? 'Publiée' : 'Non publiée') : undefined}
+            titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
+            valeur={fiche ? (fiche.verifie ? t('Publiée') : t('Non publiée')) : undefined}
             onPress={() => navigation.navigate('MaFiche')}
           />
           <Rangee
-            titre="Vérification"
-            valeur={fiche ? (fiche.verifie ? 'Vérifiée' : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
-            detail={fiche ? undefined : 'Créez d’abord votre fiche'}
+            titre={t('Vérification')}
+            valeur={fiche ? (fiche.verifie ? t('Vérifiée') : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
+            detail={fiche ? undefined : t('Créez d’abord votre fiche')}
             onPress={fiche ? () => navigation.navigate('Verification') : undefined}
           />
           <Rangee
-            titre="Mes prestations"
-            detail={fiche ? undefined : 'Créez d’abord votre fiche'}
+            titre={t('Mes prestations')}
+            detail={fiche ? undefined : t('Créez d’abord votre fiche')}
             onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
           />
           <Rangee
-            titre="Mes disponibilités"
-            detail={fiche ? undefined : 'Créez d’abord votre fiche'}
+            titre={t('Mes disponibilités')}
+            detail={fiche ? undefined : t('Créez d’abord votre fiche')}
             onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
           />
         </Groupe>
       ) : null}
 
       {profil?.role === 'admin' ? (
-        <Groupe titre="Équipe">
+        <Groupe titre={t('Équipe')}>
           <Rangee
-            titre="Dossiers à examiner"
+            titre={t('Dossiers à examiner')}
             valeur={dossiers ? String(dossiers.length) : undefined}
             onPress={() => navigation.navigate('Verifications')}
           />
         </Groupe>
       ) : null}
 
-      <Groupe titre="Compte">
-        <Rangee titre="Mes favoris" onPress={() => navigation.navigate('Favoris')} />
-        <Rangee titre="Notifications" onPress={() => navigation.navigate('Notifications')} />
-        <Rangee titre="Réglages" onPress={() => navigation.navigate('Reglages')} />
+      <Groupe titre={t('Compte')}>
+        <Rangee titre={t('Mes favoris')} onPress={() => navigation.navigate('Favoris')} />
+        <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
+        <Rangee titre={t('Réglages')} onPress={() => navigation.navigate('Reglages')} />
       </Groupe>
 
       <View style={styles.deconnexion}>
-        <Button variante="destructif" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />
+        <Button variante="destructif" label={t('Se déconnecter')} onPress={() => supabase.auth.signOut()} />
       </View>
     </Screen>
   );

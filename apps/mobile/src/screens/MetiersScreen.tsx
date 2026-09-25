@@ -4,6 +4,7 @@ import { Screen, Rangee, Etat, Chargement, EnTete } from '../components';
 import { spacing } from '../theme';
 import { useCatalogue } from '../lib/catalogue';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Metiers'>;
 
@@ -23,7 +24,7 @@ export function MetiersScreen({ route, navigation }: Props) {
         ListHeaderComponent={
           <EnTete
             titre={titre}
-            sousTitre={famille ? `${famille.metiers.length} métiers` : undefined}
+            sousTitre={famille ? t('{n} métiers', { n: famille.metiers.length }) : undefined}
           />
         }
         ListEmptyComponent={
@@ -32,8 +33,8 @@ export function MetiersScreen({ route, navigation }: Props) {
           ) : (
             <Etat
               icone="alert-circle-outline"
-              titre="Famille indisponible"
-              explication={erreur ?? 'Cette famille de métiers est introuvable.'}
+              titre={t('Famille indisponible')}
+              explication={erreur ?? t('Cette famille de métiers est introuvable.')}
             />
           )
         }
@@ -42,7 +43,9 @@ export function MetiersScreen({ route, navigation }: Props) {
             titre={item.label}
             detail={
               item.nbPrestataires > 0
-                ? `${item.nbPrestataires} prestataire${item.nbPrestataires > 1 ? 's' : ''} vérifié${item.nbPrestataires > 1 ? 's' : ''}`
+                ? item.nbPrestataires > 1
+                  ? t('{n} prestataires vérifiés', { n: item.nbPrestataires })
+                  : t('{n} prestataire vérifié', { n: item.nbPrestataires })
                 : undefined
             }
             enAttente={item.nbPrestataires === 0}

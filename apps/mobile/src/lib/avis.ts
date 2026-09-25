@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
+import { t } from './langue';
 
 export type AvisPublic = {
   id: string;
@@ -82,6 +83,6 @@ export async function deposerAvis(params: {
     commentaire: params.commentaire?.trim() || null,
   });
   if (!error) return null;
-  if (error.code === '23505') return 'Vous avez déjà laissé un avis pour cette prestation.';
-  return 'Avis non enregistré. Vérifiez votre connexion, puis réessayez.';
+  if (error.code === '23505') return t('Vous avez déjà laissé un avis pour cette prestation.');
+  return t('Avis non enregistré. Vérifiez votre connexion, puis réessayez.');
 }

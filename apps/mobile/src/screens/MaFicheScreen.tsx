@@ -12,6 +12,7 @@ import { useRegions } from '../lib/regions';
 import { choisirPhoto, envoyerPhoto, supprimerPhoto, PHOTOS_MAX } from '../lib/photos';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
 
@@ -29,7 +30,7 @@ export function MaFicheScreen({ navigation }: Props) {
   const [recherche, setRecherche] = useState('');
   const [description, setDescription] = useState('');
   const [quartier, setQuartier] = useState('');
-  const [ville, setVille] = useState('Dakar');
+  const [ville, setVille] = useState(t('Dakar'));
   const [region, setRegion] = useState('dakar');
   const [tarif, setTarif] = useState('');
   const [zones, setZones] = useState('');
@@ -68,7 +69,7 @@ export function MaFicheScreen({ navigation }: Props) {
     setErreur(null);
     const { photo, erreur: probleme } = await envoyerPhoto(choix, uid);
     setPhotoEnCours(false);
-    if (probleme || !photo) return setErreur(probleme ?? 'Envoi impossible.');
+    if (probleme || !photo) return setErreur(probleme ?? t('Envoi impossible.'));
     setPhotos((actuelles) => [...actuelles, photo.url]);
   }
 
@@ -107,14 +108,14 @@ export function MaFicheScreen({ navigation }: Props) {
       : await supabase.from('prestataires').insert({ ...valeurs, profil_id: uid });
     setEnvoi(false);
 
-    if (error) return setErreur('Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.');
+    if (error) return setErreur(t('Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.'));
     navigation.goBack();
   }
 
   if (fiche === undefined) {
     return (
       <Screen>
-        <EnTete titre="Ma fiche" />
+        <EnTete titre={t('Ma fiche')} />
         <Chargement />
       </Screen>
     );
@@ -125,49 +126,45 @@ export function MaFicheScreen({ navigation }: Props) {
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
-            titre={fiche ? 'Ma fiche' : 'Créer ma fiche'}
-            sousTitre="Ce que les clients voient avant de vous réserver."
+            titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
+            sousTitre={t('Ce que les clients voient avant de vous réserver.')}
           />
 
           {fiche?.verifie ? (
             <>
               <BadgeVerifie taille="bandeau" depuis={fiche.verifie_at} />
               <Typo niveau="footnote" ton="secondaire">
-                Changer votre nom d’entreprise, votre métier ou votre région remet la fiche en vérification : le badge
-                garantit ce que l’équipe a contrôlé.
-              </Typo>
+                {t('Changer votre nom d’entreprise, votre métier ou votre région remet la fiche en vérification : le badge garantit ce que l’équipe a contrôlé.')}</Typo>
             </>
           ) : fiche ? (
             <View style={[styles.info, { backgroundColor: c.surface }]}>
               <Typo niveau="subheadline" ton="secondaire">
-                Votre fiche sera publiée dès que l’équipe aura vérifié votre dossier : pièce d’identité et photo de vous.
-              </Typo>
+                {t('Votre fiche sera publiée dès que l’équipe aura vérifié votre dossier : pièce d’identité et photo de vous.')}</Typo>
               <Button
                 compact
                 variante="secondaire"
                 icone="shield-checkmark-outline"
-                label="Mon dossier de vérification"
+                label={t('Mon dossier de vérification')}
                 onPress={() => navigation.navigate('Verification')}
               />
             </View>
           ) : null}
 
-          <Champ libelle="Nom d’entreprise" value={nom} onChangeText={setNom} placeholder="Atelier Ndaari" maxLength={120} />
+          <Champ libelle={t('Nom d’entreprise')} value={nom} onChangeText={setNom} placeholder={t('Atelier Ndaari')} maxLength={120} />
 
           <View style={styles.bloc}>
             <Typo niveau="footnote" ton="secondaire">
-              Métier
-            </Typo>
+              {t('Métier')}</Typo>
             {metierChoisi ? (
               <View style={styles.chips}>
                 <Chip libelle={metierChoisi.label} actif onPress={() => setMetierId(null)} />
                 <Typo niveau="footnote" ton="tertiaire" style={styles.famille}>
-                  {metierChoisi.famille} · touchez pour changer
+                  {t('{famille} · touchez pour changer', { famille: metierChoisi.famille })}
                 </Typo>
               </View>
             ) : (
               <>
-                <Champ icone="search" value={recherche} onChangeText={setRecherche} placeholder="Chercher votre métier" autoCorrect={false} />
+                <Champ icone="search" value={recherche} onChangeText={setRecherche} placeholder={t('Chercher votre métier')} autoCorrect={false} />
                 <View style={styles.chips}>
                   {suggestions.map((m) => (
                     <Chip
@@ -186,11 +183,10 @@ export function MaFicheScreen({ navigation }: Props) {
 
           <View style={styles.bloc}>
             <Typo niveau="footnote" ton="secondaire">
-              Photos ({photos.length} / {PHOTOS_MAX})
+              {t('Photos ({n} / {max})', { n: photos.length, max: PHOTOS_MAX })}
             </Typo>
             <Typo niveau="caption1" ton="tertiaire">
-              La première photo est celle que les clients voient dans les résultats.
-            </Typo>
+              {t('La première photo est celle que les clients voient dans les résultats.')}</Typo>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
               {photos.map((url) => (
                 <View key={url} style={styles.vignette}>
@@ -198,7 +194,7 @@ export function MaFicheScreen({ navigation }: Props) {
                   <Pressable
                     onPress={() => retirerPhoto(url)}
                     accessibilityRole="button"
-                    accessibilityLabel="Retirer cette photo"
+                    accessibilityLabel={t('Retirer cette photo')}
                     hitSlop={8}
                     style={[styles.retirer, { backgroundColor: c.fond }]}
                   >
@@ -211,7 +207,7 @@ export function MaFicheScreen({ navigation }: Props) {
                   onPress={ajouterPhoto}
                   disabled={photoEnCours}
                   accessibilityRole="button"
-                  accessibilityLabel="Ajouter une photo"
+                  accessibilityLabel={t('Ajouter une photo')}
                   style={({ pressed }) => [
                     styles.ajout,
                     { borderColor: c.bordure, backgroundColor: pressed ? c.surfaceAlt : c.surface },
@@ -219,7 +215,7 @@ export function MaFicheScreen({ navigation }: Props) {
                 >
                   <Icone nom={photoEnCours ? 'cloud-upload-outline' : 'add'} taille={24} couleur={c.laitonTexte} />
                   <Typo niveau="caption1" ton="secondaire">
-                    {photoEnCours ? 'Envoi…' : 'Ajouter'}
+                    {photoEnCours ? t('Envoi…') : t('Ajouter')}
                   </Typo>
                 </Pressable>
               ) : null}
@@ -228,8 +224,7 @@ export function MaFicheScreen({ navigation }: Props) {
 
           <View style={styles.bloc}>
             <Typo niveau="footnote" ton="secondaire">
-              Région
-            </Typo>
+              {t('Région')}</Typo>
             <View style={styles.chips}>
               {(regions ?? []).map((r) => (
                 <Chip key={r.code} libelle={r.nom} actif={r.code === region} onPress={() => setRegion(r.code)} />
@@ -238,24 +233,24 @@ export function MaFicheScreen({ navigation }: Props) {
           </View>
 
           <Champ
-            libelle="Présentation"
+            libelle={t('Présentation')}
             value={description}
             onChangeText={setDescription}
-            placeholder="Vos réalisations, votre style, ce qui est inclus"
+            placeholder={t('Vos réalisations, votre style, ce qui est inclus')}
             multiline
             maxLength={2000}
             style={styles.multiligne}
           />
           <View style={styles.ligne}>
             <View style={styles.plein}>
-              <Champ libelle="Quartier" value={quartier} onChangeText={setQuartier} placeholder="Almadies" maxLength={80} />
+              <Champ libelle={t('Quartier')} value={quartier} onChangeText={setQuartier} placeholder={t('Almadies')} maxLength={80} />
             </View>
             <View style={styles.plein}>
-              <Champ libelle="Ville" value={ville} onChangeText={setVille} placeholder="Dakar" maxLength={80} />
+              <Champ libelle={t('Ville')} value={ville} onChangeText={setVille} placeholder={t('Dakar')} maxLength={80} />
             </View>
           </View>
           <Champ
-            libelle="Tarif indicatif, à partir de (FCFA)"
+            libelle={t('Tarif indicatif, à partir de (FCFA)')}
             value={tarif}
             onChangeText={(t) => setTarif(t.replace(/\D/g, ''))}
             placeholder="75000"
@@ -263,10 +258,10 @@ export function MaFicheScreen({ navigation }: Props) {
             maxLength={9}
           />
           <Champ
-            libelle="Zones d’intervention"
+            libelle={t('Zones d’intervention')}
             value={zones}
             onChangeText={setZones}
-            placeholder="Dakar, Rufisque, Saly (séparées par des virgules)"
+            placeholder={t('Dakar, Rufisque, Saly (séparées par des virgules)')}
           />
         </ScrollView>
 
@@ -276,7 +271,7 @@ export function MaFicheScreen({ navigation }: Props) {
               {erreur}
             </Typo>
           ) : null}
-          <Button label={fiche ? 'Enregistrer' : 'Créer ma fiche'} onPress={enregistrer} loading={envoi} />
+          <Button label={fiche ? t('Enregistrer') : t('Créer ma fiche')} onPress={enregistrer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>
     </Screen>

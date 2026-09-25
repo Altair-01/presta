@@ -19,6 +19,7 @@ import { radius, size, spacing, useTheme } from '../theme';
 import { useRecherche, type Filtres as FiltresRecherche } from '../lib/recherche';
 import { useRegions, nomRegion } from '../lib/regions';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Resultats'>;
 
@@ -39,11 +40,15 @@ export function ResultatsScreen({ route, navigation }: Props) {
       urgence: f.urgence,
     });
 
-  const titre = terme || 'Prestataires';
+  const titre = terme || t('Prestataires');
   // « à Thiès », « au Sénégal » : le lieu se dit, il ne se colle pas au nom.
-  const ou = zone ? `à ${zone}` : region ? `à ${nomRegion(regions, region)}` : 'au Sénégal';
+  const ou = zone
+    ? t('à {lieu}', { lieu: zone })
+    : region
+      ? t('à {lieu}', { lieu: nomRegion(regions, region) })
+      : t('au Sénégal');
   const detail = [
-    resultats?.length ? `${resultats.length} vérifié${resultats.length > 1 ? 's' : ''}` : null,
+    resultats?.length ? resultats.length > 1 ? t('{n} vérifiés', { n: resultats.length }) : t('{n} vérifié', { n: resultats.length }) : null,
     zone || nomRegion(regions, region),
     jour ? libelleJour(jour) : null,
   ]
@@ -63,14 +68,14 @@ export function ResultatsScreen({ route, navigation }: Props) {
             <Pressable
               onPress={() => setFeuille(true)}
               accessibilityRole="button"
-              accessibilityLabel={actifs ? `Filtres, ${actifs} actifs` : 'Filtres'}
+              accessibilityLabel={actifs ? t('Filtres, {actifs} actifs', { actifs: actifs }) : t('Filtres')}
               style={({ pressed }) => [
                 styles.bouton,
                 { backgroundColor: pressed ? c.surfaceAlt : c.surface, borderColor: actifs ? c.laiton : c.bordure },
               ]}
             >
               <Icone nom="options-outline" taille={18} couleur={actifs ? c.laitonTexte : c.texte} />
-              <Typo niveau="subheadline">Filtres</Typo>
+              <Typo niveau="subheadline">{t('Filtres')}</Typo>
               {actifs ? (
                 <View style={[styles.pastille, { backgroundColor: c.laiton }]}>
                   <Typo niveau="caption2" couleur={c.surLaiton} chiffres>
@@ -85,9 +90,9 @@ export function ResultatsScreen({ route, navigation }: Props) {
           erreur ? (
             <Etat
               icone="cloud-offline-outline"
-              titre="La recherche n’a pas abouti"
-              explication="Un incident de connexion. Vos critères sont conservés."
-              action={{ label: 'Relancer la recherche', onPress: recharger }}
+              titre={t('La recherche n’a pas abouti')}
+              explication={t('Un incident de connexion. Vos critères sont conservés.')}
+              action={{ label: t('Relancer la recherche'), onPress: recharger }}
             />
           ) : resultats === null ? (
             <Chargement />
@@ -97,33 +102,33 @@ export function ResultatsScreen({ route, navigation }: Props) {
                 icone="search-outline"
                 titre={
                   actifs
-                    ? 'Aucun résultat avec ces filtres'
+                    ? t('Aucun résultat avec ces filtres')
                     : terme
-                      ? `Aucun « ${terme} » ${ou}`
-                      : `Aucun prestataire ${ou}`
+                      ? t('Aucun « {terme} » {ou}', { terme, ou })
+                      : t('Aucun prestataire {ou}', { ou })
                 }
                 explication={
                   actifs
-                    ? 'Aucun profil ne passe vos filtres. Élargissez le budget ou la note.'
+                    ? t('Aucun profil ne passe vos filtres. Élargissez le budget ou la note.')
                     : zone || region
-                      ? 'Élargissez la zone, ou essayez un métier proche.'
-                      : 'Chaque profil est vérifié par l’équipe avant d’être publié. Essayez un métier proche.'
+                      ? t('Élargissez la zone, ou essayez un métier proche.')
+                      : t('Chaque profil est vérifié par l’équipe avant d’être publié. Essayez un métier proche.')
                 }
               />
               <View style={styles.chips}>
                 {zone ? (
                   <Chip
-                    libelle={`Toute la région de ${nomRegion(regions, region)}`}
+                    libelle={t('Toute la région de {region}', { region: nomRegion(regions, region) })}
                     onPress={() => navigation.setParams({ zone: '' })}
                   />
                 ) : null}
                 {actifs ? (
-                  <Chip libelle="Retirer les filtres" onPress={() => appliquer({})} />
+                  <Chip libelle={t('Retirer les filtres')} onPress={() => appliquer({})} />
                 ) : null}
                 {region ? (
-                  <Chip libelle="Tout le Sénégal" onPress={() => navigation.setParams({ region: null, zone: '' })} />
+                  <Chip libelle={t('Tout le Sénégal')} onPress={() => navigation.setParams({ region: null, zone: '' })} />
                 ) : null}
-                <Chip libelle="Voir les catégories" onPress={() => navigation.navigate('Familles')} />
+                <Chip libelle={t('Voir les catégories')} onPress={() => navigation.navigate('Familles')} />
               </View>
             </View>
           )

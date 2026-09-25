@@ -29,6 +29,9 @@ importers:
       '@presta/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@presta/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@presta/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -119,6 +122,8 @@ importers:
         version: 6.0.3
 
   packages/design-tokens: {}
+
+  packages/i18n: {}
 
   packages/schemas:
     dependencies:

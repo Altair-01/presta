@@ -3,6 +3,7 @@ import { View, StyleSheet, Pressable } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { radius, size, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 interface RangeeProps {
   titre: string;
@@ -29,7 +30,7 @@ export function Rangee({ titre, detail, losange, compteur, avant, valeur, enAtte
       onPress={actionnable ? onPress : undefined}
       disabled={!actionnable}
       accessibilityRole={actionnable ? 'button' : undefined}
-      accessibilityLabel={[titre, detail, enAttente ? 'bientôt disponible' : valeur ?? compteur]
+      accessibilityLabel={[titre, detail, enAttente ? t('bientôt disponible') : valeur ?? compteur]
         .filter(Boolean)
         .join(', ')}
       style={({ pressed }) => [
@@ -52,8 +53,7 @@ export function Rangee({ titre, detail, losange, compteur, avant, valeur, enAtte
 
       {enAttente ? (
         <Typo niveau="footnote" ton="tertiaire">
-          bientôt
-        </Typo>
+          {t('bientôt')}</Typo>
       ) : compteur ? (
         <Typo niveau="footnote" couleur={c.laitonTexte} chiffres>
           {compteur}

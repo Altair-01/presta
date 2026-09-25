@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Categorie } from '@presta/types';
 import { supabase } from './supabase';
+import { t } from './langue';
 
 export type Metier = Categorie & { nbPrestataires: number };
 export type Famille = Categorie & { metiers: Metier[] };
@@ -24,7 +25,7 @@ async function chargerCatalogue(): Promise<Famille[]> {
 
   const familles = lignes
     .filter((ligne) => ligne.parent_id === null)
-    .map((ligne) => ({ ...ligne, metiers: [] as Metier[] }));
+    .map((ligne) => ({ ...ligne, label: t(ligne.label), metiers: [] as Metier[] }));
 
   const parId = new Map(familles.map((famille) => [famille.id, famille]));
 
@@ -32,6 +33,8 @@ async function chargerCatalogue(): Promise<Famille[]> {
     if (ligne.parent_id === null) continue;
     parId.get(ligne.parent_id)?.metiers.push({
       ...ligne,
+      // Libellés du catalogue dans la langue de l'interface.
+      label: t(ligne.label),
       nbPrestataires: nbPrestataires(ligne),
     });
   }
@@ -49,7 +52,7 @@ export function useCatalogue() {
       .then(setFamilles)
       .catch((e: unknown) => {
         setFamilles(null);
-        setErreur(e instanceof Error ? e.message : 'Catalogue indisponible');
+        setErreur(e instanceof Error ? e.message : t('Catalogue indisponible'));
       });
   }, []);
 

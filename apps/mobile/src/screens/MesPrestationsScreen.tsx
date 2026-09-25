@@ -7,6 +7,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { usePrestations, prixAffiche, dureeAffichee, LIBELLES_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MesPrestations'>;
 
@@ -25,7 +26,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
   if (fiche === undefined || (fiche && prestations === undefined)) {
     return (
       <Screen>
-        <EnTete titre="Mes prestations" />
+        <EnTete titre={t('Mes prestations')} />
         <Chargement />
       </Screen>
     );
@@ -34,12 +35,12 @@ export function MesPrestationsScreen({ navigation }: Props) {
   if (!fiche) {
     return (
       <Screen>
-        <EnTete titre="Mes prestations" />
+        <EnTete titre={t('Mes prestations')} />
         <Etat
           icone="briefcase-outline"
-          titre="Créez d’abord votre fiche"
-          explication="Vos prestations s’y rattachent : votre métier décide de ce qui vous est proposé par défaut."
-          action={{ label: 'Créer ma fiche', onPress: () => navigation.navigate('MaFiche') }}
+          titre={t('Créez d’abord votre fiche')}
+          explication={t('Vos prestations s’y rattachent : votre métier décide de ce qui vous est proposé par défaut.')}
+          action={{ label: t('Créer ma fiche'), onPress: () => navigation.navigate('MaFiche') }}
         />
       </Screen>
     );
@@ -48,7 +49,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnTete titre="Mes prestations" sousTitre="Ce que vos clients peuvent réserver" />
+        <EnTete titre={t('Mes prestations')} sousTitre={t('Ce que vos clients peuvent réserver')} />
 
         {prestations?.length ? (
           <View style={styles.liste}>
@@ -65,7 +66,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
                 <Pressable
                   key={p.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Modifier ${p.titre}`}
+                  accessibilityLabel={t('Modifier {titre}', { titre: p.titre })}
                   onPress={() => navigation.navigate('Prestation', { prestationId: p.id })}
                   style={({ pressed }) => [
                     styles.carte,
@@ -78,7 +79,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
                       {prixAffiche(p)}
                     </Typo>
                     <Typo niveau="footnote" ton="tertiaire">
-                      {p.actif ? details : `Masquée · ${details}`}
+                      {p.actif ? details : t('Masquée · {details}', { details })}
                     </Typo>
                   </View>
                   <Icone nom="chevron-forward" taille={18} couleur={c.texteTertiaire} />
@@ -89,13 +90,13 @@ export function MesPrestationsScreen({ navigation }: Props) {
         ) : (
           <Etat
             icone="pricetags-outline"
-            titre="Aucune prestation pour l’instant"
-            explication="Ajoutez ce que vous proposez : les clients verront le prix, la durée et pourront vous réserver."
+            titre={t('Aucune prestation pour l’instant')}
+            explication={t('Ajoutez ce que vous proposez : les clients verront le prix, la durée et pourront vous réserver.')}
           />
         )}
 
         <Button
-          label="Ajouter une prestation"
+          label={t('Ajouter une prestation')}
           variante="secondaire"
           onPress={() => navigation.navigate('Prestation', {})}
         />

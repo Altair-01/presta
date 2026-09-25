@@ -6,6 +6,7 @@ import { BadgeVerifie } from './Badge';
 import { radius, spacing, useTheme } from '../theme';
 import { fcfa } from '../lib/format';
 import type { EtatJour, ResultatRecherche } from '../lib/recherche';
+import { locale, t } from '../lib/langue';
 
 /**
  * Disponibilité d'un jour donné : point plein, point creux ou mot barré —
@@ -17,13 +18,13 @@ export function IndicateurDispo({ etat, aujourdhui }: { etat: EtatJour; aujourdh
   const couleur = libre ? c.succes : etat === 'pris' ? c.erreur : c.texteSecondaire;
   const libelle = libre
     ? aujourdhui
-      ? 'Disponible aujourd’hui'
-      : 'Disponible ce jour'
+      ? t('Disponible aujourd’hui')
+      : t('Disponible ce jour')
     : etat === 'pris'
-      ? 'Complet'
+      ? t('Complet')
       : etat === 'ferme'
-        ? 'Fermé ce jour'
-        : 'Date passée';
+        ? t('Fermé ce jour')
+        : t('Date passée');
 
   return (
     <View
@@ -63,14 +64,14 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
   const lieu = [p.quartier, p.ville].filter(Boolean).join(', ');
   const note =
     p.note_moyenne !== null && p.nb_avis > 0
-      ? Number(p.note_moyenne).toLocaleString('fr-FR', { minimumFractionDigits: 1 })
+      ? Number(p.note_moyenne).toLocaleString(locale(), { minimumFractionDigits: 1 })
       : null;
 
   return (
     <Pressable
       onPress={onOuvrir}
       accessibilityRole="button"
-      accessibilityLabel={[p.nom_entreprise, p.metier, lieu, note ? `note ${note} sur 5` : 'nouveau', 'vérifié']
+      accessibilityLabel={[p.nom_entreprise, p.metier, lieu, note ? t('note {note} sur 5', { note: note }) : 'nouveau', t('vérifié')]
         .filter(Boolean)
         .join(', ')}
       style={({ pressed }) => [
@@ -104,8 +105,7 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
             </View>
           ) : (
             <Typo niveau="footnote" ton="tertiaire">
-              Nouveau
-            </Typo>
+              {t('Nouveau')}</Typo>
           )}
         </View>
         <Typo niveau="footnote" ton="secondaire" numberOfLines={1}>
@@ -113,13 +113,13 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
         </Typo>
         {p.a_partir_de_fcfa !== null ? (
           <Typo niveau="subheadline" couleur={c.laitonTexte} chiffres style={styles.gras}>
-            dès {fcfa(p.a_partir_de_fcfa)}
+            {t('dès {prix}', { prix: fcfa(p.a_partir_de_fcfa) })}
           </Typo>
         ) : null}
         {p.etat_jour ? <IndicateurDispo etat={p.etat_jour} aujourdhui={aujourdhui} /> : null}
         <Button
           variante="secondaire"
-          label="Réserver"
+          label={t('Réserver')}
           onPress={onReserver}
           disabled={p.etat_jour === 'pris' || p.etat_jour === 'ferme'}
         />

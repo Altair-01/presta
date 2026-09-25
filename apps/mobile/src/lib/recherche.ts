@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { termeDeRecherche } from '@presta/i18n';
 import { supabase } from './supabase';
+import { langue, t } from './langue';
 
 export type EtatJour = 'libre' | 'pris' | 'ferme' | 'passe';
 
@@ -54,7 +56,7 @@ export function useRecherche(
     setResultats(null);
     supabase
       .rpc('rechercher_prestataires', {
-        terme: terme?.trim() || undefined,
+        terme: terme?.trim() ? termeDeRecherche(langue(), terme.trim()) : undefined,
         zone: zone?.trim() || undefined,
         region: region ?? undefined,
         jour: jour ?? undefined,
@@ -66,7 +68,7 @@ export function useRecherche(
       })
       .then(({ data, error }) => {
         if (error) setErreur(true);
-        else setResultats((data ?? []) as ResultatRecherche[]);
+        else setResultats(((data ?? []) as ResultatRecherche[]).map((r) => ({ ...r, metier: t(r.metier) })));
       });
   }, [terme, zone, region, jour, budget_max, note_min, dispo_seulement, urgence, limite]);
 

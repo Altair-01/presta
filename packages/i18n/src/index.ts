@@ -1,0 +1,78 @@
+/**
+ * Langues de Presta Konnect, partagées par l'application et le web.
+ *
+ * Le français est la langue source : le texte français sert de clé, et le
+ * dictionnaire anglais lui répond. Le code reste lisible tel qu'il s'affiche,
+ * et un texte sans traduction retombe sur le français plutôt que sur une clé
+ * technique. `pnpm --filter @presta/i18n verifier` liste les oublis.
+ */
+import { en } from './en';
+import { catalogueEn } from './catalogue-en';
+
+export type Langue = 'fr' | 'en';
+export const LANGUES: { code: Langue; nom: string }[] = [
+  { code: 'fr', nom: 'Français' },
+  { code: 'en', nom: 'English' },
+];
+
+export type Variables = Record<string, string | number>;
+
+const dictionnaires: Record<Langue, Record<string, string>> = { fr: {}, en: { ...catalogueEn, ...en } };
+
+/** « Bonjour {nom} » + { nom: 'Awa' } → « Bonjour Awa ». */
+export function interpoler(texte: string, variables?: Variables): string {
+  if (!variables) return texte;
+  return texte.replace(/\{(\w+)\}/g, (entier, nom) =>
+    nom in variables ? String(variables[nom]) : entier,
+  );
+}
+
+/** Traduit un texte français dans la langue demandée. */
+export function traduire(langue: Langue, texte: string, variables?: Variables): string {
+  return interpoler(dictionnaires[langue][texte] ?? texte, variables);
+}
+
+/** Tous les textes traduits, pour l'outil de vérification. */
+export function textesTraduits(langue: Langue): string[] {
+  return Object.keys(dictionnaires[langue]);
+}
+
+/** Langue d'un code système (« en-US », « fr_SN ») : l'anglais, sinon le français. */
+export function langueDe(code: string | null | undefined): Langue {
+  return (code ?? '').toLowerCase().startsWith('en') ? 'en' : 'fr';
+}
+
+/** Locale des formats de date et de nombre. */
+export function localeDe(langue: Langue): string {
+  return langue === 'en' ? 'en-GB' : 'fr-FR';
+}
+
+/** « 150 000 FCFA » en français, « 150,000 FCFA » en anglais. */
+export function montant(langue: Langue, valeur: number): string {
+  const nombre = valeur.toLocaleString(localeDe(langue)).replace(/[  ]/g, ' ');
+  return `${nombre} FCFA`;
+}
+
+/**
+ * Libellé du catalogue (famille ou métier) dans la langue demandée. Les
+ * libellés viennent de la base, en français ; le reste du texte d'un
+ * prestataire (titre, description) est le sien et n'est pas traduit.
+ */
+export function libelleCatalogue(langue: Langue, label: string | null | undefined): string {
+  if (!label) return '';
+  return langue === 'en' ? catalogueEn[label] ?? label : label;
+}
+
+const sansAccent = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * La recherche du serveur porte sur les libellés français. Un terme saisi en
+ * anglais (« plumb », « Hairdresser ») est ramené au métier français qu'il
+ * désigne ; sinon il part tel quel (nom d'entreprise, quartier…).
+ */
+export function termeDeRecherche(langue: Langue, terme: string): string {
+  const saisie = sansAccent(terme.trim());
+  if (langue !== 'en' || saisie.length < 3) return terme;
+  const trouve = Object.entries(catalogueEn).find(([, anglais]) => sansAccent(anglais).includes(saisie));
+  return trouve ? trouve[0] : terme;
+}

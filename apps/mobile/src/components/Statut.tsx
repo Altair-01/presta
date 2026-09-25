@@ -2,13 +2,14 @@ import { View, StyleSheet } from 'react-native';
 import type { StatutReservation } from '@presta/types';
 import { Typo } from './Typo';
 import { radius, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 export const libellesStatut: Record<StatutReservation, string> = {
-  en_attente: 'En attente',
-  confirmee: 'Confirmée',
-  refusee: 'Refusée',
-  annulee: 'Annulée',
-  terminee: 'Terminée',
+  en_attente: t('En attente'),
+  confirmee: t('Confirmée'),
+  refusee: t('Refusée'),
+  annulee: t('Annulée'),
+  terminee: t('Terminée'),
 };
 
 /** Pastille de statut : fond, bordure et mot — jamais la couleur seule. */

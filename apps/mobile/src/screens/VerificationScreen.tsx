@@ -19,6 +19,7 @@ import {
   useMaVerification,
 } from '../lib/verification';
 import type { RootStackParamList } from '../navigation/types';
+import { locale, t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Verification'>;
 
@@ -37,7 +38,7 @@ export function Vignette({
   return (
     <View style={[grande ? styles.grande : styles.vignette, { backgroundColor: c.surfaceAlt }]}>
       {url ? (
-        <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Pièce déposée" />
+        <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={t('Pièce déposée')} />
       ) : (
         <ActivityIndicator color={c.laitonTexte} />
       )}
@@ -45,7 +46,7 @@ export function Vignette({
         <Pressable
           onPress={onRetirer}
           accessibilityRole="button"
-          accessibilityLabel="Retirer cette pièce"
+          accessibilityLabel={t('Retirer cette pièce')}
           hitSlop={8}
           style={[styles.retirer, { backgroundColor: c.fond }]}
         >
@@ -72,7 +73,7 @@ export function VerificationScreen({ navigation }: Props) {
   if (fiche === undefined || (fiche && verification === undefined)) {
     return (
       <Screen>
-        <EnTete titre="Vérification" />
+        <EnTete titre={t('Vérification')} />
         <Chargement />
       </Screen>
     );
@@ -81,12 +82,12 @@ export function VerificationScreen({ navigation }: Props) {
   if (!fiche) {
     return (
       <Screen>
-        <EnTete titre="Vérification" />
+        <EnTete titre={t('Vérification')} />
         <Etat
           icone="shield-checkmark-outline"
-          titre="Créez d’abord votre fiche"
-          explication="La vérification porte sur votre fiche : votre nom, votre métier, votre activité."
-          action={{ label: 'Créer ma fiche', onPress: () => navigation.navigate('MaFiche') }}
+          titre={t('Créez d’abord votre fiche')}
+          explication={t('La vérification porte sur votre fiche : votre nom, votre métier, votre activité.')}
+          action={{ label: t('Créer ma fiche'), onPress: () => navigation.navigate('MaFiche') }}
         />
       </Screen>
     );
@@ -126,20 +127,18 @@ export function VerificationScreen({ navigation }: Props) {
 
   const explication = {
     brouillon:
-      'Déposez les pièces ci-dessous, puis envoyez votre dossier. Tant que votre fiche n’est pas vérifiée, les clients ne la voient pas.',
-    soumise: `Dossier envoyé le ${
-      verification?.soumise_le
-        ? new Date(verification.soumise_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
-        : ''
-    }. L’équipe l’examine : vous serez prévenu dès que c’est fait.`,
-    validee: 'Votre fiche est vérifiée : les clients la voient et peuvent vous réserver.',
-    refusee: 'L’équipe vous demande une correction avant de valider votre fiche.',
+      t('Déposez les pièces ci-dessous, puis envoyez votre dossier. Tant que votre fiche n’est pas vérifiée, les clients ne la voient pas.'),
+    soumise: t('Dossier envoyé le {date}. L’équipe l’examine : vous serez prévenu dès que c’est fait.', { date: verification?.soumise_le
+        ? new Date(verification.soumise_le).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
+        : '' }),
+    validee: t('Votre fiche est vérifiée : les clients la voient et peuvent vous réserver.'),
+    refusee: t('L’équipe vous demande une correction avant de valider votre fiche.'),
   }[statut];
 
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnTete titre="Vérification" sousTitre={LIBELLES_STATUT_VERIFICATION[statut]} />
+        <EnTete titre={t('Vérification')} sousTitre={LIBELLES_STATUT_VERIFICATION[statut]} />
 
         <View style={[styles.bloc, { backgroundColor: c.surface, borderColor: statut === 'refusee' ? c.laiton : c.surface }]}>
           <Typo niveau="subheadline">{explication}</Typo>
@@ -149,8 +148,7 @@ export function VerificationScreen({ navigation }: Props) {
             </Typo>
           ) : null}
           <Typo niveau="footnote" ton="tertiaire">
-            Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter.
-          </Typo>
+            {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter.')}</Typo>
         </View>
 
         {PIECES.map((p) => {
@@ -160,7 +158,7 @@ export function VerificationScreen({ navigation }: Props) {
             <View key={p.type} style={styles.section}>
               <Typo niveau="headline">
                 {p.titre}
-                {p.requise ? '' : ' · facultatif'}
+                {p.requise ? '' : t(' · facultatif')}
               </Typo>
               <Typo niveau="footnote" ton="secondaire">
                 {p.aide}
@@ -181,7 +179,7 @@ export function VerificationScreen({ navigation }: Props) {
                       compact
                       variante="secondaire"
                       icone="camera-outline"
-                      label="Photographier"
+                      label={t('Photographier')}
                       disabled={enCours !== null}
                       onPress={() => ajouter(p.type, 'appareil')}
                     />
@@ -189,7 +187,7 @@ export function VerificationScreen({ navigation }: Props) {
                       compact
                       variante="discret"
                       icone="images-outline"
-                      label="Galerie"
+                      label={t('Galerie')}
                       disabled={enCours !== null}
                       onPress={() => ajouter(p.type, 'galerie')}
                     />
@@ -209,11 +207,10 @@ export function VerificationScreen({ navigation }: Props) {
             </Typo>
           ) : !complet ? (
             <Typo niveau="footnote" ton="secondaire">
-              Il manque une pièce obligatoire.
-            </Typo>
+              {t('Il manque une pièce obligatoire.')}</Typo>
           ) : null}
           <Button
-            label={statut === 'refusee' ? 'Renvoyer le dossier' : 'Envoyer à l’équipe'}
+            label={statut === 'refusee' ? t('Renvoyer le dossier') : t('Envoyer à l’équipe')}
             disabled={!complet || enCours !== null}
             loading={enCours === 'envoi'}
             onPress={soumettre}

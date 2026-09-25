@@ -4,6 +4,7 @@ import { motDePasse } from '@presta/schemas';
 import { Screen, Typo, Button, Champ, EnTete } from '../components';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NouveauMotDePasse'>;
 
@@ -28,8 +29,8 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
     if (error) {
       return setErreur(
         error.status === 422
-          ? 'Choisissez un mot de passe différent de l’ancien.'
-          : 'Le lien a peut-être expiré. Demandez-en un nouveau.',
+          ? t('Choisissez un mot de passe différent de l’ancien.')
+          : t('Le lien a peut-être expiré. Demandez-en un nouveau.'),
       );
     }
     navigation.navigate('Onglets', { screen: 'Profil' });
@@ -37,12 +38,12 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <EnTete titre="Nouveau mot de passe" sousTitre="Vous resterez connecté sur cet appareil." />
+      <EnTete titre={t('Nouveau mot de passe')} sousTitre={t('Vous resterez connecté sur cet appareil.')} />
       <Champ
-        libelle="Mot de passe"
+        libelle={t('Mot de passe')}
         value={valeur}
         onChangeText={setValeur}
-        placeholder="8 caractères, une majuscule, un chiffre"
+        placeholder={t('8 caractères, une majuscule, un chiffre')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
@@ -51,9 +52,8 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
         erreur={erreur ?? undefined}
       />
       <Typo niveau="footnote" ton="secondaire">
-        Les autres appareils déjà connectés le restent : déconnectez-vous depuis Profil si besoin.
-      </Typo>
-      <Button label="Enregistrer" onPress={enregistrer} loading={envoi} />
+        {t('Les autres appareils déjà connectés le restent : déconnectez-vous depuis Profil si besoin.')}</Typo>
+      <Button label={t('Enregistrer')} onPress={enregistrer} loading={envoi} />
     </Screen>
   );
 }

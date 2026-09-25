@@ -13,6 +13,7 @@ import { ouvrirConversation } from '../lib/messagerie';
 import { useFavori } from '../lib/favoris';
 import { usePrestations, prixAffiche, dureeAffichee, actionPrincipale, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
+import { locale, t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fiche'>;
 type Fiche = Prestataire & { categories: { label: string } | null };
@@ -65,8 +66,8 @@ export function FicheScreen({ route, navigation }: Props) {
   if (fiche === null) {
     return (
       <Screen>
-        <EnTete titre="Prestataire" />
-        <Etat icone="alert-circle-outline" titre="Fiche introuvable" explication="Ce profil n’est plus publié." />
+        <EnTete titre={t('Prestataire')} />
+        <Etat icone="alert-circle-outline" titre={t('Fiche introuvable')} explication={t('Ce profil n’est plus publié.')} />
       </Screen>
     );
   }
@@ -80,13 +81,13 @@ export function FicheScreen({ route, navigation }: Props) {
       <ScrollView contentContainerStyle={styles.contenu}>
         <EnTete
           titre={fiche.nom_entreprise}
-          sousTitre={[fiche.categories?.label, lieu].filter(Boolean).join(' · ')}
+          sousTitre={[fiche.categories?.label ? t(fiche.categories.label) : null, lieu].filter(Boolean).join(' · ')}
           droite={
             !estProprietaire ? (
               <Pressable
                 onPress={connecte ? basculer : () => navigation.navigate('Auth', { mode: 'connexion' })}
                 accessibilityRole="button"
-                accessibilityLabel={favori ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                accessibilityLabel={favori ? t('Retirer des favoris') : t('Ajouter aux favoris')}
                 accessibilityState={{ selected: favori }}
                 hitSlop={8}
               >
@@ -101,16 +102,15 @@ export function FicheScreen({ route, navigation }: Props) {
             <View style={styles.note}>
               <Icone nom="star" taille={16} couleur={c.laiton} />
               <Typo niveau="headline" chiffres>
-                {Number(notes?.note_moyenne).toLocaleString('fr-FR', { minimumFractionDigits: 1 })}
+                {Number(notes?.note_moyenne).toLocaleString(locale(), { minimumFractionDigits: 1 })}
               </Typo>
               <Typo niveau="subheadline" ton="secondaire">
-                · {nbAvis} avis
+                {t('· {n} avis', { n: nbAvis })}
               </Typo>
             </View>
           ) : (
             <Typo niveau="subheadline" ton="secondaire">
-              Nouveau sur Presta Konnect
-            </Typo>
+              {t('Nouveau sur Presta Konnect')}</Typo>
           )}
         </View>
 
@@ -118,7 +118,7 @@ export function FicheScreen({ route, navigation }: Props) {
 
         {prestations?.length ? (
           <View style={styles.section}>
-            <Typo niveau="title3">Prestations</Typo>
+            <Typo niveau="title3">{t('Prestations')}</Typo>
             {prestations.map((p) => {
               const details = [dureeAffichee(p.duree_minutes), LIBELLES_FORME[p.forme]].filter(Boolean).join(' · ');
               const options = p.prestation_options.length;
@@ -141,7 +141,7 @@ export function FicheScreen({ route, navigation }: Props) {
                     </Typo>
                     <Typo niveau="footnote" ton="tertiaire">
                       {details}
-                      {options ? ` · ${options} option${options > 1 ? 's' : ''}` : ''}
+                      {options ? (options > 1 ? t(' · {n} options', { n: options }) : t(' · {n} option', { n: options })) : ''}
                     </Typo>
                     {p.description ? (
                       <Typo niveau="footnote" ton="secondaire" numberOfLines={2}>
@@ -157,17 +157,16 @@ export function FicheScreen({ route, navigation }: Props) {
         ) : fiche.a_partir_de_fcfa !== null ? (
           <View style={[styles.bloc, { backgroundColor: c.surface }]}>
             <Typo niveau="footnote" ton="secondaire">
-              Tarif indicatif
-            </Typo>
+              {t('Tarif indicatif')}</Typo>
             <Typo niveau="title2" ton="laiton" chiffres>
-              à partir de {fcfa(fiche.a_partir_de_fcfa)}
+              {t('à partir de {prix}', { prix: fcfa(fiche.a_partir_de_fcfa) })}
             </Typo>
           </View>
         ) : null}
 
         {fiche.description ? (
           <View style={styles.section}>
-            <Typo niveau="title3">Présentation</Typo>
+            <Typo niveau="title3">{t('Présentation')}</Typo>
             <Typo niveau="body" ton="secondaire">
               {fiche.description}
             </Typo>
@@ -176,7 +175,7 @@ export function FicheScreen({ route, navigation }: Props) {
 
         {avis?.length ? (
           <View style={styles.section}>
-            <Typo niveau="title3">Avis</Typo>
+            <Typo niveau="title3">{t('Avis')}</Typo>
             <View style={styles.repartition}>
               {[5, 4, 3, 2, 1].map((n) => {
                 const part = avis.filter((a) => a.note === n).length / avis.length;
@@ -206,9 +205,9 @@ export function FicheScreen({ route, navigation }: Props) {
                     </Typo>
                   </View>
                   <View style={styles.plein}>
-                    <Typo niveau="subheadline">{a.prenom || 'Client'}</Typo>
+                    <Typo niveau="subheadline">{a.prenom || t('Client')}</Typo>
                     <Typo niveau="caption1" ton="tertiaire">
-                      {dateCourte(a.created_at)} · prestation réalisée
+                      {t('{date} · prestation réalisée', { date: dateCourte(a.created_at) })}
                     </Typo>
                   </View>
                   <Etoiles note={a.note} taille={14} />
@@ -225,7 +224,7 @@ export function FicheScreen({ route, navigation }: Props) {
 
         {fiche.zones_intervention.length > 0 ? (
           <View style={styles.section}>
-            <Typo niveau="title3">Zone d’intervention</Typo>
+            <Typo niveau="title3">{t('Zone d’intervention')}</Typo>
             <View style={styles.chips}>
               {fiche.zones_intervention.map((z) => (
                 <Chip key={z} libelle={z} />
@@ -246,7 +245,7 @@ export function FicheScreen({ route, navigation }: Props) {
             <Button
               compact
               variante="secondaire"
-              label="Écrire"
+              label={t('Écrire')}
               icone="chatbubble-outline"
               loading={ouverture.encours}
               onPress={ecrire}

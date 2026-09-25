@@ -23,6 +23,7 @@ import { useNotifications } from '../lib/notifications';
 import { useRegions, useRegionChoisie, nomRegion } from '../lib/regions';
 import { useSession } from '../lib/useSession';
 import { useNav } from '../navigation/hooks';
+import { t } from '../lib/langue';
 
 /** « Événementiel & mariage » → « Événementiel », pour les tuiles. */
 const court = (label: string) => label.split(/\s*[&,]\s*/)[0];
@@ -35,10 +36,9 @@ function EnTeteSection({ titre, onToutVoir }: { titre: string; onToutVoir?: () =
         {titre}
       </Typo>
       {onToutVoir ? (
-        <Pressable onPress={onToutVoir} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Tout voir : ${titre}`}>
+        <Pressable onPress={onToutVoir} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Tout voir : {titre}', { titre: titre })}>
           <Typo niveau="subheadline" couleur={c.laitonTexte}>
-            Tout voir
-          </Typo>
+            {t('Tout voir')}</Typo>
         </Pressable>
       ) : null}
     </View>
@@ -81,12 +81,11 @@ export function AccueilScreen() {
         <View style={styles.barre}>
           <Logo taille={32} />
           <Typo niveau="title3" style={styles.plein}>
-            Presta Konnect
-          </Typo>
+            {t('Presta Konnect')}</Typo>
           {session ? (
             <BoutonIcone
               icone="notifications-outline"
-              libelle="Notifications"
+              libelle={t('Notifications')}
               badge={nonLues}
               onPress={() => navigation.navigate('Notifications')}
             />
@@ -94,7 +93,7 @@ export function AccueilScreen() {
           <Pressable
             onPress={() => setChoixRegion(true)}
             accessibilityRole="button"
-            accessibilityLabel={`Région : ${nomRegion(regions, region)}. Changer de région`}
+            accessibilityLabel={t('Région : {region}. Changer de région', { region: nomRegion(regions, region) })}
             style={({ pressed }) => [
               styles.ville,
               { backgroundColor: pressed ? c.surfaceAlt : c.surface, borderColor: c.bordure },
@@ -110,23 +109,21 @@ export function AccueilScreen() {
 
         <View style={styles.hero}>
           <Typo niveau="title1" accessibilityRole="header">
-            Trouvez le bon prestataire
-          </Typo>
+            {t('Trouvez le bon prestataire')}</Typo>
 
           <View style={[styles.recherche, { backgroundColor: c.verre, borderColor: c.bordure }]}>
             <View style={[styles.champ, { backgroundColor: c.fond }]}>
               <Typo niveau="caption2" couleur={c.laitonTexte} style={styles.etiquette}>
-                QUE RECHERCHEZ-VOUS ?
-              </Typo>
+                {t('QUE RECHERCHEZ-VOUS ?')}</Typo>
               <TextInput
                 value={terme}
                 onChangeText={setTerme}
-                placeholder="Plombier, photographe…"
+                placeholder={t('Plombier, photographe…')}
                 placeholderTextColor={c.texteTertiaire}
                 autoCorrect={false}
                 returnKeyType="search"
                 onSubmitEditing={rechercher}
-                accessibilityLabel="Que recherchez-vous ?"
+                accessibilityLabel={t('Que recherchez-vous ?')}
                 style={[typeScale.callout, styles.saisie, { color: c.texte }]}
               />
             </View>
@@ -140,40 +137,38 @@ export function AccueilScreen() {
             <View style={styles.ligne}>
               <View style={[styles.champ, styles.plein, { backgroundColor: c.fond }]}>
                 <Typo niveau="caption2" couleur={c.laitonTexte} style={styles.etiquette}>
-                  OÙ ?
-                </Typo>
+                  {t('OÙ ?')}</Typo>
                 <TextInput
                   value={zone}
                   onChangeText={setZone}
-                  placeholder="Quartier, ville"
+                  placeholder={t('Quartier, ville')}
                   placeholderTextColor={c.texteTertiaire}
                   autoCorrect={false}
                   returnKeyType="search"
                   onSubmitEditing={rechercher}
-                  accessibilityLabel="Où ?"
+                  accessibilityLabel={t('Où ?')}
                   style={[typeScale.callout, styles.saisie, { color: c.texte }]}
                 />
               </View>
               <Pressable
                 onPress={() => setChoixJour(true)}
                 accessibilityRole="button"
-                accessibilityLabel={`Quand ? ${libelleJour(jour)}`}
+                accessibilityLabel={t('Quand ? {jour}', { jour: libelleJour(jour) })}
                 style={[styles.champ, styles.plein, { backgroundColor: c.fond }]}
               >
                 <Typo niveau="caption2" couleur={c.laitonTexte} style={styles.etiquette}>
-                  QUAND ?
-                </Typo>
+                  {t('QUAND ?')}</Typo>
                 <Typo niveau="callout" numberOfLines={1}>
                   {libelleJour(jour)}
                 </Typo>
               </Pressable>
             </View>
-            <Button label="Rechercher" icone="search" onPress={rechercher} />
+            <Button label={t('Rechercher')} icone="search" onPress={rechercher} />
           </View>
         </View>
 
         <View style={styles.section}>
-          <EnTeteSection titre="Catégories" onToutVoir={() => navigation.navigate('Familles')} />
+          <EnTeteSection titre={t('Catégories')} onToutVoir={() => navigation.navigate('Familles')} />
           {familles ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
               {familles.map((f) => (
@@ -181,7 +176,7 @@ export function AccueilScreen() {
                   key={f.id}
                   onPress={() => navigation.navigate('Metiers', { familleId: f.id, titre: f.label })}
                   accessibilityRole="button"
-                  accessibilityLabel={`${f.label}, ${f.metiers.length} métiers`}
+                  accessibilityLabel={t('{famille}, {n} métiers', { famille: f.label, n: f.metiers.length })}
                   style={({ pressed }) => [styles.tuile, { backgroundColor: pressed ? c.surfaceAlt : c.surface }]}
                 >
                   {/* Le nom suffit : pas de pictogramme ni d'initiale encadrée. */}
@@ -189,7 +184,9 @@ export function AccueilScreen() {
                     {court(f.label)}
                   </Typo>
                   <Typo niveau="footnote" ton="secondaire" chiffres>
-                    {f.metiers.length} métier{f.metiers.length > 1 ? 's' : ''}
+                    {f.metiers.length > 1
+                      ? t('{n} métiers', { n: f.metiers.length })
+                      : t('{n} métier', { n: f.metiers.length })}
                   </Typo>
                 </Pressable>
               ))}
@@ -201,7 +198,7 @@ export function AccueilScreen() {
 
         <View style={styles.section}>
           <EnTeteSection
-            titre="Populaires"
+            titre={t('Populaires')}
             onToutVoir={populaires.resultats?.length ? () => navigation.navigate('Resultats', { region }) : undefined}
           />
           {populaires.resultats === null && !populaires.erreur ? (
@@ -221,8 +218,8 @@ export function AccueilScreen() {
           ) : (
             <Typo niveau="subheadline" ton="secondaire" style={styles.marge}>
               {populaires.erreur
-                ? 'Prestataires indisponibles. Vérifiez votre connexion.'
-                : 'Les premiers prestataires vérifiés arrivent bientôt.'}
+                ? t('Prestataires indisponibles. Vérifiez votre connexion.')
+                : t('Les premiers prestataires vérifiés arrivent bientôt.')}
             </Typo>
           )}
         </View>

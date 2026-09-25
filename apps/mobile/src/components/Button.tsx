@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, ActivityIndicator, View } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { radius, size, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 type Variante = 'primaire' | 'secondaire' | 'discret' | 'destructif';
 
@@ -70,7 +71,7 @@ export function Button({
           <Icone nom={icone} taille={18} couleur={texte} />
         ) : null}
         <Typo niveau="headline" couleur={texte}>
-          {loading ? 'Patientez…' : label}
+          {loading ? t('Patientez…') : label}
         </Typo>
       </View>
     </Pressable>

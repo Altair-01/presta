@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import type { PieceVerification, TypePiece, Verification } from '@presta/types';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
+import { t } from './langue';
 
 export const BUCKET_VERIFICATION = 'verifications';
 
@@ -10,37 +11,37 @@ export const BUCKET_VERIFICATION = 'verifications';
 export const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean }[] = [
   {
     type: 'identite_recto',
-    titre: 'Pièce d’identité, recto',
-    aide: 'Carte d’identité, passeport ou permis, lisible et en entier.',
+    titre: t('Pièce d’identité, recto'),
+    aide: t('Carte d’identité, passeport ou permis, lisible et en entier.'),
     requise: true,
   },
-  { type: 'identite_verso', titre: 'Pièce d’identité, verso', aide: 'Le dos de la même pièce.', requise: true },
+  { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true },
   {
     type: 'selfie',
-    titre: 'Photo de vous avec la pièce',
-    aide: 'Votre visage et la pièce d’identité sur la même photo.',
+    titre: t('Photo de vous avec la pièce'),
+    aide: t('Votre visage et la pièce d’identité sur la même photo.'),
     requise: true,
   },
   {
     type: 'registre',
-    titre: 'NINEA ou registre du commerce',
-    aide: 'Si vous en avez un. Il rassure les clients professionnels.',
+    titre: t('NINEA ou registre du commerce'),
+    aide: t('Si vous en avez un. Il rassure les clients professionnels.'),
     requise: false,
   },
   {
     type: 'realisation',
-    titre: 'Réalisations',
-    aide: 'Quelques photos de votre travail : elles aident l’équipe à valider votre métier.',
+    titre: t('Réalisations'),
+    aide: t('Quelques photos de votre travail : elles aident l’équipe à valider votre métier.'),
     requise: false,
     multiple: true,
   },
 ];
 
 export const LIBELLES_STATUT_VERIFICATION: Record<Verification['statut'], string> = {
-  brouillon: 'À compléter',
-  soumise: 'En cours d’examen',
-  validee: 'Vérifiée',
-  refusee: 'À corriger',
+  brouillon: t('À compléter'),
+  soumise: t('En cours d’examen'),
+  validee: t('Vérifiée'),
+  refusee: t('À corriger'),
 };
 
 /** Le dossier du prestataire connecté et ses pièces. */
@@ -94,20 +95,20 @@ export async function ajouterPiece(prestataireId: string, type: TypePiece, uri: 
   const { error: erreurEnvoi } = await supabase.storage
     .from(BUCKET_VERIFICATION)
     .upload(chemin, image.octets, { contentType: image.type, upsert: false });
-  if (erreurEnvoi) return 'Envoi impossible. Vérifiez votre connexion, puis réessayez.';
+  if (erreurEnvoi) return t('Envoi impossible. Vérifiez votre connexion, puis réessayez.');
 
   const { error } = await supabase.from('pieces_verification').insert({ prestataire_id: prestataireId, type, chemin });
   if (error) {
     await supabase.storage.from(BUCKET_VERIFICATION).remove([chemin]);
-    if (error.hint === 'trop_de_pieces') return 'Dossier complet : retirez une pièce avant d’en ajouter.';
-    return 'Pièce non enregistrée. Réessayez.';
+    if (error.hint === 'trop_de_pieces') return t('Dossier complet : retirez une pièce avant d’en ajouter.');
+    return t('Pièce non enregistrée. Réessayez.');
   }
   return null;
 }
 
 export async function retirerPiece(piece: PieceVerification): Promise<string | null> {
   const { error } = await supabase.from('pieces_verification').delete().eq('id', piece.id);
-  if (error) return 'Pièce non retirée. Réessayez.';
+  if (error) return t('Pièce non retirée. Réessayez.');
   await supabase.storage.from(BUCKET_VERIFICATION).remove([piece.chemin]);
   return null;
 }
@@ -115,9 +116,9 @@ export async function retirerPiece(piece: PieceVerification): Promise<string | n
 export async function soumettreVerification(): Promise<string | null> {
   const { error } = await supabase.rpc('soumettre_verification');
   if (!error) return null;
-  if (error.hint === 'pieces_manquantes') return 'Il manque une pièce obligatoire.';
-  if (error.hint === 'deja_soumis') return 'Votre dossier est déjà entre les mains de l’équipe.';
-  return 'Dossier non envoyé. Vérifiez votre connexion, puis réessayez.';
+  if (error.hint === 'pieces_manquantes') return t('Il manque une pièce obligatoire.');
+  if (error.hint === 'deja_soumis') return t('Votre dossier est déjà entre les mains de l’équipe.');
+  return t('Dossier non envoyé. Vérifiez votre connexion, puis réessayez.');
 }
 
 // ---------------------------------------------------------------------------
@@ -136,7 +137,11 @@ export type DossierAExaminer = {
 export function useDossiersAExaminer() {
   const [dossiers, setDossiers] = useState<DossierAExaminer[] | null>(null);
   const charger = useCallback(() => {
-    supabase.rpc('dossiers_a_examiner').then(({ data }) => setDossiers((data ?? []) as DossierAExaminer[]));
+    supabase
+      .rpc('dossiers_a_examiner')
+      .then(({ data }) =>
+        setDossiers(((data ?? []) as DossierAExaminer[]).map((d) => ({ ...d, categorie: d.categorie ? t(d.categorie) : null }))),
+      );
   }, []);
   useEffect(charger, [charger]);
   return { dossiers, recharger: charger };
@@ -153,7 +158,7 @@ export async function examinerVerification(
     motif: motif?.trim() || undefined,
   });
   if (!error) return null;
-  if (error.hint === 'motif_requis') return 'Expliquez au prestataire ce qu’il doit corriger.';
-  if (error.hint === 'rien_a_examiner') return 'Ce dossier a déjà été examiné.';
-  return 'Décision non enregistrée. Réessayez.';
+  if (error.hint === 'motif_requis') return t('Expliquez au prestataire ce qu’il doit corriger.');
+  if (error.hint === 'rien_a_examiner') return t('Ce dossier a déjà été examiné.');
+  return t('Décision non enregistrée. Réessayez.');
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
+import { t } from './langue';
 
 export type Region = { code: string; nom: string };
 
@@ -45,4 +46,4 @@ export function useRegionChoisie() {
 }
 
 export const nomRegion = (regions: Region[] | null, code: string | null | undefined) =>
-  code ? (regions?.find((r) => r.code === code)?.nom ?? code) : 'Tout le Sénégal';
+  code ? (regions?.find((r) => r.code === code)?.nom ?? code) : t('Tout le Sénégal');

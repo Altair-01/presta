@@ -4,6 +4,7 @@ import { File } from 'expo-file-system';
 import type { TypeMedia } from '@presta/types';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
+import { t } from './langue';
 
 const BUCKET = 'messages';
 const TAILLE_MAX = 25 * 1024 * 1024;
@@ -83,7 +84,7 @@ export async function envoyerPieceJointe(
   if (estVideo) {
     const format = formatVideo(asset);
     if (!format) {
-      return 'Ce format vidéo ne se lit pas sur tous les téléphones. Envoyez un MP4 ou un MOV.';
+      return t('Ce format vidéo ne se lit pas sur tous les téléphones. Envoyez un MP4 ou un MOV.');
     }
     type = format.type;
     extension = format.extension;
@@ -98,14 +99,14 @@ export async function envoyerPieceJointe(
   }
 
   if (octets.byteLength > TAILLE_MAX) {
-    return 'Fichier trop lourd : 25 Mo au maximum. Raccourcissez la vidéo.';
+    return t('Fichier trop lourd : 25 Mo au maximum. Raccourcissez la vidéo.');
   }
 
   const chemin = `${conversationId}/${Date.now()}.${extension}`;
   const { error: erreurEnvoi } = await supabase.storage
     .from(BUCKET)
     .upload(chemin, octets, { contentType: type, upsert: false });
-  if (erreurEnvoi) return 'Envoi impossible. Vérifiez votre connexion, puis réessayez.';
+  if (erreurEnvoi) return t('Envoi impossible. Vérifiez votre connexion, puis réessayez.');
 
   const media_type: TypeMedia = estVideo ? 'video' : 'image';
   const { error } = await supabase.from('messages').insert({
@@ -119,7 +120,7 @@ export async function envoyerPieceJointe(
   if (error) {
     // Le fichier est déposé mais le message n'est pas parti : on nettoie.
     await supabase.storage.from(BUCKET).remove([chemin]);
-    return 'Pièce jointe non envoyée. Réessayez.';
+    return t('Pièce jointe non envoyée. Réessayez.');
   }
   return null;
 }
@@ -153,5 +154,5 @@ export function useUrlSignee(chemin: string | null, bucket = BUCKET) {
 
 /** « Photo » ou « Vidéo », pour la liste des conversations. */
 export function resumeMedia(type: TypeMedia | null): string {
-  return type === 'video' ? 'Vidéo' : 'Photo';
+  return type === 'video' ? t('Vidéo') : t('Photo');
 }

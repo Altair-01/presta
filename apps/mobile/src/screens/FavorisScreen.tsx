@@ -6,6 +6,7 @@ import { Screen, EnTete, Chargement, Etat, CartePrestataire } from '../component
 import { spacing } from '../theme';
 import { useMesFavoris } from '../lib/favoris';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Favoris'>;
 
@@ -21,15 +22,15 @@ export function FavorisScreen({ navigation }: Props) {
         data={favoris ?? []}
         keyExtractor={(p) => p.id}
         contentContainerStyle={styles.liste}
-        ListHeaderComponent={<EnTete titre="Mes favoris" />}
+        ListHeaderComponent={<EnTete titre={t('Mes favoris')} />}
         ListEmptyComponent={
           favoris === null ? (
             <Chargement />
           ) : (
             <Etat
               icone="heart-outline"
-              titre="Aucun favori"
-              explication="Touchez le cœur sur la fiche d’un prestataire pour le retrouver ici."
+              titre={t('Aucun favori')}
+              explication={t('Touchez le cœur sur la fiche d’un prestataire pour le retrouver ici.')}
             />
           )
         }

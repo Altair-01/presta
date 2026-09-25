@@ -4,6 +4,7 @@ import { Typo } from './Typo';
 import { Champ } from './Champ';
 import { Chip } from './Badge';
 import { spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 interface QuestionProps {
   champ: ChampDemande;
@@ -18,7 +19,7 @@ interface QuestionProps {
  */
 export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
   const { c } = useTheme();
-  const indication = champ.requis ? champ.aide : champ.aide ?? 'Facultatif';
+  const indication = champ.requis ? champ.aide : champ.aide ?? t('Facultatif');
 
   switch (champ.type) {
     case 'choix':
@@ -66,8 +67,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
         <View style={styles.bloc}>
           <Typo niveau="subheadline">{champ.libelle}</Typo>
           <Typo niveau="footnote" ton="secondaire">
-            Vous pourrez joindre vos photos dans la conversation, juste après l’envoi.
-          </Typo>
+            {t('Vous pourrez joindre vos photos dans la conversation, juste après l’envoi.')}</Typo>
         </View>
       );
 
@@ -103,7 +103,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
           libelle={champ.libelle}
           value={valeur}
           onChangeText={onChange}
-          placeholder={champ.type === 'date' ? 'JJ/MM/AAAA' : indication}
+          placeholder={champ.type === 'date' ? t('JJ/MM/AAAA') : indication}
           maxLength={champ.type === 'date' ? 10 : 200}
         />
       );

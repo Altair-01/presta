@@ -9,10 +9,11 @@ import { supabase } from '../lib/supabase';
 import { marquerRecuperationDemandee } from '../lib/lienRecuperation';
 import { useSession } from '../lib/useSession';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MotDePasseOublie'>;
 
-const email = z.email('Adresse e-mail invalide');
+const email = z.email(t('Adresse e-mail invalide'));
 const ATTENTE = 45;
 
 /**
@@ -54,7 +55,7 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
 
     // On ne dit jamais si l'adresse existe : ce serait dire qui a un compte.
     if (error && error.status !== 429) {
-      return setErreur('Envoi impossible pour le moment. Réessayez dans un instant.');
+      return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
     }
     setEnvoye(true);
     setAttente(ATTENTE);
@@ -71,25 +72,23 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
   if (envoye) {
     return (
       <Screen>
-        <EnTete titre="Lien envoyé" />
+        <EnTete titre={t('Lien envoyé')} />
         <View style={[styles.bloc, { backgroundColor: c.surface }]}>
           <Icone nom="mail-outline" taille={26} couleur={c.laitonTexte} />
           <Typo niveau="body">
-            Si un compte existe pour {adresse.trim()}, un lien de réinitialisation vient d’y être envoyé. Il expire
-            dans 30 minutes.
+            {t('Si un compte existe pour {adresse}, un lien de réinitialisation vient d’y être envoyé. Il expire dans 30 minutes.', { adresse: adresse.trim() })}
           </Typo>
           <Typo niveau="footnote" ton="secondaire">
-            Pensez à regarder les indésirables.
-          </Typo>
+            {t('Pensez à regarder les indésirables.')}</Typo>
         </View>
         <Button
           variante="secondaire"
-          label={attente > 0 ? `Renvoyer dans ${attente} s` : 'Renvoyer le lien'}
+          label={attente > 0 ? t('Renvoyer dans {attente} s', { attente: attente }) : t('Renvoyer le lien')}
           disabled={attente > 0}
           loading={envoi}
           onPress={envoyer}
         />
-        <Button variante="discret" label="Retour à la connexion" onPress={() => navigation.goBack()} />
+        <Button variante="discret" label={t('Retour à la connexion')} onPress={() => navigation.goBack()} />
       </Screen>
     );
   }
@@ -97,17 +96,17 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
   return (
     <Screen>
       <EnTete
-        titre="Mot de passe oublié"
-        sousTitre="Nous envoyons un lien de réinitialisation à votre adresse e-mail."
+        titre={t('Mot de passe oublié')}
+        sousTitre={t('Nous envoyons un lien de réinitialisation à votre adresse e-mail.')}
       />
       <Champ
-        libelle="Adresse e-mail"
+        libelle={t('Adresse e-mail')}
         value={adresse}
         onChangeText={(t) => {
           setTouche(true);
           setAdresse(t);
         }}
-        placeholder="vous@exemple.sn"
+        placeholder={t('vous@exemple.sn')}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
@@ -115,7 +114,7 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
         onSubmitEditing={envoyer}
         erreur={erreur ?? undefined}
       />
-      <Button label="Envoyer le lien" onPress={envoyer} loading={envoi} />
+      <Button label={t('Envoyer le lien')} onPress={envoyer} loading={envoi} />
     </Screen>
   );
 }

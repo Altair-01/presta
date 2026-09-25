@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
+import { t } from './langue';
 
 const BUCKET = 'fiches';
 /** Même plafond que le bucket, pour refuser avant l'envoi plutôt qu'après. */
@@ -44,7 +45,7 @@ export async function envoyerPhoto(
 ): Promise<{ photo?: Photo; erreur?: string }> {
   const { octets, type } = await normaliserImage(asset.uri);
   if (octets.byteLength > TAILLE_MAX) {
-    return { erreur: 'Photo trop lourde : 5 Mo au maximum.' };
+    return { erreur: t('Photo trop lourde : 5 Mo au maximum.') };
   }
 
   const chemin = `${uid}/${Date.now()}.jpg`;
@@ -53,7 +54,7 @@ export async function envoyerPhoto(
     contentType: type,
     upsert: false,
   });
-  if (error) return { erreur: 'Envoi impossible. Vérifiez votre connexion, puis réessayez.' };
+  if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
 
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(chemin);
   return { photo: { url: data.publicUrl, chemin } };

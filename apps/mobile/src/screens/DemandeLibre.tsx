@@ -12,13 +12,14 @@ import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calen
 import { dateCourte } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
+import { t } from '../lib/langue';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
 
 const MODES: { valeur: TypeCreneau; libelle: string }[] = [
-  { valeur: 'journee', libelle: 'Journée' },
-  { valeur: 'horaire', libelle: 'À l’heure' },
-  { valeur: 'periode', libelle: 'Période' },
+  { valeur: 'journee', libelle: t('Journée') },
+  { valeur: 'horaire', libelle: t('À l’heure') },
+  { valeur: 'periode', libelle: t('Période') },
 ];
 const DUREES = [1, 2, 3, 4, 6, 8];
 
@@ -73,7 +74,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
       (j) => j.jour > debut && j.jour < jour && j.etat !== 'libre',
     );
     if (bloque) {
-      setErreur('Un jour de cette période n’est pas disponible.');
+      setErreur(t('Un jour de cette période n’est pas disponible.'));
       return;
     }
     setFin(jour);
@@ -81,13 +82,13 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
 
   function recapitulatif() {
     if (!debut) return null;
-    if (mode === 'journee') return `${dateCourte(debut)} · journée entière`;
+    if (mode === 'journee') return t('{date} · journée entière', { date: dateCourte(debut) });
     if (mode === 'horaire') {
       return heure === null
-        ? `${dateCourte(debut)} · choisissez une heure`
+        ? t('{date} · choisissez une heure', { date: dateCourte(debut) })
         : `${dateCourte(debut)} · ${heureLisible(heure)} – ${heureLisible(heure + duree * 60)} (${duree} h)`;
     }
-    return fin ? `du ${dateCourte(debut)} au ${dateCourte(fin)}` : `${dateCourte(debut)} · choisissez la fin`;
+    return fin ? t('du {debut} au {fin}', { debut: dateCourte(debut), fin: dateCourte(fin) }) : t('{date} · choisissez la fin', { date: dateCourte(debut) });
   }
 
   async function envoyer() {
@@ -101,9 +102,9 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
       nb_personnes: personnes ? Number(personnes) : undefined,
       message: message.trim() || undefined,
     });
-    if (!debut) return setErreur('Choisissez une date.');
-    if (mode === 'horaire' && heure === null) return setErreur('Choisissez une heure de début.');
-    if (mode === 'periode' && !fin) return setErreur('Choisissez la date de fin.');
+    if (!debut) return setErreur(t('Choisissez une date.'));
+    if (mode === 'horaire' && heure === null) return setErreur(t('Choisissez une heure de début.'));
+    if (mode === 'periode' && !fin) return setErreur(t('Choisissez la date de fin.'));
     if (!saisie.success) return setErreur(saisie.error.issues[0].message);
 
     if (!session) {
@@ -124,14 +125,14 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
 
     if (error) {
       if (error.hint === 'creneau_indisponible') {
-        setErreur('Ce créneau vient d’être pris. Choisissez-en un autre.');
+        setErreur(t('Ce créneau vient d’être pris. Choisissez-en un autre.'));
         recharger();
       } else if (error.hint === 'trop_de_demandes') {
         setErreur(
-          'Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.',
+          t('Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.'),
         );
       } else {
-        setErreur('Demande non envoyée. Vérifiez votre connexion, puis réessayez.');
+        setErreur(t('Demande non envoyée. Vérifiez votre connexion, puis réessayez.'));
       }
       return;
     }
@@ -153,7 +154,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
     <Screen padded={false}>
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-          <EnTete titre="Votre demande" sousTitre="Elle ouvre la conversation avec le prestataire." />
+          <EnTete titre={t('Votre demande')} sousTitre={t('Elle ouvre la conversation avec le prestataire.')} />
 
           <Segment
             options={MODES}
@@ -178,7 +179,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
 
           {mode === 'horaire' && debut ? (
             <View style={styles.section}>
-              <Typo niveau="headline">Durée</Typo>
+              <Typo niveau="headline">{t('Durée')}</Typo>
               <View style={styles.chips}>
                 {DUREES.map((d) => (
                   <Chip
@@ -193,8 +194,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
                 ))}
               </View>
               <Typo niveau="headline" style={styles.titreSection}>
-                Heure de début
-              </Typo>
+                {t('Heure de début')}</Typo>
               {heures.length > 0 ? (
                 <View style={styles.chips}>
                   {heures.map((h) => (
@@ -203,28 +203,28 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
                 </View>
               ) : (
                 <Typo niveau="subheadline" ton="secondaire">
-                  Aucun créneau de {duree} h libre ce jour-là. Réduisez la durée ou choisissez un autre jour.
+                  {t('Aucun créneau de {duree} h libre ce jour-là. Réduisez la durée ou choisissez un autre jour.', { duree })}
                 </Typo>
               )}
             </View>
           ) : null}
 
           <View style={styles.section}>
-            <Typo niveau="headline">Précisions pour le prestataire</Typo>
-            <Champ libelle="Lieu" value={lieu} onChangeText={setLieu} placeholder="Quartier, salle, adresse" maxLength={200} />
+            <Typo niveau="headline">{t('Précisions pour le prestataire')}</Typo>
+            <Champ libelle={t('Lieu')} value={lieu} onChangeText={setLieu} placeholder={t('Quartier, salle, adresse')} maxLength={200} />
             <Champ
-              libelle="Nombre de personnes"
+              libelle={t('Nombre de personnes')}
               value={personnes}
               onChangeText={(t) => setPersonnes(t.replace(/\D/g, ''))}
-              placeholder="Facultatif"
+              placeholder={t('Facultatif')}
               keyboardType="number-pad"
               maxLength={5}
             />
             <Champ
-              libelle="Message"
+              libelle={t('Message')}
               value={message}
               onChangeText={setMessage}
-              placeholder="Occasion, attentes, questions…"
+              placeholder={t('Occasion, attentes, questions…')}
               multiline
               maxLength={2000}
               style={styles.message}
@@ -236,8 +236,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
           {recap ? (
             <View style={[styles.recap, { backgroundColor: c.surface }]}>
               <Typo niveau="footnote" ton="secondaire">
-                Créneau demandé
-              </Typo>
+                {t('Créneau demandé')}</Typo>
               <Typo niveau="subheadline" chiffres>
                 {recap}
               </Typo>
@@ -248,7 +247,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
               {erreur}
             </Typo>
           ) : null}
-          <Button label={session ? 'Envoyer la demande' : 'Continuer'} onPress={envoyer} loading={envoi} />
+          <Button label={session ? t('Envoyer la demande') : t('Continuer')} onPress={envoyer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>
     </Screen>

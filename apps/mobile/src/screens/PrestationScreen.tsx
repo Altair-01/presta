@@ -11,6 +11,7 @@ import { useMaFiche } from '../lib/prestataire';
 import { gabaritDuMetier, LIBELLES_REGLE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Prestation'>;
 
@@ -18,23 +19,23 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Prestation'>;
 type OptionSaisie = { id?: string; libelle: string; prix: string };
 
 const MECANIQUES: { valeur: Mecanique; libelle: string }[] = [
-  { valeur: 'instantanee', libelle: 'Directe' },
-  { valeur: 'demande', libelle: 'Sur demande' },
-  { valeur: 'devis', libelle: 'Sur devis' },
+  { valeur: 'instantanee', libelle: t('Directe') },
+  { valeur: 'demande', libelle: t('Sur demande') },
+  { valeur: 'devis', libelle: t('Sur devis') },
 ];
 
 const EXPLICATION_MECANIQUE: Record<Mecanique, string> = {
-  instantanee: 'Le client choisit un créneau libre et réserve aussitôt, sans attendre votre accord.',
-  demande: 'Le client propose une date ; vous acceptez ou refusez.',
-  devis: 'Le client décrit son besoin ; vous lui proposez un prix.',
+  instantanee: t('Le client choisit un créneau libre et réserve aussitôt, sans attendre votre accord.'),
+  demande: t('Le client propose une date ; vous acceptez ou refusez.'),
+  devis: t('Le client décrit son besoin ; vous lui proposez un prix.'),
 };
 
 // La récurrence et l'urgence ont leurs propres réglages : on ne les propose pas
 // comme forme principale ici.
 const FORMES: { valeur: FormeTemps; libelle: string }[] = [
-  { valeur: 'creneau', libelle: 'Rendez-vous' },
-  { valeur: 'journee', libelle: 'À la journée' },
-  { valeur: 'delai', libelle: 'À livrer' },
+  { valeur: 'creneau', libelle: t('Rendez-vous') },
+  { valeur: 'journee', libelle: t('À la journée') },
+  { valeur: 'delai', libelle: t('À livrer') },
 ];
 
 const REGLES: ReglePrix[] = ['fixe', 'unite', 'heure', 'fourchette', 'devis'];
@@ -150,7 +151,7 @@ export function PrestationScreen({ route, navigation }: Props) {
     const optionsValides = [];
     for (const [i, o] of options.entries()) {
       const r = schemaOption.safeParse({ libelle: o.libelle, prix_fcfa: nombre(o.prix) ?? 0 });
-      if (!r.success) return setErreur(`Option ${i + 1} : ${r.error.issues[0].message}`);
+      if (!r.success) return setErreur(t('Option {n} : {message}', { n: i + 1, message: r.error.issues[0].message }));
       optionsValides.push({ id: o.id, ...r.data, ordre: i });
     }
 
@@ -173,8 +174,8 @@ export function PrestationScreen({ route, navigation }: Props) {
       setEnvoi(false);
       return setErreur(
         resultat.error?.hint === 'trop_de_prestations'
-          ? 'Trente prestations au plus par fiche.'
-          : 'Prestation non enregistrée. Vérifiez votre connexion, puis réessayez.',
+          ? t('Trente prestations au plus par fiche.')
+          : t('Prestation non enregistrée. Vérifiez votre connexion, puis réessayez.'),
       );
     }
     const id = resultat.data.id;
@@ -194,21 +195,21 @@ export function PrestationScreen({ route, navigation }: Props) {
     setEnvoi(false);
 
     if (erreurs.some((r) => r?.error)) {
-      return setErreur('Prestation enregistrée, mais certaines options non. Réessayez.');
+      return setErreur(t('Prestation enregistrée, mais certaines options non. Réessayez.'));
     }
     navigation.goBack();
   }
 
   function supprimer() {
     if (!prestationId) return;
-    Alert.alert('Supprimer cette prestation ?', 'Elle disparaîtra de votre fiche. Les demandes déjà reçues sont conservées.', [
-      { text: 'Annuler', style: 'cancel' },
+    Alert.alert(t('Supprimer cette prestation ?'), t('Elle disparaîtra de votre fiche. Les demandes déjà reçues sont conservées.'), [
+      { text: t('Annuler'), style: 'cancel' },
       {
-        text: 'Supprimer',
+        text: t('Supprimer'),
         style: 'destructive',
         onPress: async () => {
           const { error } = await supabase.from('prestations').delete().eq('id', prestationId);
-          if (error) return setErreur('Suppression impossible. Réessayez.');
+          if (error) return setErreur(t('Suppression impossible. Réessayez.'));
           navigation.goBack();
         },
       },
@@ -218,7 +219,7 @@ export function PrestationScreen({ route, navigation }: Props) {
   if (fiche === undefined || !pret) {
     return (
       <Screen>
-        <EnTete titre={prestationId ? 'Prestation' : 'Nouvelle prestation'} />
+        <EnTete titre={prestationId ? t('Prestation') : t('Nouvelle prestation')} />
         <Chargement />
       </Screen>
     );
@@ -228,20 +229,20 @@ export function PrestationScreen({ route, navigation }: Props) {
     <Screen padded={false}>
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-          <EnTete titre={prestationId ? 'Prestation' : 'Nouvelle prestation'} />
+          <EnTete titre={prestationId ? t('Prestation') : t('Nouvelle prestation')} />
 
-          <Champ libelle="Titre" value={titre} onChangeText={setTitre} placeholder="Coupe homme, shooting mariage…" maxLength={80} />
+          <Champ libelle={t('Titre')} value={titre} onChangeText={setTitre} placeholder={t('Coupe homme, shooting mariage…')} maxLength={80} />
           <Champ
-            libelle="Description"
+            libelle={t('Description')}
             value={description}
             onChangeText={setDescription}
-            placeholder="Ce qui est compris, ce qui ne l’est pas"
+            placeholder={t('Ce qui est compris, ce qui ne l’est pas')}
             multiline
             maxLength={1000}
           />
 
           <View style={styles.section}>
-            <Typo niveau="headline">Comment le client réserve</Typo>
+            <Typo niveau="headline">{t('Comment le client réserve')}</Typo>
             <Segment options={MECANIQUES} valeur={mecanique} onChange={setMecanique} />
             <Typo niveau="footnote" ton="secondaire">
               {EXPLICATION_MECANIQUE[mecanique]}
@@ -249,7 +250,7 @@ export function PrestationScreen({ route, navigation }: Props) {
           </View>
 
           <View style={styles.section}>
-            <Typo niveau="headline">Déroulement</Typo>
+            <Typo niveau="headline">{t('Déroulement')}</Typo>
             <View style={styles.chips}>
               {FORMES.map((f) => (
                 <Chip key={f.valeur} libelle={f.libelle} actif={forme === f.valeur} onPress={() => setForme(f.valeur)} />
@@ -257,7 +258,7 @@ export function PrestationScreen({ route, navigation }: Props) {
             </View>
             {forme === 'creneau' ? (
               <Champ
-                libelle="Durée du rendez-vous (minutes)"
+                libelle={t('Durée du rendez-vous (minutes)')}
                 value={duree}
                 onChangeText={setDuree}
                 keyboardType="number-pad"
@@ -266,40 +267,38 @@ export function PrestationScreen({ route, navigation }: Props) {
             ) : null}
             <View style={styles.bascule}>
               <View style={styles.plein}>
-                <Typo niveau="body">J’interviens en urgence</Typo>
+                <Typo niveau="body">{t('J’interviens en urgence')}</Typo>
                 <Typo niveau="footnote" ton="secondaire">
-                  Vous apparaîtrez aux clients qui cherchent quelqu’un tout de suite.
-                </Typo>
+                  {t('Vous apparaîtrez aux clients qui cherchent quelqu’un tout de suite.')}</Typo>
               </View>
               <Switch
                 value={urgence}
                 onValueChange={setUrgence}
                 trackColor={{ true: c.laiton, false: c.surfaceAlt }}
                 thumbColor={c.texte}
-                accessibilityLabel="J’interviens en urgence"
+                accessibilityLabel={t('J’interviens en urgence')}
               />
             </View>
             {forme !== 'delai' ? (
               <View style={styles.bascule}>
                 <View style={styles.plein}>
-                  <Typo niveau="body">Réservable en série</Typo>
+                  <Typo niveau="body">{t('Réservable en série')}</Typo>
                   <Typo niveau="footnote" ton="secondaire">
-                    Le client réserve plusieurs dates d’un coup : chaque semaine, toutes les deux semaines ou chaque mois.
-                  </Typo>
+                    {t('Le client réserve plusieurs dates d’un coup : chaque semaine, toutes les deux semaines ou chaque mois.')}</Typo>
                 </View>
                 <Switch
                   value={recurrence}
                   onValueChange={setRecurrence}
                   trackColor={{ true: c.laiton, false: c.surfaceAlt }}
                   thumbColor={c.texte}
-                  accessibilityLabel="Réservable en série"
+                  accessibilityLabel={t('Réservable en série')}
                 />
               </View>
             ) : null}
           </View>
 
           <View style={styles.section}>
-            <Typo niveau="headline">Prix</Typo>
+            <Typo niveau="headline">{t('Prix')}</Typo>
             <View style={styles.chips}>
               {REGLES.map((r) => (
                 <Chip key={r} libelle={LIBELLES_REGLE[r]} actif={regle === r} onPress={() => setRegle(r)} />
@@ -309,7 +308,7 @@ export function PrestationScreen({ route, navigation }: Props) {
               <View style={styles.plein}>
                 <Champ
                   libelle={
-                    regle === 'fourchette' ? 'Au plus bas (FCFA)' : regle === 'devis' ? 'À partir de (FCFA), facultatif' : 'Prix (FCFA)'
+                    regle === 'fourchette' ? t('Au plus bas (FCFA)') : regle === 'devis' ? t('À partir de (FCFA), facultatif') : t('Prix (FCFA)')
                   }
                   value={prix}
                   onChangeText={setPrix}
@@ -319,39 +318,38 @@ export function PrestationScreen({ route, navigation }: Props) {
               </View>
               {regle === 'fourchette' ? (
                 <View style={styles.plein}>
-                  <Champ libelle="Au plus haut (FCFA)" value={prixMax} onChangeText={setPrixMax} keyboardType="number-pad" placeholder="25000" />
+                  <Champ libelle={t('Au plus haut (FCFA)')} value={prixMax} onChangeText={setPrixMax} keyboardType="number-pad" placeholder="25000" />
                 </View>
               ) : null}
             </View>
             {regle === 'unite' ? (
-              <Champ libelle="Par…" value={unite} onChangeText={setUnite} placeholder="personne, article, jour" maxLength={30} />
+              <Champ libelle={t('Par…')} value={unite} onChangeText={setUnite} placeholder={t('personne, article, jour')} maxLength={30} />
             ) : null}
           </View>
 
           <View style={styles.section}>
-            <Typo niveau="headline">Options</Typo>
+            <Typo niveau="headline">{t('Options')}</Typo>
             <Typo niveau="footnote" ton="secondaire">
-              Ce que le client peut ajouter : un album, un soin, une livraison.
-            </Typo>
+              {t('Ce que le client peut ajouter : un album, un soin, une livraison.')}</Typo>
             {options.map((o, i) => (
               <View key={o.id ?? `nouvelle-${i}`} style={[styles.option, { backgroundColor: c.surface }]}>
                 <View style={styles.optionChamps}>
                   <Champ
                     value={o.libelle}
                     onChangeText={(v) => setOptions((l) => l.map((x, j) => (j === i ? { ...x, libelle: v } : x)))}
-                    placeholder="Nom de l’option"
+                    placeholder={t('Nom de l’option')}
                     maxLength={60}
                   />
                   <Champ
                     value={o.prix}
                     onChangeText={(v) => setOptions((l) => l.map((x, j) => (j === i ? { ...x, prix: v } : x)))}
                     keyboardType="number-pad"
-                    placeholder="Prix en FCFA"
+                    placeholder={t('Prix en FCFA')}
                   />
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Retirer l’option ${o.libelle || i + 1}`}
+                  accessibilityLabel={t('Retirer l’option {nom}', { nom: o.libelle || i + 1 })}
                   hitSlop={10}
                   onPress={() => setOptions((l) => l.filter((_, j) => j !== i))}
                 >
@@ -361,7 +359,7 @@ export function PrestationScreen({ route, navigation }: Props) {
             ))}
             {options.length < 15 ? (
               <Button
-                label="Ajouter une option"
+                label={t('Ajouter une option')}
                 variante="discret"
                 compact
                 onPress={() => setOptions((l) => [...l, { libelle: '', prix: '' }])}
@@ -371,17 +369,16 @@ export function PrestationScreen({ route, navigation }: Props) {
 
           <View style={[styles.bascule, styles.section]}>
             <View style={styles.plein}>
-              <Typo niveau="body">Visible sur ma fiche</Typo>
+              <Typo niveau="body">{t('Visible sur ma fiche')}</Typo>
               <Typo niveau="footnote" ton="secondaire">
-                Masquée, elle reste enregistrée mais les clients ne la voient plus.
-              </Typo>
+                {t('Masquée, elle reste enregistrée mais les clients ne la voient plus.')}</Typo>
             </View>
             <Switch
               value={actif}
               onValueChange={setActif}
               trackColor={{ true: c.laiton, false: c.surfaceAlt }}
               thumbColor={c.texte}
-              accessibilityLabel="Visible sur ma fiche"
+              accessibilityLabel={t('Visible sur ma fiche')}
             />
           </View>
 
@@ -391,11 +388,11 @@ export function PrestationScreen({ route, navigation }: Props) {
             </Typo>
           ) : null}
 
-          {prestationId ? <Button label="Supprimer la prestation" variante="destructif" onPress={supprimer} /> : null}
+          {prestationId ? <Button label={t('Supprimer la prestation')} variante="destructif" onPress={supprimer} /> : null}
         </ScrollView>
 
         <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
-          <Button label="Enregistrer" onPress={enregistrer} loading={envoi} />
+          <Button label={t('Enregistrer')} onPress={enregistrer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>
     </Screen>

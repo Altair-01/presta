@@ -6,6 +6,7 @@ import { Screen, Typo, EnTete, Chargement, Etat, Rangee } from '../components';
 import { spacing } from '../theme';
 import { useDossiersAExaminer } from '../lib/verification';
 import type { RootStackParamList } from '../navigation/types';
+import { locale, t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Verifications'>;
 
@@ -17,14 +18,14 @@ export function ExamenVerificationsScreen({ navigation }: Props) {
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnTete titre="Dossiers à examiner" sousTitre="Premier arrivé, premier examiné" />
+        <EnTete titre={t('Dossiers à examiner')} sousTitre={t('Premier arrivé, premier examiné')} />
         {dossiers === null ? (
           <Chargement />
         ) : dossiers.length === 0 ? (
           <Etat
             icone="shield-checkmark-outline"
-            titre="Rien à examiner"
-            explication="Les dossiers envoyés par les prestataires apparaîtront ici."
+            titre={t('Rien à examiner')}
+            explication={t('Les dossiers envoyés par les prestataires apparaîtront ici.')}
           />
         ) : (
           <View style={styles.liste}>
@@ -33,7 +34,7 @@ export function ExamenVerificationsScreen({ navigation }: Props) {
                 key={d.prestataire_id}
                 titre={d.nom_entreprise}
                 detail={[d.categorie, d.ville].filter(Boolean).join(' · ')}
-                valeur={new Date(d.soumise_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                valeur={new Date(d.soumise_le).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}
                 onPress={() => navigation.navigate('ExamenVerification', { prestataireId: d.prestataire_id })}
               />
             ))}
@@ -41,7 +42,9 @@ export function ExamenVerificationsScreen({ navigation }: Props) {
         )}
         {dossiers?.length ? (
           <Typo niveau="footnote" ton="tertiaire">
-            {dossiers.length} dossier{dossiers.length > 1 ? 's' : ''} en attente
+            {dossiers.length > 1
+              ? t('{n} dossiers en attente', { n: dossiers.length })
+              : t('{n} dossier en attente', { n: dossiers.length })}
           </Typo>
         ) : null}
       </ScrollView>

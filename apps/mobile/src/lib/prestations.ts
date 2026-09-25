@@ -9,6 +9,7 @@ import type {
 } from '@presta/types';
 import { supabase } from './supabase';
 import { fcfa } from './format';
+import { t } from './langue';
 
 /**
  * Prestations d'un prestataire, options comprises, dans l'ordre choisi par lui.
@@ -46,18 +47,18 @@ export function usePrestations(prestataireId: string | null | undefined) {
 export function prixAffiche(p: Pick<Prestation, 'regle_prix' | 'prix_fcfa' | 'prix_max_fcfa' | 'unite'>): string {
   switch (p.regle_prix) {
     case 'fixe':
-      return p.prix_fcfa !== null ? fcfa(p.prix_fcfa) : 'Prix à préciser';
+      return p.prix_fcfa !== null ? fcfa(p.prix_fcfa) : t('Prix à préciser');
     case 'unite':
-      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / ${p.unite ?? 'unité'}` : 'Prix à préciser';
+      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / ${p.unite ?? t('unité')}` : t('Prix à préciser');
     case 'heure':
-      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / h` : 'Prix à préciser';
+      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / h` : t('Prix à préciser');
     case 'fourchette':
       return p.prix_fcfa !== null && p.prix_max_fcfa !== null
-        ? `${fcfa(p.prix_fcfa)} à ${fcfa(p.prix_max_fcfa)}`
-        : 'Prix à préciser';
+        ? t('{min} à {max}', { min: fcfa(p.prix_fcfa), max: fcfa(p.prix_max_fcfa) })
+        : t('Prix à préciser');
     case 'devis':
       // « Sur devis » tout court laisse le client sans repère ; un plancher en donne un.
-      return p.prix_fcfa !== null ? `Sur devis · dès ${fcfa(p.prix_fcfa)}` : 'Sur devis';
+      return p.prix_fcfa !== null ? t('Sur devis · dès {prix}', { prix: fcfa(p.prix_fcfa) }) : t('Sur devis');
   }
 }
 
@@ -72,9 +73,9 @@ export function dureeAffichee(minutes: number | null): string | null {
 
 /** Ce qu'on fait d'une prestation, dit du côté du client. */
 export const ACTION_PAR_MECANIQUE: Record<Mecanique, string> = {
-  instantanee: 'Réserver',
-  demande: 'Demander une date',
-  devis: 'Demander un devis',
+  instantanee: t('Réserver'),
+  demande: t('Demander une date'),
+  devis: t('Demander un devis'),
 };
 
 /**
@@ -83,33 +84,33 @@ export const ACTION_PAR_MECANIQUE: Record<Mecanique, string> = {
  */
 export function actionPrincipale(prestations: Pick<Prestation, 'mecanique'>[] | undefined): string {
   const actives = prestations ?? [];
-  if (actives.length === 0) return 'Demander une réservation';
+  if (actives.length === 0) return t('Demander une réservation');
   const mecaniques = new Set(actives.map((p) => p.mecanique));
   if (mecaniques.size === 1) return ACTION_PAR_MECANIQUE[[...mecaniques][0]];
-  if (mecaniques.has('instantanee')) return 'Réserver';
-  return 'Demander une réservation';
+  if (mecaniques.has('instantanee')) return t('Réserver');
+  return t('Demander une réservation');
 }
 
 export const LIBELLES_MECANIQUE: Record<Mecanique, string> = {
-  instantanee: 'Réservation directe',
-  demande: 'Sur demande',
-  devis: 'Sur devis',
+  instantanee: t('Réservation directe'),
+  demande: t('Sur demande'),
+  devis: t('Sur devis'),
 };
 
 export const LIBELLES_FORME: Record<FormeTemps, string> = {
-  creneau: 'Rendez-vous',
-  journee: 'À la journée',
-  recurrence: 'Régulier',
-  urgence: 'Urgence',
-  delai: 'À livrer',
+  creneau: t('Rendez-vous'),
+  journee: t('À la journée'),
+  recurrence: t('Régulier'),
+  urgence: t('Urgence'),
+  delai: t('À livrer'),
 };
 
 export const LIBELLES_REGLE: Record<ReglePrix, string> = {
-  fixe: 'Prix fixe',
-  unite: "À l'unité",
-  heure: "À l'heure",
-  fourchette: 'Fourchette',
-  devis: 'Sur devis',
+  fixe: t('Prix fixe'),
+  unite: t('À l\'unité'),
+  heure: t('À l\'heure'),
+  fourchette: t('Fourchette'),
+  devis: t('Sur devis'),
 };
 
 /** Le gabarit d'un métier, pour préremplir une nouvelle prestation. */

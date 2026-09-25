@@ -4,11 +4,14 @@ import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { radius, size, spacing, useTheme } from '../theme';
 import { iso } from '../lib/calendrier';
+import { locale, t } from '../lib/langue';
 
-const ENTETES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
-  'septembre', 'octobre', 'novembre', 'décembre'];
-const LIBELLES = { libre: 'libre', pris: 'déjà réservé', ferme: 'fermé', passe: 'passé' };
+// Noms des jours et des mois dans la langue de l'interface, lundi en premier.
+const ENTETES = Array.from({ length: 7 }, (_, i) =>
+  new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'narrow' }).toUpperCase(),
+);
+const MOIS = Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(locale(), { month: 'long' }));
+const LIBELLES = { libre: t('libre'), pris: t('déjà réservé'), ferme: t('fermé'), passe: t('passé') };
 
 interface CalendrierProps {
   annee: number;
@@ -61,7 +64,7 @@ export function Calendrier({
           onPress={() => onMois(-1)}
           disabled={moisCourant}
           accessibilityRole="button"
-          accessibilityLabel="Mois précédent"
+          accessibilityLabel={t('Mois précédent')}
           style={[styles.fleche, moisCourant && { opacity: 0.3 }]}
         >
           <Icone nom="chevron-back" taille={22} couleur={c.texte} />
@@ -72,7 +75,7 @@ export function Calendrier({
         <Pressable
           onPress={() => onMois(1)}
           accessibilityRole="button"
-          accessibilityLabel="Mois suivant"
+          accessibilityLabel={t('Mois suivant')}
           style={styles.fleche}
         >
           <Icone nom="chevron-forward" taille={22} couleur={c.texte} />

@@ -7,6 +7,7 @@ import { initiales, momentRelatif } from '../lib/format';
 import { natureDemande, momentDemande } from '../lib/reservations';
 import { resumeMedia } from '../lib/pieceJointe';
 import { useNav } from '../navigation/hooks';
+import { t } from '../lib/langue';
 
 export function Avatar({ nom }: { nom: string }) {
   const { c } = useTheme();
@@ -30,12 +31,12 @@ export function MessagesScreen() {
   if (!session) {
     return (
       <Screen sousTabBar>
-        <EnTete racine titre="Messages" />
+        <EnTete racine titre={t('Messages')} />
         <Etat
           icone="chatbubbles-outline"
-          titre="Échangez avec les prestataires"
-          explication="Chaque demande de réservation ouvre une conversation avec le prestataire."
-          action={{ label: 'Se connecter', onPress: () => navigation.navigate('Auth') }}
+          titre={t('Échangez avec les prestataires')}
+          explication={t('Chaque demande de réservation ouvre une conversation avec le prestataire.')}
+          action={{ label: t('Se connecter'), onPress: () => navigation.navigate('Auth') }}
         />
       </Screen>
     );
@@ -50,29 +51,29 @@ export function MessagesScreen() {
         ItemSeparatorComponent={() => (
           <View style={[styles.separateur, { backgroundColor: c.separateur }]} />
         )}
-        ListHeaderComponent={<EnTete racine titre="Messages" />}
+        ListHeaderComponent={<EnTete racine titre={t('Messages')} />}
         ListEmptyComponent={
           erreur ? (
             <Etat
               icone="cloud-offline-outline"
-              titre="Messages indisponibles"
-              explication="Vérifiez votre connexion, puis réessayez."
-              action={{ label: 'Réessayer', onPress: recharger }}
+              titre={t('Messages indisponibles')}
+              explication={t('Vérifiez votre connexion, puis réessayez.')}
+              action={{ label: t('Réessayer'), onPress: recharger }}
             />
           ) : fils === null ? (
             <Chargement />
           ) : (
             <Etat
               icone="chatbubbles-outline"
-              titre="Aucune conversation"
-              explication="La conversation avec un prestataire démarre avec votre demande de réservation."
+              titre={t('Aucune conversation')}
+              explication={t('La conversation avec un prestataire démarre avec votre demande de réservation.')}
             />
           )
         }
         renderItem={({ item }) => {
           const nom = interlocuteur(item.conversation, uid);
           const nonLu = item.nonLus > 0;
-          const prefixe = item.dernier?.auteur_id === uid ? 'Vous : ' : '';
+          const prefixe = item.dernier?.auteur_id === uid ? t('Vous : ') : '';
           const extrait =
             item.dernier.type === 'demande' && item.reservation
               ? `${natureDemande(item.reservation)} · ${momentDemande(item.reservation)}`
@@ -85,7 +86,7 @@ export function MessagesScreen() {
             <Pressable
               onPress={() => navigation.navigate('Fil', { conversationId: item.conversation.id })}
               accessibilityRole="button"
-              accessibilityLabel={`${nom}, ${nonLu ? `${item.nonLus} non lus, ` : ''}${extrait}`}
+              accessibilityLabel={`${nom}, ${nonLu ? t('{n} non lus, ', { n: item.nonLus }) : ''}${extrait}`}
               style={({ pressed }) => [styles.fil, pressed && { backgroundColor: c.surface }]}
             >
               <Avatar nom={nom} />

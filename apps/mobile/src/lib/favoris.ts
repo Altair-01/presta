@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { t } from './langue';
 import { useSession } from './useSession';
 import type { ResultatRecherche } from './recherche';
 
@@ -94,7 +95,7 @@ export function useMesFavoris() {
         quartier: p.quartier,
         ville: p.ville,
         a_partir_de_fcfa: p.a_partir_de_fcfa,
-        metier: p.categories?.label ?? '',
+        metier: p.categories?.label ? t(p.categories.label) : '',
         note_moyenne: parId.get(p.id)?.note_moyenne ?? null,
         nb_avis: Number(parId.get(p.id)?.nb_avis ?? 0),
         etat_jour: null,

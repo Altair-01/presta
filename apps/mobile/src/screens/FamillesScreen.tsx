@@ -4,6 +4,7 @@ import { Screen, Rangee, Champ, Etat, Chargement, Typo, EnTete } from '../compon
 import { spacing } from '../theme';
 import { useCatalogue, chercherMetiers } from '../lib/catalogue';
 import { useNav } from '../navigation/hooks';
+import { t } from '../lib/langue';
 
 /** Toutes les familles de métiers, avec recherche à plat sur les 72 métiers. */
 export function FamillesScreen() {
@@ -16,22 +17,21 @@ export function FamillesScreen() {
 
   const entete = (
     <View style={styles.entete}>
-      <EnTete titre="Catégories" />
+      <EnTete titre={t('Catégories')} />
       <Champ
         pilule
         icone="search"
         value={saisie}
         onChangeText={setSaisie}
-        placeholder={nbMetiers > 0 ? `Chercher parmi ${nbMetiers} métiers` : 'Chercher un métier'}
+        placeholder={nbMetiers > 0 ? t('Chercher parmi {nbMetiers} métiers', { nbMetiers: nbMetiers }) : t('Chercher un métier')}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        accessibilityLabel="Chercher un métier"
+        accessibilityLabel={t('Chercher un métier')}
       />
       {!resultats && familles ? (
         <Typo niveau="footnote" ton="tertiaire" style={styles.section}>
-          FAMILLES DE MÉTIERS
-        </Typo>
+          {t('FAMILLES DE MÉTIERS')}</Typo>
       ) : null}
     </View>
   );
@@ -45,9 +45,9 @@ export function FamillesScreen() {
         ) : (
           <Etat
             icone="cloud-offline-outline"
-            titre="Catalogue indisponible"
-            explication="Vérifiez votre connexion, puis réessayez."
-            action={{ label: 'Réessayer', onPress: recharger }}
+            titre={t('Catalogue indisponible')}
+            explication={t('Vérifiez votre connexion, puis réessayez.')}
+            action={{ label: t('Réessayer'), onPress: recharger }}
           />
         )}
       </Screen>
@@ -67,8 +67,8 @@ export function FamillesScreen() {
           ListEmptyComponent={
             <Etat
               icone="search-outline"
-              titre="Aucun métier trouvé"
-              explication={`Rien ne correspond à « ${saisie.trim()} ». Essayez un terme plus court.`}
+              titre={t('Aucun métier trouvé')}
+              explication={t('Rien ne correspond à « {saisie} ». Essayez un terme plus court.', { saisie: saisie.trim() })}
             />
           }
           renderItem={({ item }) => (

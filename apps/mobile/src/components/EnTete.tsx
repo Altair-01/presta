@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { size, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 interface EnTeteProps {
   titre: string;
@@ -27,7 +28,7 @@ export function EnTete({ titre, sousTitre, racine, droite }: EnTeteProps) {
             <Pressable
               onPress={() => navigation.goBack()}
               accessibilityRole="button"
-              accessibilityLabel="Retour"
+              accessibilityLabel={t('Retour')}
               hitSlop={8}
               style={styles.retour}
             >
@@ -65,7 +66,7 @@ export function BoutonIcone({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={badge ? `${libelle}, ${badge} non lues` : libelle}
+      accessibilityLabel={badge ? t('{libelle}, {badge} non lues', { libelle: libelle, badge: badge }) : libelle}
       style={styles.bouton}
     >
       <Icone nom={icone} taille={24} couleur={c.texte} />

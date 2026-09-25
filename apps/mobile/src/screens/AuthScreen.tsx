@@ -6,13 +6,14 @@ import { Typo, Button, Champ, Icone } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
 type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
 
 const ROLES: { value: RoleInscription; label: string; hint: string }[] = [
-  { value: 'client', label: 'Je réserve', hint: 'Je cherche un prestataire' },
-  { value: 'prestataire', label: 'Je suis prestataire', hint: 'Je propose mes services' },
+  { value: 'client', label: t('Je réserve'), hint: t('Je cherche un prestataire') },
+  { value: 'prestataire', label: t('Je suis prestataire'), hint: t('Je propose mes services') },
 ];
 
 /**
@@ -55,7 +56,7 @@ export function AuthScreen({ navigation, route }: Props) {
       });
       setLoading(false);
       if (error) {
-        setErreurs({ general: 'E-mail ou mot de passe incorrect.' });
+        setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
         return;
       }
       navigation.goBack();
@@ -77,7 +78,7 @@ export function AuthScreen({ navigation, route }: Props) {
       // compte » reviendrait à confirmer qui est inscrit chez nous.
       setErreurs({
         general:
-          'Inscription impossible pour le moment. Vérifiez votre adresse, ou connectez-vous si vous avez déjà un compte.',
+          t('Inscription impossible pour le moment. Vérifiez votre adresse, ou connectez-vous si vous avez déjà un compte.'),
       });
       return;
     }
@@ -86,7 +87,7 @@ export function AuthScreen({ navigation, route }: Props) {
       return;
     }
     setErreurs({
-      general: 'Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous.',
+      general: t('Compte créé. Confirmez votre adresse depuis l’e-mail reçu, puis connectez-vous.'),
     });
     setMode('connexion');
   }
@@ -101,7 +102,7 @@ export function AuthScreen({ navigation, route }: Props) {
           <Pressable
             onPress={() => navigation.goBack()}
             accessibilityRole="button"
-            accessibilityLabel="Fermer"
+            accessibilityLabel={t('Fermer')}
             style={styles.fermer}
           >
             <Icone nom="close" taille={24} couleur={c.texteSecondaire} />
@@ -109,29 +110,28 @@ export function AuthScreen({ navigation, route }: Props) {
         </View>
 
         <Typo niveau="title1" accessibilityRole="header">
-          {estInscription ? 'Créer un compte' : 'Se connecter'}
+          {estInscription ? t('Créer un compte') : t('Se connecter')}
         </Typo>
         <Typo niveau="subheadline" ton="secondaire">
-          Les meilleurs prestataires du Sénégal, au bon moment.
-        </Typo>
+          {t('Les meilleurs prestataires du Sénégal, au bon moment.')}</Typo>
 
         <View style={styles.formulaire}>
           {estInscription ? (
             <Champ
-              libelle="Nom complet"
+              libelle={t('Nom complet')}
               value={nom}
               onChangeText={setNom}
-              placeholder="Aïssatou Diop"
+              placeholder={t('Aïssatou Diop')}
               autoComplete="name"
               textContentType="name"
               erreur={erreurs.nom_complet}
             />
           ) : null}
           <Champ
-            libelle="E-mail"
+            libelle={t('E-mail')}
             value={email}
             onChangeText={setEmail}
-            placeholder="vous@exemple.sn"
+            placeholder={t('vous@exemple.sn')}
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
@@ -139,10 +139,10 @@ export function AuthScreen({ navigation, route }: Props) {
             erreur={erreurs.email}
           />
           <Champ
-            libelle="Mot de passe"
+            libelle={t('Mot de passe')}
             value={password}
             onChangeText={setPassword}
-            placeholder={estInscription ? '8 caractères, une majuscule, un chiffre' : 'Votre mot de passe'}
+            placeholder={estInscription ? t('8 caractères, une majuscule, un chiffre') : t('Votre mot de passe')}
             secureTextEntry
             autoComplete={estInscription ? 'new-password' : 'current-password'}
             textContentType={estInscription ? 'newPassword' : 'password'}
@@ -184,14 +184,14 @@ export function AuthScreen({ navigation, route }: Props) {
           ) : null}
 
           {erreurs.general ? (
-            <Typo niveau="footnote" ton={erreurs.general.startsWith('Compte créé') ? 'succes' : 'erreur'}>
+            <Typo niveau="footnote" ton={erreurs.general.startsWith(t('Compte créé')) ? 'succes' : 'erreur'}>
               {erreurs.general}
             </Typo>
           ) : null}
 
           <View style={styles.action}>
             <Button
-              label={estInscription ? 'Créer mon compte' : 'Se connecter'}
+              label={estInscription ? t('Créer mon compte') : t('Se connecter')}
               onPress={submit}
               loading={loading}
             />
@@ -199,13 +199,13 @@ export function AuthScreen({ navigation, route }: Props) {
           {estInscription ? null : (
             <Button
               variante="discret"
-              label="Mot de passe oublié"
+              label={t('Mot de passe oublié')}
               onPress={() => navigation.navigate('MotDePasseOublie')}
             />
           )}
           <Button
             variante="discret"
-            label={estInscription ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? S’inscrire'}
+            label={estInscription ? t('Déjà un compte ? Se connecter') : t('Pas encore de compte ? S’inscrire')}
             onPress={() => {
               setErreurs({});
               setMode(estInscription ? 'connexion' : 'inscription');

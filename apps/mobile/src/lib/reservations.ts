@@ -3,6 +3,7 @@ import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { dateCourte } from './format';
+import { t } from './langue';
 
 export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
@@ -30,7 +31,7 @@ function aplatir(r: Brut): ReservationListee {
     prestataire: prestataire
       ? { nom_entreprise: prestataire.nom_entreprise, profil_id: prestataire.profil_id }
       : null,
-    categorie: prestataire?.categories?.label ?? null,
+    categorie: prestataire?.categories?.label ? t(prestataire.categories.label) : null,
   };
 }
 
@@ -77,9 +78,9 @@ export function resumeCreneau(
     return `${dateCourte(r.date_evenement)} · ${h(debut)} – ${h(fin)} (${duree} h)`;
   }
   if (r.type_creneau === 'periode' && r.date_fin) {
-    return `du ${dateCourte(r.date_evenement)} au ${dateCourte(r.date_fin)}`;
+    return t('du {debut} au {fin}', { debut: dateCourte(r.date_evenement), fin: dateCourte(r.date_fin) });
   }
-  return `${dateCourte(r.date_evenement)} · journée entière`;
+  return t('{date} · journée entière', { date: dateCourte(r.date_evenement) });
 }
 
 export async function chargerReservation(id: string): Promise<ReservationListee | null> {
@@ -109,17 +110,17 @@ export async function repondreDemande(
   const { error } = await supabase.from('reservations').update({ statut }).eq('id', id);
   if (!error) return null;
   if (error.hint === 'creneau_indisponible') {
-    return 'Ce créneau vient d’être confirmé pour une autre réservation.';
+    return t('Ce créneau vient d’être confirmé pour une autre réservation.');
   }
-  return 'Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.';
+  return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
 }
 
 /** Le prestataire clôt la prestation ; le client est alors invité à laisser un avis. */
 export async function marquerTerminee(id: string): Promise<string | null> {
   const { error } = await supabase.from('reservations').update({ statut: 'terminee' }).eq('id', id);
   if (!error) return null;
-  if (error.hint === 'pas_encore_commencee') return 'La prestation n’a pas encore eu lieu.';
-  return 'Non enregistré. Vérifiez votre connexion, puis réessayez.';
+  if (error.hint === 'pas_encore_commencee') return t('La prestation n’a pas encore eu lieu.');
+  return t('Non enregistré. Vérifiez votre connexion, puis réessayez.');
 }
 
 /** Vrai si l'utilisateur est le prestataire de cette réservation. */
@@ -129,30 +130,30 @@ export function estLePrestataire(r: ReservationListee, uid?: string): boolean {
 
 /** Ce qu'a envoyé le client, tel qu'il l'a envoyé : réservation directe, demande, devis ou urgence. */
 export function natureDemande(r: ReservationListee): string {
-  if (r.urgence) return 'Demande urgente';
-  if (r.prestation_mecanique === 'instantanee') return 'Réservation';
-  if (r.prestation_mecanique === 'devis') return 'Demande de devis';
-  return 'Demande de réservation';
+  if (r.urgence) return t('Demande urgente');
+  if (r.prestation_mecanique === 'instantanee') return t('Réservation');
+  if (r.prestation_mecanique === 'devis') return t('Demande de devis');
+  return t('Demande de réservation');
 }
 
 export type FrequenceSerie = 'hebdo' | 'bimensuel' | 'mensuel';
 
 export const LIBELLES_FREQUENCE: Record<FrequenceSerie, string> = {
-  hebdo: 'Chaque semaine',
-  bimensuel: 'Toutes les deux semaines',
-  mensuel: 'Chaque mois',
+  hebdo: t('Chaque semaine'),
+  bimensuel: t('Toutes les deux semaines'),
+  mensuel: t('Chaque mois'),
 };
 
 /** « chaque semaine, 4 fois » — même libellé que côté serveur. */
 export function libelleSerie(frequence: string | null, occurrences: number | null): string | null {
   if (!frequence || !occurrences) return null;
   const libelle = LIBELLES_FREQUENCE[frequence as FrequenceSerie];
-  return libelle ? `${libelle.toLowerCase()}, ${occurrences} fois` : null;
+  return libelle ? t('{frequence}, {n} fois', { frequence: libelle.toLowerCase(), n: occurrences }) : null;
 }
 
 /** Le moment demandé, en une ligne : une urgence ou une livraison n'ont pas de créneau. */
 export function momentDemande(r: ReservationListee): string {
-  if (r.urgence) return 'Dès que possible';
-  if (r.hors_calendrier) return `À livrer pour le ${dateCourte(r.date_evenement)}`;
+  if (r.urgence) return t('Dès que possible');
+  if (r.hors_calendrier) return t('À livrer pour le {date}', { date: dateCourte(r.date_evenement) });
   return resumeCreneau(r);
 }

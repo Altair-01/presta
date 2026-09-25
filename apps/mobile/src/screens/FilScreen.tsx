@@ -37,6 +37,7 @@ import { choisirPieceJointe, envoyerPieceJointe, useUrlSignee } from '../lib/pie
 import type { Message, Proposition } from '@presta/types';
 import { usePropositions, estExpiree, libelleStatutDevis, repondreDevis } from '../lib/propositions';
 import type { RootStackParamList } from '../navigation/types';
+import { locale, t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
 
@@ -60,31 +61,31 @@ function CarteDemande({
   const options = (r.options_choisies ?? []) as { libelle: string; quantite: number }[];
 
   const titre = natureDemande(r);
-  const moment: [string, string] = [r.urgence ? 'Quand' : r.hors_calendrier ? 'Livraison' : 'Créneau', momentDemande(r)];
+  const moment: [string, string] = [r.urgence ? t('Quand') : r.hors_calendrier ? t('Livraison') : t('Créneau'), momentDemande(r)];
 
   const estimation =
     r.estimation_fcfa !== null
       ? r.estimation_max_fcfa !== null
-        ? `${r.estimation_fcfa.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} à ${fcfa(r.estimation_max_fcfa)}`
+        ? t('{min} à {max}', { min: r.estimation_fcfa.toLocaleString(locale()).replace(/[\u202f\u00a0]/g, ' '), max: fcfa(r.estimation_max_fcfa) })
         : fcfa(r.estimation_fcfa)
       : null;
 
   const lignes: [string, string][] = [
-    ...(r.prestation_titre ? [['Prestation', r.prestation_titre] as [string, string]] : []),
+    ...(r.prestation_titre ? [[t('Prestation'), r.prestation_titre] as [string, string]] : []),
     moment,
     ...(libelleSerie(r.serie_frequence, r.serie_occurrences)
-      ? [['Répétition', libelleSerie(r.serie_frequence, r.serie_occurrences)!] as [string, string]]
+      ? [[t('Répétition'), libelleSerie(r.serie_frequence, r.serie_occurrences)!] as [string, string]]
       : []),
     ...reponses.map((x) => [x.libelle, x.valeur] as [string, string]),
     // Demande libre, sans prestation : les anciens champs.
-    ...(!r.prestation_titre && r.lieu ? [['Lieu', r.lieu] as [string, string]] : []),
-    ...(!r.prestation_titre && r.nb_personnes ? [['Personnes', String(r.nb_personnes)] as [string, string]] : []),
-    ...(r.quantite ? [['Quantité', String(r.quantite)] as [string, string]] : []),
+    ...(!r.prestation_titre && r.lieu ? [[t('Lieu'), r.lieu] as [string, string]] : []),
+    ...(!r.prestation_titre && r.nb_personnes ? [[t('Personnes'), String(r.nb_personnes)] as [string, string]] : []),
+    ...(r.quantite ? [[t('Quantité'), String(r.quantite)] as [string, string]] : []),
     ...(options.length
-      ? [['Options', options.map((o) => (o.quantite > 1 ? `${o.libelle} × ${o.quantite}` : o.libelle)).join(', ')] as [string, string]]
+      ? [[t('Options'), options.map((o) => (o.quantite > 1 ? `${o.libelle} × ${o.quantite}` : o.libelle)).join(', ')] as [string, string]]
       : []),
     ...(estimation
-      ? [['Estimation', r.serie_occurrences ? `${estimation} par date` : estimation] as [string, string]]
+      ? [[t('Estimation'), r.serie_occurrences ? t('{prix} par date', { prix: estimation }) : estimation] as [string, string]]
       : []),
   ];
   return (
@@ -109,11 +110,23 @@ function CarteDemande({
         </Typo>
       ) : null}
       <Typo niveau="caption1" ton="tertiaire" chiffres>
-        Envoyée le {new Date(horodatage).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
-        {pourLeClient && r.vue_le && r.statut === 'en_attente' ? ' · Vue par le prestataire' : ''}
+        {t('Envoyée le {date}', { date: new Date(horodatage).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })}
+        {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </Typo>
     </View>
   );
+}
+
+/**
+ * Réponses au devis, écrites par le serveur en français : on les redit dans
+ * la langue de l'interface. Les messages des personnes restent tels quels.
+ */
+function texteMessage(contenu: string): string {
+  const reponse = contenu.match(/^Devis de (.+) (accepté|refusé)\.$/);
+  if (!reponse) return contenu;
+  return reponse[2] === 'accepté'
+    ? t('Devis de {prix} accepté.', { prix: reponse[1] })
+    : t('Devis de {prix} refusé.', { prix: reponse[1] });
 }
 
 /**
@@ -140,7 +153,7 @@ function PieceJointe({ message }: { message: Message }) {
         style={styles.media}
         nativeControls
         contentFit="cover"
-        accessibilityLabel="Vidéo envoyée dans la conversation"
+        accessibilityLabel={t('Vidéo envoyée dans la conversation')}
       />
     );
   }
@@ -150,7 +163,7 @@ function PieceJointe({ message }: { message: Message }) {
       source={{ uri: url }}
       style={styles.media}
       resizeMode="cover"
-      accessibilityLabel="Photo envoyée dans la conversation"
+      accessibilityLabel={t('Photo envoyée dans la conversation')}
     />
   );
 }
@@ -189,8 +202,7 @@ function CarteDevis({
       <View style={styles.demandeTitre}>
         <Icone nom="document-text-outline" taille={18} couleur={c.laitonTexte} />
         <Typo niveau="headline" style={styles.plein}>
-          Devis
-        </Typo>
+          {t('Devis')}</Typo>
         <Typo niveau="footnote" ton={p.statut === 'acceptee' ? 'laiton' : 'secondaire'}>
           {libelleStatutDevis(p)}
         </Typo>
@@ -207,8 +219,7 @@ function CarteDevis({
       ))}
       <View style={[styles.demandeLigne, styles.total, { borderTopColor: c.separateur }]}>
         <Typo niveau="headline" style={styles.plein}>
-          Total
-        </Typo>
+          {t('Total')}</Typo>
         <Typo niveau="headline" ton="laiton" chiffres>
           {fcfa(p.total_fcfa)}
         </Typo>
@@ -219,9 +230,9 @@ function CarteDevis({
         </Typo>
       ) : null}
       <Typo niveau="caption1" ton="tertiaire" chiffres>
-        Envoyé le {new Date(horodatage).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+        {t('Envoyé le {date}', { date: new Date(horodatage).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })}
         {p.statut === 'envoyee'
-          ? ` · valable jusqu’au ${new Date(p.valable_jusqu_au).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`
+          ? t(' · valable jusqu’au {date}', { date: new Date(p.valable_jusqu_au).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) })
           : ''}
       </Typo>
       {reponse.erreur ? (
@@ -233,7 +244,7 @@ function CarteDevis({
         <View style={styles.actions}>
           <View style={styles.plein}>
             <Button
-              label="Accepter"
+              label={t('Accepter')}
               icone="checkmark-circle-outline"
               loading={reponse.encours === 'oui'}
               disabled={reponse.encours !== null}
@@ -243,7 +254,7 @@ function CarteDevis({
           <View style={styles.plein}>
             <Button
               variante="secondaire"
-              label="Refuser"
+              label={t('Refuser')}
               loading={reponse.encours === 'non'}
               disabled={reponse.encours !== null}
               onPress={() => repondre(false)}
@@ -375,7 +386,7 @@ export function FilScreen({ route, navigation }: Props) {
                 <Button
                   compact
                   variante="secondaire"
-                  label="Réserver"
+                  label={t('Réserver')}
                   onPress={() => navigation.navigate('Demande', { prestataireId: conversation.prestataire_id })}
                 />
               ) : undefined
@@ -399,8 +410,7 @@ export function FilScreen({ route, navigation }: Props) {
             onLayout={() => requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }))}
             ListEmptyComponent={
               <Typo niveau="subheadline" ton="tertiaire" centre style={styles.vide}>
-                Posez vos questions avant de réserver : disponibilités, tarif, lieu.
-              </Typo>
+                {t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</Typo>
             }
             renderItem={({ item }) => {
               if (item.type === 'demande') {
@@ -428,15 +438,15 @@ export function FilScreen({ route, navigation }: Props) {
                     {item.type === 'media' ? (
                       <PieceJointe message={item} />
                     ) : (
-                      <Typo niveau="body">{item.contenu}</Typo>
+                      <Typo niveau="body">{texteMessage(item.contenu)}</Typo>
                     )}
                   </View>
                   <Typo niveau="caption1" ton="tertiaire" chiffres>
-                    {new Date(item.created_at).toLocaleTimeString('fr-FR', {
+                    {new Date(item.created_at).toLocaleTimeString(locale(), {
                       hour: 'numeric',
                       minute: '2-digit',
                     })}
-                    {deMoi && item.id === dernierDeMoi?.id && item.lu_le ? ' · Lu' : ''}
+                    {deMoi && item.id === dernierDeMoi?.id && item.lu_le ? t(' · Lu') : ''}
                   </Typo>
                 </View>
               );
@@ -448,10 +458,10 @@ export function FilScreen({ route, navigation }: Props) {
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
             <Typo niveau="footnote" ton="secondaire">
               {devisEnAttente
-                ? 'Devis envoyé. Le client peut l’accepter tant qu’il est valable.'
+                ? t('Devis envoyé. Le client peut l’accepter tant qu’il est valable.')
                 : surDevis
-                  ? 'Cette demande attend votre devis.'
-                  : 'Cette demande attend votre réponse. Confirmer bloque le créneau dans votre planning.'}
+                  ? t('Cette demande attend votre devis.')
+                  : t('Cette demande attend votre réponse. Confirmer bloque le créneau dans votre planning.')}
             </Typo>
             {reponse.erreur ? (
               <Typo niveau="footnote" ton="erreur">
@@ -462,13 +472,13 @@ export function FilScreen({ route, navigation }: Props) {
               <View style={styles.plein}>
                 {devisEnAttente || surDevis ? (
                   <Button
-                    label={devisEnAttente ? 'Modifier le devis' : 'Envoyer un devis'}
+                    label={devisEnAttente ? t('Modifier le devis') : t('Envoyer un devis')}
                     variante={devisEnAttente ? 'secondaire' : 'primaire'}
                     onPress={() => navigation.navigate('Devis', { reservationId: aRepondre.id })}
                   />
                 ) : (
                   <Button
-                    label="Confirmer"
+                    label={t('Confirmer')}
                     icone="checkmark-circle-outline"
                     loading={reponse.encours}
                     onPress={() => repondre('confirmee')}
@@ -478,7 +488,7 @@ export function FilScreen({ route, navigation }: Props) {
               <View style={devisEnAttente || surDevis ? undefined : styles.plein}>
                 <Button
                   variante="secondaire"
-                  label="Refuser"
+                  label={t('Refuser')}
                   icone="close-circle-outline"
                   compact={!!(devisEnAttente || surDevis)}
                   onPress={() => repondre('refusee')}
@@ -489,7 +499,7 @@ export function FilScreen({ route, navigation }: Props) {
               <Button
                 variante="discret"
                 compact
-                label="Proposer un devis plutôt"
+                label={t('Proposer un devis plutôt')}
                 onPress={() => navigation.navigate('Devis', { reservationId: aRepondre.id })}
               />
             ) : null}
@@ -497,8 +507,7 @@ export function FilScreen({ route, navigation }: Props) {
         ) : aCloturer ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
             <Typo niveau="footnote" ton="secondaire">
-              Prestation faite ? Marquez-la terminée : le client sera invité à laisser un avis.
-            </Typo>
+              {t('Prestation faite ? Marquez-la terminée : le client sera invité à laisser un avis.')}</Typo>
             {reponse.erreur ? (
               <Typo niveau="footnote" ton="erreur">
                 {reponse.erreur}
@@ -506,7 +515,7 @@ export function FilScreen({ route, navigation }: Props) {
             ) : null}
             <Button
               variante="secondaire"
-              label="Marquer comme terminée"
+              label={t('Marquer comme terminée')}
               icone="checkmark-done-outline"
               loading={reponse.encours}
               onPress={cloturer}
@@ -530,7 +539,7 @@ export function FilScreen({ route, navigation }: Props) {
               onPress={joindre}
               disabled={envoiPiece}
               accessibilityRole="button"
-              accessibilityLabel="Joindre une photo ou une vidéo"
+              accessibilityLabel={t('Joindre une photo ou une vidéo')}
               style={[styles.joindre, { backgroundColor: c.surface, borderColor: c.bordure }]}
             >
               {envoiPiece ? (
@@ -542,11 +551,11 @@ export function FilScreen({ route, navigation }: Props) {
             <TextInput
               value={saisie}
               onChangeText={setSaisie}
-              placeholder="Écrire un message"
+              placeholder={t('Écrire un message')}
               placeholderTextColor={c.texteTertiaire}
               multiline
               maxLength={2000}
-              accessibilityLabel="Message"
+              accessibilityLabel={t('Message')}
               style={[
                 typeScale.body,
                 styles.saisie,
@@ -557,7 +566,7 @@ export function FilScreen({ route, navigation }: Props) {
               onPress={soumettre}
               disabled={envoi || saisie.trim().length === 0}
               accessibilityRole="button"
-              accessibilityLabel="Envoyer"
+              accessibilityLabel={t('Envoyer')}
               style={[
                 styles.envoyer,
                 {

@@ -2,8 +2,9 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { size, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
-const LIBELLES = ['Décevant', 'Passable', 'Correct', 'Très bien', 'Excellent'];
+const LIBELLES = [t('Décevant'), t('Passable'), t('Correct'), t('Très bien'), t('Excellent')];
 
 /** Note en étoiles, en lecture seule ou à choisir. Le mot double la couleur. */
 export function Etoiles({
@@ -19,7 +20,7 @@ export function Etoiles({
 
   if (!onChoisir) {
     return (
-      <View style={styles.ligne} accessible accessibilityLabel={`${note} sur 5`}>
+      <View style={styles.ligne} accessible accessibilityLabel={t('{note} sur 5', { note: note })}>
         {[1, 2, 3, 4, 5].map((n) => (
           <Icone
             key={n}
@@ -41,7 +42,7 @@ export function Etoiles({
             onPress={() => onChoisir(n)}
             accessibilityRole="radio"
             accessibilityState={{ selected: n === note }}
-            accessibilityLabel={`${n} sur 5, ${LIBELLES[n - 1]}`}
+            accessibilityLabel={t('{n} sur 5, {libelle}', { n, libelle: LIBELLES[n - 1] })}
             style={styles.cible}
           >
             <Icone
@@ -53,7 +54,7 @@ export function Etoiles({
         ))}
       </View>
       <Typo niveau="subheadline" ton={note ? 'primaire' : 'tertiaire'}>
-        {note ? LIBELLES[note - 1] : 'Touchez une étoile'}
+        {note ? LIBELLES[note - 1] : t('Touchez une étoile')}
       </Typo>
     </View>
   );

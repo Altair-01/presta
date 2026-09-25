@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { LigneDevis, Proposition } from '@presta/types';
 import { supabase } from './supabase';
+import { t } from './langue';
 
 /** Un devis envoyé dont la validité est passée n'engage plus le prestataire. */
 export function estExpiree(p: Proposition): boolean {
@@ -8,16 +9,16 @@ export function estExpiree(p: Proposition): boolean {
 }
 
 export function libelleStatutDevis(p: Proposition): string {
-  if (estExpiree(p)) return 'Expiré';
+  if (estExpiree(p)) return t('Expiré');
   switch (p.statut) {
     case 'envoyee':
-      return 'En attente de réponse';
+      return t('En attente de réponse');
     case 'acceptee':
-      return 'Accepté';
+      return t('Accepté');
     case 'refusee':
-      return 'Refusé';
+      return t('Refusé');
     case 'remplacee':
-      return 'Remplacé par un nouveau devis';
+      return t('Remplacé par un nouveau devis');
   }
 }
 
@@ -71,19 +72,19 @@ export async function proposerDevis(
     validite_jours: validiteJours,
   });
   if (!error) return null;
-  if (error.hint === 'demande_close') return 'Cette demande n’attend plus de réponse.';
-  if (error.hint === 'lignes_invalides') return 'Chaque ligne a besoin d’un libellé et d’un montant.';
-  if (error.hint === 'total_invalide') return 'Le total du devis doit être supérieur à zéro.';
-  return 'Devis non envoyé. Vérifiez votre connexion, puis réessayez.';
+  if (error.hint === 'demande_close') return t('Cette demande n’attend plus de réponse.');
+  if (error.hint === 'lignes_invalides') return t('Chaque ligne a besoin d’un libellé et d’un montant.');
+  if (error.hint === 'total_invalide') return t('Le total du devis doit être supérieur à zéro.');
+  return t('Devis non envoyé. Vérifiez votre connexion, puis réessayez.');
 }
 
 /** Réponse du client. Accepter confirme la réservation au prix du devis. */
 export async function repondreDevis(propositionId: string, accepter: boolean): Promise<string | null> {
   const { error } = await supabase.rpc('repondre_devis', { proposition: propositionId, accepter });
   if (!error) return null;
-  if (error.hint === 'devis_expire') return 'Ce devis a expiré. Demandez-en un nouveau au prestataire.';
-  if (error.hint === 'devis_clos') return 'Ce devis a déjà reçu une réponse.';
-  if (error.hint === 'demande_close') return 'Cette demande est close.';
-  if (error.hint === 'creneau_indisponible') return 'Ce créneau vient d’être pris. Écrivez au prestataire.';
-  return 'Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.';
+  if (error.hint === 'devis_expire') return t('Ce devis a expiré. Demandez-en un nouveau au prestataire.');
+  if (error.hint === 'devis_clos') return t('Ce devis a déjà reçu une réponse.');
+  if (error.hint === 'demande_close') return t('Cette demande est close.');
+  if (error.hint === 'creneau_indisponible') return t('Ce créneau vient d’être pris. Écrivez au prestataire.');
+  return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
 }

@@ -7,15 +7,16 @@ import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { elevation, glass, radius, size, spacing, useTheme } from '../theme';
 import type { OngletsParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 const onglets: Record<
   keyof OngletsParamList,
   { libelle: string; actif: NomIcone; inactif: NomIcone }
 > = {
-  Decouvrir: { libelle: 'Accueil', actif: 'home', inactif: 'home-outline' },
-  Reservations: { libelle: 'Réservations', actif: 'calendar', inactif: 'calendar-outline' },
-  Messages: { libelle: 'Messages', actif: 'chatbubbles', inactif: 'chatbubbles-outline' },
-  Profil: { libelle: 'Profil', actif: 'person-circle', inactif: 'person-circle-outline' },
+  Decouvrir: { libelle: t('Accueil'), actif: 'home', inactif: 'home-outline' },
+  Reservations: { libelle: t('Réservations'), actif: 'calendar', inactif: 'calendar-outline' },
+  Messages: { libelle: t('Messages'), actif: 'chatbubbles', inactif: 'chatbubbles-outline' },
+  Profil: { libelle: t('Profil'), actif: 'person-circle', inactif: 'person-circle-outline' },
 };
 
 function useReduireTransparence() {
@@ -74,7 +75,7 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: actif }}
               accessibilityLabel={
-                badge ? `${onglet.libelle}, ${badge} non lus` : onglet.libelle
+                badge ? t('{libelle}, {badge} non lus', { libelle: onglet.libelle, badge: badge }) : onglet.libelle
               }
               onPress={() => {
                 const evenement = navigation.emit({

@@ -6,6 +6,7 @@ import { Screen, Rangee, Etat, Chargement, EnTete } from '../components';
 import { spacing } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Prestataires'>;
 
@@ -38,17 +39,17 @@ export function PrestatairesScreen({ route, navigation }: Props) {
           erreur ? (
             <Etat
               icone="cloud-offline-outline"
-              titre="Liste indisponible"
-              explication="Vérifiez votre connexion, puis réessayez."
+              titre={t('Liste indisponible')}
+              explication={t('Vérifiez votre connexion, puis réessayez.')}
             />
           ) : prestataires === null ? (
             <Chargement />
           ) : (
             <Etat
               icone="shield-checkmark-outline"
-              titre="Pas encore de prestataire"
-              explication="Chaque profil est vérifié par l'équipe avant d'être publié. Revenez bientôt."
-              recours={{ label: 'Voir d’autres métiers', onPress: () => navigation.goBack() }}
+              titre={t('Pas encore de prestataire')}
+              explication={t('Chaque profil est vérifié par l\'équipe avant d\'être publié. Revenez bientôt.')}
+              recours={{ label: t('Voir d’autres métiers'), onPress: () => navigation.goBack() }}
             />
           )
         }

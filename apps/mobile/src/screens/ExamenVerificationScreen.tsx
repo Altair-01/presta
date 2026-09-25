@@ -10,6 +10,7 @@ import { useHauteurClavier } from '../lib/clavier';
 import { PIECES, examinerVerification } from '../lib/verification';
 import { Vignette } from './VerificationScreen';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExamenVerification'>;
 
@@ -44,7 +45,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
   if (fiche === undefined) {
     return (
       <Screen>
-        <EnTete titre="Dossier" />
+        <EnTete titre={t('Dossier')} />
         <Chargement />
       </Screen>
     );
@@ -64,8 +65,8 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
-            titre={fiche?.nom_entreprise ?? 'Dossier'}
-            sousTitre={[fiche?.categories?.label, fiche?.quartier ?? fiche?.ville].filter(Boolean).join(' · ')}
+            titre={fiche?.nom_entreprise ?? t('Dossier')}
+            sousTitre={[fiche?.categories?.label ? t(fiche.categories.label) : null, fiche?.quartier ?? fiche?.ville].filter(Boolean).join(' · ')}
           />
           {fiche?.description ? (
             <View style={[styles.bloc, { backgroundColor: c.surface }]}>
@@ -83,18 +84,17 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
                   deposees.map((piece) => <Vignette key={piece.id} piece={piece} grande />)
                 ) : (
                   <Typo niveau="footnote" ton="erreur">
-                    Pièce manquante
-                  </Typo>
+                    {t('Pièce manquante')}</Typo>
                 )}
               </View>
             );
           })}
 
           <Champ
-            libelle="Motif, en cas de refus"
+            libelle={t('Motif, en cas de refus')}
             value={motif}
             onChangeText={setMotif}
-            placeholder="Ce que le prestataire doit corriger"
+            placeholder={t('Ce que le prestataire doit corriger')}
             multiline
             maxLength={500}
             style={styles.long}
@@ -110,7 +110,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
           <View style={styles.boutons}>
             <View style={styles.plein}>
               <Button
-                label="Valider"
+                label={t('Valider')}
                 icone="checkmark-circle-outline"
                 loading={decision === 'oui'}
                 disabled={decision !== null}
@@ -120,7 +120,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
             <View style={styles.plein}>
               <Button
                 variante="secondaire"
-                label="Refuser"
+                label={t('Refuser')}
                 loading={decision === 'non'}
                 disabled={decision !== null}
                 onPress={() => decider(false)}

@@ -4,6 +4,7 @@ import { Screen, Typo, Rangee, Button, EnTete } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useProfil } from '../lib/profil';
 import { useNav } from '../navigation/hooks';
+import { nomLangue, proposerLangues, t } from '../lib/langue';
 
 /** Réglages du compte : ce qui se règle, et ce qui se demande à l'équipe. */
 export function ReglagesScreen() {
@@ -14,48 +15,45 @@ export function ReglagesScreen() {
 
   return (
     <Screen scroll>
-      <EnTete titre="Réglages" />
+      <EnTete titre={t('Réglages')} />
 
       <View style={styles.groupe}>
         <Typo niveau="footnote" ton="secondaire">
-          COMPTE
-        </Typo>
+          {t('COMPTE')}</Typo>
         <View style={styles.rangees}>
-          <Rangee titre="Adresse e-mail" valeur={session?.user.email ?? '—'} />
+          <Rangee titre={t('Adresse e-mail')} valeur={session?.user.email ?? '—'} />
           <Rangee
-            titre="Mot de passe"
-            valeur="Modifier"
+            titre={t('Mot de passe')}
+            valeur={t('Modifier')}
             onPress={() => navigation.navigate('MotDePasseOublie')}
           />
-          <Rangee titre="Notifications" onPress={() => navigation.navigate('Notifications')} />
+          <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
         </View>
       </View>
 
       <View style={styles.groupe}>
         <Typo niveau="footnote" ton="secondaire">
-          APPLICATION
-        </Typo>
+          {t('APPLICATION')}</Typo>
         <View style={styles.rangees}>
-          <Rangee titre="Langue" valeur="Français" />
-          <Rangee titre="Apparence" valeur="Sombre" />
-          <Rangee titre="Version" valeur={version} />
+          <Rangee titre={t('Langue')} valeur={nomLangue()} onPress={proposerLangues} />
+          <Rangee titre={t('Apparence')} valeur={t('Sombre')} />
+          <Rangee titre={t('Version')} valeur={version} />
         </View>
       </View>
 
       <View style={[styles.bloc, { backgroundColor: c.surface }]}>
-        <Typo niveau="headline">Supprimer mon compte</Typo>
+        <Typo niveau="headline">{t('Supprimer mon compte')}</Typo>
         <Typo niveau="subheadline" ton="secondaire">
-          Écrivez à l’équipe depuis l’adresse du compte{session?.user.email ? ` (${session.user.email})` : ''}. Vos
-          réservations passées sont conservées le temps imposé par la loi, puis effacées.
+          {t('Écrivez à l’équipe depuis l’adresse du compte{adresse}. Vos réservations passées sont conservées le temps imposé par la loi, puis effacées.', { adresse: session?.user.email ? ` (${session.user.email})` : '' })}
         </Typo>
         <Typo niveau="footnote" ton="tertiaire">
           {profil?.role === 'prestataire'
-            ? 'Votre fiche est dépubliée dès la demande ; les réservations en cours doivent d’abord être soldées.'
-            : 'Les réservations en cours doivent d’abord être soldées ou annulées.'}
+            ? t('Votre fiche est dépubliée dès la demande ; les réservations en cours doivent d’abord être soldées.')
+            : t('Les réservations en cours doivent d’abord être soldées ou annulées.')}
         </Typo>
       </View>
 
-      <Button variante="discret" label="Retour" onPress={() => navigation.goBack()} />
+      <Button variante="discret" label={t('Retour')} onPress={() => navigation.goBack()} />
     </Screen>
   );
 }

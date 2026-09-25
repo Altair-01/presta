@@ -6,6 +6,7 @@ import { BoutonIcone } from './EnTete';
 import { Chargement } from './Etat';
 import { radius, size, spacing, useTheme } from '../theme';
 import type { Region } from '../lib/regions';
+import { t } from '../lib/langue';
 
 /** Feuille de choix de la région, ou de tout le pays. */
 export function ChoixRegion({
@@ -54,19 +55,18 @@ export function ChoixRegion({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onFermer}>
-      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel="Fermer" />
+      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel={t('Fermer')} />
       <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
         <View style={styles.entete}>
           <Typo niveau="title3" style={styles.plein}>
-            Votre région
-          </Typo>
-          <BoutonIcone icone="close" libelle="Fermer" onPress={onFermer} />
+            {t('Votre région')}</Typo>
+          <BoutonIcone icone="close" libelle={t('Fermer')} onPress={onFermer} />
         </View>
         {regions === null ? (
           <Chargement />
         ) : (
           <ScrollView style={styles.liste} contentContainerStyle={styles.contenu}>
-            {ligne(null, 'Tout le Sénégal', 'Chercher dans les 14 régions')}
+            {ligne(null, t('Tout le Sénégal'), t('Chercher dans les 14 régions'))}
             <View style={[styles.separateur, { backgroundColor: c.separateur }]} />
             {regions.map((r) => ligne(r.code, r.nom))}
           </ScrollView>

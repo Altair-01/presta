@@ -9,6 +9,7 @@ import { deposerAvis, useMonAvis } from '../lib/avis';
 import { useSession } from '../lib/useSession';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Avis'>;
 
@@ -33,7 +34,7 @@ export function AvisScreen({ route, navigation }: Props) {
 
   async function envoyer() {
     if (!reservation || !session) return;
-    if (note === 0) return setErreur('Choisissez une note.');
+    if (note === 0) return setErreur(t('Choisissez une note.'));
     setEnvoi(true);
     setErreur(null);
     const probleme = await deposerAvis({
@@ -51,7 +52,7 @@ export function AvisScreen({ route, navigation }: Props) {
   if (reservation === undefined || dejaDepose === undefined) {
     return (
       <Screen>
-        <EnTete titre="Votre avis" />
+        <EnTete titre={t('Votre avis')} />
         <Chargement />
       </Screen>
     );
@@ -60,8 +61,8 @@ export function AvisScreen({ route, navigation }: Props) {
   if (!reservation) {
     return (
       <Screen>
-        <EnTete titre="Votre avis" />
-        <Etat icone="alert-circle-outline" titre="Réservation introuvable" explication="Elle a peut-être été supprimée." />
+        <EnTete titre={t('Votre avis')} />
+        <Etat icone="alert-circle-outline" titre={t('Réservation introuvable')} explication={t('Elle a peut-être été supprimée.')} />
       </Screen>
     );
   }
@@ -69,13 +70,12 @@ export function AvisScreen({ route, navigation }: Props) {
   if (dejaDepose) {
     return (
       <Screen>
-        <EnTete titre="Votre avis" sousTitre={reservation.prestataire?.nom_entreprise ?? undefined} />
+        <EnTete titre={t('Votre avis')} sousTitre={reservation.prestataire?.nom_entreprise ?? undefined} />
         <View style={[styles.depose, { backgroundColor: c.surface }]}>
           <Etoiles note={dejaDepose.note} taille={22} />
           {dejaDepose.commentaire ? <Typo niveau="body">{dejaDepose.commentaire}</Typo> : null}
           <Typo niveau="footnote" ton="secondaire">
-            Merci : votre avis est publié sur la fiche du prestataire.
-          </Typo>
+            {t('Merci : votre avis est publié sur la fiche du prestataire.')}</Typo>
         </View>
       </Screen>
     );
@@ -86,8 +86,8 @@ export function AvisScreen({ route, navigation }: Props) {
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
-            titre="Votre avis"
-            sousTitre={`${reservation.prestataire?.nom_entreprise ?? 'Prestataire'} · ${resumeCreneau(reservation)}`}
+            titre={t('Votre avis')}
+            sousTitre={`${reservation.prestataire?.nom_entreprise ?? t('Prestataire')} · ${resumeCreneau(reservation)}`}
           />
 
           <View style={[styles.bloc, { backgroundColor: c.surface }]}>
@@ -96,16 +96,15 @@ export function AvisScreen({ route, navigation }: Props) {
 
           <View style={styles.champ}>
             <Typo niveau="footnote" ton="secondaire">
-              Votre commentaire (facultatif)
-            </Typo>
+              {t('Votre commentaire (facultatif)')}</Typo>
             <TextInput
               value={commentaire}
               onChangeText={setCommentaire}
-              placeholder="Ponctualité, qualité, rapport qualité-prix…"
+              placeholder={t('Ponctualité, qualité, rapport qualité-prix…')}
               placeholderTextColor={c.texteTertiaire}
               multiline
               maxLength={2000}
-              accessibilityLabel="Votre commentaire"
+              accessibilityLabel={t('Votre commentaire')}
               style={[
                 typeScale.body,
                 styles.saisie,
@@ -113,8 +112,7 @@ export function AvisScreen({ route, navigation }: Props) {
               ]}
             />
             <Typo niveau="caption1" ton="tertiaire">
-              Publié avec votre prénom et vos initiales. Il ne peut plus être retiré ensuite.
-            </Typo>
+              {t('Publié avec votre prénom et vos initiales. Il ne peut plus être retiré ensuite.')}</Typo>
           </View>
         </ScrollView>
 
@@ -124,7 +122,7 @@ export function AvisScreen({ route, navigation }: Props) {
               {erreur}
             </Typo>
           ) : null}
-          <Button label="Publier mon avis" onPress={envoyer} loading={envoi} disabled={note === 0} />
+          <Button label={t('Publier mon avis')} onPress={envoyer} loading={envoi} disabled={note === 0} />
         </View>
       </KeyboardAvoidingView>
     </Screen>

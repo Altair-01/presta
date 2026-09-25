@@ -8,6 +8,7 @@ import { BoutonIcone } from './EnTete';
 import { radius, spacing, useTheme } from '../theme';
 import { iso } from '../lib/calendrier';
 import { dateCourte } from '../lib/format';
+import { t } from '../lib/langue';
 
 const AUCUN_ETAT = {};
 
@@ -26,9 +27,9 @@ function samedi() {
 
 /** « Aujourd'hui », « Demain », « sam. 26 sept. » ou « Peu importe ». */
 export function libelleJour(jour: string | null): string {
-  if (!jour) return 'Peu importe';
-  if (jour === decaler(0)) return 'Aujourd’hui';
-  if (jour === decaler(1)) return 'Demain';
+  if (!jour) return t('Peu importe');
+  if (jour === decaler(0)) return t('Aujourd’hui');
+  if (jour === decaler(1)) return t('Demain');
   return dateCourte(jour);
 }
 
@@ -56,21 +57,20 @@ export function ChoixJour({
     onFermer();
   };
   const raccourcis: { libelle: string; jour: string | null }[] = [
-    { libelle: 'Aujourd’hui', jour: decaler(0) },
-    { libelle: 'Demain', jour: decaler(1) },
-    { libelle: 'Samedi', jour: samedi() },
-    { libelle: 'Peu importe', jour: null },
+    { libelle: t('Aujourd’hui'), jour: decaler(0) },
+    { libelle: t('Demain'), jour: decaler(1) },
+    { libelle: t('Samedi'), jour: samedi() },
+    { libelle: t('Peu importe'), jour: null },
   ];
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onFermer}>
-      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel="Fermer" />
+      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel={t('Fermer')} />
       <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.entete}>
           <Typo niveau="title3" style={styles.plein}>
-            Quand ?
-          </Typo>
-          <BoutonIcone icone="close" libelle="Fermer" onPress={onFermer} />
+            {t('Quand ?')}</Typo>
+          <BoutonIcone icone="close" libelle={t('Fermer')} onPress={onFermer} />
         </View>
         <View style={styles.chips}>
           {raccourcis.map((r) => (

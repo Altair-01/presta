@@ -11,11 +11,12 @@ import { useMaFiche } from '../lib/prestataire';
 import { hhmm, heureLisible, iso, useCalendrier } from '../lib/calendrier';
 import { dateCourte } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MesDisponibilites'>;
 type Jour = { ouvert: boolean; debut: number; fin: number };
 
-const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const JOURS = [t('Lundi'), t('Mardi'), t('Mercredi'), t('Jeudi'), t('Vendredi'), t('Samedi'), t('Dimanche')];
 const PAR_DEFAUT: Jour = { ouvert: false, debut: 9 * 60, fin: 18 * 60 };
 const PAS = 36; // visuel ; hitSlop rend la cible à 44 pt
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -30,7 +31,7 @@ function Pas({ valeur, onChange, min, max, libelle }: {
       disabled={desactive}
       hitSlop={(size.cible - PAS) / 2}
       accessibilityRole="button"
-      accessibilityLabel={`${libelle} : ${delta < 0 ? 'plus tôt' : 'plus tard'}`}
+      accessibilityLabel={`${libelle} : ${delta < 0 ? t('plus tôt') : t('plus tard')}`}
       style={[styles.pas, { backgroundColor: c.surfaceAlt, opacity: desactive ? 0.35 : 1 }]}
     >
       <Icone nom={icone} taille={18} couleur={c.texte} />
@@ -124,8 +125,8 @@ export function MesDisponibilitesScreen(_: Props) {
     setEnvoi(false);
     setMessage(
       suppression.error || insertion.error || enMemeTemps.error
-        ? { ton: 'erreur', texte: 'Planning non enregistré. Vérifiez votre connexion.' }
-        : { ton: 'succes', texte: 'Planning enregistré.' },
+        ? { ton: 'erreur', texte: t('Planning non enregistré. Vérifiez votre connexion.') }
+        : { ton: 'succes', texte: t('Planning enregistré.') },
     );
     charger();
   }
@@ -143,7 +144,7 @@ export function MesDisponibilitesScreen(_: Props) {
   if (fiche === undefined || (fiche && semaine === null)) {
     return (
       <Screen>
-        <EnTete titre="Mes disponibilités" />
+        <EnTete titre={t('Mes disponibilités')} />
         <Chargement />
       </Screen>
     );
@@ -151,11 +152,11 @@ export function MesDisponibilitesScreen(_: Props) {
   if (!fiche) {
     return (
       <Screen>
-        <EnTete titre="Mes disponibilités" />
+        <EnTete titre={t('Mes disponibilités')} />
         <Etat
           icone="storefront-outline"
-          titre="Créez d’abord votre fiche"
-          explication="Le planning se rattache à votre fiche prestataire."
+          titre={t('Créez d’abord votre fiche')}
+          explication={t('Le planning se rattache à votre fiche prestataire.')}
         />
       </Screen>
     );
@@ -168,19 +169,17 @@ export function MesDisponibilitesScreen(_: Props) {
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnTete titre="Mes disponibilités" sousTitre="Les clients ne peuvent demander que des créneaux ouverts." />
+        <EnTete titre={t('Mes disponibilités')} sousTitre={t('Les clients ne peuvent demander que des créneaux ouverts.')} />
 
         {aucunHoraire ? (
           <View style={[styles.info, { backgroundColor: c.surface, borderColor: c.avertissement }]}>
             <Icone nom="information-circle-outline" taille={20} couleur={c.avertissement} />
             <Typo niveau="subheadline" ton="secondaire" style={styles.plein}>
-              Aucun horaire défini : les clients peuvent demander n’importe quel jour. Ouvrez vos jours de travail
-              ci-dessous.
-            </Typo>
+              {t('Aucun horaire défini : les clients peuvent demander n’importe quel jour. Ouvrez vos jours de travail ci-dessous.')}</Typo>
           </View>
         ) : null}
 
-        <Typo niveau="title3">Chaque semaine</Typo>
+        <Typo niveau="title3">{t('Chaque semaine')}</Typo>
         <View style={styles.liste}>
           {semaine!.map((j, i) => (
             <View key={JOURS[i]} style={[styles.jour, { backgroundColor: c.surface }]}>
@@ -190,33 +189,31 @@ export function MesDisponibilitesScreen(_: Props) {
                 </Typo>
                 <View style={styles.bascule}>
                   <Typo niveau="footnote" ton="secondaire">
-                    {j.ouvert ? 'Ouvert' : 'Fermé'}
+                    {j.ouvert ? t('Ouvert') : t('Fermé')}
                   </Typo>
                   <Switch
                     value={j.ouvert}
                     onValueChange={(v) => modifier(i, { ouvert: v })}
                     trackColor={{ true: c.laiton, false: c.surfaceAlt }}
                     thumbColor={c.texte}
-                    accessibilityLabel={`${JOURS[i]} ouvert`}
+                    accessibilityLabel={t('{jour} ouvert', { jour: JOURS[i] })}
                   />
                 </View>
               </View>
               {j.ouvert ? (
                 <View style={styles.heures}>
-                  <Pas libelle="Début" valeur={j.debut} min={0} max={j.fin - 30} onChange={(v) => modifier(i, { debut: v })} />
+                  <Pas libelle={t('Début')} valeur={j.debut} min={0} max={j.fin - 30} onChange={(v) => modifier(i, { debut: v })} />
                   <Icone nom="arrow-forward" taille={16} couleur={c.texteTertiaire} />
-                  <Pas libelle="Fin" valeur={j.fin} min={j.debut + 30} max={23 * 60 + 30} onChange={(v) => modifier(i, { fin: v })} />
+                  <Pas libelle={t('Fin')} valeur={j.fin} min={j.debut + 30} max={23 * 60 + 30} onChange={(v) => modifier(i, { fin: v })} />
                 </View>
               ) : null}
             </View>
           ))}
         </View>
         <View style={styles.capacite}>
-          <Typo niveau="headline">Clients en même temps</Typo>
+          <Typo niveau="headline">{t('Clients en même temps')}</Typo>
           <Typo niveau="footnote" ton="secondaire">
-            Au-delà, le créneau est complet. Un seul si vous travaillez seul ; plus si vous avez des fauteuils ou une
-            équipe.
-          </Typo>
+            {t('Au-delà, le créneau est complet. Un seul si vous travaillez seul ; plus si vous avez des fauteuils ou une équipe.')}</Typo>
           <View style={styles.chips}>
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <Chip
@@ -236,14 +233,12 @@ export function MesDisponibilitesScreen(_: Props) {
             {message.texte}
           </Typo>
         ) : null}
-        <Button variante="secondaire" label="Enregistrer le planning" onPress={enregistrerSemaine} loading={envoi} />
+        <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
 
         <Typo niveau="title3" style={styles.titreSection}>
-          Exceptions
-        </Typo>
+          {t('Exceptions')}</Typo>
         <Typo niveau="subheadline" ton="secondaire">
-          Choisissez un jour pour le fermer ou l’ouvrir exceptionnellement.
-        </Typo>
+          {t('Choisissez un jour pour le fermer ou l’ouvrir exceptionnellement.')}</Typo>
         <Calendrier
           annee={annee}
           mois={mois}
@@ -262,12 +257,12 @@ export function MesDisponibilitesScreen(_: Props) {
             <Typo niveau="headline">{dateCourte(jourChoisi)}</Typo>
             <View style={styles.actions}>
               {jourFerme ? (
-                <Button variante="secondaire" compact label="Ouvrir ce jour" icone="checkmark-circle-outline" onPress={() => exception(true)} />
+                <Button variante="secondaire" compact label={t('Ouvrir ce jour')} icone="checkmark-circle-outline" onPress={() => exception(true)} />
               ) : (
-                <Button variante="secondaire" compact label="Fermer ce jour" icone="close-circle-outline" onPress={() => exception(false)} />
+                <Button variante="secondaire" compact label={t('Fermer ce jour')} icone="close-circle-outline" onPress={() => exception(false)} />
               )}
               {exceptionChoisie ? (
-                <Button variante="discret" compact label="Revenir au planning" onPress={() => exception(null)} />
+                <Button variante="discret" compact label={t('Revenir au planning')} onPress={() => exception(null)} />
               ) : null}
             </View>
           </View>
@@ -284,7 +279,7 @@ export function MesDisponibilitesScreen(_: Props) {
               {dateCourte(e.date)}
             </Typo>
             <Typo niveau="footnote" ton="secondaire">
-              {e.disponible ? 'Ouvert exceptionnellement' : 'Fermé'}
+              {e.disponible ? t('Ouvert exceptionnellement') : t('Fermé')}
             </Typo>
           </View>
         ))}

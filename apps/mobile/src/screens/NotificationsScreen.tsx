@@ -5,6 +5,7 @@ import { radius, spacing, useTheme, type Palette } from '../theme';
 import { useNotifications } from '../lib/notifications';
 import { momentRelatif } from '../lib/format';
 import { useNav } from '../navigation/hooks';
+import { t } from '../lib/langue';
 
 const accents: Record<TypeNotification, (c: Palette) => string> = {
   nouvelle_demande: (c) => c.info,
@@ -28,9 +29,9 @@ export function NotificationsScreen() {
         ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
         ListHeaderComponent={
           <View>
-            <EnTete titre="Notifications" />
+            <EnTete titre={t('Notifications')} />
             {nonLues > 0 ? (
-              <Button variante="discret" compact label="Tout marquer comme lu" onPress={toutMarquerLu} />
+              <Button variante="discret" compact label={t('Tout marquer comme lu')} onPress={toutMarquerLu} />
             ) : null}
           </View>
         }
@@ -40,8 +41,8 @@ export function NotificationsScreen() {
           ) : (
             <Etat
               icone="notifications-outline"
-              titre="Rien de nouveau"
-              explication="Confirmations, refus et relances de vos réservations apparaîtront ici."
+              titre={t('Rien de nouveau')}
+              explication={t('Confirmations, refus et relances de vos réservations apparaîtront ici.')}
             />
           )
         }
@@ -57,7 +58,7 @@ export function NotificationsScreen() {
                   : navigation.navigate('Fil', { reservationId: item.reservation_id }))
               }
               accessibilityRole={item.reservation_id ? 'button' : undefined}
-              accessibilityLabel={`${nouvelle ? 'Nouveau. ' : ''}${item.titre}. ${item.corps}`}
+              accessibilityLabel={`${nouvelle ? t('Nouveau. ') : ''}${t(item.titre)}. ${item.corps}`}
               style={({ pressed }) => [
                 styles.carte,
                 { backgroundColor: pressed ? c.surfaceAlt : c.surface },
@@ -67,7 +68,8 @@ export function NotificationsScreen() {
               <View style={styles.corps}>
                 <View style={styles.ligne}>
                   <Typo niveau="headline" style={styles.titre}>
-                    {item.titre}
+                    {/* Titres fixes écrits par le serveur, traduits ici. */}
+                    {t(item.titre)}
                   </Typo>
                   <Typo niveau="footnote" ton="tertiaire">
                     {momentRelatif(item.created_at)}

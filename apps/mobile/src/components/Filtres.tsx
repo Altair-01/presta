@@ -9,13 +9,14 @@ import { BoutonIcone } from './EnTete';
 import { radius, size, spacing, useTheme } from '../theme';
 import { fcfa } from '../lib/format';
 import type { Filtres as FiltresRecherche } from '../lib/recherche';
+import { t } from '../lib/langue';
 
 const BUDGETS = [25000, 50000, 100000, 200000];
 const NOTES: { libelle: string; valeur: number | null }[] = [
-  { libelle: 'Toutes', valeur: null },
-  { libelle: '3 et plus', valeur: 3 },
-  { libelle: '4 et plus', valeur: 4 },
-  { libelle: '4,5 et plus', valeur: 4.5 },
+  { libelle: t('Toutes'), valeur: null },
+  { libelle: t('3 et plus'), valeur: 3 },
+  { libelle: t('4 et plus'), valeur: 4 },
+  { libelle: t('4,5 et plus'), valeur: 4.5 },
 ];
 
 /** Nombre de critères actifs, pour la pastille du bouton Filtres. */
@@ -57,34 +58,31 @@ export function Filtres({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onFermer}>
-      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel="Fermer" />
+      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel={t('Fermer')} />
       <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
         <View style={styles.entete}>
           <Typo niveau="title3" style={styles.plein}>
-            Filtres
-          </Typo>
+            {t('Filtres')}</Typo>
           <Pressable
             onPress={() => setBrouillon({})}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Réinitialiser les filtres"
+            accessibilityLabel={t('Réinitialiser les filtres')}
           >
             <Typo niveau="subheadline" couleur={c.laitonTexte}>
-              Réinitialiser
-            </Typo>
+              {t('Réinitialiser')}</Typo>
           </Pressable>
-          <BoutonIcone icone="close" libelle="Fermer" onPress={onFermer} />
+          <BoutonIcone icone="close" libelle={t('Fermer')} onPress={onFermer} />
         </View>
 
         <ScrollView contentContainerStyle={styles.contenu}>
           <View style={styles.bloc}>
-            <Typo niveau="headline">Budget</Typo>
+            <Typo niveau="headline">{t('Budget')}</Typo>
             <Typo niveau="footnote" ton="secondaire">
-              Tarif indicatif du prestataire, à partir de.
-            </Typo>
+              {t('Tarif indicatif du prestataire, à partir de.')}</Typo>
             <View style={styles.chips}>
               <Chip
-                libelle="Sans limite"
+                libelle={t('Sans limite')}
                 actif={!brouillon.budget_max}
                 onPress={() => modifier({ budget_max: undefined })}
               />
@@ -100,10 +98,9 @@ export function Filtres({
           </View>
 
           <View style={styles.bloc}>
-            <Typo niveau="headline">Note minimale</Typo>
+            <Typo niveau="headline">{t('Note minimale')}</Typo>
             <Typo niveau="footnote" ton="secondaire">
-              Une note filtre aussi les profils sans avis : les nouveaux prestataires n’apparaissent plus.
-            </Typo>
+              {t('Une note filtre aussi les profils sans avis : les nouveaux prestataires n’apparaissent plus.')}</Typo>
             <View style={styles.chips}>
               {NOTES.map((n) => (
                 <Chip
@@ -118,11 +115,11 @@ export function Filtres({
 
           <View style={[styles.ligne, { opacity: jourChoisi ? 1 : 0.45 }]}>
             <View style={styles.plein}>
-              <Typo niveau="headline">Disponibles seulement</Typo>
+              <Typo niveau="headline">{t('Disponibles seulement')}</Typo>
               <Typo niveau="footnote" ton="secondaire">
                 {jourChoisi
-                  ? 'Masque les prestataires fermés ou déjà pris à cette date.'
-                  : 'Choisissez d’abord une date dans la recherche.'}
+                  ? t('Masque les prestataires fermés ou déjà pris à cette date.')
+                  : t('Choisissez d’abord une date dans la recherche.')}
               </Typo>
             </View>
             <Switch
@@ -131,37 +128,35 @@ export function Filtres({
               onValueChange={(v) => modifier({ dispo_seulement: v })}
               trackColor={{ true: c.laiton, false: c.surfaceAlt }}
               thumbColor={c.texte}
-              accessibilityLabel="Disponibles seulement"
+              accessibilityLabel={t('Disponibles seulement')}
             />
           </View>
 
           <View style={styles.ligne}>
             <View style={styles.plein}>
-              <Typo niveau="headline">C’est urgent</Typo>
+              <Typo niveau="headline">{t('C’est urgent')}</Typo>
               <Typo niveau="footnote" ton="secondaire">
-                Seulement les prestataires qui interviennent en urgence, dès que possible.
-              </Typo>
+                {t('Seulement les prestataires qui interviennent en urgence, dès que possible.')}</Typo>
             </View>
             <Switch
               value={!!brouillon.urgence}
               onValueChange={(v) => modifier({ urgence: v })}
               trackColor={{ true: c.laiton, false: c.surfaceAlt }}
               thumbColor={c.texte}
-              accessibilityLabel="Urgence"
+              accessibilityLabel={t('Urgence')}
             />
           </View>
 
           <View style={[styles.note, { backgroundColor: c.surfaceAlt }]}>
             <Icone nom="shield-checkmark-outline" taille={18} couleur={c.laitonTexte} />
             <Typo niveau="footnote" ton="secondaire" style={styles.plein}>
-              Tous les prestataires affichés sont vérifiés par l’équipe : il n’y a pas de filtre à activer.
-            </Typo>
+              {t('Tous les prestataires affichés sont vérifiés par l’équipe : il n’y a pas de filtre à activer.')}</Typo>
           </View>
         </ScrollView>
 
         <View style={styles.action}>
           <Button
-            label="Voir les résultats"
+            label={t('Voir les résultats')}
             onPress={() => {
               onAppliquer(brouillon);
               onFermer();

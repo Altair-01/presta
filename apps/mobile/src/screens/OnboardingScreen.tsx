@@ -3,27 +3,28 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen, Typo, Button, Icone, type NomIcone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 type Etape = { icone: NomIcone; titre: string; corps: string };
 
 const ETAPES: Etape[] = [
   {
     icone: 'shield-checkmark-outline',
-    titre: 'Des prestataires vérifiés',
+    titre: t('Des prestataires vérifiés'),
     corps:
-      'Identité, activité et réalisations sont contrôlées par l’équipe avant qu’un profil soit publié.',
+      t('Identité, activité et réalisations sont contrôlées par l’équipe avant qu’un profil soit publié.'),
   },
   {
     icone: 'calendar-outline',
-    titre: 'Des dates qui existent vraiment',
+    titre: t('Des dates qui existent vraiment'),
     corps:
-      'Chaque prestataire tient son planning à jour. Vous ne demandez que des créneaux réellement ouverts.',
+      t('Chaque prestataire tient son planning à jour. Vous ne demandez que des créneaux réellement ouverts.'),
   },
   {
     icone: 'chatbubbles-outline',
-    titre: 'Tout au même endroit',
+    titre: t('Tout au même endroit'),
     corps:
-      'Votre demande ouvre la conversation avec le prestataire, et vous suivez la réservation jusqu’au bout.',
+      t('Votre demande ouvre la conversation avec le prestataire, et vous suivez la réservation jusqu’au bout.'),
   },
 ];
 
@@ -39,10 +40,9 @@ export function OnboardingScreen({ onTermine }: { onTermine: () => void }) {
     <Screen padded={false}>
       <View style={[styles.contenu, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.barre}>
-          <Pressable onPress={onTermine} hitSlop={12} accessibilityRole="button" accessibilityLabel="Passer l’introduction">
+          <Pressable onPress={onTermine} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Passer l’introduction')}>
             <Typo niveau="subheadline" ton="secondaire">
-              Passer
-            </Typo>
+              {t('Passer')}</Typo>
           </Pressable>
         </View>
 
@@ -59,7 +59,7 @@ export function OnboardingScreen({ onTermine }: { onTermine: () => void }) {
         </View>
 
         <View style={styles.bas}>
-          <View style={styles.points} accessible accessibilityLabel={`Étape ${index + 1} sur ${ETAPES.length}`}>
+          <View style={styles.points} accessible accessibilityLabel={t('Étape {n} sur {total}', { n: index + 1, total: ETAPES.length })}>
             {ETAPES.map((e, i) => (
               <View
                 key={e.titre}
@@ -73,7 +73,7 @@ export function OnboardingScreen({ onTermine }: { onTermine: () => void }) {
             ))}
           </View>
           <Button
-            label={dernier ? 'Découvrir les prestataires' : 'Continuer'}
+            label={dernier ? t('Découvrir les prestataires') : t('Continuer')}
             onPress={() => (dernier ? onTermine() : setIndex(index + 1))}
           />
         </View>

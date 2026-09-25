@@ -13,6 +13,7 @@ import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestat
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
 import { LIBELLES_FREQUENCE, libelleSerie, type FrequenceSerie } from '../lib/reservations';
+import { t } from '../lib/langue';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
 
@@ -26,12 +27,12 @@ interface Props {
 
 /** Messages des garde-fous du serveur, dits du côté du client. */
 const ERREURS: Record<string, string> = {
-  creneau_indisponible: 'Ce créneau vient d’être pris. Choisissez-en un autre.',
-  trop_de_demandes: 'Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.',
-  prestation_invalide: 'Cette prestation n’est plus proposée. Revenez à la fiche du prestataire.',
-  option_invalide: 'Une option n’est plus proposée. Retirez-la, puis réessayez.',
-  urgence_non_proposee: 'Ce prestataire n’intervient pas en urgence pour cette prestation.',
-  serie_non_proposee: 'Cette prestation ne se réserve pas en série.',
+  creneau_indisponible: t('Ce créneau vient d’être pris. Choisissez-en un autre.'),
+  trop_de_demandes: t('Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.'),
+  prestation_invalide: t('Cette prestation n’est plus proposée. Revenez à la fiche du prestataire.'),
+  option_invalide: t('Une option n’est plus proposée. Retirez-la, puis réessayez.'),
+  urgence_non_proposee: t('Ce prestataire n’intervient pas en urgence pour cette prestation.'),
+  serie_non_proposee: t('Cette prestation ne se réserve pas en série.'),
 };
 
 /** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */
@@ -83,7 +84,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   // Pour une livraison, la date du calendrier répond aussi aux questions de date.
   const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
   const demandeQuantite = p.regle_prix === 'unite' || (p.regle_prix === 'heure' && !rendezVous);
-  const libelleQuantite = p.regle_prix === 'unite' ? `Nombre (${p.unite ?? 'unités'})` : 'Nombre d’heures';
+  const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ?? t('unités') }) : t('Nombre d’heures');
 
   const jourChoisi = debut && jours ? jours[debut] : undefined;
   const heures = rendezVous && jourChoisi && p.duree_minutes ? heuresPossibles(jourChoisi, p.duree_minutes) : [];
@@ -108,7 +109,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
     if (base === null) return null;
     const bas = base + totalOptions;
     return p.regle_prix === 'fourchette' && p.prix_max_fcfa !== null
-      ? `${fcfa(bas)} à ${fcfa(p.prix_max_fcfa + totalOptions)}`
+      ? t('{min} à {max}', { min: fcfa(bas), max: fcfa(p.prix_max_fcfa + totalOptions) })
       : fcfa(bas);
   }, [p, options, quantite, rendezVous]);
 
@@ -127,7 +128,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
       return;
     }
     const bloque = Object.values(jours ?? {}).some((j) => j.jour > debut && j.jour < jour && j.etat !== 'libre');
-    if (bloque) return setErreur('Un jour de cette période n’est pas disponible.');
+    if (bloque) return setErreur(t('Un jour de cette période n’est pas disponible.'));
     setFin(jour);
   }
 
@@ -141,16 +142,16 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   }
 
   function recapitulatif(): string | null {
-    if (urgence) return 'Urgence · dès que possible';
+    if (urgence) return t('Urgence · dès que possible');
     if (!debut) return null;
-    if (livraison) return `À livrer pour le ${dateCourte(debut)}`;
+    if (livraison) return t('À livrer pour le {date}', { date: dateCourte(debut) });
     if (rendezVous) {
       return heure === null
-        ? `${dateCourte(debut)} · choisissez une heure`
+        ? t('{date} · choisissez une heure', { date: dateCourte(debut) })
         : `${dateCourte(debut)} · ${heureLisible(heure)} – ${heureLisible(heure + (p.duree_minutes ?? 60))}`;
     }
-    if (periode === 'periode') return fin ? `du ${dateCourte(debut)} au ${dateCourte(fin)}` : `${dateCourte(debut)} · choisissez la fin`;
-    return `${dateCourte(debut)} · journée entière`;
+    if (periode === 'periode') return fin ? t('du {debut} au {fin}', { debut: dateCourte(debut), fin: dateCourte(fin) }) : t('{date} · choisissez la fin', { date: dateCourte(debut) });
+    return t('{date} · journée entière', { date: dateCourte(debut) });
   }
 
   function recapitulatifComplet(): string | null {
@@ -164,25 +165,25 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
     // Le moment : rien pour une urgence, sinon selon la forme.
     const date = urgence ? jourLocal(new Date()) : debut;
-    if (!date) return setErreur(livraison ? 'Choisissez la date de livraison.' : 'Choisissez une date.');
+    if (!date) return setErreur(livraison ? t('Choisissez la date de livraison.') : t('Choisissez une date.'));
     let type: TypeCreneau = 'journee';
     let creneau: { heure_debut?: string; duree_heures?: number; date_fin?: string } = {};
     if (!urgence && rendezVous) {
-      if (heure === null) return setErreur('Choisissez une heure.');
+      if (heure === null) return setErreur(t('Choisissez une heure.'));
       type = 'horaire';
       creneau = { heure_debut: hhmm(heure), duree_heures: (p.duree_minutes ?? 60) / 60 };
     } else if (!urgence && !livraison && periode === 'periode') {
-      if (!fin) return setErreur('Choisissez la date de fin.');
+      if (!fin) return setErreur(t('Choisissez la date de fin.'));
       type = 'periode';
       creneau = { date_fin: fin };
     }
 
     for (const q of questions) {
       if (q.requis && q.type !== 'photos' && !reponses[q.cle]?.trim()) {
-        return setErreur(`Répondez à « ${q.libelle} ».`);
+        return setErreur(t('Répondez à « {libelle} ».', { libelle: q.libelle }));
       }
     }
-    if (demandeQuantite && !Number(quantite)) return setErreur(`Indiquez : ${libelleQuantite.toLowerCase()}.`);
+    if (demandeQuantite && !Number(quantite)) return setErreur(t('Indiquez : {quoi}.', { quoi: libelleQuantite.toLowerCase() }));
 
     if (!session) {
       enAttenteDeCompte.current = true;
@@ -232,7 +233,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
           (error.hint === 'serie_indisponible'
             ? `${error.message}. Choisissez un autre jour, ou moins de répétitions.`
             : null) ||
-          'Demande non envoyée. Vérifiez votre connexion, puis réessayez.',
+          t('Demande non envoyée. Vérifiez votre connexion, puis réessayez.'),
       );
       return;
     }
@@ -256,15 +257,14 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={p.titre} sousTitre={sousTitre} />
-          {onChanger ? <Button label="Choisir une autre prestation" variante="discret" compact onPress={onChanger} /> : null}
+          {onChanger ? <Button label={t('Choisir une autre prestation')} variante="discret" compact onPress={onChanger} /> : null}
 
           {p.accepte_urgence ? (
             <View style={[styles.bascule, styles.carte, { backgroundColor: c.surface }]}>
               <View style={styles.plein}>
-                <Typo niveau="headline">C’est urgent</Typo>
+                <Typo niveau="headline">{t('C’est urgent')}</Typo>
                 <Typo niveau="footnote" ton="secondaire">
-                  Pas de date à choisir : le prestataire vous répond dès que possible.
-                </Typo>
+                  {t('Pas de date à choisir : le prestataire vous répond dès que possible.')}</Typo>
               </View>
               <Switch
                 value={urgence}
@@ -274,19 +274,19 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                 }}
                 trackColor={{ true: c.laiton, false: c.surfaceAlt }}
                 thumbColor={c.texte}
-                accessibilityLabel="C’est urgent"
+                accessibilityLabel={t('C’est urgent')}
               />
             </View>
           ) : null}
 
           {!urgence ? (
             <View style={styles.section}>
-              <Typo niveau="headline">{livraison ? 'Pour quand ?' : rendezVous ? 'Quel jour ?' : 'Quelle date ?'}</Typo>
+              <Typo niveau="headline">{livraison ? t('Pour quand ?') : rendezVous ? t('Quel jour ?') : t('Quelle date ?')}</Typo>
               {!livraison && !rendezVous ? (
                 <Segment
                   options={[
-                    { valeur: 'journee', libelle: 'Une journée' },
-                    { valeur: 'periode', libelle: 'Plusieurs jours' },
+                    { valeur: 'journee', libelle: t('Une journée') },
+                    { valeur: 'periode', libelle: t('Plusieurs jours') },
                   ]}
                   valeur={periode}
                   onChange={(v) => {
@@ -315,7 +315,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                   </View>
                 ) : (
                   <Typo niveau="subheadline" ton="secondaire">
-                    Plus de créneau de {dureeAffichee(p.duree_minutes)} libre ce jour-là. Choisissez un autre jour.
+                    {t('Plus de créneau de {duree} libre ce jour-là. Choisissez un autre jour.', { duree: dureeAffichee(p.duree_minutes) ?? '' })}
                   </Typo>
                 )
               ) : null}
@@ -324,9 +324,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
           {serieOuverte ? (
             <View style={styles.section}>
-              <Typo niveau="headline">Répéter</Typo>
+              <Typo niveau="headline">{t('Répéter')}</Typo>
               <View style={styles.chips}>
-                <Chip libelle="Une fois" actif={repetition === null} onPress={() => setRepetition(null)} />
+                <Chip libelle={t('Une fois')} actif={repetition === null} onPress={() => setRepetition(null)} />
                 {(Object.keys(LIBELLES_FREQUENCE) as FrequenceSerie[]).map((f) => (
                   <Chip key={f} libelle={LIBELLES_FREQUENCE[f]} actif={repetition === f} onPress={() => setRepetition(f)} />
                 ))}
@@ -334,11 +334,10 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
               {repetition ? (
                 <>
                   <Typo niveau="subheadline" ton="secondaire">
-                    Combien de fois, en comptant la première ?
-                  </Typo>
+                    {t('Combien de fois, en comptant la première ?')}</Typo>
                   <View style={styles.chips}>
                     {[2, 4, 6, 8, 12].map((n) => (
-                      <Chip key={n} libelle={`${n} fois`} actif={fois === n} onPress={() => setFois(n)} />
+                      <Chip key={n} libelle={t('{n} fois', { n })} actif={fois === n} onPress={() => setFois(n)} />
                     ))}
                   </View>
                 </>
@@ -348,7 +347,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
           {questions.length > 0 || demandeQuantite ? (
             <View style={styles.section}>
-              <Typo niveau="headline">Votre besoin</Typo>
+              <Typo niveau="headline">{t('Votre besoin')}</Typo>
               {demandeQuantite ? (
                 <Champ
                   libelle={libelleQuantite}
@@ -371,7 +370,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
           {p.prestation_options.length > 0 ? (
             <View style={styles.section}>
-              <Typo niveau="headline">Options</Typo>
+              <Typo niveau="headline">{t('Options')}</Typo>
               {p.prestation_options.map((o) => {
                 const n = options[o.id] ?? 0;
                 return (
@@ -385,7 +384,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                       <Typo niveau="body">{o.libelle}</Typo>
                       <Typo niveau="footnote" ton="laiton" chiffres>
                         + {fcfa(o.prix_fcfa)}
-                        {o.quantite_max > 1 ? ' l’unité' : ''}
+                        {o.quantite_max > 1 ? t(' l’unité') : ''}
                       </Typo>
                     </Pressable>
                     {n > 0 && o.quantite_max > 1 ? (
@@ -417,10 +416,10 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
           <View style={styles.section}>
             <Champ
-              libelle="Message"
+              libelle={t('Message')}
               value={message}
               onChangeText={setMessage}
-              placeholder="Tout ce qui peut aider le prestataire"
+              placeholder={t('Tout ce qui peut aider le prestataire')}
               multiline
               maxLength={2000}
               style={styles.long}
@@ -438,8 +437,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
               ) : null}
               {estimation ? (
                 <Typo niveau="footnote" ton="laiton" chiffres>
-                  Estimation : {estimation}
-                  {serie ? ' par date' : ''}
+                  {serie ? t('Estimation : {prix} par date', { prix: estimation }) : t('Estimation : {prix}', { prix: estimation })}
                 </Typo>
               ) : null}
             </View>
@@ -450,7 +448,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
             </Typo>
           ) : null}
           <Button
-            label={session ? (urgence ? 'Envoyer la demande urgente' : ACTION_PAR_MECANIQUE[p.mecanique]) : 'Continuer'}
+            label={session ? (urgence ? t('Envoyer la demande urgente') : ACTION_PAR_MECANIQUE[p.mecanique]) : t('Continuer')}
             onPress={envoyer}
             loading={envoi}
           />

@@ -5,6 +5,7 @@ import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { useNomCanal } from './canal';
 import { useMesReservations, type ReservationListee } from './reservations';
+import { t } from './langue';
 
 /** Une conversation client–prestataire, avec ce qu'il faut pour l'afficher. */
 export type ConversationListee = {
@@ -36,7 +37,7 @@ function aplatir({ prestataire, ...reste }: ConversationBrute): ConversationList
   return {
     ...reste,
     prestataire: prestataire ? { nom_entreprise: prestataire.nom_entreprise, profil_id: prestataire.profil_id } : null,
-    categorie: prestataire?.categories?.label ?? null,
+    categorie: prestataire?.categories?.label ? t(prestataire.categories.label) : null,
   };
 }
 
@@ -53,10 +54,10 @@ export async function ouvrirConversation(prestataireId: string): Promise<{ id: s
   const { data, error } = await supabase.rpc('ouvrir_conversation', { prestataire: prestataireId });
   if (!error && data) return { id: data };
   if (error?.hint === 'trop_de_conversations') {
-    return { erreur: 'Vous avez ouvert beaucoup de conversations aujourd’hui. Réessayez demain.' };
+    return { erreur: t('Vous avez ouvert beaucoup de conversations aujourd’hui. Réessayez demain.') };
   }
-  if (error?.hint === 'prestataire_indisponible') return { erreur: 'Ce prestataire n’est pas joignable.' };
-  return { erreur: 'Conversation indisponible. Vérifiez votre connexion.' };
+  if (error?.hint === 'prestataire_indisponible') return { erreur: t('Ce prestataire n’est pas joignable.') };
+  return { erreur: t('Conversation indisponible. Vérifiez votre connexion.') };
 }
 
 /** Le fil d'une réservation : sa conversation. */
@@ -74,7 +75,7 @@ export function interlocuteur(
   uid: string | undefined,
 ) {
   const jeSuisPrestataire = r.prestataire?.profil_id === uid;
-  return jeSuisPrestataire ? r.client?.nom_complet ?? 'Client' : r.prestataire?.nom_entreprise ?? 'Prestataire';
+  return jeSuisPrestataire ? r.client?.nom_complet ?? t('Client') : r.prestataire?.nom_entreprise ?? t('Prestataire');
 }
 
 /** Messages non lus qui me sont adressés, tenus à jour en temps réel. */
@@ -229,17 +230,17 @@ export function useFil(conversationId: string | null) {
 
   const envoyer = useCallback(
     async (contenu: string) => {
-      if (!conversationId) return 'Conversation en cours de chargement';
+      if (!conversationId) return t('Conversation en cours de chargement');
       const saisie = nouveauMessage.safeParse({ conversation_id: conversationId, contenu });
       if (!saisie.success) return saisie.error.issues[0].message;
-      if (!uid) return 'Connectez-vous pour écrire';
+      if (!uid) return t('Connectez-vous pour écrire');
 
       const { data, error } = await supabase
         .from('messages')
         .insert({ ...saisie.data, auteur_id: uid })
         .select()
         .single();
-      if (error) return 'Message non envoyé. Vérifiez votre connexion.';
+      if (error) return t('Message non envoyé. Vérifiez votre connexion.');
       // Ajout immédiat, sans attendre l'écho du temps réel (dédoublonné par id).
       setMessages((courants) =>
         courants?.some((m) => m.id === data.id) ? courants : [...(courants ?? []), data as Message],

@@ -8,6 +8,7 @@ import { usePrestations, prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE, LIBEL
 import { DemandeLibre } from './DemandeLibre';
 import { DemandePrestation } from './DemandePrestation';
 import type { RootStackParamList } from '../navigation/types';
+import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Demande'>;
 
@@ -24,7 +25,7 @@ export function DemandeScreen({ route, navigation }: Props) {
   if (prestations === undefined) {
     return (
       <Screen>
-        <EnTete titre="Votre demande" />
+        <EnTete titre={t('Votre demande')} />
         <Chargement />
       </Screen>
     );
@@ -57,7 +58,7 @@ function ChoixPrestation({
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu}>
-        <EnTete titre="Quelle prestation ?" sousTitre="Chacune a son prix et sa façon de réserver." />
+        <EnTete titre={t('Quelle prestation ?')} sousTitre={t('Chacune a son prix et sa façon de réserver.')} />
         {prestations.map((p) => (
           <Pressable
             key={p.id}

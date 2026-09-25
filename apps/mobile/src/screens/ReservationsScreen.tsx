@@ -23,56 +23,57 @@ import {
 import { interlocuteur } from '../lib/messagerie';
 import { fcfa } from '../lib/format';
 import { useNav } from '../navigation/hooks';
+import { locale, t } from '../lib/langue';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
 function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
   // Dates suivantes d'une série : elles suivent la première.
   if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
-    const rang = `Date ${r.serie_rang} sur ${r.serie_occurrences}`;
-    if (r.statut === 'en_attente') return `${rang} · suit la réponse à la première date`;
-    if (r.statut === 'confirmee') return `${rang} · date confirmée`;
+    const rang = t('Date {rang} sur {total}', { rang: r.serie_rang, total: r.serie_occurrences });
+    if (r.statut === 'en_attente') return t('{rang} · suit la réponse à la première date', { rang: rang });
+    if (r.statut === 'confirmee') return t('{rang} · date confirmée', { rang: rang });
   }
   switch (r.statut) {
     case 'en_attente':
       if (pourLePrestataire) {
         return r.signalee_sans_reponse_le
-          ? 'Sans réponse depuis 48 h · le client et l’équipe sont prévenus'
-          : `À répondre avant ${new Date(r.reponse_attendue_avant).toLocaleString('fr-FR', {
+          ? t('Sans réponse depuis 48 h · le client et l’équipe sont prévenus')
+          : t('À répondre avant {date}', { date: new Date(r.reponse_attendue_avant).toLocaleString(locale(), {
               weekday: 'short',
               hour: 'numeric',
               minute: '2-digit',
-            })}`;
+            }) });
       }
       return r.signalee_sans_reponse_le
-        ? 'Sans réponse sous 48 h · l’équipe Presta Konnect est prévenue'
-        : `${r.vue_le ? 'Vue par le prestataire · ' : ''}Réponse attendue avant ${new Date(r.reponse_attendue_avant).toLocaleString('fr-FR', {
+        ? t('Sans réponse sous 48 h · l’équipe Presta Konnect est prévenue')
+        : (r.vue_le ? `${t('Vue par le prestataire')} · ` : '') + t('Réponse attendue avant {date}', { date: new Date(r.reponse_attendue_avant).toLocaleString(locale(), {
             weekday: 'short',
             hour: 'numeric',
             minute: '2-digit',
-          })}`;
+          }) });
     case 'confirmee':
       if (pourLePrestataire) {
         return [
-          r.acompte_statut === 'paye' ? 'Acompte réglé' : null,
-          'Créneau bloqué dans votre planning',
-          r.prix_convenu_fcfa !== null ? `devis de ${fcfa(r.prix_convenu_fcfa)}` : null,
+          r.acompte_statut === 'paye' ? t('Acompte réglé') : null,
+          t('Créneau bloqué dans votre planning'),
+          r.prix_convenu_fcfa !== null ? t('devis de {fcfa}', { fcfa: fcfa(r.prix_convenu_fcfa) }) : null,
         ]
           .filter(Boolean)
           .join(' · ');
       }
       return [
-        r.acompte_statut === 'paye' ? 'Acompte réglé' : 'Date confirmée',
-        r.prix_convenu_fcfa !== null ? `prix convenu : ${fcfa(r.prix_convenu_fcfa)}` : null,
+        r.acompte_statut === 'paye' ? t('Acompte réglé') : t('Date confirmée'),
+        r.prix_convenu_fcfa !== null ? t('prix convenu : {fcfa}', { fcfa: fcfa(r.prix_convenu_fcfa) }) : null,
       ]
         .filter(Boolean)
         .join(' · ');
     case 'refusee':
-      return pourLePrestataire ? 'Demande refusée' : 'Date indisponible chez ce prestataire';
+      return pourLePrestataire ? t('Demande refusée') : t('Date indisponible chez ce prestataire');
     case 'annulee':
-      return 'Réservation annulée';
+      return t('Réservation annulée');
     case 'terminee':
-      if (pourLePrestataire) return 'Prestation terminée';
-      return r.avis ? `Prestation terminée · votre avis : ${r.avis.note}/5` : 'Prestation terminée';
+      if (pourLePrestataire) return t('Prestation terminée');
+      return r.avis ? t('Prestation terminée · votre avis : {note}/5', { note: r.avis.note }) : t('Prestation terminée');
   }
 }
 
@@ -105,12 +106,12 @@ export function ReservationsScreen() {
   if (!session) {
     return (
       <Screen sousTabBar>
-        <EnTete racine titre="Réservations" />
+        <EnTete racine titre={t('Réservations')} />
         <Etat
           icone="calendar-outline"
-          titre="Vos réservations apparaîtront ici"
-          explication="Parcourez le catalogue librement : le compte n’est demandé qu’au moment de réserver."
-          action={{ label: 'Se connecter', onPress: () => navigation.navigate('Auth') }}
+          titre={t('Vos réservations apparaîtront ici')}
+          explication={t('Parcourez le catalogue librement : le compte n’est demandé qu’au moment de réserver.')}
+          action={{ label: t('Se connecter'), onPress: () => navigation.navigate('Auth') }}
         />
       </Screen>
     );
@@ -126,10 +127,12 @@ export function ReservationsScreen() {
         ListHeaderComponent={
           <EnTete
             racine
-            titre="Réservations"
+            titre={t('Réservations')}
             sousTitre={
               aTraiter.length
-                ? `${aTraiter.length} demande${aTraiter.length > 1 ? 's attendent' : ' attend'} votre réponse`
+                ? aTraiter.length > 1
+                  ? t('{n} demandes attendent votre réponse', { n: aTraiter.length })
+                  : t('{n} demande attend votre réponse', { n: aTraiter.length })
                 : undefined
             }
           />
@@ -138,19 +141,19 @@ export function ReservationsScreen() {
           erreur ? (
             <Etat
               icone="cloud-offline-outline"
-              titre="Réservations indisponibles"
-              explication="Vérifiez votre connexion, puis réessayez."
-              action={{ label: 'Réessayer', onPress: recharger }}
+              titre={t('Réservations indisponibles')}
+              explication={t('Vérifiez votre connexion, puis réessayez.')}
+              action={{ label: t('Réessayer'), onPress: recharger }}
             />
           ) : reservations === null ? (
             <Chargement />
           ) : (
             <Etat
               icone="calendar-outline"
-              titre="Aucune réservation"
-              explication="Choisissez un prestataire dans Découvrir pour envoyer votre première demande."
+              titre={t('Aucune réservation')}
+              explication={t('Choisissez un prestataire dans Découvrir pour envoyer votre première demande.')}
               action={{
-                label: 'Découvrir les prestataires',
+                label: t('Découvrir les prestataires'),
                 onPress: () => navigation.navigate('Onglets', { screen: 'Decouvrir' }),
               }}
             />
@@ -160,7 +163,7 @@ export function ReservationsScreen() {
           <Pressable
             onPress={() => navigation.navigate('Fil', { reservationId: item.id })}
             accessibilityRole="button"
-            accessibilityHint="Ouvre la conversation liée à cette réservation"
+            accessibilityHint={t('Ouvre la conversation liée à cette réservation')}
             style={({ pressed }) => [
               styles.carte,
               { backgroundColor: pressed ? c.surfaceAlt : c.surface },
@@ -188,7 +191,7 @@ export function ReservationsScreen() {
                       variante="secondaire"
                       compact
                       icone="star-outline"
-                      label="Laisser un avis"
+                      label={t('Laisser un avis')}
                       onPress={() => navigation.navigate('Avis', { reservationId: item.id })}
                     />
                   </View>
@@ -204,7 +207,7 @@ export function ReservationsScreen() {
                         variante="secondaire"
                         compact
                         icone="document-text-outline"
-                        label="Devis"
+                        label={t('Devis')}
                         onPress={() => navigation.navigate('Devis', { reservationId: item.id })}
                       />
                     ) : (
@@ -212,7 +215,7 @@ export function ReservationsScreen() {
                         variante="secondaire"
                         compact
                         icone="checkmark-circle-outline"
-                        label="Confirmer"
+                        label={t('Confirmer')}
                         loading={reponse?.id === item.id && !reponse.erreur}
                         onPress={() => repondre(item, 'confirmee')}
                       />
@@ -223,7 +226,7 @@ export function ReservationsScreen() {
                       variante="discret"
                       compact
                       icone="close-circle-outline"
-                      label="Refuser"
+                      label={t('Refuser')}
                       onPress={() => repondre(item, 'refusee')}
                     />
                   </View>

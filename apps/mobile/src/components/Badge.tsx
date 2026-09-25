@@ -2,6 +2,7 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { radius, size, spacing, useTheme } from '../theme';
+import { locale, t } from '../lib/langue';
 
 /**
  * Badge vérifié : un seul objet, trois tailles (pastille sur photo, pilule
@@ -21,7 +22,7 @@ export function BadgeVerifie({
     return (
       <View
         style={[styles.pastille, { backgroundColor: c.laiton }]}
-        accessibilityLabel="Prestataire vérifié"
+        accessibilityLabel={t('Prestataire vérifié')}
       >
         <Icone nom="checkmark" taille={14} couleur={c.surLaiton} />
       </View>
@@ -35,11 +36,11 @@ export function BadgeVerifie({
           <Icone nom="checkmark" taille={14} couleur={c.surLaiton} />
         </View>
         <View style={styles.plein}>
-          <Typo niveau="headline">Profil vérifié par l’équipe</Typo>
+          <Typo niveau="headline">{t('Profil vérifié par l’équipe')}</Typo>
           <Typo niveau="footnote" ton="secondaire">
             {depuis
-              ? `Identité et réalisations contrôlées · vérifié le ${new Date(depuis).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
-              : 'Identité et réalisations contrôlées'}
+              ? t('Identité et réalisations contrôlées · vérifié le {date}', { date: new Date(depuis).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })
+              : t('Identité et réalisations contrôlées')}
           </Typo>
         </View>
       </View>
@@ -50,8 +51,7 @@ export function BadgeVerifie({
     <View style={[styles.pilule, { backgroundColor: c.laiton }]}>
       <Icone nom="checkmark" taille={12} couleur={c.surLaiton} />
       <Typo niveau="caption1" couleur={c.surLaiton}>
-        Vérifié
-      </Typo>
+        {t('Vérifié')}</Typo>
     </View>
   );
 }
