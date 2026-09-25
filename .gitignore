@@ -37,3 +37,6 @@ supabase/.temp
 # TypeScript
 *.tsbuildinfo
 /builds
+
+# Liaison et sorties Vercel (locales)
+.vercel

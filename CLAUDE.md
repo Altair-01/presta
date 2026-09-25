@@ -16,11 +16,9 @@ acompte sécurisé, avis.
 soumission publique sur les stores peut suivre de quelques jours à cause des
 délais de revue (hors de notre contrôle, surtout côté Apple).
 
-**Le web vient juste après la bêta mobile**, ce n'est plus un « peut-être » :
-le dossier métier décrit une plateforme utilisable depuis un navigateur, sur
-téléphone comme sur ordinateur. Ne pas commencer `apps/web` tant que
-`apps/mobile` n'est pas en bêta, mais concevoir le partagé (`packages/`) en
-gardant cette échéance en tête.
+**La plateforme web existe** (`apps/web`, Next.js) et suit l'application :
+toute fonctionnalité ajoutée d'un côté a sa contrepartie de l'autre. Le
+partagé vit dans `packages/` : types, schémas, jetons de design, traductions.
 
 Le dossier métier évoque un MVP en no-code (Bubble) : **cette option est
 abandonnée**, on construit directement le sur-mesure.
@@ -130,47 +128,57 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
-## Site vitrine
-`apps/site/` : des fichiers statiques, aucune compilation. Publié sur Vercel
-à l'adresse `presta-konnect.vercel.app`.
+## Plateforme web et site vitrine
+`apps/web/` : Next.js, publié sur Vercel à l'adresse `presta-konnect.vercel.app`.
+La page d'accueil reste le site vitrine statique (`public/vitrine.html` sur `/`,
+`public/vitrine-en.html` sur `/en`) ; la plateforme vit autour, sur la même
+origine : recherche, catalogue et fiches rendus côté serveur, espaces client,
+prestataire et équipe côté navigateur. Aucune clé privilégiée côté serveur : les
+règles d'accès (RLS) s'appliquent comme dans l'application.
 
-Deux langues, deux pages : `/` en français, `/en.html` en anglais. `menu.js`
-lit les langues du navigateur dans leur ordre de préférence et envoie le
-visiteur sur la bonne — avant le premier rendu, sinon la page défilerait dans
-la mauvaise langue avant de basculer. Dès qu'il choisit lui-même, le choix est
-retenu et la détection ne le déplace plus. Français par défaut quand ni l'une
-ni l'autre n'apparaît.
+Langues : le français sert de clé, `packages/i18n/src/en.ts` répond en anglais,
+partagé avec l'application. `pnpm --filter @presta/i18n verifier` liste les
+textes sans traduction ; il doit rester à zéro. Sur le web, le choix vit dans un
+cookie `langue`, que `menu.js` écrit aussi depuis le site vitrine ; dans
+l'application, dans le trousseau, et changer de langue relance l'app.
 
-`confirme.html` est la page d'arrivée des liens de confirmation d'adresse
-envoyés par Supabase. Elle vit à part : la détection de langue l'ignore, sans
-quoi un visiteur anglophone serait renvoyé vers l'accueil et perdrait le
-résultat de sa confirmation. Elle lit le fragment d'URL pour distinguer une
-réussite d'un lien expiré.
+En développement, `apps/web/.env.development.local` pointe la base locale
+(`supabase start`) ; la production lit `.env.local` et les variables du projet
+Vercel (adresse et clé anon uniquement).
 
-Les deux accueils se regénèrent avec `python3 apps/site/generer-site.py` : le
-français vient de la maquette, l'anglais de `corps-en.html`, et le style leur
-est commun. Éditer `index.html` ou `en.html` à la main serait écrasé.
-
-Même identité que l'application : la palette vient des jetons de design, et la
-typographie suit la même règle — police système d'Apple d'abord, Inter en repli
-à métriques équivalentes. Aucune police de marque, à l'écran comme sur le site.
+Déploiement, depuis la racine du dépôt (le projet Vercel a `apps/web` pour
+dossier racine ; déployer depuis `apps/web` casse la résolution des paquets du
+monorepo) :
 
     set -a; . ~/Developer/presta-cles/vercel.env; set +a
-    cd apps/site && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+    mv apps/web/.env.development.local /tmp/presta-env-dev
+    npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+    npx vercel build --prod --yes --token "$VERCEL_TOKEN"
+    npx vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
+    mv /tmp/presta-env-dev apps/web/.env.development.local
 
-Le jeton reste hors du dépôt, comme la clé Android. `vercel.json` ne déclare ni
-compilation ni dossier de sortie — les fichiers sont déjà servables — et
-surtout pas `cleanUrls`, qui renvoyait la racine du site sur une 404.
+Retirer le fichier de développement le temps de la compilation n'est pas une
+précaution : Next le lirait sinon, et la production pointerait la base locale.
 
-La politique de sécurité n'autorise que les scripts servis par le site
-(`script-src 'self'`), jamais un script écrit dans le HTML : d'où `menu.js` en
-fichier séparé. Reste fermé tout ce que la page n'utilise pas — envoi de
-formulaire, affichage dans un cadre, sources externes autres que les polices.
-Une mesure d'audience demandera d'ouvrir le domaine de l'outil choisi.
+Les liens envoyés par e-mail (mot de passe oublié, confirmation) reviennent
+sur `/auth/callback`. Supabase n'y renvoie que si
+`https://presta-konnect.vercel.app/**` figure dans les adresses de redirection
+autorisées du projet (Authentication → URL Configuration).
 
-La page est en `noindex`, doublé d'un `robots.txt` fermé : le texte attend la
-validation de la cliente, et le pied de page annonce des documents légaux qui
-ne sont pas encore publiés. Les deux sont à lever ensemble.
+La politique de sécurité est posée dans `next.config.ts` : scripts du site
+seulement (plus le code d'amorçage de Next), connexions vers Supabase
+uniquement, aucun cadre. `eval` n'est autorisé qu'en développement, pour les
+outils de React.
+
+`confirme.html` reste la page d'arrivée des confirmations d'adresse de
+l'application ; la détection de langue l'ignore. Les sources de l'ancien
+générateur du site sont rangées dans `apps/web/vitrine-sources/` : les pages
+sont désormais éditées directement.
+
+La plateforme est en `noindex`, doublé d'un `robots.txt` fermé : le texte
+attend la validation de la cliente, et le pied de page du site vitrine annonce
+des documents légaux qui ne sont pas encore publiés. Les deux sont à lever
+ensemble.
 
 ## Le projet ne vit pas dans un dossier synchronisé
 Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau
