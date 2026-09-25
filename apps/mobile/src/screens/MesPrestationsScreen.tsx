@@ -1,0 +1,112 @@
+import { useCallback } from 'react';
+import { View, Pressable, StyleSheet, ScrollView } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Screen, Typo, Button, EnTete, Chargement, Etat, Icone } from '../components';
+import { radius, spacing, useTheme } from '../theme';
+import { useMaFiche } from '../lib/prestataire';
+import { usePrestations, prixAffiche, dureeAffichee, LIBELLES_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
+import type { RootStackParamList } from '../navigation/types';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'MesPrestations'>;
+
+/**
+ * Ce que le prestataire propose. Une fiche peut porter plusieurs prestations,
+ * chacune avec son prix, sa durée et sa façon d'être réservée.
+ */
+export function MesPrestationsScreen({ navigation }: Props) {
+  const { c } = useTheme();
+  const { fiche } = useMaFiche();
+  const { prestations, recharger } = usePrestations(fiche?.id);
+
+  // Au retour de l'édition, la liste doit refléter ce qui vient d'être enregistré.
+  useFocusEffect(useCallback(() => recharger(), [recharger]));
+
+  if (fiche === undefined || (fiche && prestations === undefined)) {
+    return (
+      <Screen>
+        <EnTete titre="Mes prestations" />
+        <Chargement />
+      </Screen>
+    );
+  }
+
+  if (!fiche) {
+    return (
+      <Screen>
+        <EnTete titre="Mes prestations" />
+        <Etat
+          icone="briefcase-outline"
+          titre="Créez d’abord votre fiche"
+          explication="Vos prestations s’y rattachent : votre métier décide de ce qui vous est proposé par défaut."
+          action={{ label: 'Créer ma fiche', onPress: () => navigation.navigate('MaFiche') }}
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen padded={false}>
+      <ScrollView contentContainerStyle={styles.contenu}>
+        <EnTete titre="Mes prestations" sousTitre="Ce que vos clients peuvent réserver" />
+
+        {prestations?.length ? (
+          <View style={styles.liste}>
+            {prestations.map((p) => {
+              // « Sur devis » figure déjà dans le prix : inutile de le répéter.
+              const details = [
+                p.mecanique !== 'devis' ? LIBELLES_MECANIQUE[p.mecanique] : null,
+                LIBELLES_FORME[p.forme],
+                dureeAffichee(p.duree_minutes),
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <Pressable
+                  key={p.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Modifier ${p.titre}`}
+                  onPress={() => navigation.navigate('Prestation', { prestationId: p.id })}
+                  style={({ pressed }) => [
+                    styles.carte,
+                    { backgroundColor: pressed ? c.surfaceAlt : c.surface, opacity: p.actif ? 1 : 0.6 },
+                  ]}
+                >
+                  <View style={styles.plein}>
+                    <Typo niveau="headline">{p.titre}</Typo>
+                    <Typo niveau="subheadline" ton="laiton" chiffres>
+                      {prixAffiche(p)}
+                    </Typo>
+                    <Typo niveau="footnote" ton="tertiaire">
+                      {p.actif ? details : `Masquée · ${details}`}
+                    </Typo>
+                  </View>
+                  <Icone nom="chevron-forward" taille={18} couleur={c.texteTertiaire} />
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : (
+          <Etat
+            icone="pricetags-outline"
+            titre="Aucune prestation pour l’instant"
+            explication="Ajoutez ce que vous proposez : les clients verront le prix, la durée et pourront vous réserver."
+          />
+        )}
+
+        <Button
+          label="Ajouter une prestation"
+          variante="secondaire"
+          onPress={() => navigation.navigate('Prestation', {})}
+        />
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.md },
+  liste: { gap: spacing.xs },
+  carte: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },
+  plein: { flex: 1, gap: 2 },
+});

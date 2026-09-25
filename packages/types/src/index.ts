@@ -67,6 +67,48 @@ export type TypeMessage = 'texte' | 'demande' | 'media';
 export type TypeMedia = 'image' | 'video';
 
 /**
+ * Prestations. Voir docs/architecture-produit.md, sections 4 et 5.
+ *
+ * Mécanique : qui fixe le prix et la date. Forme : la forme du temps. Les sept
+ * modèles de réservation du brief sont des combinaisons des deux.
+ */
+export type Mecanique = 'instantanee' | 'demande' | 'devis';
+export type FormeTemps = 'creneau' | 'journee' | 'recurrence' | 'urgence' | 'delai';
+export type ReglePrix = 'fixe' | 'unite' | 'heure' | 'fourchette' | 'devis';
+
+/** Une question posée au client dans sa demande. */
+export type TypeChamp = 'texte' | 'texte_long' | 'nombre' | 'choix' | 'date' | 'lieu' | 'photos' | 'oui_non';
+export type ChampDemande = {
+  cle: string;
+  libelle: string;
+  type: TypeChamp;
+  requis: boolean;
+  choix?: string[];
+  aide?: string;
+};
+
+/** Ce qu'une prestation d'un métier est par défaut. */
+export type GabaritMetier = {
+  mecanique: Mecanique;
+  forme: FormeTemps;
+  regle_prix: ReglePrix;
+  accepte_urgence: boolean;
+  unite: string | null;
+  duree_minutes: number | null;
+  champs: ChampDemande[];
+  options: { libelle: string; prix_fcfa: number; quantite_max?: number }[];
+};
+
+export type OptionPrestation = Tables['prestation_options']['Row'];
+export type Prestation = Omit<Tables['prestations']['Row'], 'mecanique' | 'forme' | 'regle_prix' | 'champs'> & {
+  mecanique: Mecanique;
+  forme: FormeTemps;
+  regle_prix: ReglePrix;
+  champs: ChampDemande[];
+};
+export type PrestationAvecOptions = Prestation & { prestation_options: OptionPrestation[] };
+
+/**
  * Une catégorie sans parent est une famille de métiers ; sinon c'est un
  * métier rattaché à sa famille.
  */

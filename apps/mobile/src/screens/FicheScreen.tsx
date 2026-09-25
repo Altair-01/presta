@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Prestataire, PrestataireNotes } from '@presta/types';
@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
 import { fcfa, dateCourte, initiales as initialesDe } from '../lib/format';
 import { useAvis } from '../lib/avis';
+import { usePrestations, prixAffiche, dureeAffichee, actionPrincipale, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fiche'>;
@@ -22,6 +23,7 @@ export function FicheScreen({ route, navigation }: Props) {
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   const [notes, setNotes] = useState<PrestataireNotes | null>(null);
   const { avis } = useAvis(prestataireId);
+  const { prestations } = usePrestations(prestataireId);
 
   useEffect(() => {
     supabase
@@ -84,7 +86,45 @@ export function FicheScreen({ route, navigation }: Props) {
 
         {fiche.verifie ? <BadgeVerifie taille="bandeau" depuis={fiche.verifie_at} /> : null}
 
-        {fiche.a_partir_de_fcfa !== null ? (
+        {prestations?.length ? (
+          <View style={styles.section}>
+            <Typo niveau="title3">Prestations</Typo>
+            {prestations.map((p) => {
+              const details = [dureeAffichee(p.duree_minutes), LIBELLES_FORME[p.forme]].filter(Boolean).join(' · ');
+              const options = p.prestation_options.length;
+              return (
+                <Pressable
+                  key={p.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${p.titre}, ${prixAffiche(p)}. ${ACTION_PAR_MECANIQUE[p.mecanique]}`}
+                  disabled={estProprietaire}
+                  onPress={() => navigation.navigate('Demande', { prestataireId, prestationId: p.id })}
+                  style={({ pressed }) => [
+                    styles.prestation,
+                    { backgroundColor: pressed ? c.surfaceAlt : c.surface },
+                  ]}
+                >
+                  <View style={styles.plein}>
+                    <Typo niveau="headline">{p.titre}</Typo>
+                    <Typo niveau="subheadline" ton="laiton" chiffres>
+                      {prixAffiche(p)}
+                    </Typo>
+                    <Typo niveau="footnote" ton="tertiaire">
+                      {details}
+                      {options ? ` · ${options} option${options > 1 ? 's' : ''}` : ''}
+                    </Typo>
+                    {p.description ? (
+                      <Typo niveau="footnote" ton="secondaire" numberOfLines={2}>
+                        {p.description}
+                      </Typo>
+                    ) : null}
+                  </View>
+                  {!estProprietaire ? <Icone nom="chevron-forward" taille={18} couleur={c.texteTertiaire} /> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : fiche.a_partir_de_fcfa !== null ? (
           <View style={[styles.bloc, { backgroundColor: c.surface }]}>
             <Typo niveau="footnote" ton="secondaire">
               Tarif indicatif
@@ -168,8 +208,14 @@ export function FicheScreen({ route, navigation }: Props) {
       {!estProprietaire ? (
         <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           <Button
-            label="Demander une réservation"
-            onPress={() => navigation.navigate('Demande', { prestataireId })}
+            label={actionPrincipale(prestations)}
+            onPress={() =>
+              navigation.navigate('Demande', {
+                prestataireId,
+                // Une seule prestation : inutile de faire choisir.
+                prestationId: prestations?.length === 1 ? prestations[0].id : undefined,
+              })
+            }
           />
         </View>
       ) : null}
@@ -192,6 +238,7 @@ const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center' },
   note: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   bloc: { borderRadius: radius.carte, padding: spacing.md, gap: 2 },
+  prestation: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },
   section: { gap: spacing.xs, marginTop: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },

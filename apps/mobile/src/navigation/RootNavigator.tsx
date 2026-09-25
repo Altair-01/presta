@@ -31,6 +31,8 @@ import { FicheScreen } from '../screens/FicheScreen';
 import { DemandeScreen } from '../screens/DemandeScreen';
 import { MaFicheScreen } from '../screens/MaFicheScreen';
 import { MesDisponibilitesScreen } from '../screens/MesDisponibilitesScreen';
+import { MesPrestationsScreen } from '../screens/MesPrestationsScreen';
+import { PrestationScreen } from '../screens/PrestationScreen';
 import type { OngletsParamList, RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -109,6 +111,8 @@ export function RootNavigator() {
         <Stack.Screen name="Demande" component={DemandeScreen} />
         <Stack.Screen name="MaFiche" component={MaFicheScreen} />
         <Stack.Screen name="MesDisponibilites" component={MesDisponibilitesScreen} />
+        <Stack.Screen name="MesPrestations" component={MesPrestationsScreen} />
+        <Stack.Screen name="Prestation" component={PrestationScreen} />
         <Stack.Screen name="Fil" component={FilScreen} />
         <Stack.Screen name="Avis" component={AvisScreen} />
         <Stack.Screen name="Reglages" component={ReglagesScreen} />

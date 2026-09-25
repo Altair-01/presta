@@ -87,6 +87,11 @@ export function ProfilScreen() {
             onPress={() => navigation.navigate('MaFiche')}
           />
           <Rangee
+            titre="Mes prestations"
+            detail={fiche ? undefined : 'Créez d’abord votre fiche'}
+            onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
+          />
+          <Rangee
             titre="Mes disponibilités"
             detail={fiche ? undefined : 'Créez d’abord votre fiche'}
             onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}

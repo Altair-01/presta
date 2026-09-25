@@ -29,9 +29,11 @@ export type RootStackParamList = {
   Metiers: { familleId: string; titre: string };
   Prestataires: { metierId: string; titre: string };
   Fiche: { prestataireId: string };
-  Demande: { prestataireId: string };
+  Demande: { prestataireId: string; prestationId?: string };
   MaFiche: undefined;
   MesDisponibilites: undefined;
+  MesPrestations: undefined;
+  Prestation: { prestationId?: string };
   Fil: { reservationId: string };
   Avis: { reservationId: string };
   Notifications: undefined;

@@ -183,3 +183,45 @@ export type NouvelAvis = z.infer<typeof nouvelAvis>;
 export type NouveauMessage = z.infer<typeof nouveauMessage>;
 export type PlageHebdo = z.infer<typeof plageHebdo>;
 export type FiltresRecherche = z.infer<typeof filtresRecherche>;
+
+// ---------------------------------------------------------------------------
+// Prestations — en miroir exact des contraintes de la migration
+// 20260925100000_prestations.sql.
+// ---------------------------------------------------------------------------
+const montant = z.number().int('Montant entier attendu').min(0, 'Montant positif attendu').max(100_000_000, 'Montant trop élevé');
+
+export const optionPrestation = z.object({
+  libelle: z.string().trim().min(2, 'Nom de l’option trop court').max(60, 'Nom de l’option trop long'),
+  prix_fcfa: montant,
+  duree_minutes: z.number().int().min(0).max(1440).default(0),
+  quantite_max: z.number().int().min(1).max(99).default(1),
+});
+
+export const prestation = z
+  .object({
+    titre: z.string().trim().min(2, 'Donnez un titre à la prestation').max(80, 'Titre trop long'),
+    description: z.string().trim().max(1000, 'Description trop longue').optional(),
+    mecanique: z.enum(['instantanee', 'demande', 'devis']),
+    forme: z.enum(['creneau', 'journee', 'recurrence', 'urgence', 'delai']),
+    accepte_urgence: z.boolean(),
+    regle_prix: z.enum(['fixe', 'unite', 'heure', 'fourchette', 'devis']),
+    prix_fcfa: montant.optional(),
+    prix_max_fcfa: montant.optional(),
+    unite: z.string().trim().min(1).max(30, 'Unité trop longue').optional(),
+    duree_minutes: z.number().int().min(5, 'Au moins cinq minutes').max(43200).optional(),
+    actif: z.boolean(),
+  })
+  .superRefine((p, ctx) => {
+    const manque = (message: string, chemin: string) =>
+      ctx.addIssue({ code: 'custom', message, path: [chemin] });
+
+    if (p.regle_prix !== 'devis' && p.prix_fcfa === undefined) manque('Indiquez un prix', 'prix_fcfa');
+    if (p.regle_prix === 'unite' && !p.unite) manque('Précisez l’unité : par personne, par article…', 'unite');
+    if (p.regle_prix === 'fourchette') {
+      if (p.prix_max_fcfa === undefined) manque('Indiquez le prix le plus haut', 'prix_max_fcfa');
+      else if (p.prix_fcfa !== undefined && p.prix_max_fcfa < p.prix_fcfa)
+        manque('Le prix le plus haut doit dépasser le plus bas', 'prix_max_fcfa');
+    }
+    // Un rendez-vous sans durée ne peut pas se placer dans un calendrier.
+    if (p.forme === 'creneau' && p.duree_minutes === undefined) manque('Indiquez la durée du rendez-vous', 'duree_minutes');
+  });
