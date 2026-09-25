@@ -51,6 +51,12 @@ export type NouveauPrestataire = Tables['prestataires']['Insert'];
 export type NouvelleDisponibilite = Tables['disponibilites']['Insert'];
 export type Conversation = Tables['conversations']['Row'];
 
+/** Dossier de vérification : brouillon, soumis à l'équipe, puis validé ou refusé. */
+export type StatutVerification = 'brouillon' | 'soumise' | 'validee' | 'refusee';
+export type TypePiece = 'identite_recto' | 'identite_verso' | 'selfie' | 'registre' | 'realisation';
+export type Verification = Omit<Tables['verifications']['Row'], 'statut'> & { statut: StatutVerification };
+export type PieceVerification = Omit<Tables['pieces_verification']['Row'], 'type'> & { type: TypePiece };
+
 /** Un devis : envoyé, puis accepté, refusé, ou remplacé par un nouveau. */
 export type StatutProposition = 'envoyee' | 'acceptee' | 'refusee' | 'remplacee';
 export type LigneDevis = { libelle: string; montant_fcfa: number };

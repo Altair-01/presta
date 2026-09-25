@@ -424,6 +424,45 @@ export type Database = {
           },
         ]
       }
+      pieces_verification: {
+        Row: {
+          chemin: string
+          created_at: string
+          id: string
+          prestataire_id: string
+          type: string
+        }
+        Insert: {
+          chemin: string
+          created_at?: string
+          id?: string
+          prestataire_id: string
+          type: string
+        }
+        Update: {
+          chemin?: string
+          created_at?: string
+          id?: string
+          prestataire_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pieces_verification_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pieces_verification_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+        ]
+      }
       prestataires: {
         Row: {
           a_partir_de_fcfa: number | null
@@ -878,6 +917,58 @@ export type Database = {
           },
         ]
       }
+      verifications: {
+        Row: {
+          created_at: string
+          examinee_le: string | null
+          examinee_par: string | null
+          motif_refus: string | null
+          prestataire_id: string
+          soumise_le: string | null
+          statut: string
+        }
+        Insert: {
+          created_at?: string
+          examinee_le?: string | null
+          examinee_par?: string | null
+          motif_refus?: string | null
+          prestataire_id: string
+          soumise_le?: string | null
+          statut?: string
+        }
+        Update: {
+          created_at?: string
+          examinee_le?: string | null
+          examinee_par?: string | null
+          motif_refus?: string | null
+          prestataire_id?: string
+          soumise_le?: string | null
+          statut?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verifications_examinee_par_fkey"
+            columns: ["examinee_par"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verifications_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: true
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verifications_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: true
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+        ]
+      }
     }
     Views: {
       avis_publics: {
@@ -943,9 +1034,25 @@ export type Database = {
         }
         Returns: boolean
       }
+      dossier_modifiable: { Args: { prestataire: string }; Returns: boolean }
+      dossiers_a_examiner: {
+        Args: never
+        Returns: {
+          categorie: string
+          nb_pieces: number
+          nom_entreprise: string
+          prestataire_id: string
+          soumise_le: string
+          ville: string
+        }[]
+      }
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       est_participant_du_chemin: { Args: { chemin: string }; Returns: boolean }
+      examiner_verification: {
+        Args: { motif?: string; prestataire: string; valider: boolean }
+        Returns: undefined
+      }
       fcfa_texte: { Args: { montant: number }; Returns: string }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       fin_creneau: {
@@ -955,6 +1062,7 @@ export type Database = {
       heure_courte: { Args: { h: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       jour_court: { Args: { d: string }; Returns: string }
+      ma_fiche: { Args: never; Returns: string }
       occupations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
         Returns: {
@@ -975,6 +1083,15 @@ export type Database = {
         Returns: boolean
       }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
+      pousser: {
+        Args: {
+          corps: string
+          destinataire: string
+          donnees?: Json
+          titre: string
+        }
+        Returns: undefined
+      }
       proposer_devis: {
         Args: {
           lignes: Json
@@ -1020,6 +1137,7 @@ export type Database = {
       }
       sans_accent: { Args: { t: string }; Returns: string }
       signaler_demandes_sans_reponse: { Args: never; Returns: number }
+      soumettre_verification: { Args: never; Returns: undefined }
       textes_bornes: {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean

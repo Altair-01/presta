@@ -128,7 +128,7 @@ export async function envoyerPieceJointe(
  * URL signée d'une pièce jointe. Le bucket est privé : sans signature, même
  * l'adresse exacte ne donne rien.
  */
-export function useUrlSignee(chemin: string | null) {
+export function useUrlSignee(chemin: string | null, bucket = BUCKET) {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -138,7 +138,7 @@ export function useUrlSignee(chemin: string | null) {
       return;
     }
     supabase.storage
-      .from(BUCKET)
+      .from(bucket)
       .createSignedUrl(chemin, VALIDITE_S)
       .then(({ data }) => {
         if (vivant) setUrl(data?.signedUrl ?? null);
@@ -146,7 +146,7 @@ export function useUrlSignee(chemin: string | null) {
     return () => {
       vivant = false;
     };
-  }, [chemin]);
+  }, [chemin, bucket]);
 
   return url;
 }

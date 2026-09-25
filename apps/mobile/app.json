@@ -18,7 +18,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Presta Konnect accède à vos photos pour illustrer votre fiche et joindre une image à une conversation.",
+        "NSPhotoLibraryUsageDescription": "Presta Konnect accède aux photos que vous choisissez pour illustrer votre fiche, joindre une image à une conversation ou déposer une pièce de vérification.",
+        "NSCameraUsageDescription": "Presta Konnect utilise l’appareil photo pour photographier votre pièce d’identité lors de la vérification de votre fiche, et pour joindre une photo à une conversation.",
+        "NSMicrophoneUsageDescription": "Presta Konnect utilise le micro pour le son des vidéos que vous joignez à une conversation.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },

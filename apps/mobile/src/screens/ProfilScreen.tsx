@@ -6,6 +6,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useProfil } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
+import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification } from '../lib/verification';
 import { useNav } from '../navigation/hooks';
 import { Avatar } from './MessagesScreen';
 
@@ -27,8 +28,16 @@ export function ProfilScreen() {
   const { c } = useTheme();
   const { session, profil } = useProfil();
   const { fiche, recharger } = useMaFiche();
-  // Retour de « Ma fiche » : l'état (créée, publiée) doit suivre.
-  useFocusEffect(useCallback(() => recharger(), [recharger]));
+  const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
+  const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer();
+  // Retour de « Ma fiche » ou du dossier : l'état (créée, soumise, publiée) doit suivre.
+  useFocusEffect(
+    useCallback(() => {
+      recharger();
+      rechargerVerification();
+      if (profil?.role === 'admin') rechargerDossiers();
+    }, [recharger, rechargerVerification, rechargerDossiers, profil?.role]),
+  );
 
   const preferences = (
     <Groupe titre="Préférences">
@@ -83,8 +92,14 @@ export function ProfilScreen() {
         <Groupe titre="Espace prestataire">
           <Rangee
             titre={fiche ? 'Ma fiche' : 'Créer ma fiche'}
-            valeur={fiche ? (fiche.verifie ? 'Publiée' : 'En vérification') : undefined}
+            valeur={fiche ? (fiche.verifie ? 'Publiée' : 'Non publiée') : undefined}
             onPress={() => navigation.navigate('MaFiche')}
+          />
+          <Rangee
+            titre="Vérification"
+            valeur={fiche ? (fiche.verifie ? 'Vérifiée' : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
+            detail={fiche ? undefined : 'Créez d’abord votre fiche'}
+            onPress={fiche ? () => navigation.navigate('Verification') : undefined}
           />
           <Rangee
             titre="Mes prestations"
@@ -95,6 +110,16 @@ export function ProfilScreen() {
             titre="Mes disponibilités"
             detail={fiche ? undefined : 'Créez d’abord votre fiche'}
             onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
+          />
+        </Groupe>
+      ) : null}
+
+      {profil?.role === 'admin' ? (
+        <Groupe titre="Équipe">
+          <Rangee
+            titre="Dossiers à examiner"
+            valeur={dossiers ? String(dossiers.length) : undefined}
+            onPress={() => navigation.navigate('Verifications')}
           />
         </Groupe>
       ) : null}

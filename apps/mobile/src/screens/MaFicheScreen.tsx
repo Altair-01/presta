@@ -140,8 +140,15 @@ export function MaFicheScreen({ navigation }: Props) {
           ) : fiche ? (
             <View style={[styles.info, { backgroundColor: c.surface }]}>
               <Typo niveau="subheadline" ton="secondaire">
-                Votre fiche est en cours de vérification. Elle sera publiée dès que l’équipe aura validé votre profil.
+                Votre fiche sera publiée dès que l’équipe aura vérifié votre dossier : pièce d’identité et photo de vous.
               </Typo>
+              <Button
+                compact
+                variante="secondaire"
+                icone="shield-checkmark-outline"
+                label="Mon dossier de vérification"
+                onPress={() => navigation.navigate('Verification')}
+              />
             </View>
           ) : null}
 
