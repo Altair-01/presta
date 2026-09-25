@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, Image, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Image, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
@@ -11,6 +11,7 @@ import { useCatalogue, sansAccent } from '../lib/catalogue';
 import { useRegions } from '../lib/regions';
 import { choisirPhoto, envoyerPhoto, supprimerPhoto, PHOTOS_MAX } from '../lib/photos';
 import type { RootStackParamList } from '../navigation/types';
+import { useHauteurClavier } from '../lib/clavier';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
 
@@ -18,6 +19,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
 export function MaFicheScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const clavier = useHauteurClavier();
   const { fiche, uid } = useMaFiche();
   const { familles } = useCatalogue();
   const regions = useRegions();
@@ -120,7 +122,7 @@ export function MaFicheScreen({ navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={fiche ? 'Ma fiche' : 'Créer ma fiche'}
@@ -261,7 +263,7 @@ export function MaFicheScreen({ navigation }: Props) {
           />
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Switch, Pressable } from 'react-native';
+import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
@@ -11,6 +11,7 @@ import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calen
 import { dateCourte, fcfa } from '../lib/format';
 import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
+import { useHauteurClavier } from '../lib/clavier';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
 
@@ -45,6 +46,7 @@ function jourLocal(d: Date): string {
 export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const clavier = useHauteurClavier();
   const { session } = useSession();
 
   const maintenant = new Date();
@@ -233,7 +235,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={p.titre} sousTitre={sousTitre} />
           {onChanger ? <Button label="Choisir une autre prestation" variante="discret" compact onPress={onChanger} /> : null}
@@ -384,7 +386,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {recap || estimation ? (
             <View style={[styles.recap, { backgroundColor: c.surface }]}>
               {recap ? (

@@ -51,6 +51,14 @@ export type NouveauPrestataire = Tables['prestataires']['Insert'];
 export type NouvelleDisponibilite = Tables['disponibilites']['Insert'];
 export type Conversation = Tables['conversations']['Row'];
 
+/** Un devis : envoyé, puis accepté, refusé, ou remplacé par un nouveau. */
+export type StatutProposition = 'envoyee' | 'acceptee' | 'refusee' | 'remplacee';
+export type LigneDevis = { libelle: string; montant_fcfa: number };
+export type Proposition = Omit<Tables['propositions']['Row'], 'statut' | 'lignes'> & {
+  statut: StatutProposition;
+  lignes: LigneDevis[];
+};
+
 export type NouvelleReservation = Tables['reservations']['Insert'];
 export type NouvelAvis = Tables['avis']['Insert'];
 
@@ -64,8 +72,11 @@ export type StatutReservation = 'en_attente' | 'confirmee' | 'refusee' | 'annule
 export type StatutAcompte = 'non_paye' | 'paye';
 /** journee : une date · horaire : date + heure + durée · periode : plusieurs jours. */
 export type TypeCreneau = 'journee' | 'horaire' | 'periode';
-/** « demande » : premier message du fil, écrit par le serveur à partir de la demande. */
-export type TypeMessage = 'texte' | 'demande' | 'media';
+/**
+ * « demande » : premier message du fil, écrit par le serveur à partir de la demande.
+ * « proposition » : un devis, écrit par le serveur quand le prestataire l'envoie.
+ */
+export type TypeMessage = 'texte' | 'demande' | 'media' | 'proposition';
 export type TypeMedia = 'image' | 'video';
 
 /**

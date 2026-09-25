@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TypeCreneau } from '@presta/types';
@@ -11,6 +11,7 @@ import { useSession } from '../lib/useSession';
 import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calendrier';
 import { dateCourte } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
+import { useHauteurClavier } from '../lib/clavier';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
 
@@ -30,6 +31,7 @@ const DUREES = [1, 2, 3, 4, 6, 8];
 export function DemandeLibre({ prestataireId, navigation }: { prestataireId: string; navigation: Navigation }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const clavier = useHauteurClavier();
   const { session } = useSession();
 
   const maintenant = new Date();
@@ -149,7 +151,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre="Votre demande" sousTitre="Elle ouvre la conversation avec le prestataire." />
 
@@ -230,7 +232,7 @@ export function DemandeLibre({ prestataireId, navigation }: { prestataireId: str
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {recap ? (
             <View style={[styles.recap, { backgroundColor: c.surface }]}>
               <Typo niveau="footnote" ton="secondaire">

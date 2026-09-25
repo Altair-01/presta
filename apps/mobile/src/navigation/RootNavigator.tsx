@@ -20,6 +20,7 @@ import { PrestatairesScreen } from '../screens/PrestatairesScreen';
 import { ReservationsScreen } from '../screens/ReservationsScreen';
 import { MessagesScreen } from '../screens/MessagesScreen';
 import { FilScreen } from '../screens/FilScreen';
+import { DevisScreen } from '../screens/DevisScreen';
 import { AvisScreen } from '../screens/AvisScreen';
 import { ReglagesScreen } from '../screens/ReglagesScreen';
 import { MotDePasseOublieScreen } from '../screens/MotDePasseOublieScreen';
@@ -117,6 +118,7 @@ export function RootNavigator() {
         <Stack.Screen name="MesPrestations" component={MesPrestationsScreen} />
         <Stack.Screen name="Prestation" component={PrestationScreen} />
         <Stack.Screen name="Fil" component={FilScreen} />
+        <Stack.Screen name="Devis" component={DevisScreen} />
         <Stack.Screen name="Avis" component={AvisScreen} />
         <Stack.Screen name="Reglages" component={ReglagesScreen} />
         <Stack.Screen name="MotDePasseOublie" component={MotDePasseOublieScreen} />

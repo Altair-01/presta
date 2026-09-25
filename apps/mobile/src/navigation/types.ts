@@ -37,6 +37,7 @@ export type RootStackParamList = {
   // Une conversation, ou une réservation (notification, liste des réservations)
   // dont on retrouve la conversation.
   Fil: { conversationId: string } | { reservationId: string };
+  Devis: { reservationId: string };
   Avis: { reservationId: string };
   Notifications: undefined;
   Reglages: undefined;

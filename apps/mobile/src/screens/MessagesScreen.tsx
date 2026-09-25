@@ -76,6 +76,8 @@ export function MessagesScreen() {
           const extrait =
             item.dernier.type === 'demande' && item.reservation
               ? `${natureDemande(item.reservation)} · ${momentDemande(item.reservation)}`
+              : item.dernier.type === 'proposition'
+                ? `${prefixe}${item.dernier.contenu.split('\n')[0]}`
               : item.dernier.type === 'media'
                 ? `${prefixe}${resumeMedia(item.dernier.media_type)}`
                 : `${prefixe}${item.dernier.contenu}`;

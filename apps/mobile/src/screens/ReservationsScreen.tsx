@@ -21,6 +21,7 @@ import {
   type ReservationListee,
 } from '../lib/reservations';
 import { interlocuteur } from '../lib/messagerie';
+import { fcfa } from '../lib/format';
 import { useNav } from '../navigation/hooks';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
@@ -38,18 +39,27 @@ function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
       }
       return r.signalee_sans_reponse_le
         ? 'Sans réponse sous 48 h · l’équipe Presta Konnect est prévenue'
-        : `Réponse attendue avant ${new Date(r.reponse_attendue_avant).toLocaleString('fr-FR', {
+        : `${r.vue_le ? 'Vue par le prestataire · ' : ''}Réponse attendue avant ${new Date(r.reponse_attendue_avant).toLocaleString('fr-FR', {
             weekday: 'short',
             hour: 'numeric',
             minute: '2-digit',
           })}`;
     case 'confirmee':
       if (pourLePrestataire) {
-        return r.acompte_statut === 'paye'
-          ? 'Acompte réglé · créneau bloqué dans votre planning'
-          : 'Créneau bloqué · acompte attendu du client';
+        return [
+          r.acompte_statut === 'paye' ? 'Acompte réglé' : null,
+          'Créneau bloqué dans votre planning',
+          r.prix_convenu_fcfa !== null ? `devis de ${fcfa(r.prix_convenu_fcfa)}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
       }
-      return r.acompte_statut === 'paye' ? 'Acompte réglé · date sécurisée' : 'Acompte à régler';
+      return [
+        r.acompte_statut === 'paye' ? 'Acompte réglé' : 'Date confirmée',
+        r.prix_convenu_fcfa !== null ? `prix convenu : ${fcfa(r.prix_convenu_fcfa)}` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
     case 'refusee':
       return pourLePrestataire ? 'Demande refusée' : 'Date indisponible chez ce prestataire';
     case 'annulee':
@@ -180,14 +190,25 @@ export function ReservationsScreen() {
               {aRepondre(item) ? (
                 <View style={styles.actions}>
                   <View style={styles.plein}>
-                    <Button
-                      variante="secondaire"
-                      compact
-                      icone="checkmark-circle-outline"
-                      label="Confirmer"
-                      loading={reponse?.id === item.id && !reponse.erreur}
-                      onPress={() => repondre(item, 'confirmee')}
-                    />
+                    {item.prestation_mecanique === 'devis' ? (
+                      // Sur devis, on chiffre avant de confirmer.
+                      <Button
+                        variante="secondaire"
+                        compact
+                        icone="document-text-outline"
+                        label="Devis"
+                        onPress={() => navigation.navigate('Devis', { reservationId: item.id })}
+                      />
+                    ) : (
+                      <Button
+                        variante="secondaire"
+                        compact
+                        icone="checkmark-circle-outline"
+                        label="Confirmer"
+                        loading={reponse?.id === item.id && !reponse.erreur}
+                        onPress={() => repondre(item, 'confirmee')}
+                      />
+                    )}
                   </View>
                   <View style={styles.plein}>
                     <Button

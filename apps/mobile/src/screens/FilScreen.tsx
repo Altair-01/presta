@@ -8,9 +8,6 @@ import {
   Pressable,
   ActivityIndicator,
   KeyboardAvoidingView,
-  Keyboard,
-  LayoutAnimation,
-  Platform,
 } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,12 +26,15 @@ import {
   natureDemande,
   momentDemande,
   repondreDemande,
+  marquerTerminee,
   estLePrestataire,
   type ReservationListee,
 } from '../lib/reservations';
 import { fcfa } from '../lib/format';
+import { useHauteurClavier } from '../lib/clavier';
 import { choisirPieceJointe, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
-import type { Message } from '@presta/types';
+import type { Message, Proposition } from '@presta/types';
+import { usePropositions, estExpiree, libelleStatutDevis, repondreDevis } from '../lib/propositions';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
@@ -43,7 +43,15 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
  * Premier message du fil : la demande elle-même, affichée en carte à partir
  * des champs de la réservation plutôt que du texte brut.
  */
-function CarteDemande({ reservation: r, horodatage }: { reservation: ReservationListee; horodatage: string }) {
+function CarteDemande({
+  reservation: r,
+  horodatage,
+  pourLeClient,
+}: {
+  reservation: ReservationListee;
+  horodatage: string;
+  pourLeClient: boolean;
+}) {
   const { c } = useTheme();
   // La demande est figée à l'envoi : on lit ce qui a été demandé, pas la
   // prestation telle qu'elle est devenue depuis.
@@ -96,6 +104,7 @@ function CarteDemande({ reservation: r, horodatage }: { reservation: Reservation
       ) : null}
       <Typo niveau="caption1" ton="tertiaire" chiffres>
         Envoyée le {new Date(horodatage).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+        {pourLeClient && r.vue_le && r.statut === 'en_attente' ? ' · Vue par le prestataire' : ''}
       </Typo>
     </View>
   );
@@ -140,6 +149,106 @@ function PieceJointe({ message }: { message: Message }) {
   );
 }
 
+/**
+ * Un devis dans le fil. Le client y répond ; tant qu'il attend, le prestataire
+ * peut le remplacer depuis la barre de réponse.
+ */
+function CarteDevis({
+  proposition: p,
+  horodatage,
+  pourLeClient,
+}: {
+  proposition: Proposition;
+  horodatage: string;
+  pourLeClient: boolean;
+}) {
+  const { c } = useTheme();
+  const [reponse, setReponse] = useState<{ encours: 'oui' | 'non' | null; erreur?: string }>({ encours: null });
+  const ouvert = p.statut === 'envoyee' && !estExpiree(p);
+
+  async function repondre(accepter: boolean) {
+    setReponse({ encours: accepter ? 'oui' : 'non' });
+    const erreur = await repondreDevis(p.id, accepter);
+    // Le fil recharge le devis : un message de réponse vient d'y être écrit.
+    setReponse({ encours: null, erreur: erreur ?? undefined });
+  }
+
+  return (
+    <View
+      style={[
+        styles.demande,
+        { backgroundColor: c.surface, borderColor: ouvert ? c.laiton : c.bordure, opacity: ouvert || p.statut === 'acceptee' ? 1 : 0.7 },
+      ]}
+    >
+      <View style={styles.demandeTitre}>
+        <Icone nom="document-text-outline" taille={18} couleur={c.laitonTexte} />
+        <Typo niveau="headline" style={styles.plein}>
+          Devis
+        </Typo>
+        <Typo niveau="footnote" ton={p.statut === 'acceptee' ? 'laiton' : 'secondaire'}>
+          {libelleStatutDevis(p)}
+        </Typo>
+      </View>
+      {p.lignes.map((l, i) => (
+        <View key={i} style={styles.demandeLigne}>
+          <Typo niveau="subheadline" style={styles.plein}>
+            {l.libelle}
+          </Typo>
+          <Typo niveau="subheadline" chiffres>
+            {fcfa(l.montant_fcfa)}
+          </Typo>
+        </View>
+      ))}
+      <View style={[styles.demandeLigne, styles.total, { borderTopColor: c.separateur }]}>
+        <Typo niveau="headline" style={styles.plein}>
+          Total
+        </Typo>
+        <Typo niveau="headline" ton="laiton" chiffres>
+          {fcfa(p.total_fcfa)}
+        </Typo>
+      </View>
+      {p.message ? (
+        <Typo niveau="body" style={styles.demandeMessage}>
+          {p.message}
+        </Typo>
+      ) : null}
+      <Typo niveau="caption1" ton="tertiaire" chiffres>
+        Envoyé le {new Date(horodatage).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+        {p.statut === 'envoyee'
+          ? ` · valable jusqu’au ${new Date(p.valable_jusqu_au).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`
+          : ''}
+      </Typo>
+      {reponse.erreur ? (
+        <Typo niveau="footnote" ton="erreur">
+          {reponse.erreur}
+        </Typo>
+      ) : null}
+      {pourLeClient && ouvert ? (
+        <View style={styles.actions}>
+          <View style={styles.plein}>
+            <Button
+              label="Accepter"
+              icone="checkmark-circle-outline"
+              loading={reponse.encours === 'oui'}
+              disabled={reponse.encours !== null}
+              onPress={() => repondre(true)}
+            />
+          </View>
+          <View style={styles.plein}>
+            <Button
+              variante="secondaire"
+              label="Refuser"
+              loading={reponse.encours === 'non'}
+              disabled={reponse.encours !== null}
+              onPress={() => repondre(false)}
+            />
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export function FilScreen({ route, navigation }: Props) {
   const params = route.params;
   const { c } = useTheme();
@@ -157,39 +266,26 @@ export function FilScreen({ route, navigation }: Props) {
   const [reponse, setReponse] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
   const [envoiPiece, setEnvoiPiece] = useState(false);
   const liste = useRef<FlatList>(null);
-  // Sur iOS, la saisie se pose au-dessus du clavier à la hauteur qu'il annonce.
-  // KeyboardAvoidingView la laissait en partie dessous : son calcul se trompe
-  // quand la mise en page change pendant l'ouverture.
-  const [clavier, setClavier] = useState(0);
-
-  useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    const ouvert = Keyboard.addListener('keyboardWillShow', (e) => {
-      LayoutAnimation.configureNext(LayoutAnimation.create(e.duration, 'keyboard', 'opacity'));
-      setClavier(e.endCoordinates.height);
-    });
-    const ferme = Keyboard.addListener('keyboardWillHide', (e) => {
-      LayoutAnimation.configureNext(LayoutAnimation.create(e.duration, 'keyboard', 'opacity'));
-      setClavier(0);
-    });
-    return () => {
-      ouvert.remove();
-      ferme.remove();
-    };
-  }, []);
+  const clavier = useHauteurClavier();
 
   useEffect(() => {
     if ('reservationId' in params) conversationDeReservation(params.reservationId).then(setConversationId);
   }, [params]);
 
-  // Une nouvelle carte de demande dans le fil : une réservation de plus à relire.
-  const nbDemandes = messages?.filter((m) => m.type === 'demande').length ?? 0;
+  // Demande, devis, réponse au devis : tout s'écrit dans le fil. Un message de
+  // plus, c'est peut-être une réservation ou un devis qui a changé.
+  const nbMessages = messages?.length ?? 0;
   const recharger = useCallback(() => {
     if (!conversationId) return;
     chargerConversation(conversationId).then(setConversation);
     chargerReservationsDe(conversationId).then(setReservations);
   }, [conversationId]);
-  useEffect(recharger, [recharger, nbDemandes]);
+  useEffect(recharger, [recharger, nbMessages]);
+  const { propositions } = usePropositions(
+    reservations.map((r) => r.id),
+    nbMessages,
+  );
+  const parProposition = new Map(propositions.map((p) => [p.id, p]));
 
   const parId = new Map(reservations.map((r) => [r.id, r]));
   const enCours = reservations.find((r) => r.statut === 'en_attente' || r.statut === 'confirmee') ?? null;
@@ -197,12 +293,33 @@ export function FilScreen({ route, navigation }: Props) {
   const courante = enCours ?? reservations[0] ?? null;
   // Le prestataire répond depuis la conversation, sans repasser par la liste.
   const aRepondre = reservations.find((r) => r.statut === 'en_attente' && estLePrestataire(r, uid)) ?? null;
+  const devisEnAttente = aRepondre
+    ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null
+    : null;
+  // Sur devis, on ne confirme pas sans avoir chiffré.
+  const surDevis = aRepondre?.prestation_mecanique === 'devis';
+  // Le jour venu, c'est le prestataire qui dit que c'est fait.
+  const aCloturer =
+    reservations.find(
+      (r) =>
+        r.statut === 'confirmee' &&
+        estLePrestataire(r, uid) &&
+        r.date_evenement.slice(0, 10) <= new Date().toISOString().slice(0, 10),
+    ) ?? null;
   const jeSuisClient = !!conversation && conversation.client_id === uid;
 
   async function repondre(statut: 'confirmee' | 'refusee') {
     if (!aRepondre) return;
     setReponse({ encours: true });
     const erreur = await repondreDemande(aRepondre.id, statut);
+    setReponse({ encours: false, erreur: erreur ?? undefined });
+    if (!erreur) recharger();
+  }
+
+  async function cloturer() {
+    if (!aCloturer) return;
+    setReponse({ encours: true });
+    const erreur = await marquerTerminee(aCloturer.id);
     setReponse({ encours: false, erreur: erreur ?? undefined });
     if (!erreur) recharger();
   }
@@ -261,7 +378,11 @@ export function FilScreen({ route, navigation }: Props) {
             data={messages}
             keyExtractor={(m) => m.id}
             contentContainerStyle={styles.messages}
-            onContentSizeChange={() => liste.current?.scrollToEnd({ animated: false })}
+            // Une carte qui se charge après coup change la hauteur : on attend
+            // l'image suivante pour descendre jusqu'au bout.
+            onContentSizeChange={() => requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }))}
+            // La barre de réponse apparaît ou disparaît : le dernier message reste en vue.
+            onLayout={() => requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }))}
             ListEmptyComponent={
               <Typo niveau="subheadline" ton="tertiaire" centre style={styles.vide}>
                 Posez vos questions avant de réserver : disponibilités, tarif, lieu.
@@ -270,7 +391,14 @@ export function FilScreen({ route, navigation }: Props) {
             renderItem={({ item }) => {
               if (item.type === 'demande') {
                 const demandee = item.reservation_id ? parId.get(item.reservation_id) : undefined;
-                return demandee ? <CarteDemande reservation={demandee} horodatage={item.created_at} /> : null;
+                return demandee ? <CarteDemande reservation={demandee} horodatage={item.created_at} pourLeClient={jeSuisClient} /> : null;
+              }
+              if (item.type === 'proposition') {
+                const devis = item.proposition_id ? parProposition.get(item.proposition_id) : undefined;
+                if (devis) {
+                  return <CarteDevis proposition={devis} horodatage={item.created_at} pourLeClient={jeSuisClient} />;
+                }
+                // Devis pas encore chargé : son texte le résume, comme dans les versions précédentes.
               }
               const deMoi = item.auteur_id === uid;
               return (
@@ -305,7 +433,11 @@ export function FilScreen({ route, navigation }: Props) {
         {aRepondre ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
             <Typo niveau="footnote" ton="secondaire">
-              Cette demande attend votre réponse. Confirmer bloque le créneau dans votre planning.
+              {devisEnAttente
+                ? 'Devis envoyé. Le client peut l’accepter tant qu’il est valable.'
+                : surDevis
+                  ? 'Cette demande attend votre devis.'
+                  : 'Cette demande attend votre réponse. Confirmer bloque le créneau dans votre planning.'}
             </Typo>
             {reponse.erreur ? (
               <Typo niveau="footnote" ton="erreur">
@@ -314,22 +446,57 @@ export function FilScreen({ route, navigation }: Props) {
             ) : null}
             <View style={styles.actions}>
               <View style={styles.plein}>
-                <Button
-                  label="Confirmer"
-                  icone="checkmark-circle-outline"
-                  loading={reponse.encours}
-                  onPress={() => repondre('confirmee')}
-                />
+                {devisEnAttente || surDevis ? (
+                  <Button
+                    label={devisEnAttente ? 'Modifier le devis' : 'Envoyer un devis'}
+                    variante={devisEnAttente ? 'secondaire' : 'primaire'}
+                    onPress={() => navigation.navigate('Devis', { reservationId: aRepondre.id })}
+                  />
+                ) : (
+                  <Button
+                    label="Confirmer"
+                    icone="checkmark-circle-outline"
+                    loading={reponse.encours}
+                    onPress={() => repondre('confirmee')}
+                  />
+                )}
               </View>
-              <View style={styles.plein}>
+              <View style={devisEnAttente || surDevis ? undefined : styles.plein}>
                 <Button
                   variante="secondaire"
                   label="Refuser"
                   icone="close-circle-outline"
+                  compact={!!(devisEnAttente || surDevis)}
                   onPress={() => repondre('refusee')}
                 />
               </View>
             </View>
+            {!devisEnAttente && !surDevis ? (
+              <Button
+                variante="discret"
+                compact
+                label="Proposer un devis plutôt"
+                onPress={() => navigation.navigate('Devis', { reservationId: aRepondre.id })}
+              />
+            ) : null}
+          </View>
+        ) : aCloturer ? (
+          <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="footnote" ton="secondaire">
+              Prestation faite ? Marquez-la terminée : le client sera invité à laisser un avis.
+            </Typo>
+            {reponse.erreur ? (
+              <Typo niveau="footnote" ton="erreur">
+                {reponse.erreur}
+              </Typo>
+            ) : null}
+            <Button
+              variante="secondaire"
+              label="Marquer comme terminée"
+              icone="checkmark-done-outline"
+              loading={reponse.encours}
+              onPress={cloturer}
+            />
           </View>
         ) : null}
 
@@ -405,13 +572,14 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  actions: { flexDirection: 'row', gap: spacing.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   plein: { flex: 1 },
   demande: { alignSelf: 'stretch', borderWidth: 1, borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
   demandeTitre: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   demandeLigne: { flexDirection: 'row', gap: spacing.sm },
   demandeLibelle: { width: 80, paddingTop: 2 },
   demandeMessage: { marginTop: spacing.xxs },
+  total: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.xs, marginTop: spacing.xxs },
   entete: {
     paddingHorizontal: spacing.ecran,
     paddingBottom: spacing.sm,

@@ -114,6 +114,14 @@ export async function repondreDemande(
   return 'Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.';
 }
 
+/** Le prestataire clôt la prestation ; le client est alors invité à laisser un avis. */
+export async function marquerTerminee(id: string): Promise<string | null> {
+  const { error } = await supabase.from('reservations').update({ statut: 'terminee' }).eq('id', id);
+  if (!error) return null;
+  if (error.hint === 'pas_encore_commencee') return 'La prestation n’a pas encore eu lieu.';
+  return 'Non enregistré. Vérifiez votre connexion, puis réessayez.';
+}
+
 /** Vrai si l'utilisateur est le prestataire de cette réservation. */
 export function estLePrestataire(r: ReservationListee, uid?: string): boolean {
   return !!uid && r.prestataire?.profil_id === uid;

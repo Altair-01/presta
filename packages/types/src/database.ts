@@ -315,6 +315,7 @@ export type Database = {
           lu_le: string | null
           media_chemin: string | null
           media_type: string | null
+          proposition_id: string | null
           reservation_id: string | null
           type: string
         }
@@ -327,6 +328,7 @@ export type Database = {
           lu_le?: string | null
           media_chemin?: string | null
           media_type?: string | null
+          proposition_id?: string | null
           reservation_id?: string | null
           type?: string
         }
@@ -339,6 +341,7 @@ export type Database = {
           lu_le?: string | null
           media_chemin?: string | null
           media_type?: string | null
+          proposition_id?: string | null
           reservation_id?: string | null
           type?: string
         }
@@ -355,6 +358,13 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_proposition_id_fkey"
+            columns: ["proposition_id"]
+            isOneToOne: false
+            referencedRelation: "propositions"
             referencedColumns: ["id"]
           },
           {
@@ -665,6 +675,50 @@ export type Database = {
           },
         ]
       }
+      propositions: {
+        Row: {
+          created_at: string
+          id: string
+          lignes: Json
+          message: string | null
+          repondue_le: string | null
+          reservation_id: string
+          statut: string
+          total_fcfa: number
+          valable_jusqu_au: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lignes: Json
+          message?: string | null
+          repondue_le?: string | null
+          reservation_id: string
+          statut?: string
+          total_fcfa: number
+          valable_jusqu_au: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lignes?: Json
+          message?: string | null
+          repondue_le?: string | null
+          reservation_id?: string
+          statut?: string
+          total_fcfa?: number
+          valable_jusqu_au?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propositions_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       regions: {
         Row: {
           code: string
@@ -705,15 +759,18 @@ export type Database = {
           prestation_id: string | null
           prestation_mecanique: string | null
           prestation_titre: string | null
+          prix_convenu_fcfa: number | null
           quantite: number | null
           reponse_attendue_avant: string
           reponses: Json
           reponses_libellees: Json
           signalee_sans_reponse_le: string | null
           statut: string
+          terminee_le: string | null
           type_creneau: string
           updated_at: string
           urgence: boolean
+          vue_le: string | null
         }
         Insert: {
           acompte_statut?: string
@@ -736,15 +793,18 @@ export type Database = {
           prestation_id?: string | null
           prestation_mecanique?: string | null
           prestation_titre?: string | null
+          prix_convenu_fcfa?: number | null
           quantite?: number | null
           reponse_attendue_avant?: string
           reponses?: Json
           reponses_libellees?: Json
           signalee_sans_reponse_le?: string | null
           statut?: string
+          terminee_le?: string | null
           type_creneau?: string
           updated_at?: string
           urgence?: boolean
+          vue_le?: string | null
         }
         Update: {
           acompte_statut?: string
@@ -767,15 +827,18 @@ export type Database = {
           prestation_id?: string | null
           prestation_mecanique?: string | null
           prestation_titre?: string | null
+          prix_convenu_fcfa?: number | null
           quantite?: number | null
           reponse_attendue_avant?: string
           reponses?: Json
           reponses_libellees?: Json
           signalee_sans_reponse_le?: string | null
           statut?: string
+          terminee_le?: string | null
           type_creneau?: string
           updated_at?: string
           urgence?: boolean
+          vue_le?: string | null
         }
         Relationships: [
           {
@@ -883,6 +946,7 @@ export type Database = {
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       est_participant_du_chemin: { Args: { chemin: string }; Returns: boolean }
+      fcfa_texte: { Args: { montant: number }; Returns: string }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       fin_creneau: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
@@ -911,6 +975,15 @@ export type Database = {
         Returns: boolean
       }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
+      proposer_devis: {
+        Args: {
+          lignes: Json
+          message?: string
+          reservation: string
+          validite_jours?: number
+        }
+        Returns: string
+      }
       purger_appareils_invalides: { Args: never; Returns: number }
       rechercher_prestataires: {
         Args: {
@@ -936,6 +1009,10 @@ export type Database = {
           region: string
           ville: string
         }[]
+      }
+      repondre_devis: {
+        Args: { accepter: boolean; proposition: string }
+        Returns: undefined
       }
       resume_creneau: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
