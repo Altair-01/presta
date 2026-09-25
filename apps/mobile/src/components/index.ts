@@ -12,6 +12,7 @@ export { Filtres, nbFiltres } from './Filtres';
 export { Icone } from './Icone';
 export type { NomIcone } from './Icone';
 export { Logo } from './Logo';
+export { QuestionDemande } from './QuestionDemande';
 export { Rangee } from './Rangee';
 export { Screen } from './Screen';
 export { Segment } from './Segment';

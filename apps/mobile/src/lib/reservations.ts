@@ -108,3 +108,18 @@ export async function repondreDemande(
 export function estLePrestataire(r: ReservationListee, uid?: string): boolean {
   return !!uid && r.prestataire?.profil_id === uid;
 }
+
+/** Ce qu'a envoyé le client, tel qu'il l'a envoyé : réservation directe, demande, devis ou urgence. */
+export function natureDemande(r: ReservationListee): string {
+  if (r.urgence) return 'Demande urgente';
+  if (r.prestation_mecanique === 'instantanee') return 'Réservation';
+  if (r.prestation_mecanique === 'devis') return 'Demande de devis';
+  return 'Demande de réservation';
+}
+
+/** Le moment demandé, en une ligne : une urgence ou une livraison n'ont pas de créneau. */
+export function momentDemande(r: ReservationListee): string {
+  if (r.urgence) return 'Dès que possible';
+  if (r.hors_calendrier) return `À livrer pour le ${dateCourte(r.date_evenement)}`;
+  return resumeCreneau(r);
+}

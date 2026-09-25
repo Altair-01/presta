@@ -1,265 +1,92 @@
-import { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { View, Pressable, StyleSheet, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { TypeCreneau } from '@presta/types';
-import { demandeReservation } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ } from '../components';
+import type { PrestationAvecOptions } from '@presta/types';
+import { Screen, Typo, EnTete, Chargement, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
-import { supabase } from '../lib/supabase';
-import { useSession } from '../lib/useSession';
-import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calendrier';
-import { dateCourte } from '../lib/format';
+import { usePrestations, prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
+import { DemandeLibre } from './DemandeLibre';
+import { DemandePrestation } from './DemandePrestation';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Demande'>;
 
-const MODES: { valeur: TypeCreneau; libelle: string }[] = [
-  { valeur: 'journee', libelle: 'Journée' },
-  { valeur: 'horaire', libelle: 'À l’heure' },
-  { valeur: 'periode', libelle: 'Période' },
-];
-const DUREES = [1, 2, 3, 4, 6, 8];
-
 /**
- * Demande de réservation. Elle ouvre le fil de messages : le serveur en fait
- * le premier message, avec le créneau, le lieu, le nombre de personnes et le
- * mot du client. Le compte n'est demandé qu'à l'envoi, sans perdre la saisie.
+ * Point d'entrée d'une demande. Une fiche sans prestation garde l'ancienne
+ * demande libre ; une fiche qui en propose plusieurs fait d'abord choisir ;
+ * une seule, et on y va directement.
  */
 export function DemandeScreen({ route, navigation }: Props) {
-  const { prestataireId } = route.params;
-  const { c } = useTheme();
-  const insets = useSafeAreaInsets();
-  const { session } = useSession();
+  const { prestataireId, prestationId } = route.params;
+  const { prestations } = usePrestations(prestataireId);
+  const [choisie, setChoisie] = useState<string | undefined>(prestationId);
 
-  const maintenant = new Date();
-  const [annee, setAnnee] = useState(maintenant.getFullYear());
-  const [mois, setMois] = useState(maintenant.getMonth());
-  const { jours, recharger } = useCalendrier(prestataireId, annee, mois);
-
-  const [mode, setMode] = useState<TypeCreneau>('journee');
-  const [debut, setDebut] = useState<string | null>(null);
-  const [fin, setFin] = useState<string | null>(null);
-  const [duree, setDuree] = useState(2);
-  const [heure, setHeure] = useState<number | null>(null);
-  const [lieu, setLieu] = useState('');
-  const [personnes, setPersonnes] = useState('');
-  const [message, setMessage] = useState('');
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [envoi, setEnvoi] = useState(false);
-  const enAttenteDeCompte = useRef(false);
-
-  const jourChoisi = debut ? jours?.[debut] : undefined;
-  const heures = mode === 'horaire' && jourChoisi ? heuresPossibles(jourChoisi, duree * 60) : [];
-
-  function changerMois(decalage: -1 | 1) {
-    const d = new Date(annee, mois + decalage, 1);
-    setAnnee(d.getFullYear());
-    setMois(d.getMonth());
-  }
-
-  function choisir(jour: string) {
-    setErreur(null);
-    setHeure(null);
-    if (mode !== 'periode' || !debut || fin || jour <= debut) {
-      setDebut(jour);
-      setFin(null);
-      return;
-    }
-    // Période : chaque jour intermédiaire doit être libre.
-    const bloque = Object.values(jours ?? {}).some(
-      (j) => j.jour > debut && j.jour < jour && j.etat !== 'libre',
+  if (prestations === undefined) {
+    return (
+      <Screen>
+        <EnTete titre="Votre demande" />
+        <Chargement />
+      </Screen>
     );
-    if (bloque) {
-      setErreur('Un jour de cette période n’est pas disponible.');
-      return;
-    }
-    setFin(jour);
   }
 
-  function recapitulatif() {
-    if (!debut) return null;
-    if (mode === 'journee') return `${dateCourte(debut)} · journée entière`;
-    if (mode === 'horaire') {
-      return heure === null
-        ? `${dateCourte(debut)} · choisissez une heure`
-        : `${dateCourte(debut)} · ${heureLisible(heure)} – ${heureLisible(heure + duree * 60)} (${duree} h)`;
-    }
-    return fin ? `du ${dateCourte(debut)} au ${dateCourte(fin)}` : `${dateCourte(debut)} · choisissez la fin`;
-  }
+  const actives = prestations.filter((p) => p.actif);
+  if (actives.length === 0) return <DemandeLibre prestataireId={prestataireId} navigation={navigation} />;
 
-  async function envoyer() {
-    const saisie = demandeReservation.safeParse({
-      prestataire_id: prestataireId,
-      type_creneau: mode,
-      date_evenement: debut ?? '',
-      ...(mode === 'horaire' ? { heure_debut: heure === null ? '' : hhmm(heure), duree_heures: duree } : {}),
-      ...(mode === 'periode' ? { date_fin: fin ?? '' } : {}),
-      lieu: lieu.trim() || undefined,
-      nb_personnes: personnes ? Number(personnes) : undefined,
-      message: message.trim() || undefined,
-    });
-    if (!debut) return setErreur('Choisissez une date.');
-    if (mode === 'horaire' && heure === null) return setErreur('Choisissez une heure de début.');
-    if (mode === 'periode' && !fin) return setErreur('Choisissez la date de fin.');
-    if (!saisie.success) return setErreur(saisie.error.issues[0].message);
-
-    if (!session) {
-      // Le compte n'est demandé qu'ici ; la saisie reste en place derrière.
-      enAttenteDeCompte.current = true;
-      navigation.navigate('Auth', { mode: 'inscription' });
-      return;
-    }
-
-    setEnvoi(true);
-    setErreur(null);
-    const { data, error } = await supabase
-      .from('reservations')
-      .insert({ ...saisie.data, client_id: session.user.id })
-      .select('id')
-      .single();
-    setEnvoi(false);
-
-    if (error) {
-      if (error.hint === 'creneau_indisponible') {
-        setErreur('Ce créneau vient d’être pris. Choisissez-en un autre.');
-        recharger();
-      } else if (error.hint === 'trop_de_demandes') {
-        setErreur(
-          'Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.',
-        );
-      } else {
-        setErreur('Demande non envoyée. Vérifiez votre connexion, puis réessayez.');
-      }
-      return;
-    }
-    navigation.replace('Fil', { reservationId: data.id });
-  }
-
-  // Retour de la feuille de connexion : on envoie la demande restée en attente.
-  useEffect(() => {
-    if (session && enAttenteDeCompte.current) {
-      enAttenteDeCompte.current = false;
-      envoyer();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session]);
-
-  const recap = recapitulatif();
+  const prestation = actives.find((p) => p.id === choisie) ?? (actives.length === 1 ? actives[0] : undefined);
+  if (!prestation) return <ChoixPrestation prestations={actives} onChoisir={setChoisie} />;
 
   return (
+    <DemandePrestation
+      prestataireId={prestataireId}
+      prestation={prestation}
+      navigation={navigation}
+      onChanger={actives.length > 1 ? () => setChoisie(undefined) : undefined}
+    />
+  );
+}
+
+function ChoixPrestation({
+  prestations,
+  onChoisir,
+}: {
+  prestations: PrestationAvecOptions[];
+  onChoisir: (id: string) => void;
+}) {
+  const { c } = useTheme();
+  return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-          <EnTete titre="Votre demande" sousTitre="Elle ouvre la conversation avec le prestataire." />
-
-          <Segment
-            options={MODES}
-            valeur={mode}
-            onChange={(m) => {
-              setMode(m);
-              setFin(null);
-              setHeure(null);
-              setErreur(null);
-            }}
-          />
-
-          <Calendrier
-            annee={annee}
-            mois={mois}
-            jours={jours}
-            debut={debut}
-            fin={fin}
-            onChoisir={choisir}
-            onMois={changerMois}
-          />
-
-          {mode === 'horaire' && debut ? (
-            <View style={styles.section}>
-              <Typo niveau="headline">Durée</Typo>
-              <View style={styles.chips}>
-                {DUREES.map((d) => (
-                  <Chip
-                    key={d}
-                    libelle={`${d} h`}
-                    actif={d === duree}
-                    onPress={() => {
-                      setDuree(d);
-                      setHeure(null);
-                    }}
-                  />
-                ))}
-              </View>
-              <Typo niveau="headline" style={styles.titreSection}>
-                Heure de début
+      <ScrollView contentContainerStyle={styles.contenu}>
+        <EnTete titre="Quelle prestation ?" sousTitre="Chacune a son prix et sa façon de réserver." />
+        {prestations.map((p) => (
+          <Pressable
+            key={p.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${p.titre}, ${prixAffiche(p)}`}
+            onPress={() => onChoisir(p.id)}
+            style={({ pressed }) => [styles.carte, { backgroundColor: pressed ? c.surfaceAlt : c.surface }]}
+          >
+            <View style={styles.plein}>
+              <Typo niveau="headline">{p.titre}</Typo>
+              <Typo niveau="subheadline" ton="laiton" chiffres>
+                {prixAffiche(p)}
               </Typo>
-              {heures.length > 0 ? (
-                <View style={styles.chips}>
-                  {heures.map((h) => (
-                    <Chip key={h} libelle={heureLisible(h)} actif={h === heure} onPress={() => setHeure(h)} />
-                  ))}
-                </View>
-              ) : (
-                <Typo niveau="subheadline" ton="secondaire">
-                  Aucun créneau de {duree} h libre ce jour-là. Réduisez la durée ou choisissez un autre jour.
-                </Typo>
-              )}
-            </View>
-          ) : null}
-
-          <View style={styles.section}>
-            <Typo niveau="headline">Précisions pour le prestataire</Typo>
-            <Champ libelle="Lieu" value={lieu} onChangeText={setLieu} placeholder="Quartier, salle, adresse" maxLength={200} />
-            <Champ
-              libelle="Nombre de personnes"
-              value={personnes}
-              onChangeText={(t) => setPersonnes(t.replace(/\D/g, ''))}
-              placeholder="Facultatif"
-              keyboardType="number-pad"
-              maxLength={5}
-            />
-            <Champ
-              libelle="Message"
-              value={message}
-              onChangeText={setMessage}
-              placeholder="Occasion, attentes, questions…"
-              multiline
-              maxLength={2000}
-              style={styles.message}
-            />
-          </View>
-        </ScrollView>
-
-        <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
-          {recap ? (
-            <View style={[styles.recap, { backgroundColor: c.surface }]}>
-              <Typo niveau="footnote" ton="secondaire">
-                Créneau demandé
-              </Typo>
-              <Typo niveau="subheadline" chiffres>
-                {recap}
+              <Typo niveau="footnote" ton="tertiaire">
+                {[LIBELLES_FORME[p.forme], dureeAffichee(p.duree_minutes), ACTION_PAR_MECANIQUE[p.mecanique]]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Typo>
             </View>
-          ) : null}
-          {erreur ? (
-            <Typo niveau="footnote" ton="erreur">
-              {erreur}
-            </Typo>
-          ) : null}
-          <Button label={session ? 'Envoyer la demande' : 'Continuer'} onPress={envoyer} loading={envoi} />
-        </View>
-      </KeyboardAvoidingView>
+            <Icone nom="chevron-forward" taille={18} couleur={c.texteTertiaire} />
+          </Pressable>
+        ))}
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  plein: { flex: 1 },
-  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, gap: spacing.md },
-  section: { gap: spacing.xs, marginTop: spacing.xs },
-  titreSection: { marginTop: spacing.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  message: { minHeight: 88, textAlignVertical: 'top' },
-  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
-  recap: { borderRadius: radius.champ, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.sm },
+  carte: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },
+  plein: { flex: 1, gap: 2 },
 });

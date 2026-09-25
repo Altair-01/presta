@@ -18,11 +18,13 @@ import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, filOuvert, interlocuteur } from '../lib/messagerie';
 import {
   chargerReservation,
-  resumeCreneau,
+  natureDemande,
+  momentDemande,
   repondreDemande,
   estLePrestataire,
   type ReservationListee,
 } from '../lib/reservations';
+import { fcfa } from '../lib/format';
 import { choisirPieceJointe, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
 import type { Message } from '@presta/types';
 import type { RootStackParamList } from '../navigation/types';
@@ -33,21 +35,44 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
  * Premier message du fil : la demande elle-même, affichée en carte à partir
  * des champs de la réservation plutôt que du texte brut.
  */
-function CarteDemande({ reservation, horodatage }: { reservation: ReservationListee; horodatage: string }) {
+function CarteDemande({ reservation: r, horodatage }: { reservation: ReservationListee; horodatage: string }) {
   const { c } = useTheme();
+  // La demande est figée à l'envoi : on lit ce qui a été demandé, pas la
+  // prestation telle qu'elle est devenue depuis.
+  const reponses = (r.reponses_libellees ?? []) as { libelle: string; valeur: string }[];
+  const options = (r.options_choisies ?? []) as { libelle: string; quantite: number }[];
+
+  const titre = natureDemande(r);
+  const moment: [string, string] = [r.urgence ? 'Quand' : r.hors_calendrier ? 'Livraison' : 'Créneau', momentDemande(r)];
+
+  const estimation =
+    r.estimation_fcfa !== null
+      ? r.estimation_max_fcfa !== null
+        ? `${r.estimation_fcfa.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} à ${fcfa(r.estimation_max_fcfa)}`
+        : fcfa(r.estimation_fcfa)
+      : null;
+
   const lignes: [string, string][] = [
-    ['Créneau', resumeCreneau(reservation)],
-    ...(reservation.lieu ? [['Lieu', reservation.lieu] as [string, string]] : []),
-    ...(reservation.nb_personnes ? [['Personnes', String(reservation.nb_personnes)] as [string, string]] : []),
+    ...(r.prestation_titre ? [['Prestation', r.prestation_titre] as [string, string]] : []),
+    moment,
+    ...reponses.map((x) => [x.libelle, x.valeur] as [string, string]),
+    // Demande libre, sans prestation : les anciens champs.
+    ...(!r.prestation_titre && r.lieu ? [['Lieu', r.lieu] as [string, string]] : []),
+    ...(!r.prestation_titre && r.nb_personnes ? [['Personnes', String(r.nb_personnes)] as [string, string]] : []),
+    ...(r.quantite ? [['Quantité', String(r.quantite)] as [string, string]] : []),
+    ...(options.length
+      ? [['Options', options.map((o) => (o.quantite > 1 ? `${o.libelle} × ${o.quantite}` : o.libelle)).join(', ')] as [string, string]]
+      : []),
+    ...(estimation ? [['Estimation', estimation] as [string, string]] : []),
   ];
   return (
     <View style={[styles.demande, { backgroundColor: c.surface, borderColor: c.laiton }]}>
       <View style={styles.demandeTitre}>
         <Icone nom="calendar-outline" taille={18} couleur={c.laitonTexte} />
-        <Typo niveau="headline">Demande de réservation</Typo>
+        <Typo niveau="headline">{titre}</Typo>
       </View>
-      {lignes.map(([libelle, valeur]) => (
-        <View key={libelle} style={styles.demandeLigne}>
+      {lignes.map(([libelle, valeur], i) => (
+        <View key={`${i}-${libelle}`} style={styles.demandeLigne}>
           <Typo niveau="footnote" ton="secondaire" style={styles.demandeLibelle}>
             {libelle}
           </Typo>
@@ -56,9 +81,9 @@ function CarteDemande({ reservation, horodatage }: { reservation: ReservationLis
           </Typo>
         </View>
       ))}
-      {reservation.message ? (
+      {r.message ? (
         <Typo niveau="body" style={styles.demandeMessage}>
-          {reservation.message}
+          {r.message}
         </Typo>
       ) : null}
       <Typo niveau="caption1" ton="tertiaire" chiffres>
@@ -166,7 +191,7 @@ export function FilScreen({ route }: Props) {
             titre={reservation ? interlocuteur(reservation, uid) : '…'}
             sousTitre={
               reservation
-                ? [resumeCreneau(reservation), reservation.categorie].filter(Boolean).join(' · ')
+                ? [momentDemande(reservation), reservation.categorie].filter(Boolean).join(' · ')
                 : undefined
             }
           />

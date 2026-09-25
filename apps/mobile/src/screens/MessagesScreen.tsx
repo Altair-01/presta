@@ -4,7 +4,7 @@ import { radius, size, spacing, useTheme } from '../theme';
 import { useSession } from '../lib/useSession';
 import { useFils, interlocuteur } from '../lib/messagerie';
 import { initiales, momentRelatif } from '../lib/format';
-import { resumeCreneau } from '../lib/reservations';
+import { natureDemande, momentDemande } from '../lib/reservations';
 import { resumeMedia } from '../lib/pieceJointe';
 import { useNav } from '../navigation/hooks';
 
@@ -75,7 +75,7 @@ export function MessagesScreen() {
           const prefixe = item.dernier?.auteur_id === uid ? 'Vous : ' : '';
           const extrait =
             !item.dernier || item.dernier.type === 'demande'
-              ? `Demande · ${resumeCreneau(item.reservation)}`
+              ? `${natureDemande(item.reservation)} · ${momentDemande(item.reservation)}`
               : item.dernier.type === 'media'
                 ? `${prefixe}${resumeMedia(item.dernier.media_type)}`
                 : `${prefixe}${item.dernier.contenu}`;

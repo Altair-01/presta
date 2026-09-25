@@ -1,0 +1,430 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Switch, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
+import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, QuestionDemande } from '../components';
+import { radius, spacing, useTheme } from '../theme';
+import { supabase } from '../lib/supabase';
+import { useSession } from '../lib/useSession';
+import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calendrier';
+import { dateCourte, fcfa } from '../lib/format';
+import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestations';
+import type { RootStackParamList } from '../navigation/types';
+
+type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
+
+interface Props {
+  prestataireId: string;
+  prestation: PrestationAvecOptions;
+  navigation: Navigation;
+  /** Revenir au choix des prestations, quand la fiche en propose plusieurs. */
+  onChanger?: () => void;
+}
+
+/** Messages des garde-fous du serveur, dits du côté du client. */
+const ERREURS: Record<string, string> = {
+  creneau_indisponible: 'Ce créneau vient d’être pris. Choisissez-en un autre.',
+  trop_de_demandes: 'Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.',
+  prestation_invalide: 'Cette prestation n’est plus proposée. Revenez à la fiche du prestataire.',
+  option_invalide: 'Une option n’est plus proposée. Retirez-la, puis réessayez.',
+  urgence_non_proposee: 'Ce prestataire n’intervient pas en urgence pour cette prestation.',
+};
+
+/** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */
+function jourLocal(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Demande — ou réservation — d'une prestation précise. Elle en reprend les
+ * questions, les options et la règle de prix, et adapte le choix du moment :
+ * un créneau pour un rendez-vous, une journée pour un événement, une date de
+ * livraison pour une commande, rien du tout pour une urgence.
+ */
+export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger }: Props) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { session } = useSession();
+
+  const maintenant = new Date();
+  const [annee, setAnnee] = useState(maintenant.getFullYear());
+  const [mois, setMois] = useState(maintenant.getMonth());
+  const { jours, recharger } = useCalendrier(prestataireId, annee, mois);
+
+  const [urgence, setUrgence] = useState(false);
+  const [periode, setPeriode] = useState<'journee' | 'periode'>('journee');
+  const [debut, setDebut] = useState<string | null>(null);
+  const [fin, setFin] = useState<string | null>(null);
+  const [heure, setHeure] = useState<number | null>(null);
+  const [reponses, setReponses] = useState<Record<string, string>>({});
+  const [quantite, setQuantite] = useState('');
+  const [options, setOptions] = useState<Record<string, number>>({});
+  const [message, setMessage] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const enAttenteDeCompte = useRef(false);
+
+  const livraison = p.forme === 'delai';
+  const rendezVous = p.forme === 'creneau';
+  // Une date de livraison n'est pas un rendez-vous : le calendrier du
+  // prestataire ne s'applique pas, tout jour à venir se choisit.
+  const joursAffiches: Record<string, JourCalendrier> | null = livraison ? null : jours;
+
+  // Pour une livraison, la date du calendrier répond aussi aux questions de date.
+  const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
+  const demandeQuantite = p.regle_prix === 'unite' || (p.regle_prix === 'heure' && !rendezVous);
+  const libelleQuantite = p.regle_prix === 'unite' ? `Nombre (${p.unite ?? 'unités'})` : 'Nombre d’heures';
+
+  const jourChoisi = debut && jours ? jours[debut] : undefined;
+  const heures = rendezVous && jourChoisi && p.duree_minutes ? heuresPossibles(jourChoisi, p.duree_minutes) : [];
+
+  // Même calcul que le serveur ; il reste indicatif, le serveur a le dernier mot.
+  const estimation = useMemo(() => {
+    const totalOptions = p.prestation_options
+      .filter((o) => options[o.id])
+      .reduce((s, o) => s + o.prix_fcfa * options[o.id], 0);
+    const q = Number(quantite) || 1;
+    const heuresRdv = (p.duree_minutes ?? 60) / 60;
+    const base =
+      p.prix_fcfa === null
+        ? null
+        : p.regle_prix === 'fixe' || p.regle_prix === 'fourchette'
+          ? p.prix_fcfa
+          : p.regle_prix === 'unite'
+            ? p.prix_fcfa * q
+            : p.regle_prix === 'heure'
+              ? Math.round(p.prix_fcfa * (rendezVous ? heuresRdv : q))
+              : null;
+    if (base === null) return null;
+    const bas = base + totalOptions;
+    return p.regle_prix === 'fourchette' && p.prix_max_fcfa !== null
+      ? `${fcfa(bas)} à ${fcfa(p.prix_max_fcfa + totalOptions)}`
+      : fcfa(bas);
+  }, [p, options, quantite, rendezVous]);
+
+  function changerMois(decalage: -1 | 1) {
+    const d = new Date(annee, mois + decalage, 1);
+    setAnnee(d.getFullYear());
+    setMois(d.getMonth());
+  }
+
+  function choisir(jour: string) {
+    setErreur(null);
+    setHeure(null);
+    if (periode !== 'periode' || !debut || fin || jour <= debut) {
+      setDebut(jour);
+      setFin(null);
+      return;
+    }
+    const bloque = Object.values(jours ?? {}).some((j) => j.jour > debut && j.jour < jour && j.etat !== 'libre');
+    if (bloque) return setErreur('Un jour de cette période n’est pas disponible.');
+    setFin(jour);
+  }
+
+  function basculerOption(id: string) {
+    setOptions((o) => {
+      const suivant = { ...o };
+      if (suivant[id]) delete suivant[id];
+      else suivant[id] = 1;
+      return suivant;
+    });
+  }
+
+  function recapitulatif(): string | null {
+    if (urgence) return 'Urgence · dès que possible';
+    if (!debut) return null;
+    if (livraison) return `À livrer pour le ${dateCourte(debut)}`;
+    if (rendezVous) {
+      return heure === null
+        ? `${dateCourte(debut)} · choisissez une heure`
+        : `${dateCourte(debut)} · ${heureLisible(heure)} – ${heureLisible(heure + (p.duree_minutes ?? 60))}`;
+    }
+    if (periode === 'periode') return fin ? `du ${dateCourte(debut)} au ${dateCourte(fin)}` : `${dateCourte(debut)} · choisissez la fin`;
+    return `${dateCourte(debut)} · journée entière`;
+  }
+
+  async function envoyer() {
+    setErreur(null);
+
+    // Le moment : rien pour une urgence, sinon selon la forme.
+    const date = urgence ? jourLocal(new Date()) : debut;
+    if (!date) return setErreur(livraison ? 'Choisissez la date de livraison.' : 'Choisissez une date.');
+    let type: TypeCreneau = 'journee';
+    let creneau: { heure_debut?: string; duree_heures?: number; date_fin?: string } = {};
+    if (!urgence && rendezVous) {
+      if (heure === null) return setErreur('Choisissez une heure.');
+      type = 'horaire';
+      creneau = { heure_debut: hhmm(heure), duree_heures: (p.duree_minutes ?? 60) / 60 };
+    } else if (!urgence && !livraison && periode === 'periode') {
+      if (!fin) return setErreur('Choisissez la date de fin.');
+      type = 'periode';
+      creneau = { date_fin: fin };
+    }
+
+    for (const q of questions) {
+      if (q.requis && q.type !== 'photos' && !reponses[q.cle]?.trim()) {
+        return setErreur(`Répondez à « ${q.libelle} ».`);
+      }
+    }
+    if (demandeQuantite && !Number(quantite)) return setErreur(`Indiquez : ${libelleQuantite.toLowerCase()}.`);
+
+    if (!session) {
+      enAttenteDeCompte.current = true;
+      navigation.navigate('Auth', { mode: 'inscription' });
+      return;
+    }
+
+    // Les réponses de date suivent le calendrier pour une livraison.
+    const reponsesEnvoyees = { ...reponses };
+    if (livraison) {
+      for (const q of p.champs) if (q.type === 'date') reponsesEnvoyees[q.cle] = dateCourte(date);
+    }
+    // Le lieu et le nombre de personnes restent aussi dans leurs colonnes : les
+    // builds déjà installées les affichent.
+    const lieu = p.champs.find((q) => q.type === 'lieu' && reponsesEnvoyees[q.cle]);
+    const personnes = p.champs.find((q) => ['nb_invites', 'nb_personnes'].includes(q.cle) && reponsesEnvoyees[q.cle]);
+
+    setEnvoi(true);
+    const { data, error } = await supabase
+      .from('reservations')
+      .insert({
+        prestataire_id: prestataireId,
+        client_id: session.user.id,
+        prestation_id: p.id,
+        date_evenement: date,
+        type_creneau: type,
+        ...creneau,
+        urgence,
+        reponses: reponsesEnvoyees,
+        options_choisies: Object.entries(options).map(([id, n]) => ({ id, quantite: n })),
+        quantite: demandeQuantite ? Number(quantite) : null,
+        lieu: lieu ? reponsesEnvoyees[lieu.cle].slice(0, 200) : null,
+        nb_personnes: personnes ? Number(reponsesEnvoyees[personnes.cle]) || null : null,
+        message: message.trim() || null,
+      })
+      .select('id')
+      .single();
+    setEnvoi(false);
+
+    if (error) {
+      if (error.hint === 'creneau_indisponible') recharger();
+      setErreur(
+        (error.hint && ERREURS[error.hint]) ||
+          (error.hint === 'reponse_manquante' ? error.message : null) ||
+          'Demande non envoyée. Vérifiez votre connexion, puis réessayez.',
+      );
+      return;
+    }
+    // Le fil s'ouvre : c'est là que se joignent les photos et que la réponse arrivera.
+    navigation.replace('Fil', { reservationId: data.id });
+  }
+
+  useEffect(() => {
+    if (session && enAttenteDeCompte.current) {
+      enAttenteDeCompte.current = false;
+      envoyer();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+
+  const recap = recapitulatif();
+  const sousTitre = [prixAffiche(p), dureeAffichee(p.duree_minutes)].filter(Boolean).join(' · ');
+
+  return (
+    <Screen padded={false}>
+      <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+          <EnTete titre={p.titre} sousTitre={sousTitre} />
+          {onChanger ? <Button label="Choisir une autre prestation" variante="discret" compact onPress={onChanger} /> : null}
+
+          {p.accepte_urgence ? (
+            <View style={[styles.bascule, styles.carte, { backgroundColor: c.surface }]}>
+              <View style={styles.plein}>
+                <Typo niveau="headline">C’est urgent</Typo>
+                <Typo niveau="footnote" ton="secondaire">
+                  Pas de date à choisir : le prestataire vous répond dès que possible.
+                </Typo>
+              </View>
+              <Switch
+                value={urgence}
+                onValueChange={(v) => {
+                  setUrgence(v);
+                  setErreur(null);
+                }}
+                trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+                thumbColor={c.texte}
+                accessibilityLabel="C’est urgent"
+              />
+            </View>
+          ) : null}
+
+          {!urgence ? (
+            <View style={styles.section}>
+              <Typo niveau="headline">{livraison ? 'Pour quand ?' : rendezVous ? 'Quel jour ?' : 'Quelle date ?'}</Typo>
+              {!livraison && !rendezVous ? (
+                <Segment
+                  options={[
+                    { valeur: 'journee', libelle: 'Une journée' },
+                    { valeur: 'periode', libelle: 'Plusieurs jours' },
+                  ]}
+                  valeur={periode}
+                  onChange={(v) => {
+                    setPeriode(v);
+                    setFin(null);
+                  }}
+                />
+              ) : null}
+              <Calendrier
+                annee={annee}
+                mois={mois}
+                jours={joursAffiches}
+                debut={debut}
+                fin={fin}
+                onChoisir={choisir}
+                onMois={changerMois}
+                toutSelectionnable={livraison}
+                sansLegende={livraison}
+              />
+              {rendezVous && debut ? (
+                heures.length > 0 ? (
+                  <View style={styles.chips}>
+                    {heures.map((h) => (
+                      <Chip key={h} libelle={heureLisible(h)} actif={h === heure} onPress={() => setHeure(h)} />
+                    ))}
+                  </View>
+                ) : (
+                  <Typo niveau="subheadline" ton="secondaire">
+                    Plus de créneau de {dureeAffichee(p.duree_minutes)} libre ce jour-là. Choisissez un autre jour.
+                  </Typo>
+                )
+              ) : null}
+            </View>
+          ) : null}
+
+          {questions.length > 0 || demandeQuantite ? (
+            <View style={styles.section}>
+              <Typo niveau="headline">Votre besoin</Typo>
+              {demandeQuantite ? (
+                <Champ
+                  libelle={libelleQuantite}
+                  value={quantite}
+                  onChangeText={(t) => setQuantite(t.replace(/\D/g, ''))}
+                  keyboardType="number-pad"
+                  maxLength={5}
+                />
+              ) : null}
+              {questions.map((q) => (
+                <QuestionDemande
+                  key={q.cle}
+                  champ={q}
+                  valeur={reponses[q.cle] ?? ''}
+                  onChange={(v) => setReponses((r) => ({ ...r, [q.cle]: v }))}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          {p.prestation_options.length > 0 ? (
+            <View style={styles.section}>
+              <Typo niveau="headline">Options</Typo>
+              {p.prestation_options.map((o) => {
+                const n = options[o.id] ?? 0;
+                return (
+                  <View key={o.id} style={[styles.option, { backgroundColor: c.surface }]}>
+                    <Pressable
+                      style={styles.plein}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: n > 0 }}
+                      onPress={() => basculerOption(o.id)}
+                    >
+                      <Typo niveau="body">{o.libelle}</Typo>
+                      <Typo niveau="footnote" ton="laiton" chiffres>
+                        + {fcfa(o.prix_fcfa)}
+                        {o.quantite_max > 1 ? ' l’unité' : ''}
+                      </Typo>
+                    </Pressable>
+                    {n > 0 && o.quantite_max > 1 ? (
+                      <View style={styles.compteur}>
+                        <Button label="−" variante="discret" compact onPress={() => setOptions((x) => ({ ...x, [o.id]: Math.max(1, n - 1) }))} />
+                        <Typo niveau="headline" chiffres>
+                          {n}
+                        </Typo>
+                        <Button
+                          label="+"
+                          variante="discret"
+                          compact
+                          onPress={() => setOptions((x) => ({ ...x, [o.id]: Math.min(o.quantite_max, n + 1) }))}
+                        />
+                      </View>
+                    ) : null}
+                    <Switch
+                      value={n > 0}
+                      onValueChange={() => basculerOption(o.id)}
+                      trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+                      thumbColor={c.texte}
+                      accessibilityLabel={o.libelle}
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
+
+          <View style={styles.section}>
+            <Champ
+              libelle="Message"
+              value={message}
+              onChangeText={setMessage}
+              placeholder="Tout ce qui peut aider le prestataire"
+              multiline
+              maxLength={2000}
+              style={styles.long}
+            />
+          </View>
+        </ScrollView>
+
+        <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+          {recap || estimation ? (
+            <View style={[styles.recap, { backgroundColor: c.surface }]}>
+              {recap ? (
+                <Typo niveau="subheadline" chiffres>
+                  {recap}
+                </Typo>
+              ) : null}
+              {estimation ? (
+                <Typo niveau="footnote" ton="laiton" chiffres>
+                  Estimation : {estimation}
+                </Typo>
+              ) : null}
+            </View>
+          ) : null}
+          {erreur ? (
+            <Typo niveau="footnote" ton="erreur">
+              {erreur}
+            </Typo>
+          ) : null}
+          <Button
+            label={session ? (urgence ? 'Envoyer la demande urgente' : ACTION_PAR_MECANIQUE[p.mecanique]) : 'Continuer'}
+            onPress={envoyer}
+            loading={envoi}
+          />
+        </View>
+      </KeyboardAvoidingView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  plein: { flex: 1 },
+  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, gap: spacing.md },
+  section: { gap: spacing.xs, marginTop: spacing.xs },
+  carte: { borderRadius: radius.carte, padding: spacing.md },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  bascule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.sm },
+  compteur: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  long: { minHeight: 88, textAlignVertical: 'top' },
+  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
+  recap: { borderRadius: radius.champ, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, gap: 2 },
+});
