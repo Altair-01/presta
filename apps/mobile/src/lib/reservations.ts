@@ -87,6 +87,16 @@ export async function chargerReservation(id: string): Promise<ReservationListee 
   return data ? aplatir(data as unknown as Brut) : null;
 }
 
+/** Les réservations rangées dans une conversation, de la plus récente à la plus ancienne. */
+export async function chargerReservationsDe(conversationId: string): Promise<ReservationListee[]> {
+  const { data } = await supabase
+    .from('reservations')
+    .select(SELECTION)
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: false });
+  return ((data ?? []) as unknown as Brut[]).map(aplatir);
+}
+
 /**
  * Réponse du prestataire à une demande. Le serveur revérifie le créneau à la
  * confirmation : une seule réservation peut occuper un créneau donné.

@@ -6,7 +6,7 @@ import type * as NotificationsModule from 'expo-notifications';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 
-export type DestinationPush = { type?: string; reservation_id?: string };
+export type DestinationPush = { type?: string; reservation_id?: string; conversation_id?: string };
 
 /**
  * Expo Go sur Android a retiré les notifications distantes au SDK 53, et ne se

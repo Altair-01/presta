@@ -157,7 +157,7 @@ export const nouvelAvis = z.object({
 });
 
 export const nouveauMessage = z.object({
-  reservation_id: z.guid(),
+  conversation_id: z.guid(),
   contenu: z
     .string()
     .trim()

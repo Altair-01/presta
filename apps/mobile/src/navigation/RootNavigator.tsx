@@ -68,6 +68,9 @@ export function RootNavigator() {
   // Notification touchée : on ouvre ce qu'elle annonce, pas l'accueil.
   usePush(
     useCallback((destination: DestinationPush) => {
+      if (destination.conversation_id) {
+        return nav.current?.navigate('Fil', { conversationId: destination.conversation_id });
+      }
       if (!destination.reservation_id) return nav.current?.navigate('Notifications');
       if (destination.type === 'prestation_terminee') {
         return nav.current?.navigate('Avis', { reservationId: destination.reservation_id });

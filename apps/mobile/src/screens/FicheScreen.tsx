@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
 import { fcfa, dateCourte, initiales as initialesDe } from '../lib/format';
 import { useAvis } from '../lib/avis';
+import { ouvrirConversation } from '../lib/messagerie';
 import { usePrestations, prixAffiche, dureeAffichee, actionPrincipale, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -24,6 +25,17 @@ export function FicheScreen({ route, navigation }: Props) {
   const [notes, setNotes] = useState<PrestataireNotes | null>(null);
   const { avis } = useAvis(prestataireId);
   const { prestations } = usePrestations(prestataireId);
+  const [ouverture, setOuverture] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
+
+  // Une question avant de réserver : la conversation s'ouvre sans engagement.
+  async function ecrire() {
+    if (!session) return navigation.navigate('Auth', { mode: 'connexion' });
+    setOuverture({ encours: true });
+    const resultat = await ouvrirConversation(prestataireId);
+    if ('erreur' in resultat) return setOuverture({ encours: false, erreur: resultat.erreur });
+    setOuverture({ encours: false });
+    navigation.navigate('Fil', { conversationId: resultat.id });
+  }
 
   useEffect(() => {
     supabase
@@ -207,16 +219,33 @@ export function FicheScreen({ route, navigation }: Props) {
 
       {!estProprietaire ? (
         <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
-          <Button
-            label={actionPrincipale(prestations)}
-            onPress={() =>
-              navigation.navigate('Demande', {
-                prestataireId,
-                // Une seule prestation : inutile de faire choisir.
-                prestationId: prestations?.length === 1 ? prestations[0].id : undefined,
-              })
-            }
-          />
+          {ouverture.erreur ? (
+            <Typo niveau="footnote" ton="erreur">
+              {ouverture.erreur}
+            </Typo>
+          ) : null}
+          <View style={styles.boutons}>
+            <Button
+              compact
+              variante="secondaire"
+              label="Écrire"
+              icone="chatbubble-outline"
+              loading={ouverture.encours}
+              onPress={ecrire}
+            />
+            <View style={styles.plein}>
+              <Button
+                label={actionPrincipale(prestations)}
+                onPress={() =>
+                  navigation.navigate('Demande', {
+                    prestataireId,
+                    // Une seule prestation : inutile de faire choisir.
+                    prestationId: prestations?.length === 1 ? prestations[0].id : undefined,
+                  })
+                }
+              />
+            </View>
+          </View>
         </View>
       ) : null}
     </Screen>
@@ -241,5 +270,6 @@ const styles = StyleSheet.create({
   prestation: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },
   section: { gap: spacing.xs, marginTop: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
+  boutons: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

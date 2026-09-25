@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   FlatList,
@@ -8,6 +8,8 @@ import {
   Pressable,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Keyboard,
+  LayoutAnimation,
   Platform,
 } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -15,9 +17,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement } from '../components';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
-import { useFil, filOuvert, interlocuteur } from '../lib/messagerie';
 import {
-  chargerReservation,
+  useFil,
+  interlocuteur,
+  chargerConversation,
+  conversationDeReservation,
+  type ConversationListee,
+} from '../lib/messagerie';
+import {
+  chargerReservationsDe,
   natureDemande,
   momentDemande,
   repondreDemande,
@@ -132,42 +140,81 @@ function PieceJointe({ message }: { message: Message }) {
   );
 }
 
-export function FilScreen({ route }: Props) {
-  const { reservationId } = route.params;
+export function FilScreen({ route, navigation }: Props) {
+  const params = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { messages, envoyer, uid } = useFil(reservationId);
-  const [reservation, setReservation] = useState<ReservationListee | null>(null);
+  // Venu d'une notification ou d'une réservation : on retrouve la conversation.
+  const [conversationId, setConversationId] = useState<string | null>(
+    'conversationId' in params ? params.conversationId : null,
+  );
+  const [conversation, setConversation] = useState<ConversationListee | null>(null);
+  const [reservations, setReservations] = useState<ReservationListee[]>([]);
+  const { messages, envoyer, uid } = useFil(conversationId);
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [reponse, setReponse] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
   const [envoiPiece, setEnvoiPiece] = useState(false);
   const liste = useRef<FlatList>(null);
+  // Sur iOS, la saisie se pose au-dessus du clavier à la hauteur qu'il annonce.
+  // KeyboardAvoidingView la laissait en partie dessous : son calcul se trompe
+  // quand la mise en page change pendant l'ouverture.
+  const [clavier, setClavier] = useState(0);
 
   useEffect(() => {
-    chargerReservation(reservationId).then(setReservation);
-  }, [reservationId]);
+    if (Platform.OS !== 'ios') return;
+    const ouvert = Keyboard.addListener('keyboardWillShow', (e) => {
+      LayoutAnimation.configureNext(LayoutAnimation.create(e.duration, 'keyboard', 'opacity'));
+      setClavier(e.endCoordinates.height);
+    });
+    const ferme = Keyboard.addListener('keyboardWillHide', (e) => {
+      LayoutAnimation.configureNext(LayoutAnimation.create(e.duration, 'keyboard', 'opacity'));
+      setClavier(0);
+    });
+    return () => {
+      ouvert.remove();
+      ferme.remove();
+    };
+  }, []);
 
-  const ouvert = reservation ? filOuvert(reservation.statut) : false;
+  useEffect(() => {
+    if ('reservationId' in params) conversationDeReservation(params.reservationId).then(setConversationId);
+  }, [params]);
+
+  // Une nouvelle carte de demande dans le fil : une réservation de plus à relire.
+  const nbDemandes = messages?.filter((m) => m.type === 'demande').length ?? 0;
+  const recharger = useCallback(() => {
+    if (!conversationId) return;
+    chargerConversation(conversationId).then(setConversation);
+    chargerReservationsDe(conversationId).then(setReservations);
+  }, [conversationId]);
+  useEffect(recharger, [recharger, nbDemandes]);
+
+  const parId = new Map(reservations.map((r) => [r.id, r]));
+  const enCours = reservations.find((r) => r.statut === 'en_attente' || r.statut === 'confirmee') ?? null;
+  // En tête : la réservation en cours, sinon la dernière.
+  const courante = enCours ?? reservations[0] ?? null;
   // Le prestataire répond depuis la conversation, sans repasser par la liste.
-  const aRepondre = !!reservation && estLePrestataire(reservation, uid) && reservation.statut === 'en_attente';
+  const aRepondre = reservations.find((r) => r.statut === 'en_attente' && estLePrestataire(r, uid)) ?? null;
+  const jeSuisClient = !!conversation && conversation.client_id === uid;
 
   async function repondre(statut: 'confirmee' | 'refusee') {
+    if (!aRepondre) return;
     setReponse({ encours: true });
-    const erreur = await repondreDemande(reservationId, statut);
+    const erreur = await repondreDemande(aRepondre.id, statut);
     setReponse({ encours: false, erreur: erreur ?? undefined });
-    if (!erreur) chargerReservation(reservationId).then(setReservation);
+    if (!erreur) recharger();
   }
   const dernierDeMoi = [...(messages ?? [])].reverse().find((m) => m.auteur_id === uid);
 
   async function joindre() {
-    if (!uid) return;
+    if (!uid || !conversationId) return;
     const choix = await choisirPieceJointe();
     if (!choix) return;
     setEnvoiPiece(true);
     setErreur(null);
-    const probleme = await envoyerPieceJointe(choix, reservationId, uid);
+    const probleme = await envoyerPieceJointe(choix, conversationId, uid);
     setEnvoiPiece(false);
     if (probleme) setErreur(probleme);
   }
@@ -182,20 +229,28 @@ export function FilScreen({ route }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView
-        style={styles.plein}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={styles.plein}>
         <View style={[styles.entete, { borderBottomColor: c.separateur }]}>
           <EnTete
-            titre={reservation ? interlocuteur(reservation, uid) : '…'}
+            titre={conversation ? interlocuteur(conversation, uid) : '…'}
             sousTitre={
-              reservation
-                ? [momentDemande(reservation), reservation.categorie].filter(Boolean).join(' · ')
+              conversation
+                ? [courante ? momentDemande(courante) : null, conversation.categorie].filter(Boolean).join(' · ')
                 : undefined
             }
+            droite={
+              // Rien en cours : le client réserve sans quitter la conversation.
+              jeSuisClient && conversation && !enCours ? (
+                <Button
+                  compact
+                  variante="secondaire"
+                  label="Réserver"
+                  onPress={() => navigation.navigate('Demande', { prestataireId: conversation.prestataire_id })}
+                />
+              ) : undefined
+            }
           />
-          {reservation ? <PastilleStatut statut={reservation.statut} /> : null}
+          {courante ? <PastilleStatut statut={courante.statut} /> : null}
         </View>
 
         {messages === null ? (
@@ -209,12 +264,13 @@ export function FilScreen({ route }: Props) {
             onContentSizeChange={() => liste.current?.scrollToEnd({ animated: false })}
             ListEmptyComponent={
               <Typo niveau="subheadline" ton="tertiaire" centre style={styles.vide}>
-                Posez vos questions avant la prestation : lieu, horaires, installation.
+                Posez vos questions avant de réserver : disponibilités, tarif, lieu.
               </Typo>
             }
             renderItem={({ item }) => {
-              if (item.type === 'demande' && reservation) {
-                return <CarteDemande reservation={reservation} horodatage={item.created_at} />;
+              if (item.type === 'demande') {
+                const demandee = item.reservation_id ? parId.get(item.reservation_id) : undefined;
+                return demandee ? <CarteDemande reservation={demandee} horodatage={item.created_at} /> : null;
               }
               const deMoi = item.auteur_id === uid;
               return (
@@ -277,74 +333,65 @@ export function FilScreen({ route }: Props) {
           </View>
         ) : null}
 
-        {reservation && !ouvert ? (
-          <View style={[styles.clos, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
-            <Icone nom="lock-closed-outline" taille={16} couleur={c.texteTertiaire} />
-            <Typo niveau="footnote" ton="secondaire" style={styles.plein}>
-              Cette réservation est close. La conversation reste consultable.
+        <View
+          style={[
+            styles.composeur,
+            { borderTopColor: c.separateur, paddingBottom: (clavier || insets.bottom) + spacing.xs },
+          ]}
+        >
+          {erreur ? (
+            <Typo niveau="footnote" ton="erreur" style={styles.erreur}>
+              {erreur}
             </Typo>
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.composeur,
-              { borderTopColor: c.separateur, paddingBottom: insets.bottom + spacing.xs },
-            ]}
-          >
-            {erreur ? (
-              <Typo niveau="footnote" ton="erreur" style={styles.erreur}>
-                {erreur}
-              </Typo>
-            ) : null}
-            <View style={styles.ligneSaisie}>
-              <Pressable
-                onPress={joindre}
-                disabled={envoiPiece}
-                accessibilityRole="button"
-                accessibilityLabel="Joindre une photo ou une vidéo"
-                style={[styles.joindre, { backgroundColor: c.surface, borderColor: c.bordure }]}
-              >
-                {envoiPiece ? (
-                  <ActivityIndicator color={c.laitonTexte} />
-                ) : (
-                  <Icone nom="image-outline" taille={22} couleur={c.texteSecondaire} />
-                )}
-              </Pressable>
-              <TextInput
-                value={saisie}
-                onChangeText={setSaisie}
-                placeholder="Écrire un message"
-                placeholderTextColor={c.texteTertiaire}
-                multiline
-                maxLength={2000}
-                accessibilityLabel="Message"
-                style={[
-                  typeScale.body,
-                  styles.saisie,
-                  { color: c.texte, backgroundColor: c.surface, borderColor: c.bordure },
-                ]}
+          ) : null}
+          <View style={styles.ligneSaisie}>
+            <Pressable
+              onPress={joindre}
+              disabled={envoiPiece}
+              accessibilityRole="button"
+              accessibilityLabel="Joindre une photo ou une vidéo"
+              style={[styles.joindre, { backgroundColor: c.surface, borderColor: c.bordure }]}
+            >
+              {envoiPiece ? (
+                <ActivityIndicator color={c.laitonTexte} />
+              ) : (
+                <Icone nom="image-outline" taille={22} couleur={c.texteSecondaire} />
+              )}
+            </Pressable>
+            <TextInput
+              value={saisie}
+              onChangeText={setSaisie}
+              placeholder="Écrire un message"
+              placeholderTextColor={c.texteTertiaire}
+              multiline
+              maxLength={2000}
+              accessibilityLabel="Message"
+              style={[
+                typeScale.body,
+                styles.saisie,
+                { color: c.texte, backgroundColor: c.surface, borderColor: c.bordure },
+              ]}
+            />
+            <Pressable
+              onPress={soumettre}
+              disabled={envoi || saisie.trim().length === 0}
+              accessibilityRole="button"
+              accessibilityLabel="Envoyer"
+              style={[
+                styles.envoyer,
+                {
+                  backgroundColor: saisie.trim().length === 0 ? c.surfaceAlt : c.cta,
+                },
+              ]}
+            >
+              <Icone
+                nom="arrow-up"
+                taille={22}
+                couleur={saisie.trim().length === 0 ? c.texteDesactive : c.surCta}
               />
-              <Pressable
-                onPress={soumettre}
-                disabled={envoi || saisie.trim().length === 0}
-                accessibilityRole="button"
-                accessibilityLabel="Envoyer"
-                style={[
-                  styles.envoyer,
-                  {
-                    backgroundColor: saisie.trim().length === 0 ? c.surfaceAlt : c.cta,
-                  },
-                ]}
-              >
-                <Icone
-                  nom="arrow-up"
-                  taille={22}
-                  couleur={saisie.trim().length === 0 ? c.texteDesactive : c.surCta}
-                />
-              </Pressable>
-            </View>
+            </Pressable>
           </View>
-        )}
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -408,12 +455,5 @@ const styles = StyleSheet.create({
     borderRadius: size.cible / 2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  clos: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.ecran,
-    paddingTop: spacing.sm,
   },
 });

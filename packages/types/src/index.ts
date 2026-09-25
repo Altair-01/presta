@@ -49,6 +49,8 @@ export type PrestataireNotes = Views['prestataires_notes']['Row'];
 /** Charge utile d'insertion, champs à valeur par défaut optionnels. */
 export type NouveauPrestataire = Tables['prestataires']['Insert'];
 export type NouvelleDisponibilite = Tables['disponibilites']['Insert'];
+export type Conversation = Tables['conversations']['Row'];
+
 export type NouvelleReservation = Tables['reservations']['Insert'];
 export type NouvelAvis = Tables['avis']['Insert'];
 

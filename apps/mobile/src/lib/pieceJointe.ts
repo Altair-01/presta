@@ -65,13 +65,13 @@ function formatVideo(
 }
 
 /**
- * Envoie le fichier dans le dossier du fil, puis publie le message. Le chemin
- * `<reservation_id>/<fichier>` porte l'autorisation : le serveur n'accepte le
- * dépôt que d'un participant de cette réservation.
+ * Envoie le fichier dans le dossier de la conversation, puis publie le
+ * message. Le chemin `<conversation_id>/<fichier>` porte l'autorisation : le
+ * serveur n'accepte le dépôt que d'un participant de cette conversation.
  */
 export async function envoyerPieceJointe(
   asset: ImagePicker.ImagePickerAsset,
-  reservationId: string,
+  conversationId: string,
   uid: string,
 ): Promise<string | null> {
   const estVideo = asset.type === 'video' || (asset.mimeType ?? '').startsWith('video/');
@@ -101,7 +101,7 @@ export async function envoyerPieceJointe(
     return 'Fichier trop lourd : 25 Mo au maximum. Raccourcissez la vidéo.';
   }
 
-  const chemin = `${reservationId}/${Date.now()}.${extension}`;
+  const chemin = `${conversationId}/${Date.now()}.${extension}`;
   const { error: erreurEnvoi } = await supabase.storage
     .from(BUCKET)
     .upload(chemin, octets, { contentType: type, upsert: false });
@@ -109,7 +109,7 @@ export async function envoyerPieceJointe(
 
   const media_type: TypeMedia = estVideo ? 'video' : 'image';
   const { error } = await supabase.from('messages').insert({
-    reservation_id: reservationId,
+    conversation_id: conversationId,
     auteur_id: uid,
     contenu: '',
     type: 'media',

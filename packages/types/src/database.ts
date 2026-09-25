@@ -169,6 +169,49 @@ export type Database = {
           },
         ]
       }
+      conversations: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          prestataire_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          prestataire_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          prestataire_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+        ]
+      }
       disponibilites: {
         Row: {
           created_at: string
@@ -266,34 +309,37 @@ export type Database = {
         Row: {
           auteur_id: string
           contenu: string
+          conversation_id: string
           created_at: string
           id: string
           lu_le: string | null
           media_chemin: string | null
           media_type: string | null
-          reservation_id: string
+          reservation_id: string | null
           type: string
         }
         Insert: {
           auteur_id: string
           contenu?: string
+          conversation_id: string
           created_at?: string
           id?: string
           lu_le?: string | null
           media_chemin?: string | null
           media_type?: string | null
-          reservation_id: string
+          reservation_id?: string | null
           type?: string
         }
         Update: {
           auteur_id?: string
           contenu?: string
+          conversation_id?: string
           created_at?: string
           id?: string
           lu_le?: string | null
           media_chemin?: string | null
           media_type?: string | null
-          reservation_id?: string
+          reservation_id?: string | null
           type?: string
         }
         Relationships: [
@@ -302,6 +348,13 @@ export type Database = {
             columns: ["auteur_id"]
             isOneToOne: false
             referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
             referencedColumns: ["id"]
           },
           {
@@ -634,6 +687,7 @@ export type Database = {
         Row: {
           acompte_statut: string
           client_id: string
+          conversation_id: string | null
           created_at: string
           date_evenement: string
           date_fin: string | null
@@ -664,6 +718,7 @@ export type Database = {
         Insert: {
           acompte_statut?: string
           client_id: string
+          conversation_id?: string | null
           created_at?: string
           date_evenement: string
           date_fin?: string | null
@@ -694,6 +749,7 @@ export type Database = {
         Update: {
           acompte_statut?: string
           client_id?: string
+          conversation_id?: string | null
           created_at?: string
           date_evenement?: string
           date_fin?: string | null
@@ -727,6 +783,13 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
             referencedColumns: ["id"]
           },
           {
@@ -801,6 +864,10 @@ export type Database = {
         }[]
       }
       cloturer_prestations: { Args: never; Returns: number }
+      conversation_de: {
+        Args: { client: string; prestataire: string }
+        Returns: string
+      }
       creneau_disponible: {
         Args: {
           date_debut: string
@@ -837,6 +904,11 @@ export type Database = {
           debut: number
           fin: number
         }[]
+      }
+      ouvrir_conversation: { Args: { prestataire: string }; Returns: string }
+      participe_conversation: {
+        Args: { conversation: string }
+        Returns: boolean
       }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
       purger_appareils_invalides: { Args: never; Returns: number }

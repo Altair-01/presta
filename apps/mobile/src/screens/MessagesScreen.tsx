@@ -45,7 +45,7 @@ export function MessagesScreen() {
     <Screen padded={false}>
       <FlatList
         data={fils ?? []}
-        keyExtractor={(f) => f.reservation.id}
+        keyExtractor={(f) => f.conversation.id}
         contentContainerStyle={styles.liste}
         ItemSeparatorComponent={() => (
           <View style={[styles.separateur, { backgroundColor: c.separateur }]} />
@@ -70,18 +70,18 @@ export function MessagesScreen() {
           )
         }
         renderItem={({ item }) => {
-          const nom = interlocuteur(item.reservation, uid);
+          const nom = interlocuteur(item.conversation, uid);
           const nonLu = item.nonLus > 0;
           const prefixe = item.dernier?.auteur_id === uid ? 'Vous : ' : '';
           const extrait =
-            !item.dernier || item.dernier.type === 'demande'
+            item.dernier.type === 'demande' && item.reservation
               ? `${natureDemande(item.reservation)} · ${momentDemande(item.reservation)}`
               : item.dernier.type === 'media'
                 ? `${prefixe}${resumeMedia(item.dernier.media_type)}`
                 : `${prefixe}${item.dernier.contenu}`;
           return (
             <Pressable
-              onPress={() => navigation.navigate('Fil', { reservationId: item.reservation.id })}
+              onPress={() => navigation.navigate('Fil', { conversationId: item.conversation.id })}
               accessibilityRole="button"
               accessibilityLabel={`${nom}, ${nonLu ? `${item.nonLus} non lus, ` : ''}${extrait}`}
               style={({ pressed }) => [styles.fil, pressed && { backgroundColor: c.surface }]}
@@ -93,7 +93,7 @@ export function MessagesScreen() {
                     {nom}
                   </Typo>
                   <Typo niveau="footnote" ton={nonLu ? 'primaire' : 'tertiaire'} chiffres>
-                    {momentRelatif(item.dernier?.created_at ?? item.reservation.created_at)}
+                    {momentRelatif(item.dernier.created_at)}
                   </Typo>
                 </View>
                 <View style={styles.ligne}>

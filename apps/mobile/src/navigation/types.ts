@@ -34,7 +34,9 @@ export type RootStackParamList = {
   MesDisponibilites: undefined;
   MesPrestations: undefined;
   Prestation: { prestationId?: string };
-  Fil: { reservationId: string };
+  // Une conversation, ou une réservation (notification, liste des réservations)
+  // dont on retrouve la conversation.
+  Fil: { conversationId: string } | { reservationId: string };
   Avis: { reservationId: string };
   Notifications: undefined;
   Reglages: undefined;

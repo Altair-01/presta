@@ -6,22 +6,73 @@ import { useSession } from './useSession';
 import { useNomCanal } from './canal';
 import { useMesReservations, type ReservationListee } from './reservations';
 
+/** Une conversation client–prestataire, avec ce qu'il faut pour l'afficher. */
+export type ConversationListee = {
+  id: string;
+  created_at: string;
+  client_id: string;
+  prestataire_id: string;
+  prestataire: { nom_entreprise: string; profil_id: string } | null;
+  client: { nom_complet: string | null } | null;
+  categorie: string | null;
+};
+
 export type Fil = {
-  reservation: ReservationListee;
-  dernier: Message | null;
+  conversation: ConversationListee;
+  dernier: Message;
+  /** Réservation du dernier message, quand c'est une carte de demande. */
+  reservation: ReservationListee | null;
   nonLus: number;
 };
 
-/** Le fil est ouvert tant que la réservation est en attente ou confirmée. */
-export function filOuvert(statut: ReservationListee['statut']) {
-  return statut === 'en_attente' || statut === 'confirmee';
+const SELECTION_CONVERSATION =
+  'id, created_at, client_id, prestataire_id, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!conversations_client_id_fkey(nom_complet)';
+
+type ConversationBrute = Omit<ConversationListee, 'categorie' | 'prestataire'> & {
+  prestataire: { nom_entreprise: string; profil_id: string; categories: { label: string } | null } | null;
+};
+
+function aplatir({ prestataire, ...reste }: ConversationBrute): ConversationListee {
+  return {
+    ...reste,
+    prestataire: prestataire ? { nom_entreprise: prestataire.nom_entreprise, profil_id: prestataire.profil_id } : null,
+    categorie: prestataire?.categories?.label ?? null,
+  };
+}
+
+export async function chargerConversation(id: string): Promise<ConversationListee | null> {
+  const { data } = await supabase.from('conversations').select(SELECTION_CONVERSATION).eq('id', id).maybeSingle();
+  return data ? aplatir(data as unknown as ConversationBrute) : null;
+}
+
+/**
+ * Ouvre (ou retrouve) la conversation avec un prestataire, avant toute
+ * réservation. Renvoie son identifiant, ou un message d'erreur.
+ */
+export async function ouvrirConversation(prestataireId: string): Promise<{ id: string } | { erreur: string }> {
+  const { data, error } = await supabase.rpc('ouvrir_conversation', { prestataire: prestataireId });
+  if (!error && data) return { id: data };
+  if (error?.hint === 'trop_de_conversations') {
+    return { erreur: 'Vous avez ouvert beaucoup de conversations aujourd’hui. Réessayez demain.' };
+  }
+  if (error?.hint === 'prestataire_indisponible') return { erreur: 'Ce prestataire n’est pas joignable.' };
+  return { erreur: 'Conversation indisponible. Vérifiez votre connexion.' };
+}
+
+/** Le fil d'une réservation : sa conversation. */
+export async function conversationDeReservation(reservationId: string): Promise<string | null> {
+  const { data } = await supabase.from('reservations').select('conversation_id').eq('id', reservationId).maybeSingle();
+  return data?.conversation_id ?? null;
 }
 
 /**
  * Nom de l'interlocuteur : l'entreprise pour le client, le client pour le
  * prestataire.
  */
-export function interlocuteur(r: ReservationListee, uid: string | undefined) {
+export function interlocuteur(
+  r: Pick<ReservationListee, 'prestataire' | 'client'> | Pick<ConversationListee, 'prestataire' | 'client'>,
+  uid: string | undefined,
+) {
   const jeSuisPrestataire = r.prestataire?.profil_id === uid;
   return jeSuisPrestataire ? r.client?.nom_complet ?? 'Client' : r.prestataire?.nom_entreprise ?? 'Prestataire';
 }
@@ -59,7 +110,10 @@ export function useNonLus() {
   return nonLus;
 }
 
-/** Liste des fils, du plus récemment actif au plus ancien. */
+/**
+ * Liste des conversations, de la plus récemment active à la plus ancienne.
+ * Une conversation ouverte sans message écrit n'y figure pas.
+ */
 export function useFils() {
   const { session } = useSession();
   const uid = session?.user.id;
@@ -69,7 +123,9 @@ export function useFils() {
 
   const construire = useCallback(async () => {
     if (!reservations) return;
-    if (reservations.length === 0) {
+    const { data: brutes } = await supabase.from('conversations').select(SELECTION_CONVERSATION);
+    const conversations = ((brutes ?? []) as unknown as ConversationBrute[]).map(aplatir);
+    if (conversations.length === 0) {
       setFils([]);
       return;
     }
@@ -77,25 +133,25 @@ export function useFils() {
       .from('messages')
       .select('*')
       .in(
-        'reservation_id',
-        reservations.map((r) => r.id),
+        'conversation_id',
+        conversations.map((c) => c.id),
       )
       .order('created_at', { ascending: false });
 
     const messages = (data ?? []) as Message[];
-    const resultat = reservations.map((reservation) => {
-      const duFil = messages.filter((m) => m.reservation_id === reservation.id);
-      return {
-        reservation,
-        dernier: duFil[0] ?? null,
+    const parId = new Map(reservations.map((r) => [r.id, r]));
+    const resultat: Fil[] = [];
+    for (const conversation of conversations) {
+      const duFil = messages.filter((m) => m.conversation_id === conversation.id);
+      if (!duFil[0]) continue;
+      resultat.push({
+        conversation,
+        dernier: duFil[0],
+        reservation: duFil[0].reservation_id ? parId.get(duFil[0].reservation_id) ?? null : null,
         nonLus: duFil.filter((m) => m.lu_le === null && m.auteur_id !== uid).length,
-      };
-    });
-    resultat.sort((a, b) =>
-      (b.dernier?.created_at ?? b.reservation.created_at).localeCompare(
-        a.dernier?.created_at ?? a.reservation.created_at,
-      ),
-    );
+      });
+    }
+    resultat.sort((a, b) => b.dernier.created_at.localeCompare(a.dernier.created_at));
     setFils(resultat);
   }, [reservations, uid]);
 
@@ -118,27 +174,28 @@ export function useFils() {
 }
 
 /** Un fil : messages en temps réel, envoi, et accusé de lecture à l'ouverture. */
-export function useFil(reservationId: string) {
+export function useFil(conversationId: string | null) {
   const { session } = useSession();
   const uid = session?.user.id;
   const [messages, setMessages] = useState<Message[] | null>(null);
   const nomCanal = useNomCanal('fil');
 
   const marquerLus = useCallback(async () => {
-    if (!uid) return;
+    if (!uid || !conversationId) return;
     await supabase
       .from('messages')
       .update({ lu_le: new Date().toISOString() })
-      .eq('reservation_id', reservationId)
+      .eq('conversation_id', conversationId)
       .is('lu_le', null)
       .neq('auteur_id', uid);
-  }, [reservationId, uid]);
+  }, [conversationId, uid]);
 
   useEffect(() => {
+    if (!conversationId) return;
     supabase
       .from('messages')
       .select('*')
-      .eq('reservation_id', reservationId)
+      .eq('conversation_id', conversationId)
       .order('created_at')
       .then(({ data }) => {
         setMessages((data ?? []) as Message[]);
@@ -149,7 +206,7 @@ export function useFil(reservationId: string) {
       .channel(nomCanal)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'messages', filter: `reservation_id=eq.${reservationId}` },
+        { event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
         (evenement) => {
           const recu = evenement.new as Message;
           setMessages((courants) => {
@@ -168,11 +225,12 @@ export function useFil(reservationId: string) {
     return () => {
       supabase.removeChannel(canal);
     };
-  }, [reservationId, uid, marquerLus, nomCanal]);
+  }, [conversationId, uid, marquerLus, nomCanal]);
 
   const envoyer = useCallback(
     async (contenu: string) => {
-      const saisie = nouveauMessage.safeParse({ reservation_id: reservationId, contenu });
+      if (!conversationId) return 'Conversation en cours de chargement';
+      const saisie = nouveauMessage.safeParse({ conversation_id: conversationId, contenu });
       if (!saisie.success) return saisie.error.issues[0].message;
       if (!uid) return 'Connectez-vous pour écrire';
 
@@ -188,7 +246,7 @@ export function useFil(reservationId: string) {
       );
       return null;
     },
-    [reservationId, uid],
+    [conversationId, uid],
   );
 
   return { messages, envoyer, uid };
