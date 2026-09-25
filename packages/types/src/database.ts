@@ -638,17 +638,28 @@ export type Database = {
           date_evenement: string
           date_fin: string | null
           duree_heures: number | null
+          estimation_fcfa: number | null
+          estimation_max_fcfa: number | null
           heure_debut: string | null
+          hors_calendrier: boolean
           id: string
           lieu: string | null
           message: string | null
           nb_personnes: number | null
+          options_choisies: Json
           prestataire_id: string
+          prestation_id: string | null
+          prestation_mecanique: string | null
+          prestation_titre: string | null
+          quantite: number | null
           reponse_attendue_avant: string
+          reponses: Json
+          reponses_libellees: Json
           signalee_sans_reponse_le: string | null
           statut: string
           type_creneau: string
           updated_at: string
+          urgence: boolean
         }
         Insert: {
           acompte_statut?: string
@@ -657,17 +668,28 @@ export type Database = {
           date_evenement: string
           date_fin?: string | null
           duree_heures?: number | null
+          estimation_fcfa?: number | null
+          estimation_max_fcfa?: number | null
           heure_debut?: string | null
+          hors_calendrier?: boolean
           id?: string
           lieu?: string | null
           message?: string | null
           nb_personnes?: number | null
+          options_choisies?: Json
           prestataire_id: string
+          prestation_id?: string | null
+          prestation_mecanique?: string | null
+          prestation_titre?: string | null
+          quantite?: number | null
           reponse_attendue_avant?: string
+          reponses?: Json
+          reponses_libellees?: Json
           signalee_sans_reponse_le?: string | null
           statut?: string
           type_creneau?: string
           updated_at?: string
+          urgence?: boolean
         }
         Update: {
           acompte_statut?: string
@@ -676,17 +698,28 @@ export type Database = {
           date_evenement?: string
           date_fin?: string | null
           duree_heures?: number | null
+          estimation_fcfa?: number | null
+          estimation_max_fcfa?: number | null
           heure_debut?: string | null
+          hors_calendrier?: boolean
           id?: string
           lieu?: string | null
           message?: string | null
           nb_personnes?: number | null
+          options_choisies?: Json
           prestataire_id?: string
+          prestation_id?: string | null
+          prestation_mecanique?: string | null
+          prestation_titre?: string | null
+          quantite?: number | null
           reponse_attendue_avant?: string
+          reponses?: Json
+          reponses_libellees?: Json
           signalee_sans_reponse_le?: string | null
           statut?: string
           type_creneau?: string
           updated_at?: string
+          urgence?: boolean
         }
         Relationships: [
           {
@@ -709,6 +742,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "prestataires_notes"
             referencedColumns: ["prestataire_id"]
+          },
+          {
+            foreignKeyName: "reservations_prestation_id_fkey"
+            columns: ["prestation_id"]
+            isOneToOne: false
+            referencedRelation: "prestations"
+            referencedColumns: ["id"]
           },
         ]
       }
