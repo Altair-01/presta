@@ -13,12 +13,14 @@ recherche ne montrent que des profils vérifiés.
     python3 scripts/demo-prestataires.py --creer            # base distante
     python3 scripts/demo-prestataires.py --creer --local    # base locale
     python3 scripts/demo-prestataires.py --photos           # couvertures manquantes
+    python3 scripts/demo-prestataires.py --couvertures      # redessine les couvertures générées
     python3 scripts/demo-prestataires.py --supprimer
 
 Les identifiants des comptes créés sont écrits hors du dépôt, dans
 ~/Developer/presta-cles/. Ils permettent de se connecter en tant que
 prestataire pour répondre aux testeurs.
 """
+import hashlib
 import json
 import os
 import secrets
@@ -108,9 +110,13 @@ def appel(base, cle, methode, chemin, corps=None, entetes=None, brut=None):
         raise SystemExit(f"{methode} {chemin} → {erreur.code} {erreur.read().decode()[:300]}")
 
 
-def poser_couverture(base, cle, profil_id, nom):
-    """Dépose l'image et renvoie son adresse publique."""
-    chemin = f"{profil_id}/couverture.jpg"
+def poser_couverture(base, cle, profil_id, nom, version=None):
+    """Dépose l'image et renvoie son adresse publique.
+
+    Une nouvelle version porte un autre nom de fichier : les téléphones et le
+    CDN gardent l'ancienne image en cache tant que l'adresse ne change pas.
+    """
+    chemin = f"{profil_id}/couverture{'-' + version if version else ''}.jpg"
     appel(base, cle, "POST", f"/storage/v1/object/fiches/{chemin}",
           brut=couverture(nom),
           entetes={"Content-Type": "image/jpeg", "x-upsert": "true"})
@@ -199,6 +205,26 @@ def photos(base, cle):
     print(f"\n{faits} couvertures posées.")
 
 
+def renouveler(base, cle):
+    """Redessine les couvertures générées ; les vraies photos ne bougent pas."""
+    version = hashlib.sha256(couverture("version")).hexdigest()[:8]
+    fiches = appel(base, cle, "GET",
+                   "/rest/v1/prestataires?select=id,profil_id,nom_entreprise,photos,cover_image_url")
+    faits = 0
+    for f in fiches:
+        anciennes = [u for u in f.get("photos") or [] if "/fiches/" in u and "/couverture" in u]
+        if not anciennes:
+            continue
+        image = poser_couverture(base, cle, f["profil_id"], f["nom_entreprise"], version)
+        photos = [image if u in anciennes else u for u in f["photos"]]
+        couv = image if f.get("cover_image_url") in anciennes or not f.get("cover_image_url") else f["cover_image_url"]
+        appel(base, cle, "PATCH", f"/rest/v1/prestataires?id=eq.{f['id']}",
+              {"photos": photos, "cover_image_url": couv})
+        print(f"  {f['nom_entreprise']}")
+        faits += 1
+    print(f"\n{faits} couvertures redessinées.")
+
+
 def supprimer(base, cle):
     comptes = appel(base, cle, "GET", "/auth/v1/admin/users?per_page=200")["users"]
     efface = 0
@@ -212,7 +238,7 @@ def supprimer(base, cle):
 if __name__ == "__main__":
     args = sys.argv[1:]
     local = "--local" in args
-    actions = {"--creer": creer, "--photos": photos, "--supprimer": supprimer}
+    actions = {"--creer": creer, "--photos": photos, "--couvertures": renouveler, "--supprimer": supprimer}
     choisies = [a for a in args if a in actions]
     if len(choisies) != 1:
         raise SystemExit(__doc__)

@@ -88,7 +88,7 @@ function CarteDemande({
       : []),
   ];
   return (
-    <View style={[styles.demande, { backgroundColor: c.surface, borderColor: c.laiton }]}>
+    <View style={[styles.demande, { backgroundColor: c.surface, borderColor: c.bordure }]}>
       <View style={styles.demandeTitre}>
         <Icone nom="calendar-outline" taille={18} couleur={c.laitonTexte} />
         <Typo niveau="headline">{titre}</Typo>
@@ -183,7 +183,7 @@ function CarteDevis({
     <View
       style={[
         styles.demande,
-        { backgroundColor: c.surface, borderColor: ouvert ? c.laiton : c.bordure, opacity: ouvert || p.statut === 'acceptee' ? 1 : 0.7 },
+        { backgroundColor: c.surface, borderColor: c.bordure, opacity: ouvert || p.statut === 'acceptee' ? 1 : 0.7 },
       ]}
     >
       <View style={styles.demandeTitre}>

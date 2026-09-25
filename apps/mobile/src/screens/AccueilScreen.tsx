@@ -81,7 +81,7 @@ export function AccueilScreen() {
         <View style={styles.barre}>
           <Logo taille={32} />
           <Typo niveau="title3" style={styles.plein}>
-            Presta
+            Presta Konnect
           </Typo>
           {session ? (
             <BoutonIcone
@@ -184,13 +184,12 @@ export function AccueilScreen() {
                   accessibilityLabel={`${f.label}, ${f.metiers.length} métiers`}
                   style={({ pressed }) => [styles.tuile, { backgroundColor: pressed ? c.surfaceAlt : c.surface }]}
                 >
-                  <View style={[styles.initiale, { borderColor: c.laiton, backgroundColor: c.laitonVoile }]}>
-                    <Typo niveau="subheadline" couleur={c.laitonTexte} style={styles.gras}>
-                      {f.label.charAt(0)}
-                    </Typo>
-                  </View>
-                  <Typo niveau="footnote" style={styles.gras} numberOfLines={2}>
+                  {/* Le nom suffit : pas de pictogramme ni d'initiale encadrée. */}
+                  <Typo niveau="subheadline" style={styles.gras} numberOfLines={2}>
                     {court(f.label)}
+                  </Typo>
+                  <Typo niveau="footnote" ton="secondaire" chiffres>
+                    {f.metiers.length} métier{f.metiers.length > 1 ? 's' : ''}
                   </Typo>
                 </Pressable>
               ))}
@@ -275,14 +274,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.ecran,
   },
   defile: { paddingHorizontal: spacing.ecran, gap: spacing.sm },
-  tuile: { width: 116, padding: spacing.sm, borderRadius: radius.carte, gap: spacing.xs },
-  initiale: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  tuile: {
+    width: 128,
+    minHeight: 84,
+    padding: spacing.sm,
+    borderRadius: radius.carte,
+    gap: spacing.xxs,
+    justifyContent: 'space-between',
   },
   gras: { fontWeight: '600' },
   region: { maxWidth: 120 },

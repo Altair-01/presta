@@ -16,9 +16,6 @@
 <meta name="theme-color" content="#0D1133">
 <script src="menu.js"></script>
 <title>Presta Konnect</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
   /* Palette reprise des jetons de l'application (packages/design-tokens).
      Identité assumée en sombre : l'application l'est aussi. */
@@ -37,7 +34,7 @@
     --trait: rgba(244, 239, 227, 0.14);
     --trait-fort: rgba(244, 239, 227, 0.26);
 
-    --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
+    --police: -apple-system, BlinkMacSystemFont, "SF Pro Text",
       "Segoe UI", Roboto, sans-serif;
 
     --gouttiere: clamp(20px, 5vw, 64px);
@@ -77,8 +74,7 @@
     position: sticky;
     top: env(safe-area-inset-top, 0px);
     z-index: 10;
-    background: rgba(13, 17, 51, 0.88);
-    backdrop-filter: blur(14px);
+    background: var(--nuit);
     border-bottom: 1px solid var(--trait);
   }
   .barre {
@@ -333,11 +329,11 @@
     padding: clamp(26px, 3vw, 36px);
     display: flex; flex-direction: column; gap: 16px;
   }
-  .public.mis-en-avant { border-color: rgba(201, 160, 75, 0.45); background: var(--surface-haute); }
+  .public.mis-en-avant { background: var(--surface-haute); }
   .public h3 { font-size: 25px; }
   .public ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 11px; color: var(--creme-2); font-size: 16px; }
   .public li { display: flex; gap: 11px; align-items: flex-start; }
-  .public li::before { content: "—"; color: var(--laiton); flex: none; }
+  .public li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--laiton); flex: none; margin-top: 0.62em; }
   .public .bouton { align-self: flex-start; margin-top: 6px; }
   @media (max-width: 820px) { .publics { grid-template-columns: 1fr; } }
 
@@ -403,7 +399,7 @@
 <body>
 <header class="bande">
   <div class="dedans barre">
-    <div class="marque"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta</span></div>
+    <div class="marque"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta konnect</span></div>
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
       <span></span><span></span><span></span>
     </button>
@@ -424,7 +420,7 @@
     <p class="chapeau">
       Un plombier à Grand Yoff, une décoratrice pour un mariage à Thiès, un photographe
       pour un baptême. Presta Konnect réunit des professionnels dont l'identité et le
-      travail ont été contrôlés — et vous répond sous 48 heures.
+      travail ont été contrôlés, et vous répond sous 48 heures.
     </p>
     <div class="actions">
       <a class="bouton plein" href="#metiers">Trouver un prestataire</a>
@@ -447,7 +443,7 @@
     <h3>Une réponse sous 48 heures</h3>
     <p>
       Une demande de réservation n'attend pas. Passé ce délai sans réponse, elle est
-      signalée — vous n'êtes jamais laissé sans nouvelles.
+      signalée : vous n'êtes jamais laissé sans nouvelles.
     </p>
   </div>
   <div class="promesse">
@@ -466,7 +462,7 @@
     <h2 class="titre-bloc">Ce qu'on cherche vraiment, un jour de semaine</h2>
     <p class="intro-bloc">
       Soixante-douze métiers répartis en huit familles, choisies à partir de ce que les
-      gens demandent réellement — pas à partir d'un annuaire.
+      gens demandent réellement, pas à partir d'un annuaire.
     </p>
     <div class="metiers">
       <div class="metier">
@@ -610,7 +606,7 @@
 <footer class="bande">
   <div class="dedans">
     <div class="pied-haut">
-      <div class="marque"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta</span></div>
+      <div class="marque"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta konnect</span></div>
       <p class="bientot">Mentions légales, conditions d'utilisation et politique
         de confidentialité : en cours de publication.</p>
     </div>
