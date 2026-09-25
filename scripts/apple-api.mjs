@@ -8,6 +8,7 @@
  *
  *   node scripts/apple-api.mjs etat            # équipe, identifiants déclarés
  *   node scripts/apple-api.mjs enregistrer     # déclare sn.presta.app et le push
+ *   node scripts/apple-api.mjs builds          # builds envoyées, la plus récente d'abord
  *
  * La clé privée ne quitte jamais la machine : elle sert à signer un jeton de
  * vingt minutes, et c'est ce jeton qui part chez Apple.
@@ -129,10 +130,25 @@ async function enregistrer(jwt) {
   console.log(`\nIdentifiant d'équipe : ${identifiant.attributes.seedId}`);
 }
 
-const actions = { etat, enregistrer };
+async function builds(jwt) {
+  const apps = await appel(jwt, 'GET', `/v1/apps?filter[bundleId]=${encodeURIComponent(IDENTIFIANT)}&limit=1`);
+  if (!apps.data[0]) {
+    console.log('Aucune app enregistrée pour ' + IDENTIFIANT);
+    return;
+  }
+  const r = await appel(jwt, 'GET',
+    `/v1/builds?filter[app]=${apps.data[0].id}&sort=-uploadedDate&limit=10&include=preReleaseVersion`);
+  const versions = Object.fromEntries((r.included ?? []).map((v) => [v.id, v.attributes.version]));
+  for (const b of r.data) {
+    const v = versions[b.relationships?.preReleaseVersion?.data?.id] ?? '?';
+    console.log(`${v} (${b.attributes.version}) · ${b.attributes.processingState} · ${b.attributes.uploadedDate}`);
+  }
+}
+
+const actions = { etat, enregistrer, builds };
 const action = actions[process.argv[2]];
 if (!action) {
-  console.error('Usage : node scripts/apple-api.mjs <etat|enregistrer>');
+  console.error('Usage : node scripts/apple-api.mjs <etat|enregistrer|builds>');
   process.exit(1);
 }
 action(jeton(reglages())).catch((e) => {

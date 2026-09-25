@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Presta Konnect",
+    "name": "Presta",
     "slug": "presta",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -17,7 +17,9 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
+      "buildNumber": "2",
       "infoPlist": {
+        "CFBundleDisplayName": "Presta Konnect",
         "NSPhotoLibraryUsageDescription": "Presta Konnect accède aux photos que vous choisissez pour illustrer votre fiche, joindre une image à une conversation ou déposer une pièce de vérification.",
         "NSCameraUsageDescription": "Presta Konnect utilise l’appareil photo pour photographier votre pièce d’identité lors de la vérification de votre fiche, et pour joindre une photo à une conversation.",
         "NSMicrophoneUsageDescription": "Presta Konnect utilise le micro pour le son des vidéos que vous joignez à une conversation.",
@@ -26,6 +28,7 @@
     },
     "android": {
       "package": "sn.presta.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0D1133",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -51,7 +54,8 @@
         }
       ],
       "./plugins/cycle-de-vie-scene",
-      "./plugins/signature-ios"
+      "./plugins/signature-ios",
+      ["./plugins/nom-affiche", { "nom": "Presta Konnect" }]
     ]
   }
 }
