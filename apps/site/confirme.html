@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Confirmation de votre adresse e-mail Presta Konnect.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0D1133">
+<script src="confirme.js"></script>
+<title>Presta Konnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Palette reprise des jetons de l'application (packages/design-tokens).
+     Identité assumée en sombre : l'application l'est aussi. */
+  :root {
+    --nuit: #0D1133;
+    --surface: #161C4C;
+    --surface-haute: #1F2660;
+    --creme: #F4EFE3;
+    --creme-2: #BDB5A4;
+    --creme-3: #8C8778;
+    --rose: #DE4F77;
+    --rose-presse: #C84268;
+    --laiton: #C9A04B;
+    --laiton-clair: #E0C084;
+    --laiton-voile: rgba(201, 160, 75, 0.16);
+    --trait: rgba(244, 239, 227, 0.14);
+    --trait-fort: rgba(244, 239, 227, 0.26);
+
+    --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
+      "Segoe UI", Roboto, sans-serif;
+
+    --gouttiere: clamp(20px, 5vw, 64px);
+    --large: 1120px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--nuit);
+    color: var(--creme);
+    font-family: var(--police);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bande { padding-inline: var(--gouttiere); }
+  .dedans { max-width: var(--large); margin-inline: auto; }
+
+  h1, h2, h3 { font-family: var(--police); font-weight: 600; text-wrap: balance; margin: 0; }
+  h1 { font-weight: 700; }
+  p { margin: 0; }
+  a { color: inherit; }
+
+  .oeil {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--laiton-clair);
+  }
+
+  /* ---------- En-tête ---------- */
+  header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: rgba(13, 17, 51, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--trait);
+  }
+  .barre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 14px;
+  }
+  /* Logo repris du document d'identité : le « p » géométrique, barre crème et
+     disque laiton, posé sur le bleu nuit. */
+  .marque {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 27px; font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--creme);
+  }
+  .marque .signe { width: 38px; height: 38px; flex: none; }
+  .barre nav { display: flex; gap: 22px; font-size: 15px; color: var(--creme-2); }
+  .barre nav a { text-decoration: none; }
+  .barre nav a:hover { color: var(--creme); }
+  /* Bouton de menu : visible sur téléphone, et seulement si le script tourne.
+     Sans lui, la navigation reste une barre d'onglets défilante — utilisable,
+     simplement moins confortable. */
+  .menu-bouton {
+    display: none;
+    flex: none;
+    width: 42px; height: 42px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--trait-fort);
+    border-radius: 12px;
+    color: var(--creme);
+    cursor: pointer;
+    align-items: center; justify-content: center;
+    gap: 4px; flex-direction: column;
+  }
+  .menu-bouton span {
+    display: block;
+    width: 17px; height: 1.5px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .menu-bouton[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .menu-bouton[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-bouton[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+  .menu-bouton:focus-visible { outline: 2px solid var(--laiton-clair); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    .barre { flex-wrap: wrap; gap: 10px 12px; padding-block: 12px; }
+    .marque { font-size: 23px; }
+    .marque .signe { width: 33px; height: 33px; }
+    .barre nav {
+      order: 3;
+      width: 100%;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .barre nav::-webkit-scrollbar { display: none; }
+    .barre nav a {
+      flex: none;
+      white-space: nowrap;
+      border: 1px solid var(--trait);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+    }
+    .barre nav a.nav-cta { border-color: var(--laiton); color: var(--laiton-clair); font-weight: 600; }
+
+    .js .menu-bouton { display: flex; }
+    .js .barre nav { display: none; }
+    .js .barre nav.ouvert {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: visible;
+      padding-block: 6px 4px;
+    }
+    .js .barre nav.ouvert a {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+  }
+
+  /* Écrans très étroits : la marque cède avant de bousculer le bouton. */
+  @media (max-width: 380px) {
+    .marque { font-size: 21px; min-width: 0; }
+    .marque .signe { width: 30px; height: 30px; }
+    .ouverture h1 { font-size: 34px; }
+  }
+
+  /* L'en-tête collant recouvrirait le titre de la section visée. */
+  section[id] { scroll-margin-top: 92px; }
+  @media (max-width: 720px) { section[id] { scroll-margin-top: 116px; } }
+
+  /* ---------- Ouverture ---------- */
+  .ouverture { padding-block: clamp(56px, 9vw, 104px) clamp(48px, 7vw, 88px); }
+  .ouverture h1 {
+    font-size: clamp(40px, 7.4vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin-block: 20px 22px;
+    max-width: 16ch;
+  }
+  .ouverture h1 em { font-style: normal; color: var(--laiton-clair); }
+  .chapeau { font-size: clamp(18px, 2.1vw, 21px); color: var(--creme-2); max-width: 54ch; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .bouton {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 15px 26px;
+    border-radius: 999px;
+    font-family: var(--police);
+    font-size: 16px; font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+  .bouton.plein { background: var(--rose); color: var(--nuit); }
+  .bouton.plein:hover { background: var(--rose-presse); color: var(--creme); }
+  .bouton.vide { border-color: var(--trait-fort); color: var(--creme); }
+  .bouton.vide:hover { border-color: var(--creme-2); }
+  .bouton:focus-visible { outline: 2px solid var(--laiton-clair); outline-offset: 3px; }
+
+  /* Boutiques. Ce sont des `span`, pas des liens : tant que les applications
+     ne sont pas publiées, un lien mort vaut moins qu'un état annoncé. Le jour
+     de la sortie, on remplace par les badges officiels de chaque boutique,
+     qui ont leurs propres règles d'usage. */
+  .boutiques { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .boutique {
+    display: inline-flex; align-items: center; gap: 11px;
+    padding: 9px 18px 10px;
+    border: 1px solid var(--trait);
+    border-radius: 14px;
+    cursor: not-allowed;
+  }
+  .boutique svg { flex: none; }
+  .boutique .signe-apple { width: 23px; height: 23px; color: var(--creme-2); margin-bottom: 2px; }
+  .boutique .signe-play { width: 21px; height: 21px; }
+  .boutique small {
+    display: block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--creme-3);
+  }
+  .boutique b { display: block; font-size: 16px; font-weight: 600; color: var(--creme-2); }
+
+  /* Les deux boutiques tiennent côte à côte, même sur un petit écran. */
+  @media (max-width: 430px) {
+    .boutiques { gap: 10px; }
+    .boutique { padding: 8px 13px 9px; gap: 9px; }
+    .boutique b { font-size: 15px; }
+    .boutique small { font-size: 10px; letter-spacing: 0.06em; }
+    .boutique .signe-apple { width: 21px; height: 21px; }
+    .boutique .signe-play { width: 19px; height: 19px; }
+  }
+
+  .telecharger {
+    border-top: 1px solid var(--trait);
+    padding-block: clamp(44px, 5.5vw, 68px);
+    text-align: center;
+  }
+  .telecharger h2 { font-size: clamp(24px, 3vw, 31px); letter-spacing: -0.015em; }
+  .telecharger p { color: var(--creme-2); margin-top: 10px; max-width: 46ch; margin-inline: auto; }
+  .telecharger .boutiques { justify-content: center; margin-top: 26px; }
+
+  /* Sur téléphone, deux boutons de largeurs différentes font désordre. */
+  @media (max-width: 560px) {
+    .actions { gap: 11px; }
+    .actions .bouton { flex: 1 1 100%; justify-content: center; }
+  }
+
+  /* ---------- Promesses ---------- */
+  .promesses {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--trait);
+    border-block: 1px solid var(--trait);
+  }
+  .promesse { background: var(--nuit); padding: clamp(28px, 3.4vw, 40px) clamp(20px, 2.6vw, 34px); }
+  .promesse h3 { font-size: 21px; margin-block: 14px 10px; }
+  .promesse p { color: var(--creme-2); font-size: 16px; }
+  .numero {
+    font-family: var(--police);
+    font-size: 15px; font-weight: 700;
+    color: var(--laiton);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 860px) { .promesses { grid-template-columns: 1fr; } }
+
+  /* ---------- Sections ---------- */
+  section.bloc { padding-block: clamp(56px, 8vw, 96px); }
+  .titre-bloc { font-size: clamp(28px, 3.8vw, 40px); line-height: 1.14; letter-spacing: -0.015em; margin-block: 14px 16px; max-width: 20ch; }
+  .intro-bloc { color: var(--creme-2); max-width: 58ch; }
+
+  /* ---------- Métiers ---------- */
+  .metiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 40px; }
+  .metier {
+    background: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: 16px;
+    padding: 20px 20px 22px;
+  }
+  .metier .pastille {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--laiton-voile);
+    color: var(--laiton-clair);
+    display: grid; place-items: center;
+    margin-bottom: 14px;
+  }
+  .metier .pastille svg { width: 21px; height: 21px; }
+  .metier strong { display: block; font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+  .metier span { color: var(--creme-3); font-size: 14px; line-height: 1.45; display: block; }
+  @media (max-width: 900px) { .metiers { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .metiers { grid-template-columns: 1fr; } }
+
+  /* ---------- Régions ---------- */
+  .regions { background: var(--surface); border-block: 1px solid var(--trait); }
+  .liste-regions {
+    display: flex; flex-wrap: wrap;
+    gap: 10px 0;
+    margin-top: 28px;
+    font-family: var(--police);
+    font-size: clamp(19px, 2.3vw, 27px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .liste-regions span { display: inline-flex; align-items: center; }
+  .liste-regions span::after {
+    content: "◆";
+    color: var(--laiton);
+    font-size: 9px;
+    font-family: var(--police);
+    margin-inline: 14px;
+    transform: translateY(-2px);
+  }
+  .liste-regions span:last-child::after { content: none; }
+
+  /* ---------- Deux publics ---------- */
+  .publics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+  .public {
+    background: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    padding: clamp(26px, 3vw, 36px);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .public.mis-en-avant { border-color: rgba(201, 160, 75, 0.45); background: var(--surface-haute); }
+  .public h3 { font-size: 25px; }
+  .public ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 11px; color: var(--creme-2); font-size: 16px; }
+  .public li { display: flex; gap: 11px; align-items: flex-start; }
+  .public li::before { content: "—"; color: var(--laiton); flex: none; }
+  .public .bouton { align-self: flex-start; margin-top: 6px; }
+  @media (max-width: 820px) { .publics { grid-template-columns: 1fr; } }
+
+  /* ---------- Démarche ---------- */
+  .demarche { border-block: 1px solid var(--trait); }
+  .demarche-grille { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: start; }
+  @media (max-width: 820px) { .demarche-grille { grid-template-columns: 1fr; } }
+  .etapes { display: grid; gap: 0; margin-top: 8px; }
+  .etape { display: grid; grid-template-columns: 30px 1fr; gap: 16px; padding-block: 18px; border-bottom: 1px solid var(--trait); }
+  .etape:last-child { border-bottom: none; }
+  .etape b { font-family: var(--police); color: var(--laiton); font-variant-numeric: tabular-nums; font-size: 16px; }
+  .etape p { color: var(--creme-2); font-size: 16px; }
+  .etape p strong { color: var(--creme); font-weight: 600; }
+
+  .encart {
+    background: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    padding: 28px;
+    display: grid; gap: 14px;
+  }
+  .encart h3 { font-size: 20px; }
+  .encart p { color: var(--creme-2); font-size: 15px; }
+  .a-remplir {
+    display: inline-block;
+    border: 1px dashed var(--laiton);
+    border-radius: 8px;
+    padding: 3px 10px;
+    color: var(--laiton-clair);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ---------- Pied ---------- */
+  footer { padding-block: 44px 56px; color: var(--creme-3); font-size: 14px; }
+  .pied-haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: baseline; }
+  .bientot { color: var(--creme-2); }
+  footer a { text-decoration: none; color: var(--creme-2); }
+  footer a:hover { color: var(--creme); }
+  .mention { margin-top: 26px; max-width: 70ch; line-height: 1.55; }
+
+  html { scroll-behavior: smooth; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+
+  .page-simple {
+    min-height: 70vh;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 18px;
+    padding-block: clamp(60px, 10vw, 120px);
+    max-width: 44ch;
+  }
+  .page-simple h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; }
+  .page-simple .anglais { color: var(--creme-3); font-size: 16px; }
+  .page-simple .bouton { align-self: flex-start; margin-top: 10px; }
+</style>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="bande">
+  <div class="dedans barre">
+    <a class="marque" href="/" style="text-decoration:none"><svg class="signe" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="6" width="6" height="20" rx="3" fill="#F4EFE3"></rect><circle cx="17" cy="13" r="7" fill="#C9A04B"></circle></svg><span>presta</span></a>
+  </div>
+</header>
+
+<main class="bande">
+  <div class="dedans page-simple" id="resultat">
+    <h1>Votre adresse est confirmée</h1>
+    <p class="chapeau">Revenez dans l’application Presta Konnect et connectez-vous.</p>
+    <p class="anglais" lang="en">Your email address is confirmed. Go back to the Presta Konnect app and sign in.</p>
+    <a class="bouton plein" href="presta://">Ouvrir l’application</a>
+  </div>
+</main>
+</body>
+</html>

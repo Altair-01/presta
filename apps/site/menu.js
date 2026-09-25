@@ -42,7 +42,10 @@ document.addEventListener('DOMContentLoaded', function () {
 // ---------------------------------------------------------------------------
 (function () {
   var CLE = 'presta.langue';
-  var surAnglais = /\/en(\.html)?$/.test(location.pathname);
+  var chemin = location.pathname;
+  var surAnglais = /\/en(\.html)?$/.test(chemin);
+  var surAccueil = surAnglais || chemin === '/' || /\/index\.html$/.test(chemin);
+  if (!surAccueil) return;
 
   try {
     if (localStorage.getItem(CLE)) return;

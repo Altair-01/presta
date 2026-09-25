@@ -141,7 +141,13 @@ la mauvaise langue avant de basculer. Dès qu'il choisit lui-même, le choix est
 retenu et la détection ne le déplace plus. Français par défaut quand ni l'une
 ni l'autre n'apparaît.
 
-Les deux pages se regénèrent avec `python3 apps/site/generer-site.py` : le
+`confirme.html` est la page d'arrivée des liens de confirmation d'adresse
+envoyés par Supabase. Elle vit à part : la détection de langue l'ignore, sans
+quoi un visiteur anglophone serait renvoyé vers l'accueil et perdrait le
+résultat de sa confirmation. Elle lit le fragment d'URL pour distinguer une
+réussite d'un lien expiré.
+
+Les deux accueils se regénèrent avec `python3 apps/site/generer-site.py` : le
 français vient de la maquette, l'anglais de `corps-en.html`, et le style leur
 est commun. Éditer `index.html` ou `en.html` à la main serait écrasé.
 
