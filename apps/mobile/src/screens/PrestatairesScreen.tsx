@@ -21,6 +21,7 @@ export function PrestatairesScreen({ route, navigation }: Props) {
       .select('*')
       .eq('category_id', metierId)
       .order('created_at')
+      .limit(100)
       .then(({ data, error }) => {
         if (error) setErreur(true);
         else setPrestataires(data);

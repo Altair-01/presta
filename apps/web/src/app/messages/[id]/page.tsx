@@ -151,12 +151,15 @@ function PieceJointe({ m, o }: { m: Message; o: Outils }) {
   );
 }
 
+const PAGE_MESSAGES = 50;
+
 function FilConversation({ id, moi }: { id: string; moi: User }) {
   const o = useOutils();
   const { t } = o;
   const supabase = supabaseNavigateur();
   const [conversation, setConversation] = useState<Conversation | null | undefined>(undefined);
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [toutCharge, setToutCharge] = useState(false);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
   const [propositions, setPropositions] = useState<Proposition[]>([]);
   const [saisie, setSaisie] = useState('');
@@ -200,9 +203,12 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
       .from('messages')
       .select('*')
       .eq('conversation_id', id)
-      .order('created_at')
+      .order('created_at', { ascending: false })
+      .limit(PAGE_MESSAGES)
       .then(({ data }) => {
-        setMessages((data ?? []) as Message[]);
+        const recus = (data ?? []) as Message[];
+        setMessages(recus.reverse());
+        setToutCharge(recus.length < PAGE_MESSAGES);
         marquerLus();
       });
     const canal = supabase
@@ -212,7 +218,8 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         setMessages((liste) => {
           const l = liste ?? [];
           const i = l.findIndex((m) => m.id === recu.id);
-          if (i === -1) return [...l, recu];
+          // Un message plus ancien que ceux affichés (lu à l'ouverture) : ignoré.
+          if (i === -1) return e.eventType === 'INSERT' ? [...l, recu] : l;
           const copie = [...l];
           copie[i] = recu;
           return copie;
@@ -229,9 +236,30 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
     };
   }, [supabase, id, moi.id, chargerContexte, marquerLus]);
 
+  // Descendre au dernier message quand il change — pas quand des messages
+  // précédents s'ajoutent en haut. Le fil ne s'affiche qu'avec sa conversation.
+  const dernierId = messages?.[messages.length - 1]?.id;
+  const affiche = conversation !== undefined;
   useEffect(() => {
     bas.current?.scrollIntoView({ block: 'end' });
-  }, [messages?.length]);
+  }, [dernierId, affiche]);
+
+  async function plusAnciens() {
+    if (!messages?.length) return;
+    const { data } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('conversation_id', id)
+      .lt('created_at', messages[0].created_at)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_MESSAGES);
+    const precedents = ((data ?? []) as Message[]).reverse();
+    setMessages((liste) => {
+      const deja = new Set((liste ?? []).map((m) => m.id));
+      return [...precedents.filter((m) => !deja.has(m.id)), ...(liste ?? [])];
+    });
+    setToutCharge(precedents.length < PAGE_MESSAGES);
+  }
 
   if (conversation === undefined || messages === null) return <div className="page" aria-busy="true" />;
   if (conversation === null) {
@@ -328,6 +356,11 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
       </div>
 
       <div className="fil">
+        {toutCharge ? null : (
+          <button className="bouton discret" style={{ justifySelf: 'center' }} onClick={plusAnciens}>
+            {t('Messages précédents')}
+          </button>
+        )}
         {messages.length === 0 ? <p className="tertiaire" style={{ textAlign: 'center' }}>{t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</p> : null}
         {messages.map((m) => {
           if (m.type === 'demande') {

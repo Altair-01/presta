@@ -81,7 +81,7 @@ export function ReservationsScreen() {
   const navigation = useNav();
   const { c } = useTheme();
   const { session } = useSession();
-  const { reservations, erreur, recharger } = useMesReservations();
+  const { reservations, erreur, recharger, plusAnciennes } = useMesReservations();
   const uid = session?.user.id;
 
   const [reponse, setReponse] = useState<{ id: string; erreur?: string } | null>(null);
@@ -123,6 +123,8 @@ export function ReservationsScreen() {
         data={triees}
         keyExtractor={(r) => r.id}
         contentContainerStyle={styles.liste}
+        onEndReached={plusAnciennes}
+        onEndReachedThreshold={0.5}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListHeaderComponent={
           <EnTete

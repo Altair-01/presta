@@ -768,4 +768,7 @@ export const en: Record<string, string> = {
   'Autorisez Presta Konnect à utiliser l’appareil photo dans les réglages du téléphone, ou choisissez une photo dans la galerie.':
     'Allow Presta Konnect to use the camera in your phone’s settings, or choose a photo from your gallery.',
   'Ouvrir les réglages': 'Open settings',
+  'Messages précédents': 'Earlier messages',
+  'Conversations plus anciennes': 'Older conversations',
+  'Réservations plus anciennes': 'Older bookings',
 };

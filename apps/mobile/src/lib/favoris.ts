@@ -74,7 +74,8 @@ export function useMesFavoris() {
       .from('favoris')
       .select('prestataire:prestataires(id, nom_entreprise, quartier, ville, a_partir_de_fcfa, photos, region, verifie, categories(label))')
       .eq('profil_id', uid)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(200);
     const fiches = ((data ?? []) as unknown as FavoriBrut[])
       .map((f) => f.prestataire)
       .filter((p): p is NonNullable<FavoriBrut['prestataire']> => !!p && p.verifie);

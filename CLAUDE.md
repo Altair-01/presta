@@ -429,6 +429,19 @@ tout nouveau développement :
   réservation voit un nom, pas une fiche de contact (`profils_contact` est privée).
 Le badge vérifié retombe si le nom d'entreprise, le métier ou la région changent.
 
+## Montée en charge — règles tenues depuis le 26/09/2026
+- **Écouter ses conversations, pas la table des messages.** Une écoute temps réel sans
+  filtre réveille chaque personne connectée à chaque message de la plateforme. La liste
+  et les compteurs écoutent `conversations` filtrée sur `client_id` ou
+  `prestataire_profil_id` ; seul un fil ouvert écoute `messages`, filtré sur sa
+  conversation. L'activité d'une conversation est tenue par déclencheur.
+- **Ce qui se résume se résume en base** : `mes_conversations()`, `nombre_non_lus()`,
+  notes dans `prestataires_stats`. Pas de lecture de tous les messages pour en garder un.
+- **Toute liste qui grandit avec le temps est paginée** : conversations (30), messages
+  d'un fil (50), réservations (50, `mes_reservations()`), notifications (100).
+- La recherche lit `recherche_texte` / `recherche_zone`, indexées en trigrammes.
+- Test : `node scripts/test-temps-reel.mjs` (base locale, variables de `supabase status -o env`).
+
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.
 - Toute entrée utilisateur validée par un schéma Zod avant d'atteindre la base.

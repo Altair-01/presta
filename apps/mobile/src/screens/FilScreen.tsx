@@ -276,7 +276,9 @@ export function FilScreen({ route, navigation }: Props) {
   );
   const [conversation, setConversation] = useState<ConversationListee | null>(null);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
-  const { messages, envoyer, uid } = useFil(conversationId);
+  const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens } = useFil(conversationId);
+  // Des messages précédents ajoutés en haut : la vue reste où elle est.
+  const garderPosition = useRef(false);
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -405,7 +407,27 @@ export function FilScreen({ route, navigation }: Props) {
             contentContainerStyle={styles.messages}
             // Une carte qui se charge après coup change la hauteur : on attend
             // l'image suivante pour descendre jusqu'au bout.
-            onContentSizeChange={() => requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }))}
+            onContentSizeChange={() => {
+              if (garderPosition.current) {
+                garderPosition.current = false;
+                return;
+              }
+              requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }));
+            }}
+            maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+            ListHeaderComponent={
+              !toutCharge && messages.length ? (
+                <Button
+                  variante="discret"
+                  label={t('Messages précédents')}
+                  loading={chargementAnciens}
+                  onPress={() => {
+                    garderPosition.current = true;
+                    plusAnciens();
+                  }}
+                />
+              ) : null
+            }
             // La barre de réponse apparaît ou disparaît : le dernier message reste en vue.
             onLayout={() => requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }))}
             ListEmptyComponent={

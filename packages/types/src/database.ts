@@ -171,22 +171,31 @@ export type Database = {
       }
       conversations: {
         Row: {
+          activite_at: string | null
           client_id: string
           created_at: string
+          dernier_message_at: string | null
           id: string
           prestataire_id: string
+          prestataire_profil_id: string
         }
         Insert: {
+          activite_at?: string | null
           client_id: string
           created_at?: string
+          dernier_message_at?: string | null
           id?: string
           prestataire_id: string
+          prestataire_profil_id: string
         }
         Update: {
+          activite_at?: string | null
           client_id?: string
           created_at?: string
+          dernier_message_at?: string | null
           id?: string
           prestataire_id?: string
+          prestataire_profil_id?: string
         }
         Relationships: [
           {
@@ -516,6 +525,8 @@ export type Database = {
           photos: string[]
           profil_id: string
           quartier: string | null
+          recherche_texte: string | null
+          recherche_zone: string | null
           region: string
           updated_at: string
           verifie: boolean
@@ -535,6 +546,8 @@ export type Database = {
           photos?: string[]
           profil_id: string
           quartier?: string | null
+          recherche_texte?: string | null
+          recherche_zone?: string | null
           region?: string
           updated_at?: string
           verifie?: boolean
@@ -554,6 +567,8 @@ export type Database = {
           photos?: string[]
           profil_id?: string
           quartier?: string | null
+          recherche_texte?: string | null
+          recherche_zone?: string | null
           region?: string
           updated_at?: string
           verifie?: boolean
@@ -582,6 +597,39 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "regions"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      prestataires_stats: {
+        Row: {
+          nb_avis: number
+          note_moyenne: number | null
+          prestataire_id: string
+        }
+        Insert: {
+          nb_avis?: number
+          note_moyenne?: number | null
+          prestataire_id: string
+        }
+        Update: {
+          nb_avis?: number
+          note_moyenne?: number | null
+          prestataire_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prestataires_stats_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: true
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prestataires_stats_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: true
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
           },
         ]
       }
@@ -1129,6 +1177,70 @@ export type Database = {
         Returns: string
       }
       ma_fiche: { Args: never; Returns: string }
+      mes_conversations: {
+        Args: { avant?: string; limite?: number }
+        Returns: {
+          categorie: string
+          client_id: string
+          client_nom: string
+          created_at: string
+          dernier: Json
+          dernier_message_at: string
+          id: string
+          non_lus: number
+          prestataire_id: string
+          prestataire_nom: string
+          prestataire_profil_id: string
+        }[]
+      }
+      mes_reservations: {
+        Args: { avant_date?: string; avant_id?: string; limite?: number }
+        Returns: {
+          acompte_statut: string
+          client_id: string
+          conversation_id: string | null
+          created_at: string
+          date_evenement: string
+          date_fin: string | null
+          duree_heures: number | null
+          estimation_fcfa: number | null
+          estimation_max_fcfa: number | null
+          heure_debut: string | null
+          hors_calendrier: boolean
+          id: string
+          lieu: string | null
+          message: string | null
+          nb_personnes: number | null
+          options_choisies: Json
+          prestataire_id: string
+          prestation_id: string | null
+          prestation_mecanique: string | null
+          prestation_titre: string | null
+          prix_convenu_fcfa: number | null
+          quantite: number | null
+          reponse_attendue_avant: string
+          reponses: Json
+          reponses_libellees: Json
+          serie_frequence: string | null
+          serie_id: string | null
+          serie_occurrences: number | null
+          serie_rang: number | null
+          signalee_sans_reponse_le: string | null
+          statut: string
+          terminee_le: string | null
+          type_creneau: string
+          updated_at: string
+          urgence: boolean
+          vue_le: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      nombre_non_lus: { Args: never; Returns: number }
       occupations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
         Returns: {
@@ -1156,6 +1268,10 @@ export type Database = {
           donnees?: Json
           titre: string
         }
+        Returns: undefined
+      }
+      prestataires_stats_calculer: {
+        Args: { presta: string }
         Returns: undefined
       }
       proposer_devis: {

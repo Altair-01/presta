@@ -35,15 +35,31 @@ function aplatir(r: Brut): ReservationListee {
   };
 }
 
+const PAGE = 50;
+
 /**
  * Réservations visibles par l'utilisateur : celles qu'il a demandées comme
- * client, et celles qu'il a reçues comme prestataire (les policies RLS font
- * le tri).
+ * client, et celles qu'il a reçues comme prestataire. Lues par pages de 50,
+ * de la date la plus lointaine à la plus ancienne ; `plusAnciennes` ajoute la
+ * page suivante.
  */
 export function useMesReservations() {
   const { session } = useSession();
   const [reservations, setReservations] = useState<ReservationListee[] | null>(null);
   const [erreur, setErreur] = useState(false);
+  const [toutCharge, setToutCharge] = useState(false);
+  const [enCours, setEnCours] = useState(false);
+
+  const page = useCallback(async (apres: ReservationListee | null) => {
+    const { data, error } = await supabase
+      .rpc('mes_reservations', {
+        limite: PAGE,
+        ...(apres ? { avant_date: apres.date_evenement, avant_id: apres.id } : {}),
+      })
+      .select(SELECTION);
+    if (error) return null;
+    return ((data ?? []) as unknown as Brut[]).map(aplatir);
+  }, []);
 
   const charger = useCallback(() => {
     if (!session) {
@@ -51,19 +67,29 @@ export function useMesReservations() {
       return;
     }
     setErreur(false);
-    supabase
-      .from('reservations')
-      .select(SELECTION)
-      .order('date_evenement', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setErreur(true);
-        else setReservations(((data ?? []) as unknown as Brut[]).map(aplatir));
-      });
-  }, [session]);
+    page(null).then((liste) => {
+      if (!liste) return setErreur(true);
+      setReservations(liste);
+      setToutCharge(liste.length < PAGE);
+    });
+  }, [session, page]);
+
+  const plusAnciennes = useCallback(async () => {
+    if (!reservations?.length || toutCharge || enCours) return;
+    setEnCours(true);
+    const suite = await page(reservations[reservations.length - 1]);
+    setEnCours(false);
+    if (!suite) return;
+    setReservations((courantes) => {
+      const deja = new Set((courantes ?? []).map((r) => r.id));
+      return [...(courantes ?? []), ...suite.filter((r) => !deja.has(r.id))];
+    });
+    setToutCharge(suite.length < PAGE);
+  }, [reservations, toutCharge, enCours, page]);
 
   useEffect(charger, [charger]);
 
-  return { reservations, erreur, recharger: charger };
+  return { reservations, erreur, recharger: charger, plusAnciennes, toutCharge };
 }
 
 /** « sam. 3 oct. · 14h00 – 17h00 (3 h) » — même libellé que côté serveur. */
@@ -86,6 +112,13 @@ export function resumeCreneau(
 export async function chargerReservation(id: string): Promise<ReservationListee | null> {
   const { data } = await supabase.from('reservations').select(SELECTION).eq('id', id).single();
   return data ? aplatir(data as unknown as Brut) : null;
+}
+
+/** Des réservations désignées, pour les cartes de demande de la messagerie. */
+export async function chargerReservations(ids: string[]): Promise<ReservationListee[]> {
+  if (!ids.length) return [];
+  const { data } = await supabase.from('reservations').select(SELECTION).in('id', ids);
+  return ((data ?? []) as unknown as Brut[]).map(aplatir);
 }
 
 /** Les réservations rangées dans une conversation, de la plus récente à la plus ancienne. */

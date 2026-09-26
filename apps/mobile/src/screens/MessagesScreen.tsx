@@ -25,7 +25,7 @@ export function MessagesScreen() {
   const navigation = useNav();
   const { c } = useTheme();
   const { session } = useSession();
-  const { fils, erreur, recharger } = useFils();
+  const { fils, erreur, recharger, plusAnciens } = useFils();
   const uid = session?.user.id;
 
   if (!session) {
@@ -46,6 +46,8 @@ export function MessagesScreen() {
     <Screen padded={false}>
       <FlatList
         data={fils ?? []}
+        onEndReached={plusAnciens}
+        onEndReachedThreshold={0.5}
         keyExtractor={(f) => f.conversation.id}
         contentContainerStyle={styles.liste}
         ItemSeparatorComponent={() => (

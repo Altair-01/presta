@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Message } from '@presta/types';
 import { nouveauMessage } from '@presta/schemas';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { useNomCanal } from './canal';
-import { useMesReservations, type ReservationListee } from './reservations';
+import { chargerReservations, type ReservationListee } from './reservations';
 import { t } from './langue';
 
 /** Une conversation client–prestataire, avec ce qu'il faut pour l'afficher. */
@@ -78,6 +78,32 @@ export function interlocuteur(
   return jeSuisPrestataire ? r.client?.nom_complet ?? t('Client') : r.prestataire?.nom_entreprise ?? t('Prestataire');
 }
 
+/**
+ * Écoute les conversations de la personne : un message écrit ou lu y remonte
+ * l'activité. Deux filtres, un par rôle — client et titulaire de la fiche —,
+ * pour ne recevoir que ce qui la concerne. Les rafales sont regroupées.
+ */
+function ecouterMesConversations(nomCanal: string, uid: string, rappel: () => void) {
+  let minuterie: ReturnType<typeof setTimeout> | null = null;
+  const regrouper = () => {
+    if (minuterie) clearTimeout(minuterie);
+    minuterie = setTimeout(rappel, 300);
+  };
+  const canal = supabase
+    .channel(nomCanal)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations', filter: `client_id=eq.${uid}` }, regrouper)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'conversations', filter: `prestataire_profil_id=eq.${uid}` },
+      regrouper,
+    )
+    .subscribe();
+  return () => {
+    if (minuterie) clearTimeout(minuterie);
+    supabase.removeChannel(canal);
+  };
+}
+
 /** Messages non lus qui me sont adressés, tenus à jour en temps réel. */
 export function useNonLus() {
   const { session } = useSession();
@@ -91,94 +117,123 @@ export function useNonLus() {
       return;
     }
     const compter = () =>
-      supabase
-        .from('messages')
-        .select('id', { count: 'exact', head: true })
-        .is('lu_le', null)
-        .neq('auteur_id', uid)
-        .then(({ count }) => setNonLus(count ?? 0));
-
+      supabase.rpc('nombre_non_lus').then(({ data, error }) => {
+        if (!error) setNonLus(data ?? 0);
+      });
     compter();
-    const canal = supabase
-      .channel(nomCanal)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, compter)
-      .subscribe();
-    return () => {
-      supabase.removeChannel(canal);
-    };
+    return ecouterMesConversations(nomCanal, uid, compter);
   }, [uid, nomCanal]);
 
   return nonLus;
 }
 
+const PAGE_FILS = 30;
+
+type ResumeConversation = {
+  id: string;
+  created_at: string;
+  client_id: string;
+  prestataire_id: string;
+  prestataire_nom: string;
+  prestataire_profil_id: string;
+  categorie: string | null;
+  client_nom: string | null;
+  dernier_message_at: string;
+  dernier: unknown;
+  non_lus: number;
+};
+
 /**
- * Liste des conversations, de la plus récemment active à la plus ancienne.
- * Une conversation ouverte sans message écrit n'y figure pas.
+ * Liste des conversations, de la plus récemment active à la plus ancienne,
+ * par pages. Une conversation ouverte sans message écrit n'y figure pas.
+ * Le résumé (dernier message, non-lus) est calculé par le serveur.
  */
 export function useFils() {
   const { session } = useSession();
   const uid = session?.user.id;
-  const { reservations, erreur, recharger } = useMesReservations();
   const [fils, setFils] = useState<Fil[] | null>(null);
+  const [erreur, setErreur] = useState(false);
+  const [toutCharge, setToutCharge] = useState(false);
   const nomCanal = useNomCanal('fils');
+  // Nombre de conversations affichées : un rechargement en temps réel garde
+  // les pages déjà ouvertes.
+  const affichees = useRef(PAGE_FILS);
 
-  const construire = useCallback(async () => {
-    if (!reservations) return;
-    const { data: brutes } = await supabase.from('conversations').select(SELECTION_CONVERSATION);
-    const conversations = ((brutes ?? []) as unknown as ConversationBrute[]).map(aplatir);
-    if (conversations.length === 0) {
+  const lire = useCallback(async (limite: number, avant?: string): Promise<Fil[] | null> => {
+    const { data, error } = await supabase.rpc('mes_conversations', { limite, ...(avant ? { avant } : {}) });
+    if (error) return null;
+    const lignes = (data ?? []) as ResumeConversation[];
+    const demandes = lignes
+      .map((l) => l.dernier as Message)
+      .filter((m) => m.type === 'demande' && m.reservation_id)
+      .map((m) => m.reservation_id as string);
+    const parId = new Map((await chargerReservations(demandes)).map((r) => [r.id, r]));
+    return lignes.map((l) => {
+      const dernier = l.dernier as Message;
+      return {
+        conversation: {
+          id: l.id,
+          created_at: l.created_at,
+          client_id: l.client_id,
+          prestataire_id: l.prestataire_id,
+          prestataire: { nom_entreprise: l.prestataire_nom, profil_id: l.prestataire_profil_id },
+          client: { nom_complet: l.client_nom },
+          categorie: l.categorie ? t(l.categorie) : null,
+        },
+        dernier,
+        reservation: dernier.reservation_id ? parId.get(dernier.reservation_id) ?? null : null,
+        nonLus: l.non_lus,
+      };
+    });
+  }, []);
+
+  const recharger = useCallback(async () => {
+    if (!uid) {
       setFils([]);
       return;
     }
-    const { data } = await supabase
-      .from('messages')
-      .select('*')
-      .in(
-        'conversation_id',
-        conversations.map((c) => c.id),
-      )
-      .order('created_at', { ascending: false });
+    setErreur(false);
+    const liste = await lire(Math.min(affichees.current, 100));
+    if (!liste) return setErreur(true);
+    setFils(liste);
+    setToutCharge(liste.length < affichees.current);
+  }, [uid, lire]);
 
-    const messages = (data ?? []) as Message[];
-    const parId = new Map(reservations.map((r) => [r.id, r]));
-    const resultat: Fil[] = [];
-    for (const conversation of conversations) {
-      const duFil = messages.filter((m) => m.conversation_id === conversation.id);
-      if (!duFil[0]) continue;
-      resultat.push({
-        conversation,
-        dernier: duFil[0],
-        reservation: duFil[0].reservation_id ? parId.get(duFil[0].reservation_id) ?? null : null,
-        nonLus: duFil.filter((m) => m.lu_le === null && m.auteur_id !== uid).length,
-      });
-    }
-    resultat.sort((a, b) => b.dernier.created_at.localeCompare(a.dernier.created_at));
-    setFils(resultat);
-  }, [reservations, uid]);
+  const plusAnciens = useCallback(async () => {
+    if (!fils?.length || toutCharge) return;
+    const suite = await lire(PAGE_FILS, fils[fils.length - 1].dernier.created_at);
+    if (!suite) return;
+    const deja = new Set(fils.map((f) => f.conversation.id));
+    const liste = [...fils, ...suite.filter((f) => !deja.has(f.conversation.id))];
+    affichees.current = liste.length;
+    setFils(liste);
+    setToutCharge(suite.length < PAGE_FILS);
+  }, [fils, toutCharge, lire]);
 
   useEffect(() => {
-    construire();
-  }, [construire]);
+    recharger();
+  }, [recharger]);
 
   useEffect(() => {
     if (!uid) return;
-    const canal = supabase
-      .channel(nomCanal)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => construire())
-      .subscribe();
-    return () => {
-      supabase.removeChannel(canal);
-    };
-  }, [uid, construire, nomCanal]);
+    return ecouterMesConversations(nomCanal, uid, recharger);
+  }, [uid, recharger, nomCanal]);
 
-  return { fils, erreur, recharger };
+  return { fils, erreur, recharger, plusAnciens };
 }
 
-/** Un fil : messages en temps réel, envoi, et accusé de lecture à l'ouverture. */
+const PAGE_MESSAGES = 50;
+
+/**
+ * Un fil : les 50 derniers messages, puis les précédents à la demande ;
+ * temps réel, envoi, et accusé de lecture à l'ouverture.
+ */
 export function useFil(conversationId: string | null) {
   const { session } = useSession();
   const uid = session?.user.id;
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [toutCharge, setToutCharge] = useState(false);
+  const [enCours, setEnCours] = useState(false);
   const nomCanal = useNomCanal('fil');
 
   const marquerLus = useCallback(async () => {
@@ -193,13 +248,18 @@ export function useFil(conversationId: string | null) {
 
   useEffect(() => {
     if (!conversationId) return;
+    setMessages(null);
+    setToutCharge(false);
     supabase
       .from('messages')
       .select('*')
       .eq('conversation_id', conversationId)
-      .order('created_at')
+      .order('created_at', { ascending: false })
+      .limit(PAGE_MESSAGES)
       .then(({ data }) => {
-        setMessages((data ?? []) as Message[]);
+        const recus = (data ?? []) as Message[];
+        setMessages(recus.reverse());
+        setToutCharge(recus.length < PAGE_MESSAGES);
         marquerLus();
       });
 
@@ -213,7 +273,8 @@ export function useFil(conversationId: string | null) {
           setMessages((courants) => {
             const liste = courants ?? [];
             const i = liste.findIndex((m) => m.id === recu.id);
-            if (i === -1) return [...liste, recu];
+            // Un message plus ancien que ceux affichés (lu à l'ouverture) : ignoré.
+            if (i === -1) return evenement.eventType === 'INSERT' ? [...liste, recu] : liste;
             const copie = [...liste];
             copie[i] = recu;
             return copie;
@@ -227,6 +288,26 @@ export function useFil(conversationId: string | null) {
       supabase.removeChannel(canal);
     };
   }, [conversationId, uid, marquerLus, nomCanal]);
+
+  /** Ajoute les 50 messages précédant le plus ancien affiché. */
+  const plusAnciens = useCallback(async () => {
+    if (!conversationId || !messages?.length || toutCharge || enCours) return;
+    setEnCours(true);
+    const { data } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('conversation_id', conversationId)
+      .lt('created_at', messages[0].created_at)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_MESSAGES);
+    setEnCours(false);
+    const precedents = ((data ?? []) as Message[]).reverse();
+    setMessages((courants) => {
+      const deja = new Set((courants ?? []).map((m) => m.id));
+      return [...precedents.filter((m) => !deja.has(m.id)), ...(courants ?? [])];
+    });
+    setToutCharge(precedents.length < PAGE_MESSAGES);
+  }, [conversationId, messages, toutCharge, enCours]);
 
   const envoyer = useCallback(
     async (contenu: string) => {
@@ -250,5 +331,5 @@ export function useFil(conversationId: string | null) {
     [conversationId, uid],
   );
 
-  return { messages, envoyer, uid };
+  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours };
 }

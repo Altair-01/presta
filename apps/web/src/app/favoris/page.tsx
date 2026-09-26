@@ -30,7 +30,8 @@ function Liste({ moi }: { moi: User }) {
         .from('favoris')
         .select('prestataire:prestataires(id, nom_entreprise, quartier, ville, a_partir_de_fcfa, photos, verifie, categories(label))')
         .eq('profil_id', moi.id)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(200);
       const liste = ((data ?? []) as unknown as Brut[]).map((f) => f.prestataire).filter((p): p is NonNullable<Brut['prestataire']> => !!p && p.verifie);
       const { data: notes } = liste.length
         ? await supabase.from('prestataires_notes').select('*').in('prestataire_id', liste.map((p) => p.id))

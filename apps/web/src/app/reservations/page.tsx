@@ -44,18 +44,34 @@ function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): st
   return '';
 }
 
+const PAGE = 50;
+
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
   const [reservations, setReservations] = useState<ReservationListee[] | null>(null);
-  const charger = useCallback(() => {
-    supabaseNavigateur()
-      .from('reservations')
-      .select(SELECTION_RESERVATION)
-      .order('date_evenement', { ascending: false })
-      .then(({ data }) => setReservations((data ?? []) as unknown as ReservationListee[]));
+  const [toutCharge, setToutCharge] = useState(false);
+  // Par pages de 50, dans l'ordre d'un index (date, puis identifiant).
+  const page = useCallback(async (apres: ReservationListee | null) => {
+    const { data } = await supabaseNavigateur()
+      .rpc('mes_reservations', { limite: PAGE, ...(apres ? { avant_date: apres.date_evenement, avant_id: apres.id } : {}) })
+      .select(SELECTION_RESERVATION);
+    return (data ?? []) as unknown as ReservationListee[];
   }, []);
+  const charger = useCallback(() => {
+    page(null).then((liste) => {
+      setReservations(liste);
+      setToutCharge(liste.length < PAGE);
+    });
+  }, [page]);
   useEffect(charger, [charger]);
+  async function plusAnciennes() {
+    if (!reservations?.length) return;
+    const suite = await page(reservations[reservations.length - 1]);
+    const deja = new Set(reservations.map((r) => r.id));
+    setReservations([...reservations, ...suite.filter((r) => !deja.has(r.id))]);
+    setToutCharge(suite.length < PAGE);
+  }
 
   if (reservations === null) return <div className="page" aria-busy="true" />;
   const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
@@ -108,6 +124,11 @@ function Liste({ moi }: { moi: User }) {
               </article>
             );
           })}
+          {toutCharge ? null : (
+            <button className="bouton discret" onClick={plusAnciennes}>
+              {t('Réservations plus anciennes')}
+            </button>
+          )}
         </div>
       )}
     </div>

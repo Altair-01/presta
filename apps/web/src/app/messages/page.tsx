@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { Message } from '@presta/types';
@@ -16,56 +16,90 @@ type Conversation = {
   client: { nom_complet: string | null } | null;
 };
 type Fil = { conversation: Conversation; dernier: Message; reservation: ReservationListee | null; nonLus: number };
+type Resume = {
+  id: string;
+  client_id: string;
+  prestataire_nom: string;
+  prestataire_profil_id: string;
+  client_nom: string | null;
+  dernier: unknown;
+  non_lus: number;
+};
+
+const PAGE = 30;
 
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
   const [fils, setFils] = useState<Fil[] | null>(null);
+  const [toutCharge, setToutCharge] = useState(false);
+  const affichees = useRef(PAGE);
   const supabase = supabaseNavigateur();
 
-  const charger = useCallback(async () => {
-    const [{ data: conversations }, { data: reservations }] = await Promise.all([
-      supabase
-        .from('conversations')
-        .select('id, client_id, prestataire:prestataires(nom_entreprise, profil_id), client:profils!conversations_client_id_fkey(nom_complet)'),
-      supabase.from('reservations').select(SELECTION_RESERVATION),
-    ]);
-    const liste = (conversations ?? []) as unknown as Conversation[];
-    if (!liste.length) return setFils([]);
-    const { data: messages } = await supabase
-      .from('messages')
-      .select('*')
-      .in(
-        'conversation_id',
-        liste.map((c) => c.id),
-      )
-      .order('created_at', { ascending: false });
-    const parId = new Map(((reservations ?? []) as unknown as ReservationListee[]).map((r) => [r.id, r]));
-    const resultat: Fil[] = [];
-    for (const c of liste) {
-      const duFil = ((messages ?? []) as Message[]).filter((m) => m.conversation_id === c.id);
-      if (!duFil[0]) continue;
-      resultat.push({
-        conversation: c,
-        dernier: duFil[0],
-        reservation: duFil[0].reservation_id ? parId.get(duFil[0].reservation_id) ?? null : null,
-        nonLus: duFil.filter((m) => m.lu_le === null && m.auteur_id !== moi.id).length,
+  // Le résumé (dernier message, non-lus) est calculé par le serveur ; seules
+  // les cartes de demande demandent leur réservation.
+  const lire = useCallback(
+    async (limite: number, avant?: string): Promise<Fil[] | null> => {
+      const { data, error } = await supabase.rpc('mes_conversations', { limite, ...(avant ? { avant } : {}) });
+      if (error) return null;
+      const lignes = (data ?? []) as Resume[];
+      const ids = lignes.map((l) => l.dernier as Message).filter((m) => m.type === 'demande' && m.reservation_id).map((m) => m.reservation_id as string);
+      const { data: reservations } = ids.length ? await supabase.from('reservations').select(SELECTION_RESERVATION).in('id', ids) : { data: [] };
+      const parId = new Map(((reservations ?? []) as unknown as ReservationListee[]).map((r) => [r.id, r]));
+      return lignes.map((l) => {
+        const dernier = l.dernier as Message;
+        return {
+          conversation: {
+            id: l.id,
+            client_id: l.client_id,
+            prestataire: { nom_entreprise: l.prestataire_nom, profil_id: l.prestataire_profil_id },
+            client: { nom_complet: l.client_nom },
+          },
+          dernier,
+          reservation: dernier.reservation_id ? parId.get(dernier.reservation_id) ?? null : null,
+          nonLus: l.non_lus,
+        };
       });
-    }
-    resultat.sort((a, b) => b.dernier.created_at.localeCompare(a.dernier.created_at));
-    setFils(resultat);
-  }, [supabase, moi.id]);
+    },
+    [supabase],
+  );
+
+  const charger = useCallback(async () => {
+    const liste = await lire(Math.min(affichees.current, 100));
+    if (!liste) return;
+    setFils(liste);
+    setToutCharge(liste.length < affichees.current);
+  }, [lire]);
+
+  async function plusAnciennes() {
+    if (!fils?.length) return;
+    const suite = await lire(PAGE, fils[fils.length - 1].dernier.created_at);
+    if (!suite) return;
+    const deja = new Set(fils.map((f) => f.conversation.id));
+    const liste = [...fils, ...suite.filter((f) => !deja.has(f.conversation.id))];
+    affichees.current = liste.length;
+    setFils(liste);
+    setToutCharge(suite.length < PAGE);
+  }
 
   useEffect(() => {
     charger();
+    // Seules mes conversations : un message écrit ou lu y remonte l'activité.
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    const regrouper = () => {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(charger, 300);
+    };
     const canal = supabase
       .channel('liste-messages')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => charger())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations', filter: `client_id=eq.${moi.id}` }, regrouper)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations', filter: `prestataire_profil_id=eq.${moi.id}` }, regrouper)
       .subscribe();
     return () => {
+      clearTimeout(minuterie);
       supabase.removeChannel(canal);
     };
-  }, [charger, supabase]);
+  }, [charger, supabase, moi.id]);
 
   return (
     <div className="page etroite">
@@ -112,6 +146,11 @@ function Liste({ moi }: { moi: User }) {
               </Link>
             );
           })}
+          {toutCharge ? null : (
+            <button className="bouton discret" onClick={plusAnciennes}>
+              {t('Conversations plus anciennes')}
+            </button>
+          )}
         </div>
       )}
     </div>
