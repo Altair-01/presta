@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { supabaseNavigateur } from '@/lib/supabase/client';
+import { demanderReinitialisation } from '@/app/actions/compte';
 import { useT } from '@/components/Langue';
 
 export default function MotDePasseOublie() {
@@ -16,11 +16,9 @@ export default function MotDePasseOublie() {
     if (!/^\S+@\S+\.\S+$/.test(adresse.trim())) return setErreur(t('Adresse e-mail invalide'));
     setEnvoi(true);
     setErreur(null);
-    const { error } = await supabaseNavigateur().auth.resetPasswordForEmail(adresse.trim(), {
-      redirectTo: `${location.origin}/auth/callback?suite=/nouveau-mot-de-passe`,
-    });
+    const envoye = await demanderReinitialisation(adresse.trim());
     setEnvoi(false);
-    if (error) return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
+    if (!envoye) return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
     setEnvoye(true);
   }
 

@@ -1,0 +1,84 @@
+'use server';
+import { headers } from 'next/headers';
+import { connexion, motDePasse } from '@presta/schemas';
+import { supabaseServeur } from '@/lib/supabase/serveur';
+
+/**
+ * Tout ce qui touche à la session passe par le serveur : c'est lui qui écrit
+ * les cookies HttpOnly. Les actions serveur de Next vérifient l'origine des
+ * requêtes (pas d'appel depuis un autre site).
+ */
+
+async function origine() {
+  const h = await headers();
+  const hote = h.get('x-forwarded-host') ?? h.get('host');
+  const protocole = h.get('x-forwarded-proto') ?? (hote?.startsWith('localhost') ? 'http' : 'https');
+  return `${protocole}://${hote}`;
+}
+
+/** Range en cookies la session obtenue par le navigateur à la connexion. */
+export async function ouvrirSession(access_token: string, refresh_token: string): Promise<boolean> {
+  if (typeof access_token !== 'string' || typeof refresh_token !== 'string') return false;
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+  return !error;
+}
+
+/** `local` : ce navigateur ; `global` : tous les appareils du compte. */
+export async function fermerSession(portee: 'local' | 'global'): Promise<void> {
+  const supabase = await supabaseServeur();
+  await supabase.auth.signOut({ scope: portee === 'global' ? 'global' : 'local' });
+}
+
+/**
+ * Lien de réinitialisation, en flux PKCE : le vérificateur reste dans un
+ * cookie HttpOnly de ce navigateur, seul capable d'utiliser le lien.
+ */
+export async function demanderReinitialisation(adresse: string): Promise<boolean> {
+  const saisie = connexion.shape.email.safeParse(String(adresse ?? '').trim());
+  if (!saisie.success) return false;
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.resetPasswordForEmail(saisie.data, {
+    redirectTo: `${await origine()}/auth/callback?suite=/nouveau-mot-de-passe`,
+  });
+  // Trop de demandes : même réponse, pour ne rien dire de l'adresse.
+  return !error || error.status === 429;
+}
+
+/** Nouveau mot de passe ; les autres appareils sont déconnectés. */
+export async function changerMotDePasse(valeur: string): Promise<'ok' | 'invalide' | 'identique' | 'expire'> {
+  if (!motDePasse.safeParse(valeur).success) return 'invalide';
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.updateUser({ password: valeur });
+  if (error) return error.message.toLowerCase().includes('different') ? 'identique' : 'expire';
+  await supabase.auth.signOut({ scope: 'others' });
+  return 'ok';
+}
+
+/**
+ * Suppression du compte par la fonction serveur `supprimer-compte` (Supabase),
+ * appelée avec le jeton de la session : elle ne peut viser que ce compte.
+ */
+export async function supprimerMonCompte(): Promise<'ok' | 'reservations_en_cours' | 'erreur'> {
+  const supabase = await supabaseServeur();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!user || !session) return 'erreur';
+  const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/supprimer-compte`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    },
+    cache: 'no-store',
+  });
+  if (r.status === 409) return 'reservations_en_cours';
+  if (!r.ok) return 'erreur';
+  // La session n'existe plus côté Supabase : on efface les cookies.
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  return 'ok';
+}

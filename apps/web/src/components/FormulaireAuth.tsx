@@ -3,7 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { connexion, inscription } from '@presta/schemas';
-import { supabaseNavigateur } from '@/lib/supabase/client';
+import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
+import { ouvrirSession } from '@/app/actions/compte';
 import { useT } from './Langue';
 import { destinationSure } from '@/lib/destination';
 
@@ -42,12 +43,18 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
     setErreurs({});
     setInfo(null);
     setEnvoi(true);
-    const supabase = supabaseNavigateur();
+    // Appel depuis le navigateur, puis la session est remise au serveur, qui
+    // la range en cookies HttpOnly : elle ne reste pas ici.
+    const supabase = clientIdentification();
 
     if (!estInscription) {
-      const { error } = await supabase.auth.signInWithPassword({ email: valeurs.email, password: valeurs.password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email: valeurs.email, password: valeurs.password });
+      if (error || !data.session || !(await ouvrirSession(data.session.access_token, data.session.refresh_token))) {
+        setEnvoi(false);
+        return setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
+      }
+      await sessionChangee();
       setEnvoi(false);
-      if (error) return setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
       router.replace(retour);
       router.refresh();
       return;
@@ -68,7 +75,8 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         general: t('Inscription impossible pour le moment. Vérifiez votre adresse, ou connectez-vous si vous avez déjà un compte.'),
       });
     }
-    if (data.session) {
+    if (data.session && (await ouvrirSession(data.session.access_token, data.session.refresh_token))) {
+      await sessionChangee();
       router.replace(role === 'prestataire' ? '/espace/fiche' : retour);
       router.refresh();
       return;

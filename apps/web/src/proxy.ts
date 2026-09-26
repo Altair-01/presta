@@ -8,14 +8,23 @@ const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exempl
  * Politique de sécurité à nonce : seuls les scripts portant le nonce de cette
  * requête s'exécutent (ceux de Next, qui le lit dans l'en-tête de la requête),
  * et ceux qu'ils chargent eux-mêmes. Un script injecté dans une page ne
- * s'exécute pas — c'est ce qui protège la session, lisible par JavaScript.
+ * s'exécute pas. (La session, elle, est en cookies HttpOnly, hors de portée
+ * des scripts.)
  */
 function politique(nonce: string) {
   const dev = process.env.NODE_ENV === 'development';
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
+    // Balises <style> : seulement celles de ce site (aucune en ligne en
+    // production). Attributs style="" : permis — React en pose, et un attribut
+    // ne peut ni charger ni exfiltrer quoi que ce soit. La première directive
+    // sert de repli aux navigateurs qui ignorent les deux suivantes.
     "style-src 'self' 'unsafe-inline'",
+    // (En développement, Next injecte ses styles à la volée : un nonce
+    // annulerait 'unsafe-inline'.)
+    dev ? "style-src-elem 'self' 'unsafe-inline'" : `style-src-elem 'self' 'nonce-${nonce}'`,
+    "style-src-attr 'unsafe-inline'",
     `img-src 'self' data: blob: ${supabase.origin}`,
     `media-src 'self' blob: ${supabase.origin}`,
     `connect-src 'self' ${supabase.origin} ${supabase.protocol === 'https:' ? 'wss' : 'ws'}://${supabase.host}`,

@@ -445,6 +445,17 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
   `security_invoker` sur une table sans droit échoue en production seulement.
 - Test : `node scripts/test-temps-reel.mjs` (base locale, variables de `supabase status -o env`).
 
+## Session web et comptes — depuis le 26/09/2026
+- **La session web est en cookies HttpOnly.** Aucun `createBrowserClient` : le client du navigateur
+  (`lib/supabase/client.ts`) reçoit un jeton d'accès d'une heure par `/api/session`. Tout ce qui écrit la
+  session passe par une action serveur (`app/actions/compte.ts`) ; la connexion part du navigateur puis
+  remet la session au serveur (`ouvrirSession`). Après un changement de session : `sessionChangee()`.
+- **Mobile en PKCE** (`flowType: 'pkce'`) : un lien e-mail ne s'échange que sur l'appareil demandeur.
+- **Suppression de compte** : fonction Supabase `supprimer-compte` (clé de service côté serveur). Sans
+  réservation : suppression ; avec historique : anonymisation ; réservation en cours : refus (409).
+  Déploiement : `supabase functions deploy supprimer-compte`. Test local : `supabase functions serve`
+  puis `node scripts/test-compte.mjs`.
+
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.
 - Toute entrée utilisateur validée par un schéma Zod avant d'atteindre la base.

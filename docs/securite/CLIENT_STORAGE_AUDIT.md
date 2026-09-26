@@ -4,7 +4,7 @@
 
 | Stockage | Clé | Contenu | Sensible |
 |---|---|---|---|
-| Cookie | `sb-<ref>-auth-token` | session Supabase | oui — voir COOKIE_AUDIT.md |
+| Cookie HttpOnly | `sb-<ref>-auth-token` | session Supabase | oui — illisible par les scripts, voir COOKIE_AUDIT.md |
 | Cookie | `langue` | `fr` / `en` | non |
 | localStorage | `presta.langue` | `fr` / `en` | non |
 | sessionStorage | — | vide | — |
@@ -21,8 +21,8 @@ Aucune donnée personnelle (messages, téléphone, adresse, pièces) n'est écri
 | SecureStore | `presta.langue` | `fr` / `en` | idem |
 | AsyncStorage | `presta.region` | région choisie | non sensible |
 | AsyncStorage | `presta.onboarding.vu` | `oui` | non sensible |
-| AsyncStorage | `presta.recuperation.demandee` | horodatage de la demande de réinitialisation | non sensible |
 | Mémoire | jeton push courant | effacé à la déconnexion | — |
+| SecureStore | vérificateur PKCE (`…-code-verifier`) | le temps d'une réinitialisation | trousseau, effacé à l'échange |
 
 Les images ouvertes sont mises en cache par le système d'images (URL signées expirantes).
 
@@ -34,9 +34,11 @@ Les images ouvertes sont mises en cache par le système d'images (URL signées e
 | Jeton push | — | ligne `appareils` supprimée avant `signOut` |
 | Préférences (langue, région) | conservées (non personnelles) | conservées |
 
-## Risques résiduels
+## Seconde passe
 
-- Capture de l'app dans le sélecteur d'applications non masquée (messages visibles en miniature).
-- Cookie de session lisible par JavaScript (voir COOKIE_AUDIT.md).
+- Web : le jeton d'accès (1 h) vit en mémoire de la page, lu à `/api/session` ; plus aucun jeton dans un
+  stockage lisible par script.
+- Mobile : l'aperçu du sélecteur d'applications est masqué (écran de la marque) dès que l'app quitte le
+  premier plan. L'ancienne clé `presta.recuperation.demandee` (flux implicite) est effacée au démarrage.
 
-## Statut : PASS avec NOTE
+## Statut : PASS

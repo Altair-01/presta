@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { supabaseNavigateur } from '@/lib/supabase/client';
+import { sessionChangee } from '@/lib/supabase/client';
+import { fermerSession } from '@/app/actions/compte';
 
 /**
  * Déconnexion de ce navigateur seulement ; « tous les appareils » révoque en
@@ -11,7 +12,8 @@ export function BoutonDeconnexion({ libelle, libellePartout, confirmation }: { l
 
   async function sortir(scope: 'local' | 'global') {
     if (scope === 'global' && !confirm(confirmation)) return;
-    await supabaseNavigateur().auth.signOut({ scope });
+    await fermerSession(scope);
+    await sessionChangee();
     router.replace('/');
     router.refresh();
   }

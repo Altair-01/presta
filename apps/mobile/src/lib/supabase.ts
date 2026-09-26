@@ -10,6 +10,8 @@ import { secureStorage } from './secureStorage';
  * - Session persistée dans l'enclave sécurisée (Keychain/Keystore), pas en clair.
  * - Rafraîchissement automatique des tokens quand l'app est au premier plan.
  * - detectSessionInUrl désactivé (inutile et risqué en mobile natif).
+ * - flux PKCE : un lien reçu par e-mail ne s'échange que sur l'appareil qui
+ *   l'a demandé (voir lienRecuperation.ts).
  * - typé sur le schéma généré, pour que les requêtes suivent la base.
  */
 export const supabase = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
@@ -18,6 +20,7 @@ export const supabase = createClient<Database>(env.supabaseUrl, env.supabaseAnon
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    flowType: 'pkce',
   },
 });
 

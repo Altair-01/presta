@@ -5,7 +5,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { useProfil } from '../lib/profil';
 import { useNav } from '../navigation/hooks';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
-import { proposerDeconnexionGlobale } from '../lib/deconnexion';
+import { proposerDeconnexionGlobale, proposerSuppressionCompte } from '../lib/deconnexion';
 
 /** Réglages du compte : ce qui se règle, et ce qui se demande à l'équipe. */
 export function ReglagesScreen() {
@@ -46,13 +46,18 @@ export function ReglagesScreen() {
       <View style={[styles.bloc, { backgroundColor: c.surface }]}>
         <Typo niveau="headline">{t('Supprimer mon compte')}</Typo>
         <Typo niveau="subheadline" ton="secondaire">
-          {t('Écrivez à l’équipe depuis l’adresse du compte{adresse}. Vos réservations passées sont conservées le temps imposé par la loi, puis effacées.', { adresse: session?.user.email ? ` (${session.user.email})` : '' })}
+          {t('Vos coordonnées, votre fiche, vos photos et vos favoris sont effacés. Les réservations passées restent visibles par l’autre partie, sous « Compte supprimé ».')}
         </Typo>
         <Typo niveau="footnote" ton="tertiaire">
           {profil?.role === 'prestataire'
-            ? t('Votre fiche est dépubliée dès la demande ; les réservations en cours doivent d’abord être soldées.')
+            ? t('Les réservations en cours doivent d’abord être soldées ou annulées ; votre fiche est retirée de la recherche.')
             : t('Les réservations en cours doivent d’abord être soldées ou annulées.')}
         </Typo>
+        <Button
+          variante="secondaire"
+          label={t('Supprimer mon compte')}
+          onPress={() => proposerSuppressionCompte(() => navigation.popToTop())}
+        />
       </View>
 
       <Button variante="discret" label={t('Retour')} onPress={() => navigation.goBack()} />

@@ -39,4 +39,14 @@ Stockés dans `public.appareils`, lisibles uniquement par leur titulaire (RLS). 
 
 Buckets `messages` et `verifications` privés ; accès par URL signée courte, générées seulement pour les participants (vérifié : un tiers obtient un refus). Bucket `fiches` public (photos de vitrine, par conception).
 
+## Web : jetons hors de portée des scripts (seconde passe)
+
+Le jeton de rafraîchissement reste dans un cookie HttpOnly ; la page ne reçoit qu'un jeton d'accès d'une
+heure (`/api/session`, même origine, `no-store`). Voir COOKIE_AUDIT.md.
+
+## Suppression de compte
+
+La fonction `supprimer-compte` tient la clé de service côté serveur (variable d'environnement de Supabase,
+jamais dans un client) et n'agit que sur le compte du jeton présenté.
+
 ## Statut : PASS avec 2 NOTE (limites GoTrue)

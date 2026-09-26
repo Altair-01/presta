@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motDePasse } from '@presta/schemas';
-import { supabaseNavigateur } from '@/lib/supabase/client';
+import { sessionChangee } from '@/lib/supabase/client';
+import { changerMotDePasse } from '@/app/actions/compte';
 import { useT } from '@/components/Langue';
 
 export default function NouveauMotDePasse() {
@@ -17,17 +18,20 @@ export default function NouveauMotDePasse() {
     const saisie = motDePasse.safeParse(valeur);
     if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
     setEnvoi(true);
-    const { error } = await supabaseNavigateur().auth.updateUser({ password: valeur });
+    const resultat = await changerMotDePasse(valeur);
     setEnvoi(false);
-    if (error) {
+    if (resultat !== 'ok') {
       return setErreur(
-        error.message.toLowerCase().includes('different')
+        resultat === 'identique'
           ? t('Choisissez un mot de passe différent de l’ancien.')
-          : t('Le lien a peut-être expiré. Demandez-en un nouveau.'),
+          : resultat === 'invalide'
+            ? t('8 caractères, une majuscule, un chiffre')
+            : t('Le lien a peut-être expiré. Demandez-en un nouveau.'),
       );
     }
-    // Mot de passe changé : les autres appareils, peut-être ceux d'un intrus, sont déconnectés.
-    await supabaseNavigateur().auth.signOut({ scope: 'others' });
+    // Mot de passe changé : les autres appareils, peut-être ceux d'un intrus,
+    // sont déconnectés par le serveur.
+    await sessionChangee();
     router.replace('/compte');
     router.refresh();
   }

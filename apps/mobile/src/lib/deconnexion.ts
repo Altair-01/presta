@@ -1,4 +1,5 @@
 import { Alert, Linking } from 'react-native';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { jetonAppareil } from './push';
 import { t } from './langue';
@@ -25,6 +26,47 @@ export function proposerDeconnexionGlobale() {
     [
       { text: t('Annuler'), style: 'cancel' },
       { text: t('Tout déconnecter'), style: 'destructive', onPress: () => void seDeconnecter('global') },
+    ],
+  );
+}
+
+/**
+ * Suppression du compte, par la fonction serveur `supprimer-compte`. Sans
+ * historique de réservation, tout est effacé ; avec, le compte est anonymisé
+ * et l'autre partie garde ses réservations. Une réservation en cours bloque.
+ * Renvoie un message d'erreur, ou null si le compte n'existe plus.
+ */
+export async function supprimerCompte(): Promise<string | null> {
+  const { error } = await supabase.functions.invoke('supprimer-compte', { method: 'POST' });
+  if (error) {
+    const statut = error instanceof FunctionsHttpError ? (error.context as Response).status : 0;
+    if (statut === 409) {
+      return t('Une réservation est en cours. Annulez-la ou attendez qu’elle soit passée, puis réessayez.');
+    }
+    return t('Suppression impossible pour le moment. Vérifiez votre connexion et réessayez.');
+  }
+  // La session n'existe plus côté serveur : on l'efface de ce téléphone.
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  return null;
+}
+
+/** Double confirmation : l'effacement est définitif. */
+export function proposerSuppressionCompte(apres: () => void) {
+  Alert.alert(
+    t('Supprimer votre compte ?'),
+    t('Vos coordonnées, votre fiche, vos photos et vos favoris seront effacés. Les réservations passées restent visibles par l’autre partie, sous « Compte supprimé ». C’est définitif.'),
+    [
+      { text: t('Annuler'), style: 'cancel' },
+      {
+        text: t('Supprimer'),
+        style: 'destructive',
+        onPress: async () => {
+          const erreur = await supprimerCompte();
+          if (erreur) return Alert.alert(t('Compte non supprimé'), erreur);
+          Alert.alert(t('Compte supprimé'), t('Votre compte a été supprimé. Merci d’avoir utilisé Presta Konnect.'));
+          apres();
+        },
+      },
     ],
   );
 }

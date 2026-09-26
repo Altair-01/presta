@@ -6,6 +6,7 @@ import { moiServeur } from '@/lib/session-serveur';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { BoutonDeconnexion } from './BoutonDeconnexion';
 import { ChoixLangue } from './ChoixLangue';
+import { SuppressionCompte } from './SuppressionCompte';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -53,13 +54,20 @@ export default async function Compte() {
         <ChoixLangue langues={LANGUES} courante={langue} />
       </section>
 
-      <section className="carte">
+      <section className="carte pile">
         <strong>{t('Supprimer mon compte')}</strong>
         <p className="secondaire petit">
-          {t('Écrivez à l’équipe depuis l’adresse du compte{adresse}. Vos réservations passées sont conservées le temps imposé par la loi, puis effacées.', {
-            adresse: moi.email ? ` (${moi.email})` : '',
-          })}
+          {t('Vos coordonnées, votre fiche, vos photos et vos favoris sont effacés. Les réservations passées restent visibles par l’autre partie, sous « Compte supprimé ».')}
         </p>
+        <p className="tertiaire petit">{t('Les réservations en cours doivent d’abord être soldées ou annulées.')}</p>
+        <SuppressionCompte
+          textes={{
+            bouton: t('Supprimer mon compte'),
+            confirmation: t('Supprimer votre compte ? Vos coordonnées, votre fiche, vos photos et vos favoris seront effacés. Les réservations passées restent visibles par l’autre partie, sous « Compte supprimé ». C’est définitif.'),
+            enCours: t('Une réservation est en cours. Annulez-la ou attendez qu’elle soit passée, puis réessayez.'),
+            erreur: t('Suppression impossible pour le moment. Vérifiez votre connexion et réessayez.'),
+          }}
+        />
       </section>
 
       <BoutonDeconnexion

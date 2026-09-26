@@ -9,8 +9,8 @@ Tests d'attaque exécutés uniquement sur la base locale (`scripts/audit-securit
 |---|---|---|
 | Fournisseur | Supabase Auth (GoTrue) | Supabase Auth (GoTrue) via `@supabase/ssr` |
 | Méthode | e-mail + mot de passe | e-mail + mot de passe |
-| Flux | mot de passe ; lien de récupération en flux implicite | PKCE (`/auth/callback` échange le code côté serveur) |
-| Stockage de session | SecureStore (Keychain / Keystore), `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, découpé en morceaux | cookie `sb-<ref>-auth-token` (voir COOKIE_AUDIT.md) |
+| Flux | mot de passe ; lien de récupération en **PKCE** | PKCE (`/auth/callback` échange le code côté serveur) |
+| Stockage de session | SecureStore (Keychain / Keystore), `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, découpé en morceaux | cookies **HttpOnly** ; jeton d'accès d'une heure en mémoire, par `/api/session` |
 | Rafraîchissement | `autoRefreshToken`, `detectSessionInUrl: false` | proxy Next (`src/proxy.ts`) rafraîchit à chaque requête |
 | Vérification serveur | RLS PostgreSQL sur `auth.uid()` | idem + `getUser()` côté serveur (jamais `getSession()` pour décider) |
 
@@ -26,9 +26,10 @@ Tests d'attaque exécutés uniquement sur la base locale (`scripts/audit-securit
 | Déconnexion locale | session du navigateur/appareil révoquée côté serveur, cookie supprimé, « Retour » ne réaffiche pas le compte | PASS |
 | Déconnexion de tous les appareils | nouveau bouton web et mobile (`scope: 'global'`), confirmation demandée | PASS (ajouté) |
 | Changement de mot de passe | les autres sessions sont révoquées (`scope: 'others'`) | PASS (ajouté) |
-| Lien de récupération | usage unique (vérifié via Mailpit) ; mobile : accepté seulement si demandé depuis cet appareil il y a < 30 min | PASS |
+| Lien de récupération | usage unique ; PKCE partout : le code ne s'échange qu'avec le vérificateur de l'appareil demandeur (testé : autre appareil refusé, rejeu refusé) | PASS |
 | Redirection après connexion | `destinationSure()` : chemins internes uniquement (`//evil`, `/\evil`, `https://…` → `/recherche`) | PASS (corrigé) |
 | Pages privées | redirection vers `/connexion`, `Cache-Control: private, no-store` | PASS (ajouté) |
+| Suppression de compte | libre-service web et mobile ; complète, ou anonymisation si historique ; refus si réservation en cours ; connexion bloquée ensuite | PASS (ajouté) |
 
 ## Défauts corrigés pendant l'audit
 
@@ -42,5 +43,3 @@ Tests d'attaque exécutés uniquement sur la base locale (`scripts/audit-securit
 
 - Un jeton d'accès reste valide jusqu'à 1 h après la déconnexion (JWT sans état). Réduire la durée dans le tableau de bord si nécessaire.
 - Pas de délai maximal de session ni d'expiration pour inactivité (option Supabase Pro).
-- Le lien de récupération mobile transporte les jetons dans le fragment d'URL (flux implicite), atténué par le contrôle « demandé depuis cet appareil ».
-- Pas de suppression de compte en libre-service (traitée par e-mail).
