@@ -440,6 +440,9 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
 - **Toute liste qui grandit avec le temps est paginée** : conversations (30), messages
   d'un fil (50), réservations (50, `mes_reservations()`), notifications (100).
 - La recherche lit `recherche_texte` / `recherche_zone`, indexées en trigrammes.
+- **Une table nouvelle reçoit ses droits explicitement** (`grant select … to anon,
+  authenticated`) : en local ils sont accordés d'office, pas sur la base en ligne. Une vue
+  `security_invoker` sur une table sans droit échoue en production seulement.
 - Test : `node scripts/test-temps-reel.mjs` (base locale, variables de `supabase status -o env`).
 
 ## Non négociables sécurité
