@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import './globals.css';
-import { Entete } from '@/components/Entete';
 import { FournisseurLangue } from '@/components/Langue';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
-import { moiServeur } from '@/lib/session-serveur';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -17,24 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Racine commune : la plateforme (site) et l'espace administrateur (admin). */
 export default async function Racine({ children }: { children: React.ReactNode }) {
-  const [langue, moi, t] = await Promise.all([langueServeur(), moiServeur(), tServeur()]);
+  const langue = await langueServeur();
   return (
     <html lang={langue}>
       <body>
-        <FournisseurLangue langue={langue}>
-          <Entete moi={moi} />
-          <main>{children}</main>
-          <footer className="pied">
-            <div className="dedans">
-              <span>© {new Date().getFullYear()} Presta Konnect</span>
-              <span className="ligne">
-                <a href="/">{t('Accueil')}</a>
-                <Link href="/categories">{t('Catégories')}</Link>
-              </span>
-            </div>
-          </footer>
-        </FournisseurLangue>
+        <FournisseurLangue langue={langue}>{children}</FournisseurLangue>
       </body>
     </html>
   );

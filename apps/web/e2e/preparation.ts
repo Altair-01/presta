@@ -1,0 +1,54 @@
+import { baseLocale, ecrire, service, type Donnees } from './local';
+import { createClient } from '@supabase/supabase-js';
+
+/**
+ * Données jetables : un Super Admin, un membre « Opérations », un client et un
+ * prestataire au dossier soumis ; une demande créée par le client lui-même
+ * (règles d'accès comprises).
+ */
+export default async function preparation() {
+  const s = service();
+  const b = baseLocale();
+  const suffixe = String(Date.now());
+  const comptes = {} as Donnees['comptes'];
+  for (const [cle, role] of [['super', 'client'], ['ops', 'client'], ['client', 'client'], ['presta', 'prestataire']] as const) {
+    const email = `e2e-${cle}-${suffixe}@audit.test`;
+    const motDePasse = `E2e-${crypto.randomUUID()}A1`;
+    const { data, error } = await s.auth.admin.createUser({
+      email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `E2E ${cle} ${suffixe}`, role },
+    });
+    if (error) throw error;
+    comptes[cle] = { id: data.user.id, email, motDePasse };
+  }
+  await s.from('admin_membres').insert([
+    { profil_id: comptes.super.id, role_cle: 'super_admin' },
+    { profil_id: comptes.ops.id, role_cle: 'operations' },
+  ]);
+
+  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const nomFiche = `Atelier E2E ${suffixe}`;
+  const { data: fiche, error: eF } = await s
+    .from('prestataires').insert({ profil_id: comptes.presta.id, category_id: cat!.id, nom_entreprise: nomFiche, ville: 'Dakar', verifie: true })
+    .select('id').single();
+  if (eF) throw eF;
+  const chemin = `${fiche!.id}/identite_recto-${suffixe}.png`;
+  // Une vraie petite image (PNG 1×1) pour l'aperçu de la pièce.
+  const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
+  await s.storage.from('verifications').upload(chemin, new Blob([png], { type: 'image/png' }));
+  await s.from('pieces_verification').insert({ prestataire_id: fiche!.id, type: 'identite_recto', chemin });
+
+  // La demande part du client, avec ses droits (fiche vérifiée à ce moment-là).
+  const clientConnecte = createClient(b.url, b.anon, { auth: { persistSession: false } });
+  await clientConnecte.auth.signInWithPassword({ email: comptes.client.email, password: comptes.client.motDePasse });
+  const date = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
+  const { data: resa, error: eR } = await clientConnecte
+    .from('reservations').insert({ client_id: comptes.client.id, prestataire_id: fiche!.id, date_evenement: date, message: 'Demande E2E' })
+    .select('id').single();
+  if (eR) throw eR;
+
+  // Puis le dossier du prestataire est soumis à nouveau : fiche retirée, à examiner.
+  await s.from('prestataires').update({ verifie: false, verifie_at: null }).eq('id', fiche!.id);
+  await s.from('verifications').upsert({ prestataire_id: fiche!.id, statut: 'soumise', soumise_le: new Date().toISOString() });
+
+  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, reservation: resa!.id });
+}

@@ -456,6 +456,18 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
   Déploiement : `supabase functions deploy supprimer-compte`. Test local : `supabase functions serve`
   puis `node scripts/test-compte.mjs`.
 
+## Espace administrateur — depuis le 01/10/2026
+Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal, plan de tests).
+- **Toute donnée ou action d'admin passe par une fonction `admin_*`** qui commence par
+  `exiger('permission')`. Jamais de lecture directe de table depuis l'interface admin, jamais de clé
+  de service dans le navigateur (actions d'authentification : fonction `admin-actions`).
+- **Toute action qui change quelque chose appelle `journaliser()`** ; le journal est inaltérable.
+- L'équipe = `admin_membres` (pas `profils.role`). Rôles et permissions en base, refus par défaut.
+- Ne rien inventer : un module ou un indicateur sans données réelles n'est pas affiché, ou dit
+  « Pas encore disponible ».
+- Tests : `node scripts/test-admin.mjs` et `pnpm --filter web test:e2e` (base locale ; arrêter le
+  serveur de développement avant, Next refuse deux `next dev` sur le même projet).
+
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.
 - Toute entrée utilisateur validée par un schéma Zod avant d'atteindre la base.

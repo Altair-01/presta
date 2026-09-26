@@ -3,3 +3,6 @@ next-env.d.ts
 .env*.local
 .vercel
 *.tsbuildinfo
+e2e/.donnees.json
+test-results/
+playwright-report/

@@ -35,10 +35,10 @@ export default async function Compte() {
           <Link className="rangee" href="/espace/disponibilites">{t('Mes disponibilités')}</Link>
         </section>
       ) : null}
-      {moi.role === 'admin' ? (
+      {moi.equipe ? (
         <section className="pile">
           <span className="titre-section">{t('Équipe')}</span>
-          <Link className="rangee" href="/equipe/verifications">{t('Dossiers à examiner')}</Link>
+          <Link className="rangee" href="/admin">{t('Espace administrateur')}</Link>
         </section>
       ) : null}
 

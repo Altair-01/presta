@@ -18,7 +18,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
         ]
       : []),
     ...(moi?.role === 'prestataire' ? [{ href: '/espace', libelle: t('Espace prestataire') }] : []),
-    ...(moi?.role === 'admin' ? [{ href: '/equipe/verifications', libelle: t('Équipe') }] : []),
+    ...(moi?.equipe ? [{ href: '/admin', libelle: t('Administration') }] : []),
   ];
   return (
     <header className="entete">

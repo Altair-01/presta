@@ -36,6 +36,9 @@ const config: NextConfig = {
     return [
       { source: '/en.html', destination: '/en', permanent: true },
       { source: '/index.html', destination: '/', permanent: true },
+      // L'ancien écran d'équipe est devenu l'espace administrateur.
+      { source: '/equipe/verifications', destination: '/admin/prestataires?verification=soumise&tri=soumission', permanent: true },
+      { source: '/equipe/verifications/:id', destination: '/admin/prestataires/:id?onglet=documents', permanent: true },
     ];
   },
   async rewrites() {

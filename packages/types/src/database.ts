@@ -34,6 +34,118 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_membres: {
+        Row: {
+          ajoute_par: string | null
+          created_at: string
+          profil_id: string
+          role_cle: string
+        }
+        Insert: {
+          ajoute_par?: string | null
+          created_at?: string
+          profil_id: string
+          role_cle: string
+        }
+        Update: {
+          ajoute_par?: string | null
+          created_at?: string
+          profil_id?: string
+          role_cle?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_membres_ajoute_par_fkey"
+            columns: ["ajoute_par"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_membres_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: true
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_membres_role_cle_fkey"
+            columns: ["role_cle"]
+            isOneToOne: false
+            referencedRelation: "admin_roles"
+            referencedColumns: ["cle"]
+          },
+        ]
+      }
+      admin_permissions: {
+        Row: {
+          cle: string
+          groupe: string
+          libelle: string
+        }
+        Insert: {
+          cle: string
+          groupe: string
+          libelle: string
+        }
+        Update: {
+          cle?: string
+          groupe?: string
+          libelle?: string
+        }
+        Relationships: []
+      }
+      admin_role_permissions: {
+        Row: {
+          permission_cle: string
+          role_cle: string
+        }
+        Insert: {
+          permission_cle: string
+          role_cle: string
+        }
+        Update: {
+          permission_cle?: string
+          role_cle?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_role_permissions_permission_cle_fkey"
+            columns: ["permission_cle"]
+            isOneToOne: false
+            referencedRelation: "admin_permissions"
+            referencedColumns: ["cle"]
+          },
+          {
+            foreignKeyName: "admin_role_permissions_role_cle_fkey"
+            columns: ["role_cle"]
+            isOneToOne: false
+            referencedRelation: "admin_roles"
+            referencedColumns: ["cle"]
+          },
+        ]
+      }
+      admin_roles: {
+        Row: {
+          cle: string
+          description: string
+          libelle: string
+          ordre: number
+        }
+        Insert: {
+          cle: string
+          description: string
+          libelle: string
+          ordre: number
+        }
+        Update: {
+          cle?: string
+          description?: string
+          libelle?: string
+          ordre?: number
+        }
+        Relationships: []
+      }
       appareils: {
         Row: {
           created_at: string
@@ -353,6 +465,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      journal_admin: {
+        Row: {
+          acteur_id: string | null
+          acteur_role: string | null
+          action: string
+          agent: string | null
+          apres: Json | null
+          avant: Json | null
+          created_at: string
+          id: number
+          ip: string | null
+          raison: string | null
+          ressource: string
+          ressource_id: string | null
+          resultat: string
+        }
+        Insert: {
+          acteur_id?: string | null
+          acteur_role?: string | null
+          action: string
+          agent?: string | null
+          apres?: Json | null
+          avant?: Json | null
+          created_at?: string
+          id?: never
+          ip?: string | null
+          raison?: string | null
+          ressource: string
+          ressource_id?: string | null
+          resultat?: string
+        }
+        Update: {
+          acteur_id?: string | null
+          acteur_role?: string | null
+          action?: string
+          agent?: string | null
+          apres?: Json | null
+          avant?: Json | null
+          created_at?: string
+          id?: never
+          ip?: string | null
+          raison?: string | null
+          ressource?: string
+          ressource_id?: string | null
+          resultat?: string
+        }
+        Relationships: []
       }
       messages: {
         Row: {
@@ -762,6 +922,9 @@ export type Database = {
           id: string
           nom_complet: string | null
           role: string
+          statut_compte: string
+          statut_depuis: string | null
+          statut_motif: string | null
           updated_at: string
         }
         Insert: {
@@ -770,6 +933,9 @@ export type Database = {
           id: string
           nom_complet?: string | null
           role?: string
+          statut_compte?: string
+          statut_depuis?: string | null
+          statut_motif?: string | null
           updated_at?: string
         }
         Update: {
@@ -778,6 +944,9 @@ export type Database = {
           id?: string
           nom_complet?: string | null
           role?: string
+          statut_compte?: string
+          statut_depuis?: string | null
+          statut_motif?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1114,6 +1283,108 @@ export type Database = {
       }
     }
     Functions: {
+      a_la_permission: { Args: { permission: string }; Returns: boolean }
+      admin_actions_requises: { Args: never; Returns: Json }
+      admin_ajouter_membre: {
+        Args: { email: string; role: string }
+        Returns: undefined
+      }
+      admin_annuler_reservation: {
+        Args: { raison: string; reservation: string }
+        Returns: undefined
+      }
+      admin_bloquer: {
+        Args: {
+          acteur: string
+          agent?: string
+          bloquer: boolean
+          ip?: string
+          personne: string
+          raison: string
+        }
+        Returns: Json
+      }
+      admin_changer_role: {
+        Args: { personne: string; role: string }
+        Returns: undefined
+      }
+      admin_changer_statut_compte: {
+        Args: { personne: string; raison?: string; statut: string }
+        Returns: Json
+      }
+      admin_clients_du_prestataire: {
+        Args: { fiche: string; page?: number; taille?: number }
+        Returns: Json
+      }
+      admin_consulter_piece: { Args: { piece: string }; Returns: string }
+      admin_contact: { Args: { personne: string }; Returns: Json }
+      admin_equipe: { Args: never; Returns: Json }
+      admin_journal: {
+        Args: {
+          acteur?: string
+          au?: string
+          du?: string
+          filtre_action?: string
+          filtre_ressource?: string
+          page?: number
+          recherche?: string
+          ressource_id?: string
+          taille?: number
+        }
+        Returns: Json
+      }
+      admin_moi: { Args: never; Returns: Json }
+      admin_prestataire: { Args: { fiche: string }; Returns: Json }
+      admin_prestataires: {
+        Args: {
+          famille?: string
+          filtre_region?: string
+          filtre_statut?: string
+          page?: number
+          recherche?: string
+          taille?: number
+          tri?: string
+          verification?: string
+        }
+        Returns: Json
+      }
+      admin_recherche: { Args: { q: string }; Returns: Json }
+      admin_reservation: { Args: { reservation: string }; Returns: Json }
+      admin_reservations: {
+        Args: {
+          acompte?: string
+          au?: string
+          client?: string
+          du?: string
+          famille?: string
+          filtre_statut?: string
+          montant_max?: number
+          montant_min?: number
+          page?: number
+          prestataire?: string
+          recherche?: string
+          sans_reponse?: boolean
+          taille?: number
+          tri?: string
+        }
+        Returns: Json
+      }
+      admin_retirer_membre: { Args: { personne: string }; Returns: undefined }
+      admin_roles_permissions: { Args: never; Returns: Json }
+      admin_tableau_de_bord: { Args: { au: string; du: string }; Returns: Json }
+      admin_utilisateur: { Args: { personne: string }; Returns: Json }
+      admin_utilisateurs: {
+        Args: {
+          filtre_role?: string
+          filtre_statut?: string
+          page?: number
+          recherche?: string
+          taille?: number
+          tri?: string
+        }
+        Returns: Json
+      }
+      anonymiser_compte: { Args: { personne: string }; Returns: undefined }
       calendrier_prestataire: {
         Args: { au: string; du: string; presta: string }
         Returns: {
@@ -1124,6 +1395,7 @@ export type Database = {
         }[]
       }
       cloturer_prestations: { Args: never; Returns: number }
+      compte_actif: { Args: { personne: string }; Returns: boolean }
       conversation_de: {
         Args: { client: string; prestataire: string }
         Returns: string
@@ -1163,6 +1435,7 @@ export type Database = {
         Args: { motif?: string; prestataire: string; valider: boolean }
         Returns: undefined
       }
+      exiger: { Args: { permission: string }; Returns: undefined }
       fcfa_texte: { Args: { montant: number }; Returns: string }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       fin_creneau: {
@@ -1172,6 +1445,21 @@ export type Database = {
       heure_courte: { Args: { h: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       jour_court: { Args: { d: string }; Returns: string }
+      journaliser: {
+        Args: {
+          acteur?: string
+          action: string
+          agent?: string
+          apres?: Json
+          avant?: Json
+          ip?: string
+          raison?: string
+          ressource: string
+          ressource_id: string
+          resultat?: string
+        }
+        Returns: undefined
+      }
       libelle_serie: {
         Args: { frequence: string; occurrences: number }
         Returns: string
@@ -1240,6 +1528,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      montant_reservation: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: number
+      }
+      motif_contient: { Args: { saisie: string }; Returns: string }
       nombre_non_lus: { Args: never; Returns: number }
       occupations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
@@ -1260,6 +1553,10 @@ export type Database = {
         Args: { conversation: string }
         Returns: boolean
       }
+      permission_de: {
+        Args: { permission: string; personne: string }
+        Returns: boolean
+      }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
       pousser: {
         Args: {
@@ -1270,6 +1567,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      preparer_suppression_compte: { Args: { personne: string }; Returns: Json }
       prestataires_stats_calculer: {
         Args: { presta: string }
         Returns: undefined
@@ -1327,6 +1625,13 @@ export type Database = {
         }[]
       }
       signaler_demandes_sans_reponse: { Args: never; Returns: number }
+      signature_avis: {
+        Args: { avis: string }
+        Returns: {
+          initiales: string
+          prenom: string
+        }[]
+      }
       soumettre_verification: { Args: never; Returns: undefined }
       textes_bornes: {
         Args: { maxi: number; valeurs: string[] }
