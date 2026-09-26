@@ -1,0 +1,47 @@
+import { Alert, Linking } from 'react-native';
+import { supabase } from './supabase';
+import { jetonAppareil } from './push';
+import { t } from './langue';
+
+/**
+ * Déconnexion. Le jeton de notification de l'appareil est retiré tant que la
+ * session est ouverte : une fois déconnecté, la règle d'accès interdirait de
+ * le supprimer, et le téléphone recevrait encore les notifications du compte.
+ *
+ * `local` : cet appareil seulement (les autres restent connectés).
+ * `global` : tous les appareils du compte.
+ */
+export async function seDeconnecter(portee: 'local' | 'global' = 'local') {
+  const jeton = jetonAppareil();
+  if (jeton) await supabase.from('appareils').delete().eq('jeton', jeton);
+  await supabase.auth.signOut({ scope: portee });
+}
+
+/** Confirmation avant de déconnecter tous les appareils. */
+export function proposerDeconnexionGlobale() {
+  Alert.alert(
+    t('Déconnecter tous les appareils ?'),
+    t('Votre compte sera fermé sur ce téléphone et sur tous les autres. Il faudra vous reconnecter partout.'),
+    [
+      { text: t('Annuler'), style: 'cancel' },
+      { text: t('Tout déconnecter'), style: 'destructive', onPress: () => void seDeconnecter('global') },
+    ],
+  );
+}
+
+/**
+ * Permission refusée (appareil photo, photothèque) : on explique et on propose
+ * les réglages, plutôt que de ne rien faire.
+ */
+export function permissionRefusee(quoi: 'photos' | 'appareil') {
+  Alert.alert(
+    quoi === 'photos' ? t('Accès aux photos refusé') : t('Accès à l’appareil photo refusé'),
+    quoi === 'photos'
+      ? t('Autorisez Presta Konnect à accéder à vos photos dans les réglages du téléphone pour en joindre une.')
+      : t('Autorisez Presta Konnect à utiliser l’appareil photo dans les réglages du téléphone, ou choisissez une photo dans la galerie.'),
+    [
+      { text: t('Annuler'), style: 'cancel' },
+      { text: t('Ouvrir les réglages'), onPress: () => void Linking.openSettings() },
+    ],
+  );
+}

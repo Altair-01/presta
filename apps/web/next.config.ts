@@ -27,30 +27,31 @@ const config: NextConfig = {
     ];
   },
   async headers() {
-    const csp = [
+    // Pages de la plateforme : la politique de sécurité (avec nonce) vient du
+    // proxy, à chaque requête. Ici : les en-têtes communs, et la politique des
+    // pages statiques du site vitrine, qui n'ont aucun script en ligne.
+    const vitrine = [
       "default-src 'self'",
-      // Next injecte ses scripts d'amorçage en ligne ; en développement seulement,
-      // React a besoin d'eval pour ses outils de débogage.
-      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+      "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: blob: ${supabase.origin}`,
-      `media-src 'self' blob: ${supabase.origin}`,
-      `connect-src 'self' ${supabase.origin} wss://${supabase.host}`,
-      "font-src 'self'",
+      "img-src 'self' data:",
       "base-uri 'none'",
-      "form-action 'self'",
+      "form-action 'none'",
       "frame-ancestors 'none'",
     ].join('; ');
+    const communs = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+      { key: 'Permissions-Policy', value: 'geolocation=(), microphone=(), camera=(self), payment=()' },
+    ];
     return [
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Content-Security-Policy', value: csp },
-        ],
-      },
+      { source: '/(.*)', headers: communs },
+      ...['/', '/en', '/vitrine.html', '/vitrine-en.html', '/confirme.html'].map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy', value: vitrine }],
+      })),
     ];
   },
 };

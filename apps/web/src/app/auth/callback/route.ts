@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseServeur } from '@/lib/supabase/serveur';
+import { destinationSure } from '@/lib/destination';
 
 /**
  * Retour des liens envoyés par e-mail (confirmation d'adresse, mot de passe
@@ -8,9 +9,8 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 export async function GET(requete: NextRequest) {
   const url = new URL(requete.url);
   const code = url.searchParams.get('code');
-  const suite = url.searchParams.get('suite') ?? '/recherche';
   // Seulement une adresse de ce site : pas de redirection ouverte.
-  const destination = suite.startsWith('/') && !suite.startsWith('//') ? suite : '/recherche';
+  const destination = destinationSure(url.searchParams.get('suite'));
   if (code) {
     const supabase = await supabaseServeur();
     await supabase.auth.exchangeCodeForSession(code);

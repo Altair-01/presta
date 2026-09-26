@@ -62,7 +62,11 @@ export default async function Compte() {
         </p>
       </section>
 
-      <BoutonDeconnexion libelle={t('Se déconnecter')} />
+      <BoutonDeconnexion
+        libelle={t('Se déconnecter')}
+        libellePartout={t('Déconnecter tous les appareils')}
+        confirmation={t('Votre compte sera fermé sur ce téléphone et sur tous les autres. Il faudra vous reconnecter partout.')}
+      />
     </div>
   );
 }

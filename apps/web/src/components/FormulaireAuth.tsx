@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { connexion, inscription } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { useT } from './Langue';
+import { destinationSure } from '@/lib/destination';
 
 type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
 
@@ -16,7 +17,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
   const t = useT();
   const router = useRouter();
   const parametres = useSearchParams();
-  const retour = parametres.get('retour') || '/recherche';
+  const retour = destinationSure(parametres.get('retour'));
   const [role, setRole] = useState<'client' | 'prestataire'>(parametres.get('profil') === 'prestataire' ? 'prestataire' : 'client');
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [info, setInfo] = useState<string | null>(null);

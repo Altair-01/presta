@@ -37,7 +37,7 @@ export function useFormats() {
 export function useChangerLangue() {
   const router = useRouter();
   return (l: Langue) => {
-    document.cookie = `langue=${l}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `langue=${l}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
     try {
       localStorage.setItem('presta.langue', l);
     } catch {

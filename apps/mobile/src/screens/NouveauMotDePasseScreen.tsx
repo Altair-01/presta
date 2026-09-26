@@ -33,6 +33,8 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
           : t('Le lien a peut-être expiré. Demandez-en un nouveau.'),
       );
     }
+    // Mot de passe changé : les autres appareils, peut-être ceux d'un intrus, sont déconnectés.
+    await supabase.auth.signOut({ scope: 'others' });
     navigation.navigate('Onglets', { screen: 'Profil' });
   }
 
@@ -52,7 +54,7 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
         erreur={erreur ?? undefined}
       />
       <Typo niveau="footnote" ton="secondaire">
-        {t('Les autres appareils déjà connectés le restent : déconnectez-vous depuis Profil si besoin.')}</Typo>
+        {t('Les autres appareils connectés à votre compte seront déconnectés.')}</Typo>
       <Button label={t('Enregistrer')} onPress={enregistrer} loading={envoi} />
     </Screen>
   );

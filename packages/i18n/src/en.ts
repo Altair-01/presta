@@ -753,4 +753,19 @@ export const en: Record<string, string> = {
   'Favoris': 'Favourites',
   'Le prestataire n’est pas libre le {date}. Choisissez un autre jour, ou moins de répétitions.':
     'The provider isn’t free on {date}. Choose another day, or fewer repeats.',
+
+  // Sécurité : déconnexion, permissions
+  'Déconnecter tous les appareils': 'Sign out of all devices',
+  'Déconnecter tous les appareils ?': 'Sign out of all devices?',
+  'Votre compte sera fermé sur ce téléphone et sur tous les autres. Il faudra vous reconnecter partout.':
+    'Your account will be signed out on this phone and every other device. You’ll need to sign in again everywhere.',
+  'Tout déconnecter': 'Sign out everywhere',
+  'Les autres appareils connectés à votre compte seront déconnectés.': 'Other devices signed in to your account will be signed out.',
+  'Accès aux photos refusé': 'Photo access denied',
+  'Accès à l’appareil photo refusé': 'Camera access denied',
+  'Autorisez Presta Konnect à accéder à vos photos dans les réglages du téléphone pour en joindre une.':
+    'Allow Presta Konnect to access your photos in your phone’s settings to attach one.',
+  'Autorisez Presta Konnect à utiliser l’appareil photo dans les réglages du téléphone, ou choisissez une photo dans la galerie.':
+    'Allow Presta Konnect to use the camera in your phone’s settings, or choose a photo from your gallery.',
+  'Ouvrir les réglages': 'Open settings',
 };

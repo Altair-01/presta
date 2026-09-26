@@ -29,7 +29,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
             <div className="dedans">
               <span>© {new Date().getFullYear()} Presta Konnect</span>
               <span className="ligne">
-                <Link href="/">{t('Accueil')}</Link>
+                <a href="/">{t('Accueil')}</a>
                 <Link href="/categories">{t('Catégories')}</Link>
               </span>
             </div>

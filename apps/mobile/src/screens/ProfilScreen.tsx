@@ -3,9 +3,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import { StyleSheet, View } from 'react-native';
 import { Screen, Typo, Rangee, Button, EnTete } from '../components';
 import { radius, spacing, useTheme } from '../theme';
-import { supabase } from '../lib/supabase';
 import { useProfil } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
+import { seDeconnecter } from '../lib/deconnexion';
 import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification } from '../lib/verification';
 import { useNav } from '../navigation/hooks';
 import { Avatar } from './MessagesScreen';
@@ -131,7 +131,7 @@ export function ProfilScreen() {
       </Groupe>
 
       <View style={styles.deconnexion}>
-        <Button variante="destructif" label={t('Se déconnecter')} onPress={() => supabase.auth.signOut()} />
+        <Button variante="destructif" label={t('Se déconnecter')} onPress={() => seDeconnecter('local')} />
       </View>
     </Screen>
   );

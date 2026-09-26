@@ -5,6 +5,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { useProfil } from '../lib/profil';
 import { useNav } from '../navigation/hooks';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
+import { proposerDeconnexionGlobale } from '../lib/deconnexion';
 
 /** Réglages du compte : ce qui se règle, et ce qui se demande à l'équipe. */
 export function ReglagesScreen() {
@@ -28,6 +29,7 @@ export function ReglagesScreen() {
             onPress={() => navigation.navigate('MotDePasseOublie')}
           />
           <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
+          <Rangee titre={t('Déconnecter tous les appareils')} onPress={proposerDeconnexionGlobale} />
         </View>
       </View>
 

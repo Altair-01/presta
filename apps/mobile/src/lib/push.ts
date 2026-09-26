@@ -87,6 +87,14 @@ async function obtenirJeton(): Promise<string | null> {
  * quand on touche une notification. Le jeton appartient à son propriétaire :
  * il est effacé à la déconnexion.
  */
+// Jeton de notification de cet appareil, tant qu'un compte y est connecté.
+let jetonCourant: string | null = null;
+
+/** Le jeton enregistré pour cet appareil, pour le retirer avant la déconnexion. */
+export function jetonAppareil(): string | null {
+  return jetonCourant;
+}
+
 export function usePush(ouvrir: (destination: DestinationPush) => void) {
   const { session } = useSession();
   const uid = session?.user.id;
@@ -101,6 +109,7 @@ export function usePush(ouvrir: (destination: DestinationPush) => void) {
     obtenirJeton().then(async (jeton) => {
       if (!jeton || !vivant) return;
       jetonEnregistre.current = jeton;
+      jetonCourant = jeton;
       await supabase
         .from('appareils')
         .upsert(
@@ -119,6 +128,8 @@ export function usePush(ouvrir: (destination: DestinationPush) => void) {
     if (uid || !jetonEnregistre.current) return;
     const jeton = jetonEnregistre.current;
     jetonEnregistre.current = null;
+    jetonCourant = null;
+    // Filet : normalement déjà retiré par seDeconnecter(), avant la fin de session.
     supabase.from('appareils').delete().eq('jeton', jeton);
   }, [uid]);
 

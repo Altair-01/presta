@@ -5,6 +5,7 @@ import type { TypeMedia } from '@presta/types';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
 import { t } from './langue';
+import { permissionRefusee } from './deconnexion';
 
 const BUCKET = 'messages';
 const TAILLE_MAX = 25 * 1024 * 1024;
@@ -40,7 +41,10 @@ const TYPES_PAR_EXTENSION: Record<string, string> = {
 /** Choix d'une photo ou d'une vidéo courte dans la galerie. */
 export async function choisirPieceJointe(): Promise<ImagePicker.ImagePickerAsset | null> {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) return null;
+  if (!permission.granted) {
+    permissionRefusee('photos');
+    return null;
+  }
 
   const resultat = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images', 'videos'],

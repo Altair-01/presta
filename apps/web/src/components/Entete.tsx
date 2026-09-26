@@ -23,10 +23,11 @@ export async function Entete({ moi }: { moi: Moi | null }) {
   return (
     <header className="entete">
       <div className="barre">
-        <Link className="marque" href="/">
+        {/* Le site vitrine est une page statique : lien ordinaire, sans préchargement Next. */}
+        <a className="marque" href="/">
           <Signe />
           <span>presta konnect</span>
-        </Link>
+        </a>
         <Navigation liens={liens} />
         <div className="compte">
           <BoutonLangue />

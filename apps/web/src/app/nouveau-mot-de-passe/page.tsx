@@ -26,6 +26,8 @@ export default function NouveauMotDePasse() {
           : t('Le lien a peut-être expiré. Demandez-en un nouveau.'),
       );
     }
+    // Mot de passe changé : les autres appareils, peut-être ceux d'un intrus, sont déconnectés.
+    await supabaseNavigateur().auth.signOut({ scope: 'others' });
     router.replace('/compte');
     router.refresh();
   }

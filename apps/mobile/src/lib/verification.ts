@@ -4,6 +4,7 @@ import type { PieceVerification, TypePiece, Verification } from '@presta/types';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
 import { t } from './langue';
+import { permissionRefusee } from './deconnexion';
 
 export const BUCKET_VERIFICATION = 'verifications';
 
@@ -75,12 +76,18 @@ export function dossierModifiable(v: Verification | null | undefined): boolean {
 export async function choisirPhoto(source: 'appareil' | 'galerie'): Promise<string | null> {
   if (source === 'appareil') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) return null;
+    if (!permission.granted) {
+      permissionRefusee('appareil');
+      return null;
+    }
     const resultat = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
     return resultat.canceled ? null : resultat.assets[0].uri;
   }
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) return null;
+  if (!permission.granted) {
+    permissionRefusee('photos');
+    return null;
+  }
   const resultat = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
   return resultat.canceled ? null : resultat.assets[0].uri;
 }

@@ -75,7 +75,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     // La plateforme lit le même choix, dans un cookie.
     try {
-      document.cookie = 'langue=' + bascule.getAttribute('data-langue') + '; path=/; max-age=31536000; samesite=lax';
+      document.cookie = 'langue=' + bascule.getAttribute('data-langue') + '; path=/; max-age=31536000; samesite=lax' +
+        (location.protocol === 'https:' ? '; secure' : '');
     } catch (e) {
       // Sans stockage, la détection reprendra la main au prochain passage.
     }

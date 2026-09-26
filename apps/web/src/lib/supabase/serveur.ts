@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import type { Database } from '@presta/types';
+import { optionsCookies } from './cookies';
 
 /**
  * Client côté serveur, avec la session du visiteur s'il en a une. Les règles
@@ -13,6 +14,7 @@ export async function supabaseServeur() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: optionsCookies,
       cookies: {
         getAll: () => pot.getAll(),
         setAll: (liste) => {

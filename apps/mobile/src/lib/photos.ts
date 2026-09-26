@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
 import { t } from './langue';
+import { permissionRefusee } from './deconnexion';
 
 const BUCKET = 'fiches';
 /** Même plafond que le bucket, pour refuser avant l'envoi plutôt qu'après. */
@@ -23,7 +24,10 @@ export function cheminDepuisUrl(url: string): string | null {
  */
 export async function choisirPhoto(): Promise<ImagePicker.ImagePickerAsset | null> {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) return null;
+  if (!permission.granted) {
+    permissionRefusee('photos');
+    return null;
+  }
 
   const resultat = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],

@@ -2,19 +2,28 @@
 import { useRouter } from 'next/navigation';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 
-export function BoutonDeconnexion({ libelle }: { libelle: string }) {
+/**
+ * Déconnexion de ce navigateur seulement ; « tous les appareils » révoque en
+ * plus les sessions ouvertes ailleurs (téléphone, autre ordinateur).
+ */
+export function BoutonDeconnexion({ libelle, libellePartout, confirmation }: { libelle: string; libellePartout: string; confirmation: string }) {
   const router = useRouter();
+
+  async function sortir(scope: 'local' | 'global') {
+    if (scope === 'global' && !confirm(confirmation)) return;
+    await supabaseNavigateur().auth.signOut({ scope });
+    router.replace('/');
+    router.refresh();
+  }
+
   return (
-    <button
-      className="bouton vide"
-      style={{ justifySelf: 'start', color: 'var(--erreur)', borderColor: 'rgba(224,138,138,0.5)' }}
-      onClick={async () => {
-        await supabaseNavigateur().auth.signOut();
-        router.replace('/');
-        router.refresh();
-      }}
-    >
-      {libelle}
-    </button>
+    <div className="ligne">
+      <button className="bouton vide" style={{ color: 'var(--erreur)', borderColor: 'rgba(224,138,138,0.5)' }} onClick={() => sortir('local')}>
+        {libelle}
+      </button>
+      <button className="bouton discret" onClick={() => sortir('global')}>
+        {libellePartout}
+      </button>
+    </div>
   );
 }
