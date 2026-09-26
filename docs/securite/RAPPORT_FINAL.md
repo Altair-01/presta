@@ -49,8 +49,8 @@ Tests automatisés, base locale uniquement :
 
 Non modifié par l'audit (réglages distants, suivis dans Jira) :
 
-1. **Mot de passe** : longueur minimale 8 (actuellement 6) et exiger minuscules, majuscules, chiffres — aligne le serveur sur l'app.
-2. **Site URL** : `https://presta-konnect.vercel.app` (actuellement `http://localhost:3000` — les e-mails pointeraient vers localhost).
+1. ~~**Mot de passe** : longueur minimale 8 et minuscules, majuscules, chiffres~~ — **fait le 26/09**, vérifié en ligne.
+2. ~~**Site URL** `https://presta-konnect.vercel.app` et redirection `presta://**` pour l'app mobile~~ — **fait le 26/09**, vérifié en ligne.
 3. **Secure password change** : activer (réauthentification avant changement de mot de passe).
 4. **SMTP** : brancher Resend dès que le domaine existe (le service par défaut est limité à 2 e-mails/heure).
 5. **Protection contre les robots** : activer le captcha (hCaptcha ou Turnstile) sur inscription et récupération.
