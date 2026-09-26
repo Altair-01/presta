@@ -11,7 +11,7 @@ export default async function preparation() {
   const b = baseLocale();
   const suffixe = String(Date.now());
   const comptes = {} as Donnees['comptes'];
-  for (const [cle, role] of [['super', 'client'], ['ops', 'client'], ['client', 'client'], ['presta', 'prestataire']] as const) {
+  for (const [cle, role] of [['super', 'client'], ['ops', 'client'], ['client', 'client'], ['presta', 'prestataire'], ['presta2', 'prestataire']] as const) {
     const email = `e2e-${cle}-${suffixe}@audit.test`;
     const motDePasse = `E2e-${crypto.randomUUID()}A1`;
     const { data, error } = await s.auth.admin.createUser({
@@ -50,5 +50,12 @@ export default async function preparation() {
   await s.from('prestataires').update({ verifie: false, verifie_at: null }).eq('id', fiche!.id);
   await s.from('verifications').upsert({ prestataire_id: fiche!.id, statut: 'soumise', soumise_le: new Date().toISOString() });
 
-  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, reservation: resa!.id });
+  // Une seconde fiche, vérifiée, que le client signalera.
+  const nomFiche2 = `Studio E2E ${suffixe}`;
+  const { data: fiche2, error: eF2 } = await s
+    .from('prestataires').insert({ profil_id: comptes.presta2.id, category_id: cat!.id, nom_entreprise: nomFiche2, ville: 'Thiès', verifie: true })
+    .select('id').single();
+  if (eF2) throw eF2;
+
+  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, fiche2: fiche2!.id, nomFiche2, reservation: resa!.id });
 }

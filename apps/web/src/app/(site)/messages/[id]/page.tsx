@@ -16,6 +16,7 @@ import {
 } from '@/lib/reservations';
 import type { Outils } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
+import { Signaler } from '@/components/Signaler';
 import { useOutils } from '@/components/Langue';
 
 type Conversation = {
@@ -377,6 +378,12 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
               <span className={`heure chiffres ${deMoi ? 'moi' : ''}`}>
                 {new Date(m.created_at).toLocaleTimeString(o.locale, { hour: 'numeric', minute: '2-digit' })}
                 {deMoi && m.id === dernierDeMoi?.id && m.lu_le ? t(' · Lu') : ''}
+                {deMoi ? null : (
+                  <>
+                    {' · '}
+                    <Signaler cible="message" id={m.id} compact />
+                  </>
+                )}
               </span>
             </div>
           );

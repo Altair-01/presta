@@ -75,6 +75,9 @@ function ActionsRequises() {
     dossiers_a_examiner: { titre: t('Dossiers de prestataires à examiner'), href: '/admin/prestataires?verification=soumise&tri=soumission' },
     demandes_sans_reponse: { titre: t('Demandes sans réponse depuis 48 h'), href: '/admin/reservations?statut=en_attente&sans_reponse=1' },
     comptes_sanctionnes: { titre: t('Comptes suspendus ou bloqués'), href: '/admin/utilisateurs?statut=sanctionne' },
+    signalements_urgents: { titre: t('Signalements graves à traiter'), href: '/admin/moderation?gravite=haute' },
+    signalements: { titre: t('Signalements à traiter'), href: '/admin/moderation' },
+    push_en_erreur: { titre: t('Notifications push en erreur (24 h)'), href: '/admin/notifications?onglet=push&statut=erreur' },
   };
   return (
     <section className="pile" aria-labelledby="actions-requises">
@@ -101,6 +104,22 @@ function ActionsRequises() {
         }}
       </Charge>
     </section>
+  );
+}
+
+/** Signalements et avis masqués (lot 2), si le rôle y a accès. */
+function IndicateursContenu({ du, au }: { du: string; au: string }) {
+  const o = useOutils();
+  const { t } = o;
+  const lecture = useLecture<{ signalements_ouverts: number; signalements_periode: number; avis_masques: number }>('admin_indicateurs_contenu', { du, au });
+  if (!lecture.donnees) return null;
+  const d = lecture.donnees;
+  return (
+    <div className="indicateurs">
+      <Indicateur nom={t('Signalements à traiter')} valeur={nombre(o, d.signalements_ouverts)}
+        definition={t('{n} reçus sur la période', { n: nombre(o, d.signalements_periode) })} href="/admin/moderation" />
+      <Indicateur nom={t('Avis masqués')} valeur={nombre(o, d.avis_masques)} definition={t('Depuis le début')} href="/admin/avis?statut=masque" />
+    </div>
   );
 }
 
@@ -186,8 +205,9 @@ export default function TableauDeBord() {
                   <Indicateur nom={t('Comptes sanctionnés')} valeur={nombre(o, d.utilisateurs.sanctionnes)}
                     href="/admin/utilisateurs?statut=sanctionne" />
                 </div>
+                <IndicateursContenu du={d.periode.du} au={d.periode.au} />
                 <div className="indicateurs">
-                  {[t('Commissions'), t('Remboursements'), t('Litiges ouverts'), t('Signalements')].map((nom) => (
+                  {[t('Commissions'), t('Remboursements'), t('Litiges ouverts')].map((nom) => (
                     <div key={nom} className="indicateur indisponible">
                       <span className="valeur">{t('Pas encore disponible')}</span>
                       <span className="nom">{nom}</span>

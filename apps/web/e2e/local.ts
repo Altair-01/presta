@@ -27,9 +27,11 @@ const FICHIER = join(__dirname, '.donnees.json');
 
 export type Donnees = {
   suffixe: string;
-  comptes: Record<'super' | 'ops' | 'client' | 'presta', { id: string; email: string; motDePasse: string }>;
+  comptes: Record<'super' | 'ops' | 'client' | 'presta' | 'presta2', { id: string; email: string; motDePasse: string }>;
   fiche: string;
   nomFiche: string;
+  fiche2: string;
+  nomFiche2: string;
   reservation: string;
 };
 

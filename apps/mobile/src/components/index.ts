@@ -19,3 +19,4 @@ export { Segment } from './Segment';
 export { PastilleStatut, FiletStatut, libellesStatut } from './Statut';
 export { TabBar } from './TabBar';
 export { Typo } from './Typo';
+export { useSignalement } from './Signalement';

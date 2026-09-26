@@ -55,6 +55,6 @@ restent, et appellent les mêmes fonctions (permissions et journal compris).
 | Lot | Contenu | État |
 |---|---|---|
 | 1 — socle | RBAC, journal, statut des comptes, coque, tableau de bord et actions requises, utilisateurs, prestataires et validation, réservations, paiements (déclaratif), équipe, journal | livré |
-| 2 — contenu | signalements (+ bouton « Signaler » côté utilisateurs), modération, avis (masquer / restaurer), catalogue, zones, notifications | à venir |
+| 2 — contenu | signalements (+ bouton « Signaler » web et mobile), modération, avis (masquer / restaurer), catalogue, zones, notifications et suivi des envois push | livré |
 | 3 — contrôle | litiges (+ « Ouvrir un litige »), RGPD, sécurité et sessions, statistiques, paramètres, exports | à venir |
 | 4 — validation | E2E complémentaires, audits sécurité et performance, régression | à venir |

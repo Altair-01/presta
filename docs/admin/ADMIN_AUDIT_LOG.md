@@ -24,5 +24,16 @@ Table `journal_admin` : `id`, `created_at`, `acteur_id`, `acteur_role`, `action`
 | `reservation.annuler` | réservation | statut | obligatoire |
 | `equipe.ajouter` / `equipe.changer_role` / `equipe.retirer` | profil | rôle | — |
 
+## Actions journalisées (lot 2)
+
+| Action | Ressource | Raison |
+|---|---|---|
+| `signalement.consulter` | signalement | — (chaque ouverture) |
+| `signalement.en_cours` / `.traite` / `.rejete` | signalement | décision obligatoire pour traiter ou rejeter |
+| `avis.masquer` / `avis.restaurer` | avis | obligatoire |
+| `catalogue.creer` / `.modifier` / `.activer` / `.desactiver` | catégorie | obligatoire pour désactiver |
+| `prestation.activer` / `prestation.desactiver` | prestataire | obligatoire |
+| `zone.activer` / `zone.desactiver` | région | obligatoire pour désactiver |
+
 Vue : `/admin/journal` (filtres action, ressource, période, recherche), et l'historique
 administratif de chaque fiche (utilisateur, prestataire, réservation).

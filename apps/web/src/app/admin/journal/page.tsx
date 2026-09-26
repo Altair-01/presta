@@ -15,7 +15,9 @@ type Ligne = {
 const ACTIONS = [
   'prestataire.valider', 'prestataire.demander_correction', 'compte.suspendre', 'compte.reactiver', 'compte.bloquer',
   'compte.debloquer', 'contact.consulter', 'document.consulter', 'reservation.annuler', 'equipe.ajouter',
-  'equipe.changer_role', 'equipe.retirer',
+  'equipe.changer_role', 'equipe.retirer', 'signalement.consulter', 'signalement.en_cours', 'signalement.traite',
+  'signalement.rejete', 'avis.masquer', 'avis.restaurer', 'catalogue.creer', 'catalogue.modifier', 'catalogue.activer',
+  'catalogue.desactiver', 'prestation.activer', 'prestation.desactiver', 'zone.activer', 'zone.desactiver',
 ];
 
 function lienRessource(ressource: string, id: string | null) {
@@ -23,6 +25,10 @@ function lienRessource(ressource: string, id: string | null) {
   if (ressource === 'profil') return `/admin/utilisateurs/${id}`;
   if (ressource === 'prestataire') return `/admin/prestataires/${id}`;
   if (ressource === 'reservation') return `/admin/reservations/${id}`;
+  if (ressource === 'signalement') return `/admin/moderation/${id}`;
+  if (ressource === 'avis') return '/admin/avis';
+  if (ressource === 'categorie') return '/admin/catalogue';
+  if (ressource === 'region') return '/admin/zones';
   return null;
 }
 
@@ -49,7 +55,15 @@ export default function Journal() {
     page,
     taille: 50,
   });
-  const ressources: Record<string, string> = { profil: t('Compte'), prestataire: t('Prestataire'), reservation: t('Réservation') };
+  const ressources: Record<string, string> = {
+    profil: t('Compte'),
+    prestataire: t('Prestataire'),
+    reservation: t('Réservation'),
+    signalement: t('Signalement'),
+    avis: t('Avis'),
+    categorie: t('Catégorie'),
+    region: t('Région'),
+  };
 
   return (
     <Garde permission="audit.read">

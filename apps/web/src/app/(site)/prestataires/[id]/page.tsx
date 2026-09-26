@@ -6,6 +6,7 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import { actionDe, actionPrincipale, dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
 import { ActionsFiche } from './ActionsFiche';
+import { Signaler } from '@/components/Signaler';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -147,6 +148,9 @@ export default async function Fiche({ params }: Params) {
                   </div>
                   <span className="tertiaire">{t('{date} · prestation réalisée', { date: o.dateCourte(a.created_at) })}</span>
                   {a.commentaire ? <p className="secondaire">{a.commentaire}</p> : null}
+                  <div>
+                    <Signaler cible="avis" id={a.id} libelle={t('Signaler cet avis')} />
+                  </div>
                 </article>
               ))
             )}
@@ -168,6 +172,7 @@ export default async function Fiche({ params }: Params) {
             action={actionPrincipale(o, prestations)}
             prestationUnique={prestations.length === 1 ? prestations[0].id : null}
           />
+          <Signaler cible="prestataire" id={id} libelle={t('Signaler cette fiche')} />
         </aside>
       </div>
     </div>

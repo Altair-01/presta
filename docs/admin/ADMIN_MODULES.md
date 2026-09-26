@@ -1,4 +1,4 @@
-# Modules — lot 1
+# Modules
 
 | Module | Adresse | Permission | Données (fonction) |
 |---|---|---|---|
@@ -28,7 +28,39 @@
 - **États** : squelette, vide, erreur + réessayer, accès refusé, introuvable, hors ligne, données
   partielles (mise à jour échouée : les données précédentes restent, avec un bandeau).
 
-## Hors lot 1 (non affiché plutôt que simulé)
+## Lot 2
 
-Signalements, litiges, modération, avis (masquage), catalogue, zones, notifications, RGPD, sécurité et
-sessions, statistiques détaillées, paramètres, exports : lots 2 et 3.
+| Module | Adresse | Permission | Données (fonction) |
+|---|---|---|---|
+| Modération | `/admin/moderation`, `/[id]` | `moderation.read` (traiter : `moderation.manage`) | `admin_signalements(…)`, `admin_signalement(id)` (consultation journalisée), `admin_traiter_signalement(…)` |
+| Avis | `/admin/avis` | `reviews.read` (masquer / restaurer : `reviews.manage`) | `admin_avis(…)`, `admin_moderer_avis(id, masquer, motif)` |
+| Catalogue | `/admin/catalogue` (familles et métiers ; prestations) | `catalog.read` (écrire : `catalog.write`) | `admin_catalogue()`, `admin_enregistrer_categorie(…)`, `admin_activer_categorie(…)`, `admin_prestations(…)`, `admin_activer_prestation(…)` |
+| Zones | `/admin/zones` | `catalog.read` ou `zones.write` (activer : `zones.write`) | `admin_zones()`, `admin_activer_region(…)` |
+| Notifications | `/admin/notifications` (dans l'application ; envois push) | `notifications.read` | `admin_notifications(…)`, `admin_envois_push(…)` |
+
+Côté utilisateurs : `signaler(cible_type, cible_id, motif, details)` — bouton « Signaler » sur une fiche,
+un avis, un message reçu (web ; mobile : fiche, avis, appui long sur un message). 20 par jour,
+idempotent tant qu'ouvert, impossible sur soi-même, et un message ne se signale que dans ses propres
+conversations.
+
+### Choix du lot 2
+
+- **Messages** : un signalement fige le seul message signalé (`extrait`). La modération le lit, jamais
+  le reste de la conversation ; chaque ouverture d'un signalement est journalisée.
+- **Gravité** (faible, moyenne, haute, critique) : sert à trier la file ; arnaque et harcèlement
+  arrivent en « haute ». Jamais visible des utilisateurs.
+- **Avis** : jamais modifiés par l'équipe. Masqués (motif obligatoire, auteur prévenu) : absents de la
+  fiche, illisibles pour les autres, hors de la note ; restaurables.
+- **Catalogue** : deux niveaux existants (famille → métier) ; les « types de service », tags et prix au
+  niveau du catalogue n'existent pas dans le modèle et ne sont pas créés. Désactiver un métier ou une
+  région passe par les règles d'accès : les versions installées des apps suivent sans mise à jour, et
+  la recherche exclut les fiches concernées. Le libellé sert de clé de traduction (catalogue-en.ts).
+- **Zones** : Sénégal → 14 régions (table existante) ; villes, quartiers et zones d'intervention tels
+  que déclarés par les fiches. Départements et communes : non gérés (non utilisés).
+- **Notifications push** : chaque envoi vers Expo est noté (`envois_push`), sans contenu de message ;
+  la tâche `suivre-envois-push` (toutes les 5 min) relève la réponse. E-mails d'authentification :
+  envoyés par Supabase, non suivis.
+
+## Hors lots 1 et 2 (non affiché plutôt que simulé)
+
+Litiges, RGPD, sécurité et sessions, statistiques détaillées, paramètres, exports : lot 3.

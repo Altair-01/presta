@@ -5,8 +5,8 @@ fonctions serveur). Les scripts refusent toute autre adresse que 127.0.0.1.
 
 | Commande | Portée | Résultat (lot 1) |
 |---|---|---|
-| `node scripts/test-admin.mjs` | RBAC, RLS, IDOR, élévation de privilège, sanctions, blocage, annulation, équipe, journal inaltérable, pagination | 72 / 72 |
-| `pnpm --filter web test:e2e` | Playwright : accès (visiteur, client, rôle restreint), session HttpOnly, validation d'un prestataire de bout en bout avec journal, réservation créée par un client puis suivie et annulée, suspension / réactivation, téléphone (menu, tableaux en cartes, pas de défilement horizontal) | 8 / 8 |
+| `node scripts/test-admin.mjs` | RBAC, RLS, IDOR, élévation de privilège, sanctions, blocage, annulation, équipe, journal inaltérable, pagination ; lot 2 : signalements, modération, avis, catalogue, zones, prestations, lectures publiques | 125 / 125 |
+| `pnpm --filter web test:e2e` | Playwright : accès (visiteur, client, rôle restreint), session HttpOnly, validation d'un prestataire de bout en bout avec journal, réservation créée par un client puis suivie et annulée, suspension / réactivation, téléphone (menu, tableaux en cartes, pas de défilement horizontal) ; signalement d'une fiche puis traitement en modération ; ouverture de chaque page sans erreur | 10 / 10 |
 | `python3 scripts/audit-securite.py` | sécurité de la plateforme (régression) | 59 / 59 |
 | `node scripts/test-compte.mjs` | récupération PKCE, suppression de compte (régression) | 25 / 25 |
 | `node scripts/test-temps-reel.mjs` | temps réel filtré (régression) | 13 / 13 |
@@ -23,9 +23,11 @@ Variables pour les scripts Node : `set -a; eval "$(supabase status -o env)"; set
    trouvable par les clients. ✔
 2. Un client crée une demande (avec ses propres droits) → l'équipe la retrouve → détail → acompte
    « déclaratif » → annulation avec raison obligatoire → trace d'audit. ✔
-3. Signalement → modération → action → journal : **lot 2** (le signalement n'existe pas encore).
+3. Un client signale une fiche → « Signalements graves » dans les actions requises → file de
+   modération → examen → suspension du compte visé → signalement traité → fiche introuvable →
+   journal (« Signalement traité », « Compte suspendu »). ✔
 
 ## Non couvert (à faire)
 
-Lots 2 à 4 ; tests de charge ; lecteurs d'écran réels (VoiceOver / TalkBack) au-delà de la structure
+Lots 3 et 4 ; notifications push réelles (les tests n'envoient rien à Expo) ; tests de charge ; lecteurs d'écran réels (VoiceOver / TalkBack) au-delà de la structure
 ARIA vérifiée par les sélecteurs de rôle Playwright.

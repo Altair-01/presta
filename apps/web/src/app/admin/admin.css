@@ -129,13 +129,6 @@ dl.proprietes dd { margin: 0; overflow-wrap: anywhere; }
 .bandeau-erreur { padding: 10px 14px; border-radius: 12px; background: rgba(224, 138, 138, 0.1); color: var(--erreur); font-size: 14px; margin-bottom: 12px; }
 .recharge { opacity: 0.65; transition: opacity 0.2s; }
 
-/* Dialogue */
-dialog.dialogue {
-  border: 1px solid var(--trait-fort); border-radius: 18px; background: var(--surface); color: var(--creme);
-  padding: 24px; width: min(520px, calc(100vw - 32px));
-}
-dialog.dialogue::backdrop { background: rgba(5, 7, 24, 0.7); }
-dialog.dialogue h2 { font-size: 20px; }
 
 /* Chargement */
 .squelette { display: grid; gap: 10px; }
@@ -196,3 +189,18 @@ ul.repartition .chiffres { text-align: right; }
   dl.proprietes { grid-template-columns: 1fr; gap: 2px; }
   dl.proprietes dd { margin-bottom: 8px; }
 }
+
+/* Modération */
+.statut.gravite-critique { background: rgba(224, 138, 138, 0.22); border-color: #e08a8a; color: #f0b0b0; font-weight: 600; }
+.statut.gravite-haute { background: rgba(224, 138, 138, 0.12); border-color: #e08a8a; color: #e08a8a; }
+.statut.gravite-moyenne { background: rgba(201, 160, 75, 0.14); border-color: #c9a04b; color: #e0c084; }
+.statut.gravite-faible { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }
+.statut.sig-ouvert { border-color: #c9a04b; color: #e0c084; }
+.statut.sig-en_cours { border-color: #7f9cf5; color: #aebfff; }
+.statut.sig-traite { border-color: #5fbf8b; color: #5fbf8b; }
+.statut.sig-rejete { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }
+blockquote.citation { margin: 0; padding: 12px 16px; border-left: 3px solid var(--laiton); background: var(--surface-haute); border-radius: 0 12px 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.statut.envoi-accepte { border-color: #5fbf8b; color: #5fbf8b; }
+.statut.envoi-partiel { border-color: #c9a04b; color: #e0c084; }
+.statut.envoi-erreur { border-color: #e08a8a; color: #e08a8a; }
+.statut.envoi-envoye, .statut.envoi-inconnu { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }

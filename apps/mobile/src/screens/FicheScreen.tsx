@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Prestataire, PrestataireNotes } from '@presta/types';
-import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone, Etoiles } from '../components';
+import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone, Etoiles, useSignalement } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -29,6 +29,7 @@ export function FicheScreen({ route, navigation }: Props) {
   const { prestations } = usePrestations(prestataireId);
   const [ouverture, setOuverture] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
   const { favori, basculer, connecte } = useFavori(prestataireId);
+  const signalement = useSignalement();
 
   // Une question avant de réserver : la conversation s'ouvre sans engagement.
   async function ecrire() {
@@ -217,9 +218,20 @@ export function FicheScreen({ route, navigation }: Props) {
                     {a.commentaire}
                   </Typo>
                 ) : null}
+                {session && !estProprietaire ? (
+                  <Pressable onPress={() => signalement.ouvrir('avis', a.id)} accessibilityRole="button" hitSlop={8}>
+                    <Typo niveau="caption1" ton="tertiaire">
+                      {t('Signaler cet avis')}
+                    </Typo>
+                  </Pressable>
+                ) : null}
               </View>
             ))}
           </View>
+        ) : null}
+
+        {session && !estProprietaire ? (
+          <Button variante="discret" label={t('Signaler cette fiche')} onPress={() => signalement.ouvrir('prestataire', prestataireId)} />
         ) : null}
 
         {fiche.zones_intervention.length > 0 ? (
@@ -265,6 +277,7 @@ export function FicheScreen({ route, navigation }: Props) {
           </View>
         </View>
       ) : null}
+      {signalement.feuille}
     </Screen>
   );
 }

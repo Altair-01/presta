@@ -200,3 +200,14 @@ a.rangee:hover { background: var(--surface-haute); }
 .vide h2 { color: var(--creme); font-size: 20px; }
 
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Boîte de dialogue (signalement, confirmations) */
+dialog.dialogue {
+  border: 1px solid var(--trait-fort); border-radius: 18px; background: var(--surface); color: var(--creme);
+  padding: 24px; width: min(520px, calc(100vw - 32px));
+}
+dialog.dialogue::backdrop { background: rgba(5, 7, 24, 0.7); }
+dialog.dialogue h2 { font-size: 20px; }
+.lien-compact { background: none; border: 0; padding: 0; font: inherit; font-size: inherit; color: var(--creme-3); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.lien-compact:hover { color: var(--creme-2); }
+

@@ -1,0 +1,96 @@
+import { useCallback, useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { radius, spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
+import { envoyerSignalement, MOTIFS, type CibleSignalement } from '../lib/signalement';
+import { Typo } from './Typo';
+import { Button } from './Button';
+import { Champ } from './Champ';
+import { Icone } from './Icone';
+
+/**
+ * Feuille « Signaler » : motif, précisions, envoi. `ouvrir(cible, id)` la
+ * présente ; l'élément à rendre (`feuille`) se place une fois dans l'écran.
+ */
+export function useSignalement() {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [cible, setCible] = useState<{ type: CibleSignalement; id: string } | null>(null);
+  const [motif, setMotif] = useState<string | null>(null);
+  const [details, setDetails] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [envoye, setEnvoye] = useState(false);
+
+  const ouvrir = useCallback((type: CibleSignalement, id: string) => {
+    setCible({ type, id });
+    setMotif(null);
+    setDetails('');
+    setErreur(null);
+    setEnvoye(false);
+  }, []);
+  const fermer = () => setCible(null);
+
+  async function envoyer() {
+    if (!cible) return;
+    if (!motif) return setErreur(t('Choisissez un motif.'));
+    setEnvoi(true);
+    const probleme = await envoyerSignalement(cible.type, cible.id, motif, details);
+    setEnvoi(false);
+    if (probleme) return setErreur(probleme);
+    setEnvoye(true);
+  }
+
+  const feuille = (
+    <Modal visible={cible !== null} transparent animationType="slide" onRequestClose={fermer}>
+      <Pressable style={styles.voile} onPress={fermer} accessibilityLabel={t('Fermer')} />
+      <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.md }]}>
+        {envoye ? (
+          <View style={styles.pile}>
+            <Typo niveau="title3">{t('Merci')}</Typo>
+            <Typo niveau="body" ton="secondaire">
+              {t('L’équipe Presta Konnect va examiner votre signalement.')}
+            </Typo>
+            <Button variante="secondaire" label={t('Fermer')} onPress={fermer} />
+          </View>
+        ) : (
+          <View style={styles.pile}>
+            <Typo niveau="title3">{t('Signaler')}</Typo>
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Pourquoi signalez-vous cet élément ?')}
+            </Typo>
+            {MOTIFS.map((m) => (
+              <Pressable
+                key={m.cle}
+                onPress={() => setMotif(m.cle)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: motif === m.cle }}
+                style={[styles.motif, { borderColor: motif === m.cle ? c.laiton : c.bordure }]}
+              >
+                <Icone nom={motif === m.cle ? 'radio-button-on' : 'radio-button-off'} taille={20} couleur={motif === m.cle ? c.laiton : c.texteTertiaire} />
+                <Typo niveau="body">{m.libelle()}</Typo>
+              </Pressable>
+            ))}
+            <Champ libelle={t('Précisions (facultatif)')} value={details} onChangeText={setDetails} multiline maxLength={2000} />
+            {erreur ? (
+              <Typo niveau="footnote" ton="erreur">
+                {erreur}
+              </Typo>
+            ) : null}
+            <Button label={t('Envoyer')} loading={envoi} onPress={envoyer} />
+          </View>
+        )}
+      </View>
+    </Modal>
+  );
+
+  return { ouvrir, feuille };
+}
+
+const styles = StyleSheet.create({
+  voile: { flex: 1, backgroundColor: 'rgba(5,7,24,0.6)' },
+  feuille: { borderTopLeftRadius: radius.carte, borderTopRightRadius: radius.carte, padding: spacing.md },
+  pile: { gap: spacing.sm },
+  motif: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderRadius: radius.champ, padding: spacing.sm },
+});

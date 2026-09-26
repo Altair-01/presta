@@ -72,6 +72,21 @@ export function libelleAction(o: Outils, cle: string): string {
       'equipe.ajouter': t('Membre ajouté à l’équipe'),
       'equipe.changer_role': t('Rôle modifié'),
       'equipe.retirer': t('Membre retiré de l’équipe'),
+      'signalement.consulter': t('Signalement consulté'),
+      'signalement.ouvert': t('Signalement rouvert'),
+      'signalement.en_cours': t('Signalement pris en charge'),
+      'signalement.traite': t('Signalement traité'),
+      'signalement.rejete': t('Signalement rejeté'),
+      'avis.masquer': t('Avis masqué'),
+      'avis.restaurer': t('Avis restauré'),
+      'catalogue.creer': t('Catégorie créée'),
+      'catalogue.modifier': t('Catégorie modifiée'),
+      'catalogue.activer': t('Catégorie activée'),
+      'catalogue.desactiver': t('Catégorie désactivée'),
+      'prestation.activer': t('Prestation réactivée'),
+      'prestation.desactiver': t('Prestation désactivée'),
+      'zone.activer': t('Région activée'),
+      'zone.desactiver': t('Région désactivée'),
     }[cle] ?? cle
   );
 }
@@ -123,4 +138,57 @@ export function pourcent(o: Outils, taux: number | null | undefined): string {
 export function nombre(o: Outils, n: number | null | undefined): string {
   if (n === null || n === undefined) return '—';
   return new Intl.NumberFormat(o.locale).format(n);
+}
+
+export function libelleMotif(o: Outils, motif: string): string {
+  const { t } = o;
+  return (
+    {
+      arnaque: t('Arnaque ou tentative de fraude'),
+      harcelement: t('Harcèlement, menaces ou insultes'),
+      contenu_inapproprie: t('Contenu inapproprié'),
+      faux_profil: t('Faux profil ou usurpation'),
+      spam: t('Publicité ou spam'),
+      autre: t('Autre'),
+    }[motif] ?? motif
+  );
+}
+
+export function libelleGravite(o: Outils, gravite: string): string {
+  const { t } = o;
+  return ({ faible: t('Faible'), moyenne: t('Moyenne'), haute: t('Haute'), critique: t('Critique') }[gravite] ?? gravite);
+}
+
+export function libelleStatutSignalement(o: Outils, statut: string): string {
+  const { t } = o;
+  return ({ ouvert: t('Ouvert'), en_cours: t('En cours'), traite: t('Traité'), rejete: t('Rejeté') }[statut] ?? statut);
+}
+
+export function libelleCible(o: Outils, type: string): string {
+  const { t } = o;
+  return ({ prestataire: t('Fiche'), avis: t('Avis'), message: t('Message'), profil: t('Personne') }[type] ?? type);
+}
+
+export function libelleTypeNotification(o: Outils, type: string): string {
+  const { t } = o;
+  return (
+    {
+      nouvelle_demande: t('Nouvelle demande'),
+      reservation_confirmee: t('Réservation confirmée'),
+      reservation_refusee: t('Réservation refusée'),
+      demande_sans_reponse: t('Demande sans réponse'),
+      prestation_terminee: t('Prestation terminée'),
+      reservation_annulee: t('Réservation annulée'),
+    }[type] ?? type
+  );
+}
+
+export function libelleEnvoi(o: Outils, statut: string): string {
+  const { t } = o;
+  return ({ envoye: t('Envoyé, en attente'), accepte: t('Accepté'), partiel: t('Partiel'), erreur: t('Erreur'), inconnu: t('Inconnu') }[statut] ?? statut);
+}
+
+export function libelleOrigine(o: Outils, origine: string): string {
+  const { t } = o;
+  return ({ notification: t('Notification'), message: t('Message'), systeme: t('Système') }[origine] ?? origine);
 }

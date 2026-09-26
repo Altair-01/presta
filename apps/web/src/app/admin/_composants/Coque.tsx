@@ -66,6 +66,19 @@ export function Coque({ children }: { children: ReactNode }) {
       ],
     },
     {
+      titre: t('Contenu'),
+      liens: [
+        { href: '/admin/catalogue', libelle: t('Catalogue'), icone: 'etiquette', permission: 'catalog.read' },
+        { href: '/admin/zones', libelle: t('Zones'), icone: 'carte', permission: 'catalog.read' },
+        { href: '/admin/avis', libelle: t('Avis'), icone: 'etoile', permission: 'reviews.read' },
+        { href: '/admin/moderation', libelle: t('Modération'), icone: 'drapeau', permission: 'moderation.read' },
+      ],
+    },
+    {
+      titre: t('Communication'),
+      liens: [{ href: '/admin/notifications', libelle: t('Notifications'), icone: 'cloche', permission: 'notifications.read' }],
+    },
+    {
       titre: t('Contrôle'),
       liens: [{ href: '/admin/journal', libelle: t('Journal d’audit'), icone: 'liste', permission: 'audit.read' }],
     },

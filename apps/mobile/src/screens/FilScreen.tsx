@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   StyleSheet,
   FlatList,
   View,
@@ -12,7 +13,7 @@ import {
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement, useSignalement } from '../components';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import {
   useFil,
@@ -285,6 +286,12 @@ export function FilScreen({ route, navigation }: Props) {
   const [reponse, setReponse] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
   const [envoiPiece, setEnvoiPiece] = useState(false);
   const liste = useRef<FlatList>(null);
+  const signalement = useSignalement();
+  const proposerSignalement = (id: string) =>
+    Alert.alert(t('Signaler ce message ?'), t('Seul ce message sera transmis à l’équipe, pas la conversation.'), [
+      { text: t('Annuler'), style: 'cancel' },
+      { text: t('Signaler'), style: 'destructive', onPress: () => signalement.ouvrir('message', id) },
+    ]);
   const clavier = useHauteurClavier();
 
   useEffect(() => {
@@ -449,7 +456,10 @@ export function FilScreen({ route, navigation }: Props) {
               const deMoi = item.auteur_id === uid;
               return (
                 <View style={[styles.rangee, deMoi && styles.rangeeMoi]}>
-                  <View
+                  <Pressable
+                    // Appui long sur un message reçu : le signaler (ce message seul part à l'équipe).
+                    onLongPress={deMoi ? undefined : () => proposerSignalement(item.id)}
+                    accessibilityHint={deMoi ? undefined : t('Appui long pour signaler ce message')}
                     style={[
                       styles.bulle,
                       item.type === 'media' && styles.bullePiece,
@@ -462,7 +472,7 @@ export function FilScreen({ route, navigation }: Props) {
                     ) : (
                       <Typo niveau="body">{texteMessage(item.contenu)}</Typo>
                     )}
-                  </View>
+                  </Pressable>
                   <Typo niveau="caption1" ton="tertiaire" chiffres>
                     {new Date(item.created_at).toLocaleTimeString(locale(), {
                       hour: 'numeric',
@@ -605,6 +615,7 @@ export function FilScreen({ route, navigation }: Props) {
           </View>
         </View>
       </KeyboardAvoidingView>
+      {signalement.feuille}
     </Screen>
   );
 }

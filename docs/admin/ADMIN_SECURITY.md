@@ -16,7 +16,7 @@ Jetons d'accès ou de rafraîchissement, mots de passe, clés, contenu des conve
 utilisateur ne contient pas le téléphone (à la demande, tracé). Vérifié par `scripts/test-admin.mjs`
 (« aucun jeton ni mot de passe dans la fiche utilisateur »).
 
-## Tests d'attaque (base locale, `scripts/test-admin.mjs`, 72 contrôles)
+## Tests d'attaque (base locale, `scripts/test-admin.mjs`, 125 contrôles)
 
 - Anonyme et utilisateur ordinaire : les 17 fonctions d'administration refusent ; `admin_bloquer`,
   `permission_de`, `journaliser` inaccessibles ; lecture directe des 5 tables d'administration vide.
@@ -28,6 +28,15 @@ utilisateur ne contient pas le téléphone (à la demande, tracé). Vérifié pa
 - Effets réels des sanctions : prestataire suspendu absent de la recherche et des lectures publiques,
   plus de nouvelle demande ; compte bloqué : connexion refusée.
 - Journal : modification et suppression refusées, même avec la clé de service.
+- Signalements : impossible sans compte, sur soi-même, ou sur un message d'une conversation d'autrui ;
+  table illisible en direct ; la fiche d'un signalement de message ne contient que ce message.
+- Avis : l'auteur ne peut pas toucher aux champs de modération ; un avis masqué n'est lisible que par
+  son auteur et l'équipe, et sort de la note.
+- Effets réels : métier, région ou prestation désactivés sortent des lectures publiques et de la
+  recherche.
+- Lectures publiques (avis, régions, catégories, fiches, prestations) : sans erreur pour un visiteur.
+  Ce contrôle a révélé qu'une règle appelant `a_la_permission()` échouait pour les visiteurs ; la
+  fonction leur est désormais accessible (elle répond « non »).
 
 ## Limites connues
 

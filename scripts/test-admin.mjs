@@ -233,6 +233,109 @@ try {
   const pag = (await SA.c.rpc('admin_utilisateurs', { taille: 1000 })).data;
   verifier(pag.taille === 100, 'pagination plafonnée à 100 lignes');
 
+  // ════════════ Lot 2 : signalements, modération, avis, catalogue, zones ════════════
+  // Remise en état : P actif et vérifié, X client ordinaire.
+  await service.from('prestataires').update({ verifie: true, verifie_at: new Date().toISOString() }).eq('id', fiche.id);
+
+  // Signalement d'une fiche par un client
+  const s1 = await X.c.rpc('signaler', { cible_type: 'prestataire', cible_id: fiche.id, motif: 'arnaque', details: 'Demande un paiement hors plateforme' });
+  verifier(!s1.error && !!s1.data, 'un client signale une fiche');
+  const s1bis = await X.c.rpc('signaler', { cible_type: 'prestataire', cible_id: fiche.id, motif: 'spam' });
+  verifier(s1bis.data === s1.data, 'signalement idempotent tant qu’il est ouvert');
+  verifier((await P.c.rpc('signaler', { cible_type: 'prestataire', cible_id: fiche.id, motif: 'spam' })).error?.hint === 'soi_meme', 'impossible de signaler sa propre fiche');
+  verifier(!!(await anonyme.rpc('signaler', { cible_type: 'prestataire', cible_id: fiche.id, motif: 'spam' })).error, 'anonyme : signalement refusé');
+  const { data: sig } = await service.from('signalements').select('gravite, cible_profil_id, extrait').eq('id', s1.data).single();
+  verifier(sig.gravite === 'haute' && sig.cible_profil_id === P.id, 'arnaque : gravité haute, personne visée reliée');
+  verifier((await X.c.from('signalements').select('*')).data?.length === 0 || !!(await X.c.from('signalements').select('*')).error, 'les signalements ne se lisent pas en direct');
+
+  // Message : seulement dans ses propres conversations, et ce message seul
+  // La réservation de test a déjà ouvert la conversation client–prestataire.
+  const { data: conv } = await service.from('conversations').select('id').eq('client_id', X.id).eq('prestataire_id', fiche.id).single();
+  const { data: msg } = await service.from('messages').insert({ conversation_id: conv.id, auteur_id: P.id, contenu: 'Payez-moi directement par Wave, hors appli' }).select('id').single();
+  await service.from('messages').insert({ conversation_id: conv.id, auteur_id: P.id, contenu: 'Message privé non signalé' });
+  verifier((await MOD.c.rpc('signaler', { cible_type: 'message', cible_id: msg.id, motif: 'arnaque' })).error?.hint === 'introuvable', 'impossible de signaler un message d’une conversation d’autrui');
+  const s2 = await X.c.rpc('signaler', { cible_type: 'message', cible_id: msg.id, motif: 'arnaque' });
+  verifier(!s2.error, 'le destinataire signale un message reçu');
+
+  // Modération
+  const file = (await MOD.c.rpc('admin_signalements', {})).data;
+  verifier(file?.lignes?.some((l) => l.id === s2.data), 'Modération : le signalement est dans la file');
+  verifier(refuse(await FIN.c.rpc('admin_signalements', {})), 'Finance : pas d’accès à la modération');
+  const det = (await MOD.c.rpc('admin_signalement', { signalement: s2.data })).data;
+  verifier(det?.signalement?.extrait === 'Payez-moi directement par Wave, hors appli', 'le message signalé est visible, seul');
+  verifier(!JSON.stringify(det).includes('Message privé non signalé'), 'le reste de la conversation n’est jamais exposé');
+  verifier(!!(await journal('signalement.consulter', s2.data)), 'consultation d’un signalement journalisée');
+  verifier((await MOD.c.rpc('admin_traiter_signalement', { signalement: s2.data, statut: 'traite' })).error?.hint === 'raison_requise', 'traitement sans décision refusé');
+  verifier(!(await MOD.c.rpc('admin_traiter_signalement', { signalement: s2.data, statut: 'traite', decision: 'Avertissement envoyé au prestataire', gravite: 'critique' })).error, 'Modération traite le signalement');
+  const jSig = await journal('signalement.traite', s2.data);
+  verifier(jSig?.raison === 'Avertissement envoyé au prestataire' && jSig.apres?.gravite === 'critique', 'décision et gravité journalisées');
+  verifier(refuse(await OPS.c.rpc('admin_traiter_signalement', { signalement: s1.data, statut: 'rejete', decision: 'pas de suite' })), 'Opérations : ne traite pas les signalements');
+
+  // Avis : masquer sans modifier
+  const passe = new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10);
+  // Une date passée ne se réserve pas : création à venir, puis clôture par le serveur.
+  const bientot = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  const { data: rt } = await service.from('reservations').insert({ client_id: X.id, prestataire_id: fiche.id, date_evenement: bientot, statut: 'en_attente' }).select('id').single();
+  await service.from('reservations').update({ statut: 'terminee', date_evenement: passe }).eq('id', rt.id);
+  const { data: av, error: eAv } = await X.c.from('avis').insert({ reservation_id: rt.id, prestataire_id: fiche.id, client_id: X.id, note: 1, commentaire: 'Nul, arnaque' }).select('id').single();
+  verifier(!eAv, `le client publie un avis${eAv ? ' : ' + eAv.message : ''}`);
+  const statsAvant = (await service.from('prestataires_stats').select('nb_avis').eq('prestataire_id', fiche.id).single()).data;
+  verifier(statsAvant?.nb_avis === 1, 'l’avis compte dans la note');
+  verifier(!!(await X.c.from('avis').update({ masque_le: new Date().toISOString() }).eq('id', av.id).select()).error, 'un auteur ne peut pas masquer lui-même (champ serveur)');
+  verifier(refuse(await OPS.c.rpc('admin_moderer_avis', { avis: av.id, masquer: true, motif: 'tentative ops' })), 'Opérations : lit les avis mais ne les masque pas');
+  verifier(!(await MOD.c.rpc('admin_moderer_avis', { avis: av.id, masquer: true, motif: 'Propos injurieux' })).error, 'Modération masque l’avis');
+  const pubMasque = await anonyme.from('avis_publics').select('id').eq('id', av.id);
+  verifier(!pubMasque.error && pubMasque.data.length === 0, `avis masqué : absent de la fiche publique${pubMasque.error ? ' — ' + pubMasque.error.message : ''}`);
+  const dirMasque = await anonyme.from('avis').select('id').eq('id', av.id);
+  verifier(!dirMasque.error && dirMasque.data.length === 0, 'avis masqué : illisible en direct par un visiteur');
+  verifier(((await X.c.from('avis').select('commentaire').eq('id', av.id)).data ?? [])[0]?.commentaire === 'Nul, arnaque', 'avis masqué : intact et visible par son auteur');
+  verifier((await service.from('prestataires_stats').select('nb_avis').eq('prestataire_id', fiche.id).single()).data?.nb_avis === 0, 'avis masqué : ne compte plus dans la note');
+  verifier(!!(await journal('avis.masquer', av.id)), 'masquage journalisé');
+  verifier(!(await MOD.c.rpc('admin_moderer_avis', { avis: av.id, masquer: false, motif: 'Recours accepté' })).error, 'restauration');
+  const pubRest = await anonyme.from('avis_publics').select('id').eq('id', av.id);
+  verifier(!pubRest.error && pubRest.data.length === 1, `avis restauré : de nouveau public${pubRest.error ? ' — ' + pubRest.error.message : ''}`);
+
+  // Catalogue : créer, désactiver → effets réels
+  const { data: fam } = await service.from('categories').select('id').is('parent_id', null).limit(1).single();
+  const cree = await OPS.c.rpc('admin_enregistrer_categorie', { categorie: null, parent: fam.id, label: `Métier test ${t0}`, hint: 'essai' });
+  verifier(!cree.error && !!cree.data, 'Opérations crée un métier');
+  verifier(!!(await journal('catalogue.creer', cree.data)), 'création journalisée');
+  verifier((await OPS.c.rpc('admin_enregistrer_categorie', { categorie: null, parent: cree.data, label: 'Trop profond' })).error?.hint === 'niveau_invalide', 'pas de troisième niveau');
+  verifier(refuse(await FIN.c.rpc('admin_enregistrer_categorie', { categorie: null, parent: fam.id, label: 'Finance' })), 'Finance : ne modifie pas le catalogue');
+  const { data: metierP } = await service.from('prestataires').select('category_id').eq('id', fiche.id).single();
+  verifier((await OPS.c.rpc('admin_activer_categorie', { categorie: metierP.category_id, actif: false, raison: '' })).error?.hint === 'raison_requise', 'désactivation sans raison refusée');
+  verifier(!(await OPS.c.rpc('admin_activer_categorie', { categorie: metierP.category_id, actif: false, raison: 'Métier retiré (test)' })).error, 'désactivation d’un métier');
+  const catInv = await anonyme.from('categories').select('id').eq('id', metierP.category_id);
+  verifier(!catInv.error && catInv.data.length === 0, 'métier désactivé : invisible des applications');
+  verifier(((await anonyme.rpc('rechercher_prestataires', { terme: `Atelier Audit ${t0}` })).data ?? []).length === 0, 'métier désactivé : ses fiches sortent de la recherche');
+  await OPS.c.rpc('admin_activer_categorie', { categorie: metierP.category_id, actif: true, raison: '' });
+  verifier(((await anonyme.rpc('rechercher_prestataires', { terme: `Atelier Audit ${t0}` })).data ?? []).length === 1, 'métier réactivé : de retour dans la recherche');
+  await service.from('categories').delete().eq('id', cree.data);
+
+  // Zones
+  const { data: reg } = await service.from('prestataires').select('region').eq('id', fiche.id).single();
+  verifier(!(await OPS.c.rpc('admin_activer_region', { code: reg.region, actif: false, raison: 'Région suspendue (test)' })).error, 'désactivation d’une région');
+  const regInv = await anonyme.from('regions').select('code').eq('code', reg.region);
+  verifier(!regInv.error && regInv.data.length === 0, `région désactivée : invisible des applications${regInv.error ? ' — ' + regInv.error.message : ''}`);
+  verifier(((await anonyme.rpc('rechercher_prestataires', { terme: `Atelier Audit ${t0}` })).data ?? []).length === 0, 'région désactivée : ses fiches sortent de la recherche');
+  await OPS.c.rpc('admin_activer_region', { code: reg.region, actif: true, raison: '' });
+  verifier(!!(await journal('zone.desactiver', reg.region)), 'changement de zone journalisé');
+  verifier(refuse(await MOD.c.rpc('admin_activer_region', { code: reg.region, actif: false, raison: 'modération' })), 'Modération : ne modifie pas les zones');
+
+  // Prestations, notifications
+  const { data: pr } = await service.from('prestations').insert({ prestataire_id: fiche.id, titre: `Prestation test ${t0}`, mecanique: 'demande', forme: 'journee', regle_prix: 'devis', actif: true }).select('id').single();
+  verifier(!(await OPS.c.rpc('admin_activer_prestation', { prestation: pr.id, actif: false, raison: 'Service interdit (test)' })).error, 'désactivation d’une prestation');
+  const prInv = await anonyme.from('prestations').select('id').eq('id', pr.id);
+  verifier(!prInv.error && prInv.data.length === 0, 'prestation désactivée : invisible des visiteurs');
+  verifier(!(await OPS.c.rpc('admin_notifications', {})).error && refuse(await FIN.c.rpc('admin_notifications', {})), 'notifications : Opérations oui, Finance non');
+  verifier(!(await SA.c.rpc('admin_envois_push', {})).error && !!(await X.c.from('envois_push').select('*')).error === true || ((await X.c.from('envois_push').select('*')).data ?? []).length === 0, 'journal des envois push : lecture directe impossible');
+
+  // Lectures publiques : sans erreur pour un visiteur
+  for (const [table, colonnes] of [['avis_publics', 'id'], ['avis', 'id'], ['regions', 'code'], ['categories', 'id'], ['prestataires', 'id'], ['prestations', 'id']]) {
+    const r = await anonyme.from(table).select(colonnes).limit(1);
+    verifier(!r.error, `visiteur : lecture de ${table} sans erreur${r.error ? ' — ' + r.error.message : ''}`);
+  }
+
   // ── Un compte qui a agi peut être supprimé ; le journal reste intact ──
   const avantSuppr = await service.from('journal_admin').select('id', { count: 'exact', head: true }).eq('acteur_id', OPS.id);
   const suppr = await service.auth.admin.deleteUser(OPS.id);

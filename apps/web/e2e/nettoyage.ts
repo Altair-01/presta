@@ -10,6 +10,7 @@ export default async function nettoyage() {
     return;
   }
   const ids = Object.values(d.comptes).map((c) => c.id);
+  await s.from('signalements').delete().or(`cible_id.in.(${d.fiche},${d.fiche2}),auteur_id.in.(${ids.join(',')})`);
   await s.from('reservations').delete().in('client_id', ids);
   const { data: fichiers } = await s.storage.from('verifications').list(d.fiche);
   if (fichiers?.length) await s.storage.from('verifications').remove(fichiers.map((f) => `${d.fiche}/${f.name}`));

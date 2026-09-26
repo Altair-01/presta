@@ -184,6 +184,9 @@ export type Database = {
           commentaire: string | null
           created_at: string
           id: string
+          masque_le: string | null
+          masque_motif: string | null
+          masque_par: string | null
           note: number
           prestataire_id: string
           reservation_id: string
@@ -194,6 +197,9 @@ export type Database = {
           commentaire?: string | null
           created_at?: string
           id?: string
+          masque_le?: string | null
+          masque_motif?: string | null
+          masque_par?: string | null
           note: number
           prestataire_id: string
           reservation_id: string
@@ -204,6 +210,9 @@ export type Database = {
           commentaire?: string | null
           created_at?: string
           id?: string
+          masque_le?: string | null
+          masque_motif?: string | null
+          masque_par?: string | null
           note?: number
           prestataire_id?: string
           reservation_id?: string
@@ -242,6 +251,7 @@ export type Database = {
       }
       categories: {
         Row: {
+          actif: boolean
           created_at: string
           gabarit: Json
           hint: string | null
@@ -252,6 +262,7 @@ export type Database = {
           sort_order: number
         }
         Insert: {
+          actif?: boolean
           created_at?: string
           gabarit?: Json
           hint?: string | null
@@ -262,6 +273,7 @@ export type Database = {
           sort_order?: number
         }
         Update: {
+          actif?: boolean
           created_at?: string
           gabarit?: Json
           hint?: string | null
@@ -423,6 +435,62 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "prestataires_notes"
             referencedColumns: ["prestataire_id"]
+          },
+        ]
+      }
+      envois_push: {
+        Row: {
+          code_http: number | null
+          created_at: string
+          destinataire_id: string | null
+          erreur: string | null
+          id: number
+          nb_appareils: number
+          origine: string
+          requete_id: number | null
+          statut: string
+          tickets_erreur: number | null
+          tickets_ok: number | null
+          titre: string | null
+          verifie_le: string | null
+        }
+        Insert: {
+          code_http?: number | null
+          created_at?: string
+          destinataire_id?: string | null
+          erreur?: string | null
+          id?: never
+          nb_appareils: number
+          origine: string
+          requete_id?: number | null
+          statut?: string
+          tickets_erreur?: number | null
+          tickets_ok?: number | null
+          titre?: string | null
+          verifie_le?: string | null
+        }
+        Update: {
+          code_http?: number | null
+          created_at?: string
+          destinataire_id?: string | null
+          erreur?: string | null
+          id?: never
+          nb_appareils?: number
+          origine?: string
+          requete_id?: number | null
+          statut?: string
+          tickets_erreur?: number | null
+          tickets_ok?: number | null
+          titre?: string | null
+          verifie_le?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "envois_push_destinataire_id_fkey"
+            columns: ["destinataire_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1023,16 +1091,19 @@ export type Database = {
       }
       regions: {
         Row: {
+          actif: boolean
           code: string
           nom: string
           sort_order: number
         }
         Insert: {
+          actif?: boolean
           code: string
           nom: string
           sort_order: number
         }
         Update: {
+          actif?: boolean
           code?: string
           nom?: string
           sort_order?: number
@@ -1192,6 +1263,72 @@ export type Database = {
           },
         ]
       }
+      signalements: {
+        Row: {
+          auteur_id: string | null
+          cible_id: string
+          cible_profil_id: string | null
+          cible_type: string
+          created_at: string
+          decision: string | null
+          details: string | null
+          extrait: string | null
+          gravite: string
+          id: string
+          motif: string
+          statut: string
+          traite_le: string | null
+          traite_par: string | null
+        }
+        Insert: {
+          auteur_id?: string | null
+          cible_id: string
+          cible_profil_id?: string | null
+          cible_type: string
+          created_at?: string
+          decision?: string | null
+          details?: string | null
+          extrait?: string | null
+          gravite?: string
+          id?: string
+          motif: string
+          statut?: string
+          traite_le?: string | null
+          traite_par?: string | null
+        }
+        Update: {
+          auteur_id?: string | null
+          cible_id?: string
+          cible_profil_id?: string | null
+          cible_type?: string
+          created_at?: string
+          decision?: string | null
+          details?: string | null
+          extrait?: string | null
+          gravite?: string
+          id?: string
+          motif?: string
+          statut?: string
+          traite_le?: string | null
+          traite_par?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signalements_auteur_id_fkey"
+            columns: ["auteur_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signalements_cible_profil_id_fkey"
+            columns: ["cible_profil_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       verifications: {
         Row: {
           created_at: string
@@ -1285,6 +1422,18 @@ export type Database = {
     Functions: {
       a_la_permission: { Args: { permission: string }; Returns: boolean }
       admin_actions_requises: { Args: never; Returns: Json }
+      admin_activer_categorie: {
+        Args: { actif: boolean; categorie: string; raison: string }
+        Returns: undefined
+      }
+      admin_activer_prestation: {
+        Args: { actif: boolean; prestation: string; raison: string }
+        Returns: undefined
+      }
+      admin_activer_region: {
+        Args: { actif: boolean; code: string; raison: string }
+        Returns: undefined
+      }
       admin_ajouter_membre: {
         Args: { email: string; role: string }
         Returns: undefined
@@ -1292,6 +1441,18 @@ export type Database = {
       admin_annuler_reservation: {
         Args: { raison: string; reservation: string }
         Returns: undefined
+      }
+      admin_avis: {
+        Args: {
+          filtre_statut?: string
+          note?: number
+          page?: number
+          prestataire?: string
+          recherche?: string
+          signales?: boolean
+          taille?: number
+        }
+        Returns: Json
       }
       admin_bloquer: {
         Args: {
@@ -1304,6 +1465,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_catalogue: { Args: never; Returns: Json }
       admin_changer_role: {
         Args: { personne: string; role: string }
         Returns: undefined
@@ -1318,7 +1480,32 @@ export type Database = {
       }
       admin_consulter_piece: { Args: { piece: string }; Returns: string }
       admin_contact: { Args: { personne: string }; Returns: Json }
+      admin_enregistrer_categorie: {
+        Args: {
+          categorie: string
+          hint?: string
+          label: string
+          ordre?: number
+          parent: string
+        }
+        Returns: string
+      }
+      admin_envois_push: {
+        Args: {
+          au?: string
+          du?: string
+          filtre_statut?: string
+          origine?: string
+          page?: number
+          taille?: number
+        }
+        Returns: Json
+      }
       admin_equipe: { Args: never; Returns: Json }
+      admin_indicateurs_contenu: {
+        Args: { au: string; du: string }
+        Returns: Json
+      }
       admin_journal: {
         Args: {
           acteur?: string
@@ -1333,7 +1520,23 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_moderer_avis: {
+        Args: { avis: string; masquer: boolean; motif: string }
+        Returns: undefined
+      }
       admin_moi: { Args: never; Returns: Json }
+      admin_notifications: {
+        Args: {
+          au?: string
+          destinataire?: string
+          du?: string
+          filtre_type?: string
+          lue?: string
+          page?: number
+          taille?: number
+        }
+        Returns: Json
+      }
       admin_prestataire: { Args: { fiche: string }; Returns: Json }
       admin_prestataires: {
         Args: {
@@ -1345,6 +1548,17 @@ export type Database = {
           taille?: number
           tri?: string
           verification?: string
+        }
+        Returns: Json
+      }
+      admin_prestations: {
+        Args: {
+          famille?: string
+          filtre_actif?: boolean
+          mecanique?: string
+          page?: number
+          recherche?: string
+          taille?: number
         }
         Returns: Json
       }
@@ -1371,7 +1585,28 @@ export type Database = {
       }
       admin_retirer_membre: { Args: { personne: string }; Returns: undefined }
       admin_roles_permissions: { Args: never; Returns: Json }
+      admin_signalement: { Args: { signalement: string }; Returns: Json }
+      admin_signalements: {
+        Args: {
+          filtre_statut?: string
+          filtre_type?: string
+          gravite?: string
+          page?: number
+          taille?: number
+        }
+        Returns: Json
+      }
       admin_tableau_de_bord: { Args: { au: string; du: string }; Returns: Json }
+      admin_traiter_signalement: {
+        Args: {
+          decision?: string
+          gravite?: string
+          signalement: string
+          statut: string
+          toute_la_cible?: boolean
+        }
+        Returns: undefined
+      }
       admin_utilisateur: { Args: { personne: string }; Returns: Json }
       admin_utilisateurs: {
         Args: {
@@ -1384,6 +1619,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_zones: { Args: never; Returns: Json }
       anonymiser_compte: { Args: { personne: string }; Returns: undefined }
       calendrier_prestataire: {
         Args: { au: string; du: string; presta: string }
@@ -1428,6 +1664,15 @@ export type Database = {
           ville: string
         }[]
       }
+      envoyer_expo: {
+        Args: {
+          destinataire: string
+          envois: Json
+          origine: string
+          titre: string
+        }
+        Returns: undefined
+      }
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       est_participant_du_chemin: { Args: { chemin: string }; Returns: boolean }
@@ -1459,6 +1704,10 @@ export type Database = {
           resultat?: string
         }
         Returns: undefined
+      }
+      libelle_cible: {
+        Args: { cible_id: string; cible_type: string }
+        Returns: string
       }
       libelle_serie: {
         Args: { frequence: string; occurrences: number }
@@ -1624,6 +1873,15 @@ export type Database = {
           fin: number
         }[]
       }
+      signaler: {
+        Args: {
+          cible_id: string
+          cible_type: string
+          details?: string
+          motif: string
+        }
+        Returns: string
+      }
       signaler_demandes_sans_reponse: { Args: never; Returns: number }
       signature_avis: {
         Args: { avis: string }
@@ -1633,6 +1891,7 @@ export type Database = {
         }[]
       }
       soumettre_verification: { Args: never; Returns: undefined }
+      suivre_envois_push: { Args: never; Returns: number }
       textes_bornes: {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean
