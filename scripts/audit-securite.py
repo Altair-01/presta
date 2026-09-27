@@ -276,6 +276,59 @@ finally:
     for c in comptes.values():
         http('DELETE', f"/auth/v1/admin/users/{c['id']}", cle=SERVICE)
 
+
+# ─── Invariants de la base, lus dans le catalogue Postgres ─────────────────
+# Ils protègent de l'oubli : une table sans RLS, une fonction privilégiée sans
+# garde ou ouverte aux visiteurs, un droit d'écriture laissé à anon.
+def sql(requete):
+    sortie = subprocess.run(['docker', 'exec', '-i', 'supabase_db_presta', 'psql', '-U', 'postgres', '-At', '-c', requete],
+                            capture_output=True, text=True, check=True).stdout
+    return [ligne for ligne in sortie.splitlines() if ligne]
+
+
+if not ETAT['DB_URL'].startswith('postgresql://postgres:postgres@127.0.0.1'):
+    sys.exit('Refusé : la base n’est pas locale.')
+print('\n# Invariants de la base')
+FONCTIONS_PUBLIQUES = {'a_la_permission', 'calendrier_prestataire', 'compte_actif', 'creneau_disponible', 'est_contrepartie',
+                       'est_participant', 'fil_ouvert', 'is_admin', 'parametre_entier', 'rechercher_prestataires', 'signature_avis'}
+RESERVEES_AU_SERVEUR = ['journaliser', 'permission_de', 'admin_bloquer', 'envoyer_expo', 'notifier_litige',
+                        'consigner_suppression_compte', 'preparer_suppression_compte', 'anonymiser_compte']
+TABLES_ADMIN = ['admin_membres', 'admin_roles', 'admin_permissions', 'admin_role_permissions', 'journal_admin', 'signalements',
+                'envois_push', 'litiges', 'litige_messages', 'parametres', 'demandes_donnees']
+FONCTIONS = "from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'"
+TABLES = "from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public'"
+
+x = sql(f"select c.relname {TABLES} and c.relkind in ('r', 'p') and not c.relrowsecurity")
+verifier('Toutes les tables publiques ont la RLS', not x, ', '.join(x))
+x = sql(f"select p.proname {FONCTIONS} and p.prosecdef and not exists "
+        "(select 1 from unnest(coalesce(p.proconfig, '{}')) r where r like 'search_path=%')")
+verifier('Fonctions SECURITY DEFINER : search_path fixé', not x, ', '.join(x))
+x = sql(f"select p.proname {FONCTIONS} and p.proname like 'admin\\_%' and has_function_privilege('authenticated', p.oid, 'execute') "
+        "and p.prosrc not like '%exiger(%' and p.prosrc not like '%a_la_permission(%' and p.prosrc not like '%is_admin()%' "
+        "and not (p.proname = 'admin_moi' and p.prosrc like '%profil_id = auth.uid()%')")
+verifier('Fonctions admin_* : toutes gardées par une permission', not x, ', '.join(x))
+x = sql(f"select distinct p.proname {FONCTIONS} and p.prosecdef and p.prorettype <> 'trigger'::regtype "
+        "and has_function_privilege('anon', p.oid, 'execute')")
+verifier('Visiteur : seules les fonctions privilégiées prévues', set(x) <= FONCTIONS_PUBLIQUES, ', '.join(sorted(set(x) - FONCTIONS_PUBLIQUES)))
+x = sql(f"select distinct p.proname {FONCTIONS} and p.proname in ({', '.join(repr(f) for f in RESERVEES_AU_SERVEUR)}) "
+        "and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))")
+verifier('Fonctions réservées au serveur : inaccessibles aux utilisateurs', not x, ', '.join(x))
+x = sql(f"select c.relname {TABLES} and c.relkind in ('r', 'p', 'v', 'm') and ("
+        "has_table_privilege('anon', c.oid, 'INSERT') or has_table_privilege('anon', c.oid, 'UPDATE') "
+        "or has_table_privilege('anon', c.oid, 'DELETE') or has_table_privilege('anon', c.oid, 'TRUNCATE'))")
+verifier('Visiteur : aucun droit d’écriture sur les tables', not x, ', '.join(x))
+x = sql(f"select c.relname {TABLES} and c.relkind in ('r', 'p') and has_table_privilege('authenticated', c.oid, 'TRUNCATE')")
+verifier('Aucun rôle d’API ne peut vider une table (TRUNCATE ignore la RLS)', not x, ', '.join(x))
+x = sql(f"select c.relname {TABLES} and c.relname in ({', '.join(repr(t) for t in TABLES_ADMIN)}) and ("
+        "has_table_privilege('anon', c.oid, 'SELECT') or has_table_privilege('authenticated', c.oid, 'SELECT') "
+        "or has_table_privilege('authenticated', c.oid, 'INSERT') or has_table_privilege('authenticated', c.oid, 'UPDATE') "
+        "or has_table_privilege('authenticated', c.oid, 'DELETE'))")
+verifier('Tables d’administration : aucun accès direct', not x, ', '.join(x))
+x = sql("select tgname from pg_trigger where tgrelid = 'public.journal_admin'::regclass and not tgisinternal")
+verifier('Journal d’audit : déclencheurs d’inaltérabilité en place', {'journal_admin_immuable', 'journal_admin_non_vidable'} <= set(x), ', '.join(x))
+x = sql("select id from storage.buckets where id in ('messages', 'verifications', 'litiges') and not public")
+verifier('Compartiments privés : messages, pièces d’identité, litiges', set(x) == {'messages', 'verifications', 'litiges'}, ', '.join(x))
+
 echecs = [r for r in resultats if not r[1]]
 print(f"\n{len(resultats) - len(echecs)} PASS, {len(echecs)} FAIL")
 sys.exit(1 if echecs else 0)

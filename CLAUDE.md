@@ -474,6 +474,11 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
   internes ne sortent pas vers les parties ; un « remboursement proposé » est consigné, pas payé.
 - Une nouvelle fonction appelée par une règle d'accès ou un déclencheur *invoker* doit être
   exécutable par le rôle qui déclenche : le vérifier par un test (`scripts/test-admin.mjs`).
+- Performance : liste paginée côté serveur, triée sur une colonne indexée ; jamais de sous-requête
+  corrélée par jour, catégorie ou région (agrégats groupés en un passage). Mesurer avec
+  `scripts/perf-admin.sql` (base locale, volume réaliste, transaction annulée).
+- Droits : `anon` n'écrit dans aucune table et aucun rôle d'API n'a `TRUNCATE` ; les invariants de
+  la base sont vérifiés par `python3 scripts/audit-securite.py`.
 - Tests : `node scripts/test-admin.mjs` et `pnpm --filter web test:e2e` (base locale ; arrêter le
   serveur de développement avant, Next refuse deux `next dev` sur le même projet).
 

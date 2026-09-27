@@ -60,6 +60,42 @@ utilisateur ne contient pas le téléphone (à la demande, tracé). Vérifié pa
   Ce contrôle a révélé qu'une règle appelant `a_la_permission()` échouait pour les visiteurs ; la
   fonction leur est désormais accessible (elle répond « non »).
 
+## Audit de sécurité (lot 4, 27/09/2026)
+
+**Invariants de la base**, lus dans le catalogue Postgres à chaque exécution de
+`scripts/audit-securite.py` (10 contrôles ; chacun a été vérifié en le cassant volontairement) :
+
+- toutes les tables publiques ont la RLS ;
+- toute fonction `SECURITY DEFINER` fixe son `search_path` ;
+- toute fonction `admin_*` accessible aux comptes connectés porte une garde (`exiger`,
+  `a_la_permission`, `is_admin`, ou le seul compte appelant pour `admin_moi`) ;
+- un visiteur n'exécute que les fonctions privilégiées prévues (recherche, calendrier, lectures
+  booléennes sur lui-même, paramètres) ;
+- les fonctions réservées au serveur (`journaliser`, `permission_de`, `admin_bloquer`, `envoyer_expo`,
+  `notifier_litige`, `consigner_suppression_compte`, suppression de compte) sont fermées aux
+  utilisateurs ;
+- un visiteur n'a aucun droit d'écriture sur les tables, et aucun rôle d'API ne détient `TRUNCATE` ;
+- les tables d'administration n'ont aucun droit direct ;
+- le journal garde ses déclencheurs d'inaltérabilité ;
+- les compartiments `messages`, `verifications` et `litiges` sont privés.
+
+**Durcissement appliqué** (`20261004100000_durcissement_droits.sql`) : les droits d'écriture des
+visiteurs sur les tables publiques, hérités des droits par défaut de Supabase, sont retirés. La RLS
+les refusait déjà ; les droits les refusent désormais aussi. `TRUNCATE` (qui ignore la RLS),
+`REFERENCES` et `TRIGGER` sont retirés aux comptes connectés.
+
+**Revue du code web** : aucun HTML injecté (`dangerouslySetInnerHTML`, `innerHTML`, `eval`) ; la
+destination après connexion est limitée aux chemins internes (`destinationSure`) ; les liens du
+journal sont construits à partir de chemins fixes ; les URL de pièces sont des URL signées du
+stockage ; `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, HSTS et
+`Permissions-Policy` sont en place ; les réponses de `/admin` ne sont jamais mises en cache.
+
+**Base en ligne** : droits relus après chaque envoi de migration, sur un export du schéma (sans
+données). Les fonctions `admin_*` ne sont exécutables que par les comptes connectés, les fonctions
+réservées au serveur par la clé de service seulement, et les tables d'administration n'ont aucun
+droit direct. Sondes en lecture seule avec la clé publique : les lectures publiques répondent, les
+tables d'administration et les litiges restent illisibles.
+
 ## Limites connues
 
 - Une permission **refusée** n'est pas journalisée quand elle vient du navigateur : l'erreur annule la

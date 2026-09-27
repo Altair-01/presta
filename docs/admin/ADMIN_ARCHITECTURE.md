@@ -74,6 +74,44 @@ Côté utilisateurs, le mobile a les mêmes entrées que le web : « Signaler »
 sur un message reçu), « Signaler un problème » sur une réservation, « Mes litiges » dans le profil
 (fil du litige, réponse). Les pièces jointes d'un litige se déposent sur le web.
 
+## Performance
+
+Audit du 27/09/2026 (`scripts/perf-admin.sql`) : base locale chargée de 50 000 comptes, 5 000 fiches,
+200 000 réservations, 80 000 conversations, 600 000 messages, 300 000 notifications, 100 000 entrées
+de journal et 1 000 000 d'événements d'authentification, dans une transaction annulée. Chaque
+lecture d'administration est chronométrée en Super Admin.
+
+| Lecture | Avant | Après |
+|---|---|---|
+| Tableau de bord (30 jours) | 0,95 s | 0,11–0,20 s |
+| Tableau de bord (365 jours) | 7,8 s ¹ | 0,52 s ¹ |
+| Catalogue | 0,29 s | 0,015 s |
+| Réservations, page 1 | 0,29 s | 0,20 s |
+| Réservations, recherche libre | 0,42 s | 0,36 s |
+| Statistiques (30 jours) | 0,15 s | 0,05 s |
+| Toutes les autres lectures (33 au total) | ≤ 0,3 s | ≤ 0,27 s |
+
+¹ Mesure faite ancienne et nouvelle version à la suite, dans la même transaction, sur une machine
+alors plus chargée ; les treize comparaisons (tableau de bord, catalogue, réservations avec tris,
+filtres et pages extrêmes) rendent des résultats identiques octet pour octet.
+
+Corrections (`20261004110000_performance_admin.sql`) :
+- index sur les dates de création (réservations, profils, avis, notifications, conversations), sur la
+  fin des prestations terminées et sur la date des réservations en cours ;
+- tableau de bord : les séries (réservations, inscriptions, vérifications, volume) sont agrégées en
+  un passage par source au lieu de quatre sous-requêtes par jour ;
+- catalogue : prestataires, prestations et réservations comptés en un passage, pas métier par
+  métier ;
+- réservations : seule la page demandée est triée.
+
+Limites connues :
+- la liste des réservations calcule le total et le montant déclaré sur toutes les lignes filtrées :
+  environ 0,2 s à 200 000 réservations ; au-delà d'un million, prévoir un total estimé ;
+- la recherche libre (réservations, journal, recherche globale) parcourt les lignes : 0,15 à 0,36 s à
+  ce volume ;
+- le tableau de sécurité lit le journal de Supabase Auth sans index de date (schéma `auth`, géré par
+  Supabase) : environ 0,25 s par million d'événements.
+
 ## Lots
 
 | Lot | Contenu | État |
@@ -81,4 +119,4 @@ sur un message reçu), « Signaler un problème » sur une réservation, « Mes 
 | 1 — socle | RBAC, journal, statut des comptes, coque, tableau de bord et actions requises, utilisateurs, prestataires et validation, réservations, paiements (déclaratif), équipe, journal | livré |
 | 2 — contenu | signalements (+ bouton « Signaler » web et mobile), modération, avis (masquer / restaurer), catalogue, zones, notifications et suivi des envois push | livré |
 | 3 — contrôle | litiges (+ « Signaler un problème » web et mobile), données personnelles, sécurité et sessions, statistiques, paramètres, exports CSV | livré |
-| 4 — validation | E2E complémentaires, audits sécurité et performance, régression | à venir |
+| 4 — validation | E2E complémentaires (saisies, accessibilité, clavier), audit de sécurité (invariants de la base, droits durcis), audit de performance (index, agrégats), régression complète | livré |
