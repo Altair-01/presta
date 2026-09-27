@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+
+/** Le site public : la recherche d'abord, la connexion visible, la langue en bas de page. */
+test('accueil : recherche, métiers, régions, connexion', async ({ page }) => {
+  await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Le bon prestataire');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Se connecter' })).toBeVisible();
+
+  const recherche = page.getByRole('search', { name: 'Rechercher un prestataire' });
+  await recherche.getByLabel('Quel service ?').fill('Plombier');
+  await recherche.getByLabel('Où ?').fill('Dakar');
+  await recherche.getByRole('button', { name: 'Rechercher' }).click();
+  await expect(page).toHaveURL(/\/recherche\?q=Plombier&zone=Dakar/);
+
+  await page.goto('/');
+  await page.locator('#metiers a').first().click();
+  await expect(page).toHaveURL(/\/categories#\w+/);
+  await page.goto('/');
+  await page.locator('#regions a', { hasText: 'Dakar' }).click();
+  await expect(page).toHaveURL(/\/recherche\?region=dakar/);
+});
+
+test('langue : automatique, puis au choix en bas de page', async ({ page, browser }) => {
+  // Sans choix : la langue du navigateur.
+  const anglophone = await browser.newContext({ locale: 'en-GB' });
+  const p = await anglophone.newPage();
+  await p.goto('/');
+  await expect(p.getByRole('heading', { level: 1 })).toContainText('The right professional');
+  await anglophone.close();
+
+  // Le choix en bas de page l'emporte, et se retient.
+  await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
+  await page.goto('/');
+  await page.getByRole('contentinfo').getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('The right professional');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await page.goto('/aide');
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Français' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Aide' })).toBeVisible();
+
+  // L'ancienne adresse anglaise retient l'anglais et ramène à l'accueil.
+  await page.goto('/en');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('The right professional');
+});
+
+test('pages publiques, robots et plan du site', async ({ page, request }) => {
+  await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
+  for (const [adresse, titre] of [['/devenir-prestataire', 'Devenir prestataire'], ['/aide', 'Aide'], ['/categories', 'Métiers']]) {
+    await page.goto(adresse);
+    await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible();
+  }
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Disallow: /');
+  const plan = await (await request.get('/sitemap.xml')).text();
+  expect(plan).toContain('/devenir-prestataire</loc>');
+  expect(plan).toContain('/aide</loc>');
+});

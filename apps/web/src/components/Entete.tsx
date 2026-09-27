@@ -1,47 +1,69 @@
 import Link from 'next/link';
 import { Signe } from './Signe';
-import { BoutonLangue } from './BoutonLangue';
 import { Navigation } from './Navigation';
 import { tServeur } from '@/lib/langue-serveur';
 import type { Moi } from '@/lib/session-serveur';
 
+/**
+ * En-tête commun à tout le site : la recherche et la connexion d'abord. La
+ * langue suit le navigateur ; son choix manuel est en bas de page.
+ */
 export async function Entete({ moi }: { moi: Moi | null }) {
   const t = await tServeur();
   const liens = [
     { href: '/recherche', libelle: t('Rechercher') },
-    { href: '/categories', libelle: t('Catégories') },
+    { href: '/categories', libelle: t('Métiers') },
     ...(moi
       ? [
           { href: '/messages', libelle: t('Messages') },
           { href: '/reservations', libelle: t('Réservations') },
           { href: '/favoris', libelle: t('Favoris') },
         ]
-      : []),
+      : [{ href: '/devenir-prestataire', libelle: t('Devenir prestataire') }]),
     ...(moi?.role === 'prestataire' ? [{ href: '/espace', libelle: t('Espace prestataire') }] : []),
     ...(moi?.equipe ? [{ href: '/admin', libelle: t('Administration') }] : []),
   ];
   return (
     <header className="entete">
       <div className="barre">
-        {/* Le site vitrine est une page statique : lien ordinaire, sans préchargement Next. */}
-        <a className="marque" href="/">
+        <Link className="marque" href="/">
           <Signe />
           <span>presta konnect</span>
-        </a>
+        </Link>
         <Navigation liens={liens} />
         <div className="compte">
-          <BoutonLangue />
+          <form className="recherche-entete" action="/recherche" method="get" role="search">
+            <label className="visuellement-cache" htmlFor="recherche-entete">
+              {t('Rechercher un prestataire')}
+            </label>
+            <input id="recherche-entete" name="q" type="search" placeholder={t('Plombier, coiffeuse…')} enterKeyHint="search" />
+            <button type="submit" className="bouton-icone" aria-label={t('Rechercher')}>
+              <Loupe />
+            </button>
+          </form>
+          <Link className="bouton-icone recherche-mobile" href="/recherche" aria-label={t('Rechercher')}>
+            <Loupe />
+          </Link>
           {moi ? (
             <Link className="bouton vide petit" href="/compte">
               {t('Mon compte')}
             </Link>
           ) : (
-            <Link className="bouton vide petit" href="/connexion">
+            <Link className="bouton plein petit" href="/connexion">
               {t('Se connecter')}
             </Link>
           )}
         </div>
       </div>
     </header>
+  );
+}
+
+function Loupe() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </svg>
   );
 }

@@ -1,3 +1,0 @@
-# Brouillon en validation : rien ne doit être indexé pour l'instant.
-User-agent: *
-Disallow: /

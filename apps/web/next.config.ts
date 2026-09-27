@@ -22,9 +22,9 @@ function empreintesStyles(...fichiers: string[]) {
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
 
 /**
- * La page d'accueil reste le site vitrine statique (français et anglais) ; la
- * plateforme vit sous les autres adresses. Une seule origine : la session et
- * la langue se partagent entre les deux.
+ * Tout le site est la plateforme, accueil compris (un seul en-tête, une seule
+ * source de textes, deux langues). Seule la page de confirmation d'e-mail
+ * reste un fichier statique.
  */
 const config: NextConfig = {
   transpilePackages: ['@presta/i18n', '@presta/types', '@presta/schemas', '@presta/design-tokens'],
@@ -41,21 +41,15 @@ const config: NextConfig = {
       { source: '/equipe/verifications/:id', destination: '/admin/prestataires/:id?onglet=documents', permanent: true },
     ];
   },
-  async rewrites() {
-    return [
-      { source: '/', destination: '/vitrine.html' },
-      { source: '/en', destination: '/vitrine-en.html' },
-    ];
-  },
   async headers() {
     // Pages de la plateforme : la politique de sécurité (avec nonce) vient du
-    // proxy, à chaque requête. Ici : les en-têtes communs, et la politique des
-    // pages statiques du site vitrine, qui n'ont aucun script en ligne.
-    const vitrine = [
+    // proxy, à chaque requête. Ici : les en-têtes communs, et la politique de
+    // la page statique de confirmation, qui n'a aucun script en ligne.
+    const statique = [
       "default-src 'self'",
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
-      `style-src-elem 'self' ${empreintesStyles('vitrine.html', 'vitrine-en.html', 'confirme.html')}`,
+      `style-src-elem 'self' ${empreintesStyles('confirme.html')}`,
       "style-src-attr 'unsafe-inline'",
       "img-src 'self' data:",
       "base-uri 'none'",
@@ -71,10 +65,7 @@ const config: NextConfig = {
     ];
     return [
       { source: '/(.*)', headers: communs },
-      ...['/', '/en', '/vitrine.html', '/vitrine-en.html', '/confirme.html'].map((source) => ({
-        source,
-        headers: [{ key: 'Content-Security-Policy', value: vitrine }],
-      })),
+      { source: '/confirme.html', headers: [{ key: 'Content-Security-Policy', value: statique }] },
     ];
   },
 };

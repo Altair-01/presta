@@ -72,6 +72,6 @@ export async function proxy(requete: NextRequest) {
 }
 
 export const config = {
-  // Ni les fichiers statiques, ni le site vitrine.
-  matcher: ['/((?!_next/static|_next/image|favicon\\.svg|.*\\.(?:html|js|svg|png|jpg|jpeg|webp|txt)$|en$).+)'],
+  // Toutes les pages, accueil compris ; pas les fichiers statiques.
+  matcher: ['/', '/((?!_next/static|_next/image|favicon\\.svg|.*\\.(?:html|js|svg|png|jpg|jpeg|webp|txt|xml)$).+)'],
 };

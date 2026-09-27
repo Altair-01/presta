@@ -33,7 +33,7 @@ export function useFormats() {
   };
 }
 
-/** Change la langue : cookie lu par le serveur, et même choix que le site vitrine. */
+/** Change la langue : cookie lu par le serveur, retenu pour les visites suivantes. */
 export function useChangerLangue() {
   const router = useRouter();
   return (l: Langue) => {

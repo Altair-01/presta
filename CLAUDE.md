@@ -128,19 +128,24 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
-## Plateforme web et site vitrine
+## Site web
 `apps/web/` : Next.js, publié sur Vercel à l'adresse `presta-konnect.vercel.app`.
-La page d'accueil reste le site vitrine statique (`public/vitrine.html` sur `/`,
-`public/vitrine-en.html` sur `/en`) ; la plateforme vit autour, sur la même
-origine : recherche, catalogue et fiches rendus côté serveur, espaces client,
-prestataire et équipe côté navigateur. Aucune clé privilégiée côté serveur : les
-règles d'accès (RLS) s'appliquent comme dans l'application.
+Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
+en-tête (recherche et connexion d'abord), un seul pied de page (plan du site,
+choix de langue, mentions). Plan : accueil, `/recherche`, `/categories`
+(métiers), fiches, `/devenir-prestataire`, `/aide`, connexion, espaces client,
+prestataire et équipe. L'accueil lit dans la base ce qu'il affiche (familles,
+métiers, régions actifs, délai de réponse réglé) : pas de chiffre écrit en dur.
+Aucune clé privilégiée côté serveur : les règles d'accès (RLS) s'appliquent
+comme dans l'application.
 
 Langues : le français sert de clé, `packages/i18n/src/en.ts` répond en anglais,
 partagé avec l'application. `pnpm --filter @presta/i18n verifier` liste les
-textes sans traduction ; il doit rester à zéro. Sur le web, le choix vit dans un
-cookie `langue`, que `menu.js` écrit aussi depuis le site vitrine ; dans
-l'application, dans le trousseau, et changer de langue relance l'app.
+textes sans traduction ; il doit rester à zéro. Sur le web, la langue suit le
+navigateur (`Accept-Language`) ; le choix manuel, en bas de page, vit dans un
+cookie `langue` (`/en` le règle sur l'anglais puis ramène à l'accueil). Pas de
+bouton de langue dans l'en-tête. Dans l'application : le trousseau, et changer
+de langue relance l'app.
 
 Textes venus des données, pas du code :
 - **Modèles de métier** (questions, aides, choix, options, unités, réponses
@@ -185,14 +190,13 @@ uniquement, aucun cadre. `eval` n'est autorisé qu'en développement, pour les
 outils de React.
 
 `confirme.html` reste la page d'arrivée des confirmations d'adresse de
-l'application ; la détection de langue l'ignore. Les sources de l'ancien
-générateur du site sont rangées dans `apps/web/vitrine-sources/` : les pages
-sont désormais éditées directement.
+l'application : seule page statique du site.
 
-La plateforme est en `noindex`, doublé d'un `robots.txt` fermé : le texte
-attend la validation de la cliente, et le pied de page du site vitrine annonce
-des documents légaux qui ne sont pas encore publiés. Les deux sont à lever
-ensemble.
+Référencement fermé tant que le lancement n'est pas décidé : `robots.txt`
+(`app/robots.ts`) et `noindex` suivent la variable `INDEXATION` (`ouverte` pour
+ouvrir, puis redéployer ; voir `lib/indexation.ts`). Le plan du site
+(`/sitemap.xml`) liste les pages publiques et les fiches vérifiées. Le pied de
+page annonce des documents légaux pas encore publiés : lever les deux ensemble.
 
 ## Le projet ne vit pas dans un dossier synchronisé
 Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau
