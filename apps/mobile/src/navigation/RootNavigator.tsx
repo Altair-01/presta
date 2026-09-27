@@ -1,10 +1,12 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer, DarkTheme, type NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { useSession } from '../lib/useSession';
+import { supabase } from '../lib/supabase';
+import { langue } from '../lib/langue';
 import { useOnboarding } from '../lib/onboarding';
 import { useLienRecuperation } from '../lib/lienRecuperation';
 import { usePush, type DestinationPush } from '../lib/push';
@@ -65,8 +67,15 @@ export function RootNavigator() {
   const { c } = useTheme();
   // Attente de la restauration de session, pour éviter un basculement visible
   // des écrans connectés ; aucun écran n'exige pour autant un compte.
-  const { loading } = useSession();
+  const { session, loading } = useSession();
   const { vu, marquerVu } = useOnboarding();
+  const compte = session?.user.id;
+
+  // Notifications et push écrits par le serveur : dans la langue de
+  // l'interface. Changer de langue relance l'application, donc repasse ici.
+  useEffect(() => {
+    if (compte) void supabase.rpc('definir_langue', { langue: langue() });
+  }, [compte]);
   const nav = useRef<NavigationContainerRef<RootStackParamList>>(null);
 
   // Lien reçu par e-mail : la session est posée, on va choisir le mot de passe.

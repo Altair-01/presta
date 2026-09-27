@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+import { lire } from './local';
+import { seConnecter } from './aides';
+
+/**
+ * En anglais, le formulaire de réservation d'une prestation tirée d'un modèle
+ * de métier est entièrement en anglais : titre resté celui du métier,
+ * questions, aides, choix, options, durée et heures.
+ */
+test('réservation en anglais : modèle de métier, durée et heures', async ({ page, baseURL }) => {
+  const d = lire();
+  const adresse = `/prestataires/${d.fiche2}/reserver?prestation=${d.prestationModele}`;
+  await seConnecter(page, d.comptes.client, adresse);
+  await page.context().addCookies([{ name: 'langue', value: 'en', url: baseURL! }]);
+  await page.reload();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Hairdresser' })).toBeVisible();
+  await expect(page.getByText('1 h 30 min').first()).toBeVisible();
+  const domicile = page.locator('label.bascule', { hasText: 'At home' });
+  await expect(domicile).toBeVisible();
+  await expect(domicile).toContainText('Otherwise, at the salon');
+  await expect(page.getByText('Hair length')).toBeVisible();
+  for (const choix of ['Short', 'Medium', 'Long']) await expect(page.getByRole('button', { name: choix, exact: true })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /^Treatment \+ 5,000 FCFA/ })).toBeVisible();
+  for (const francais of ['Longueur des cheveux', 'Courts', 'Mi-longs', 'À domicile', 'Sinon, au salon', 'Soin', 'Coiffeuse'])
+    await expect(page.getByText(francais, { exact: true })).toHaveCount(0);
+
+  // Un jour libre à venir (aujourd'hui peut n'avoir plus d'heure) : les heures
+  // s'écrivent « 14:00 », jamais « 14h00 ».
+  await page.locator('button.libre').nth(1).click();
+  const heures = page.getByRole('button', { name: /^\d{2}:\d{2}$/ });
+  await expect(heures.first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^\d{1,2}h\d{2}$/ })).toHaveCount(0);
+});

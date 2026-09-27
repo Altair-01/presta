@@ -4,7 +4,7 @@ import { Typo } from './Typo';
 import { Champ } from './Champ';
 import { Chip } from './Badge';
 import { spacing, useTheme } from '../theme';
-import { t } from '../lib/langue';
+import { t, tm } from '../lib/langue';
 
 interface QuestionProps {
   champ: ChampDemande;
@@ -19,18 +19,22 @@ interface QuestionProps {
  */
 export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
   const { c } = useTheme();
-  const indication = champ.requis ? champ.aide : champ.aide ?? t('Facultatif');
+  // Textes du modèle de métier affichés dans la langue de l'interface ; la
+  // réponse envoyée garde le choix d'origine, que le serveur reconnaît.
+  const libelle = tm(champ.libelle);
+  const aide = champ.aide ? tm(champ.aide) : null;
+  const indication = champ.requis ? aide ?? undefined : aide ?? t('Facultatif');
 
   switch (champ.type) {
     case 'choix':
       return (
         <View style={styles.bloc}>
-          <Typo niveau="subheadline">{champ.libelle}</Typo>
+          <Typo niveau="subheadline">{libelle}</Typo>
           <View style={styles.chips}>
             {(champ.choix ?? []).map((choix) => (
               <Chip
                 key={choix}
-                libelle={choix}
+                libelle={tm(choix)}
                 actif={valeur === choix}
                 onPress={() => onChange(valeur === choix ? '' : choix)}
               />
@@ -43,10 +47,10 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
       return (
         <View style={styles.bascule}>
           <View style={styles.plein}>
-            <Typo niveau="body">{champ.libelle}</Typo>
-            {champ.aide ? (
+            <Typo niveau="body">{libelle}</Typo>
+            {aide ? (
               <Typo niveau="footnote" ton="secondaire">
-                {champ.aide}
+                {aide}
               </Typo>
             ) : null}
           </View>
@@ -55,7 +59,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
             onValueChange={(v) => onChange(v ? 'true' : 'false')}
             trackColor={{ true: c.laiton, false: c.surfaceAlt }}
             thumbColor={c.texte}
-            accessibilityLabel={champ.libelle}
+            accessibilityLabel={libelle}
           />
         </View>
       );
@@ -65,7 +69,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
       // qui existe dès l'envoi et sait déjà les recevoir.
       return (
         <View style={styles.bloc}>
-          <Typo niveau="subheadline">{champ.libelle}</Typo>
+          <Typo niveau="subheadline">{libelle}</Typo>
           <Typo niveau="footnote" ton="secondaire">
             {t('Vous pourrez joindre vos photos dans la conversation, juste après l’envoi.')}</Typo>
         </View>
@@ -74,7 +78,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
     case 'nombre':
       return (
         <Champ
-          libelle={champ.libelle}
+          libelle={libelle}
           value={valeur}
           onChangeText={(t) => onChange(t.replace(/\D/g, ''))}
           placeholder={indication}
@@ -86,7 +90,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
     case 'texte_long':
       return (
         <Champ
-          libelle={champ.libelle}
+          libelle={libelle}
           value={valeur}
           onChangeText={onChange}
           placeholder={indication}
@@ -100,7 +104,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
       // texte, lieu, et date quand elle n'est pas portée par le calendrier.
       return (
         <Champ
-          libelle={champ.libelle}
+          libelle={libelle}
           value={valeur}
           onChangeText={onChange}
           placeholder={champ.type === 'date' ? t('JJ/MM/AAAA') : indication}

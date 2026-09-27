@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ChampDemande, JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
-import { hhmm, heureLisible, heuresPossibles, iso } from '@/lib/calendrier';
+import { hhmm, heuresPossibles, iso } from '@/lib/calendrier';
 import { dureeAffichee, prixAffiche, actionDe } from '@/lib/outils';
 import { Calendrier } from '@/components/Calendrier';
 import { useOutils } from '@/components/Langue';
@@ -12,19 +12,23 @@ type Frequence = 'hebdo' | 'bimensuel' | 'mensuel';
 
 /** Une question du métier, rendue selon son type. */
 function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: string; onChange: (v: string) => void }) {
-  const { t } = useOutils();
-  const indication = champ.requis ? champ.aide : champ.aide ?? t('Facultatif');
+  // Textes du modèle de métier affichés dans la langue de l'interface ; la
+  // réponse envoyée garde le choix d'origine, que le serveur reconnaît.
+  const { t, modele } = useOutils();
+  const libelle = modele(champ.libelle);
+  const aide = champ.aide ? modele(champ.aide) : null;
+  const indication = champ.requis ? aide ?? undefined : aide ?? t('Facultatif');
   switch (champ.type) {
     case 'choix':
       return (
         <fieldset className="pile" style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className="petit secondaire" style={{ marginBottom: 6 }}>
-            {champ.libelle}
+            {libelle}
           </legend>
           <div className="puces">
             {(champ.choix ?? []).map((c) => (
               <button key={c} type="button" className="puce" aria-pressed={valeur === c} onClick={() => onChange(valeur === c ? '' : c)}>
-                {c}
+                {modele(c)}
               </button>
             ))}
           </div>
@@ -34,8 +38,8 @@ function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: st
       return (
         <label className="bascule">
           <div>
-            {champ.libelle}
-            {champ.aide ? <p className="tertiaire">{champ.aide}</p> : null}
+            {libelle}
+            {aide ? <p className="tertiaire">{aide}</p> : null}
           </div>
           <input type="checkbox" checked={valeur === 'true'} onChange={(e) => onChange(e.target.checked ? 'true' : 'false')} />
         </label>
@@ -43,21 +47,21 @@ function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: st
     case 'photos':
       return (
         <div className="pile">
-          <span className="petit secondaire">{champ.libelle}</span>
+          <span className="petit secondaire">{libelle}</span>
           <p className="tertiaire">{t('Vous pourrez joindre vos photos dans la conversation, juste après l’envoi.')}</p>
         </div>
       );
     case 'texte_long':
       return (
         <label className="champ">
-          {champ.libelle}
+          {libelle}
           <textarea value={valeur} maxLength={1000} placeholder={indication} onChange={(e) => onChange(e.target.value)} />
         </label>
       );
     default:
       return (
         <label className="champ">
-          {champ.libelle}
+          {libelle}
           <input
             value={valeur}
             inputMode={champ.type === 'nombre' ? 'numeric' : undefined}
@@ -101,7 +105,7 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
   const serie = serieOuverte && repetition ? { frequence: repetition, occurrences: fois } : null;
   const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
   const demandeQuantite = p.regle_prix === 'unite' || (p.regle_prix === 'heure' && !rendezVous);
-  const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ?? t('unités') }) : t('Nombre d’heures');
+  const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ? o.modele(p.unite) : t('unités') }) : t('Nombre d’heures');
   const heures = rendezVous && debut && jours[debut] && p.duree_minutes ? heuresPossibles(jours[debut], p.duree_minutes) : [];
   const frequences: { v: Frequence; l: string }[] = [
     { v: 'hebdo', l: t('Chaque semaine') },
@@ -150,7 +154,7 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
     let base: string;
     if (livraison) base = t('À livrer pour le {date}', { date: d });
     else if (rendezVous)
-      base = heure === null ? t('{date} · choisissez une heure', { date: d }) : `${d} · ${heureLisible(heure)} – ${heureLisible(heure + (p.duree_minutes ?? 60))}`;
+      base = heure === null ? t('{date} · choisissez une heure', { date: d }) : `${d} · ${o.heure(heure)} – ${o.heure(heure + (p.duree_minutes ?? 60))}`;
     else if (periode === 'periode') base = fin ? t('du {debut} au {fin}', { debut: d, fin: o.dateCourte(fin) }) : t('{date} · choisissez la fin', { date: d });
     else base = t('{date} · journée entière', { date: d });
     if (serie) {
@@ -176,7 +180,7 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
       creneau = { date_fin: fin };
     }
     for (const q of questions) {
-      if (q.requis && q.type !== 'photos' && !reponses[q.cle]?.trim()) return setErreur(t('Répondez à « {libelle} ».', { libelle: q.libelle }));
+      if (q.requis && q.type !== 'photos' && !reponses[q.cle]?.trim()) return setErreur(t('Répondez à « {libelle} ».', { libelle: o.modele(q.libelle) }));
     }
     if (demandeQuantite && !Number(quantite)) return setErreur(t('Indiquez : {quoi}.', { quoi: libelleQuantite.toLowerCase() }));
 
@@ -218,7 +222,7 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
         option_invalide: t('Une option n’est plus proposée. Retirez-la, puis réessayez.'),
         urgence_non_proposee: t('Ce prestataire n’intervient pas en urgence pour cette prestation.'),
         serie_non_proposee: t('Cette prestation ne se réserve pas en série.'),
-        reponse_manquante: t('Répondez à « {libelle} ».', { libelle: error.message.replace(/^Réponse manquante : /, '') }),
+        reponse_manquante: t('Répondez à « {libelle} ».', { libelle: o.modele(error.message.replace(/^Réponse manquante : /, '')) }),
         serie_indisponible: t('Le prestataire n’est pas libre le {date}. Choisissez un autre jour, ou moins de répétitions.', {
           date: error.message.match(/\d{2}\/\d{2}\/\d{4}/)?.[0] ?? '',
         }),
@@ -234,8 +238,8 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
     <div className="deux-colonnes">
       <div className="pile large">
         <div className="pile">
-          <h1>{p.titre}</h1>
-          <p className="secondaire">{[prixAffiche(o, p), dureeAffichee(p.duree_minutes)].filter(Boolean).join(' · ')}</p>
+          <h1>{o.catalogue(p.titre)}</h1>
+          <p className="secondaire">{[prixAffiche(o, p), dureeAffichee(o, p.duree_minutes)].filter(Boolean).join(' · ')}</p>
           {p.description ? <p className="secondaire">{p.description}</p> : null}
         </div>
 
@@ -284,13 +288,13 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
                 <div className="puces">
                   {heures.map((h) => (
                     <button key={h} type="button" className="puce chiffres" aria-pressed={h === heure} onClick={() => setHeure(h)}>
-                      {heureLisible(h)}
+                      {o.heure(h)}
                     </button>
                   ))}
                 </div>
               ) : (
                 <p className="secondaire">
-                  {t('Plus de créneau de {duree} libre ce jour-là. Choisissez un autre jour.', { duree: dureeAffichee(p.duree_minutes) ?? '' })}
+                  {t('Plus de créneau de {duree} libre ce jour-là. Choisissez un autre jour.', { duree: dureeAffichee(o, p.duree_minutes) ?? '' })}
                 </p>
               )
             ) : null}
@@ -346,7 +350,7 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
             {p.prestation_options.map((x) => (
               <label key={x.id} className="carte bascule">
                 <div>
-                  {x.libelle}
+                  {o.modele(x.libelle)}
                   <p className="laiton petit chiffres">+ {fcfa(x.prix_fcfa)}</p>
                 </div>
                 {options[x.id] && x.quantite_max > 1 ? (

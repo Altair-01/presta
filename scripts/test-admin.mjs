@@ -411,6 +411,50 @@ try {
   verifier(refuse(await FIN.c.rpc('admin_exporter', { type: 'utilisateurs' })), 'Finance : pas d’export des utilisateurs');
   verifier(refuse(await MOD.c.rpc('admin_exporter', { type: 'reservations' })), 'Modération : aucun export');
 
+  // ════════════ Langue des textes écrits par le serveur ════════════
+  const L = await compte('anglais');
+  verifier(refuse(await anonyme.rpc('definir_langue', { langue: 'en' })), 'langue : un visiteur ne règle rien');
+  verifier(!!(await L.c.rpc('definir_langue', { langue: 'de' })).error, 'langue : valeur inconnue refusée');
+  verifier(!(await L.c.rpc('definir_langue', { langue: 'en' })).error, 'langue : le compte choisit l’anglais');
+  verifier(((await L.c.from('langues_profils').select('*')).data ?? []).length === 0, 'langue : aucune lecture directe');
+  const { data: delaiParam } = await service.from('parametres').select('valeur').eq('cle', 'reservation.delai_reponse_heures').single();
+  const jourL = new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10);
+  const { data: rl, error: eL } = await service.from('reservations').insert({
+    client_id: L.id, prestataire_id: fiche.id, date_evenement: jourL, statut: 'en_attente',
+    type_creneau: 'horaire', heure_debut: '14:00', duree_heures: 1.5,
+  }).select('id').single();
+  if (eL) throw eL;
+  const notif = async (personne, reservation) =>
+    (await service.from('notifications').select('titre, corps').eq('destinataire_id', personne).eq('reservation_id', reservation).order('created_at', { ascending: false }).limit(1)).data?.[0];
+  const pourP = await notif(P.id, rl.id);
+  verifier(pourP?.titre === 'Nouvelle demande' && /14h00 – 15h30 \(1,5 h\)/.test(pourP.corps)
+    && pourP.corps.endsWith(`Vous avez ${delaiParam.valeur} h pour répondre.`), 'prestataire resté en français : texte et délai réglé');
+  await service.from('reservations').update({ statut: 'confirmee' }).eq('id', rl.id);
+  const pourL = await notif(L.id, rl.id);
+  verifier(pourL?.titre === 'Booking confirmed' && /confirmed: [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} · 14:00 – 15:30 \(1\.5 h\)\.$/.test(pourL.corps),
+    `client en anglais : « ${pourL?.titre} — ${pourL?.corps} »`);
+  verifier(!(await P.c.rpc('ouvrir_litige', { reservation: rl.id, motif: 'autre', description: 'Litige de test pour la langue' })).error
+    && (await notif(L.id, rl.id))?.titre === 'Dispute opened', 'litige : l’autre partie est prévenue dans sa langue');
+  // Demande restée sans réponse : le client dans sa langue, l'équipe qui gère les réservations.
+  const jourS = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
+  const { data: rs, error: eS } = await service.from('reservations').insert({ client_id: L.id, prestataire_id: fiche.id, date_evenement: jourS, statut: 'en_attente' }).select('id').single();
+  if (eS) throw eS;
+  await service.from('reservations').update({ reponse_attendue_avant: new Date(Date.now() - 36e5).toISOString() }).eq('id', rs.id);
+  verifier(!(await service.rpc('signaler_demandes_sans_reponse')).error, 'relance des demandes sans réponse');
+  const relanceL = await notif(L.id, rs.id);
+  verifier(relanceL?.titre === 'No reply yet' && relanceL.corps.includes(`within ${delaiParam.valeur} h`), 'sans réponse : le client prévenu en anglais');
+  verifier((await notif(SA.id, rs.id))?.titre === 'Demande sans réponse', 'sans réponse : l’équipe des réservations prévenue');
+  verifier(!(await notif(FIN.id, rs.id)), 'sans réponse : Finance non concernée');
+
+  // Créneau du jour déjà passé : refusé ; le même demain : possible (ouvert toute la journée).
+  await service.from('disponibilites_hebdo').insert([1, 2, 3, 4, 5, 6, 7].map((j) => ({ prestataire_id: fiche.id, jour_semaine: j, heure_debut: '00:00', heure_fin: '23:59' })));
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const lendemain = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const creneau = async (jour) => (await anonyme.rpc('creneau_disponible', { presta: fiche.id, type_creneau: 'horaire', date_debut: jour, heure_debut: '00:00', duree_heures: 1, date_fin: null })).data;
+  verifier((await creneau(aujourdhui)) === false, 'créneau du jour déjà passé : refusé');
+  verifier((await creneau(lendemain)) === true, 'même heure le lendemain : possible');
+  await service.from('disponibilites_hebdo').delete().eq('prestataire_id', fiche.id);
+
   // Lectures publiques : sans erreur pour un visiteur
   for (const [table, colonnes] of [['avis_publics', 'id'], ['avis', 'id'], ['regions', 'code'], ['categories', 'id'], ['prestataires', 'id'], ['prestations', 'id']]) {
     const r = await anonyme.from(table).select(colonnes).limit(1);

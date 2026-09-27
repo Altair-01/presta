@@ -348,7 +348,7 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                             </td>
                             <td data-label={t('Fonctionnement')}>{mecanique(p.mecanique)}</td>
                             <td data-label={t('Prix')}>{prixAffiche(o, p)}</td>
-                            <td data-label={t('Durée')}>{dureeAffichee(p.duree_minutes) ?? '—'}</td>
+                            <td data-label={t('Durée')}>{dureeAffichee(o, p.duree_minutes) ?? '—'}</td>
                             <td data-label={t('État')}>{p.actif ? t('Active') : t('Désactivée')}</td>
                           </tr>
                         ))}

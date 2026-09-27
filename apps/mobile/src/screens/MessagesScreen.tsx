@@ -2,7 +2,7 @@ import { StyleSheet, FlatList, View, Pressable } from 'react-native';
 import { Screen, Typo, Etat, Chargement, EnTete } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { useSession } from '../lib/useSession';
-import { useFils, interlocuteur } from '../lib/messagerie';
+import { useFils, interlocuteur, texteMessage } from '../lib/messagerie';
 import { initiales, momentRelatif } from '../lib/format';
 import { natureDemande, momentDemande } from '../lib/reservations';
 import { resumeMedia } from '../lib/pieceJointe';
@@ -80,10 +80,10 @@ export function MessagesScreen() {
             item.dernier.type === 'demande' && item.reservation
               ? `${natureDemande(item.reservation)} · ${momentDemande(item.reservation)}`
               : item.dernier.type === 'proposition'
-                ? `${prefixe}${item.dernier.contenu.split('\n')[0]}`
+                ? `${prefixe}${texteMessage(item.dernier.contenu.split('\n')[0])}`
               : item.dernier.type === 'media'
                 ? `${prefixe}${resumeMedia(item.dernier.media_type)}`
-                : `${prefixe}${item.dernier.contenu}`;
+                : `${prefixe}${texteMessage(item.dernier.contenu)}`;
           return (
             <Pressable
               onPress={() => navigation.navigate('Fil', { conversationId: item.conversation.id })}

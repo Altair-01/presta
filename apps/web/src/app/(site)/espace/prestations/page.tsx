@@ -48,11 +48,11 @@ function Liste({ moi }: { moi: User }) {
       ) : (
         <div className="pile">
           {etat.prestations.map((p) => {
-            const details = [libelleForme(o, p.forme), dureeAffichee(p.duree_minutes)].filter(Boolean).join(' · ');
+            const details = [libelleForme(o, p.forme), dureeAffichee(o, p.duree_minutes)].filter(Boolean).join(' · ');
             return (
               <Link key={p.id} className="carte" href={`/espace/prestations/${p.id}`} style={{ opacity: p.actif ? 1 : 0.6 }} aria-label={t('Modifier {titre}', { titre: p.titre })}>
                 <div className="ligne entre">
-                  <h3>{p.titre}</h3>
+                  <h3>{o.catalogue(p.titre)}</h3>
                   <span className="laiton chiffres">{prixAffiche(o, p)}</span>
                 </div>
                 <span className="tertiaire">{p.actif ? details : t('Masquée · {details}', { details })}</span>

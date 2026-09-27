@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { useNomCanal } from './canal';
 import { chargerReservations, type ReservationListee } from './reservations';
-import { t } from './langue';
+import { fcfa, t } from './langue';
 
 /** Une conversation client–prestataire, avec ce qu'il faut pour l'afficher. */
 export type ConversationListee = {
@@ -39,6 +39,23 @@ function aplatir({ prestataire, ...reste }: ConversationBrute): ConversationList
     prestataire: prestataire ? { nom_entreprise: prestataire.nom_entreprise, profil_id: prestataire.profil_id } : null,
     categorie: prestataire?.categories?.label ? t(prestataire.categories.label) : null,
   };
+}
+
+/**
+ * Textes écrits par le serveur dans un fil (devis, réponse à un devis), en
+ * français : redits dans la langue de l'interface, montant compris. Les
+ * messages des personnes restent tels quels.
+ */
+export function texteMessage(contenu: string): string {
+  const montant = (texte: string) => fcfa(Number(texte.replace(/\D/g, '')));
+  const reponse = contenu.match(/^Devis de (.+) FCFA (accepté|refusé)\.$/);
+  if (reponse) {
+    return reponse[2] === 'accepté'
+      ? t('Devis de {prix} accepté.', { prix: montant(reponse[1]) })
+      : t('Devis de {prix} refusé.', { prix: montant(reponse[1]) });
+  }
+  const devis = contenu.match(/^Devis : (.+) FCFA$/);
+  return devis ? t('Devis : {prix}', { prix: montant(devis[1]) }) : contenu;
 }
 
 export async function chargerConversation(id: string): Promise<ConversationListee | null> {

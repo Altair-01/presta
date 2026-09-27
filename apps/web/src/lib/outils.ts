@@ -1,4 +1,4 @@
-import { libelleCatalogue, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
+import { duree, heure, libelleCatalogue, libelleModele, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
 import type { Mecanique, Prestation, FormeTemps, ReglePrix } from '@presta/types';
 
 /** Tout ce qu'il faut pour écrire dans une langue : textes, montants, dates. */
@@ -8,6 +8,11 @@ export type Outils = {
   t: (texte: string, variables?: Variables) => string;
   fcfa: (valeur: number) => string;
   catalogue: (label: string | null | undefined) => string;
+  /** Texte d'un modèle de métier : question, aide, choix, option, unité. */
+  modele: (texte: string | null | undefined) => string;
+  /** « 14h00 » ou « 14:00 », en minutes depuis minuit. */
+  heure: (minutes: number) => string;
+  duree: (minutes: number) => string;
   dateCourte: (jour: string) => string;
   dateHeure: (instant: string) => string;
 };
@@ -20,6 +25,9 @@ export function outils(langue: Langue): Outils {
     t: (texte, variables) => traduire(langue, texte, variables),
     fcfa: (v) => montant(langue, v),
     catalogue: (label) => libelleCatalogue(langue, label),
+    modele: (texte) => libelleModele(langue, texte),
+    heure: (minutes) => heure(langue, minutes),
+    duree: (minutes) => duree(langue, minutes),
     dateCourte: (jour) =>
       new Date(`${jour.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
     dateHeure: (instant) =>
@@ -37,7 +45,7 @@ export function prixAffiche(
     case 'fixe':
       return p.prix_fcfa !== null ? fcfa(p.prix_fcfa) : t('Prix à préciser');
     case 'unite':
-      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / ${p.unite ?? t('unité')}` : t('Prix à préciser');
+      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / ${p.unite ? o.modele(p.unite) : t('unité')}` : t('Prix à préciser');
     case 'heure':
       return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / h` : t('Prix à préciser');
     case 'fourchette':
@@ -49,12 +57,8 @@ export function prixAffiche(
   }
 }
 
-export function dureeAffichee(minutes: number | null): string | null {
-  if (!minutes) return null;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+export function dureeAffichee(o: Outils, minutes: number | null): string | null {
+  return minutes ? o.duree(minutes) : null;
 }
 
 export function actionDe(o: Outils, mecanique: Mecanique): string {

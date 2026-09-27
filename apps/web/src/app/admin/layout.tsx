@@ -6,6 +6,7 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import { tServeur } from '@/lib/langue-serveur';
 import { FournisseurAdmin, type MoiAdmin } from './_lib/contexte';
 import { Coque } from './_composants/Coque';
+import { SynchroLangue } from '@/components/SynchroLangue';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -40,6 +41,7 @@ export default async function Admin({ children }: { children: React.ReactNode })
   }
   return (
     <FournisseurAdmin moi={moi}>
+      <SynchroLangue compte={user.id} />
       <Coque>{children}</Coque>
     </FournisseurAdmin>
   );

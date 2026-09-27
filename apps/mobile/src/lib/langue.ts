@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { reloadAppAsync } from 'expo';
-import { LANGUES, langueDe, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
+import { LANGUES, duree, heure, langueDe, libelleCatalogue, libelleModele, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
 
 const CLE = 'presta.langue';
 
@@ -42,6 +42,34 @@ export function locale(): string {
 /** « 150 000 FCFA » / « 150,000 FCFA ». */
 export function fcfa(valeur: number): string {
   return montant(courante, valeur);
+}
+
+/**
+ * Texte d'un modèle de métier (question, aide, choix, option, unité, réponse
+ * oui / non) dans la langue de l'interface. Ce que le prestataire a réécrit
+ * s'affiche tel quel.
+ */
+export function tm(texte: string | null | undefined): string {
+  return libelleModele(courante, texte);
+}
+
+/**
+ * Libellé du catalogue (famille, métier) — et titre d'une prestation resté
+ * celui de son métier, comme à sa création. Un titre personnalisé s'affiche
+ * tel qu'il a été écrit.
+ */
+export function tc(label: string | null | undefined): string {
+  return libelleCatalogue(courante, label);
+}
+
+/** « 14h00 » / « 14:00 », en minutes depuis minuit. */
+export function heureLue(minutes: number): string {
+  return heure(courante, minutes);
+}
+
+/** « 1 h 30 » / « 1 h 30 min ». */
+export function dureeLue(minutes: number): string {
+  return duree(courante, minutes);
 }
 
 /** Mémorise la langue et relance l'application pour l'appliquer partout. */

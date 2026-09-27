@@ -5,7 +5,7 @@ import type { User } from '@supabase/supabase-js';
 import type { Message } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { initiales } from '@/lib/outils';
-import { natureDemande, momentDemande, SELECTION_RESERVATION, type ReservationListee } from '@/lib/reservations';
+import { natureDemande, momentDemande, SELECTION_RESERVATION, type ReservationListee, texteMessage } from '@/lib/reservations';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 
@@ -122,10 +122,10 @@ function Liste({ moi }: { moi: User }) {
               f.dernier.type === 'demande' && f.reservation
                 ? `${natureDemande(o, f.reservation)} · ${momentDemande(o, f.reservation)}`
                 : f.dernier.type === 'proposition'
-                  ? `${prefixe}${f.dernier.contenu.split('\n')[0]}`
+                  ? `${prefixe}${texteMessage(o, f.dernier.contenu.split('\n')[0])}`
                   : f.dernier.type === 'media'
                     ? `${prefixe}${f.dernier.media_type === 'video' ? t('Vidéo') : t('Photo')}`
-                    : `${prefixe}${f.dernier.contenu}`;
+                    : `${prefixe}${texteMessage(o, f.dernier.contenu)}`;
             return (
               <Link key={f.conversation.id} href={`/messages/${f.conversation.id}`} className="rangee">
                 <span className="avatar" aria-hidden="true">

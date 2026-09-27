@@ -7,7 +7,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { usePrestations, prixAffiche, dureeAffichee, LIBELLES_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
-import { t } from '../lib/langue';
+import { t, tc } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MesPrestations'>;
 
@@ -74,7 +74,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
                   ]}
                 >
                   <View style={styles.plein}>
-                    <Typo niveau="headline">{p.titre}</Typo>
+                    <Typo niveau="headline">{tc(p.titre)}</Typo>
                     <Typo niveau="subheadline" ton="laiton" chiffres>
                       {prixAffiche(p)}
                     </Typo>

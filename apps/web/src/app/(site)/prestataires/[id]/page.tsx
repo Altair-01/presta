@@ -85,13 +85,13 @@ export default async function Fiche({ params }: Params) {
               {prestations.map((p) => (
                 <Link key={p.id} href={`/prestataires/${id}/reserver?prestation=${p.id}`} className="carte" style={{ textDecoration: 'none' }}>
                   <div className="ligne entre">
-                    <h3>{p.titre}</h3>
+                    <h3>{o.catalogue(p.titre)}</h3>
                     <span className="laiton chiffres">{prixAffiche(o, p)}</span>
                   </div>
                   {p.description ? <p className="secondaire">{p.description}</p> : null}
                   <p className="tertiaire">
                     {[
-                      dureeAffichee(p.duree_minutes),
+                      dureeAffichee(o, p.duree_minutes),
                       libelleForme(o, p.forme),
                       p.prestation_options.length
                         ? p.prestation_options.length > 1

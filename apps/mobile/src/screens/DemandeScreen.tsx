@@ -8,7 +8,7 @@ import { usePrestations, prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE, LIBEL
 import { DemandeLibre } from './DemandeLibre';
 import { DemandePrestation } from './DemandePrestation';
 import type { RootStackParamList } from '../navigation/types';
-import { t } from '../lib/langue';
+import { t, tc } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Demande'>;
 
@@ -63,12 +63,12 @@ function ChoixPrestation({
           <Pressable
             key={p.id}
             accessibilityRole="button"
-            accessibilityLabel={`${p.titre}, ${prixAffiche(p)}`}
+            accessibilityLabel={`${tc(p.titre)}, ${prixAffiche(p)}`}
             onPress={() => onChoisir(p.id)}
             style={({ pressed }) => [styles.carte, { backgroundColor: pressed ? c.surfaceAlt : c.surface }]}
           >
             <View style={styles.plein}>
-              <Typo niveau="headline">{p.titre}</Typo>
+              <Typo niveau="headline">{tc(p.titre)}</Typo>
               <Typo niveau="subheadline" ton="laiton" chiffres>
                 {prixAffiche(p)}
               </Typo>

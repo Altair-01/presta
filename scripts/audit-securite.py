@@ -292,9 +292,9 @@ print('\n# Invariants de la base')
 FONCTIONS_PUBLIQUES = {'a_la_permission', 'calendrier_prestataire', 'compte_actif', 'creneau_disponible', 'est_contrepartie',
                        'est_participant', 'fil_ouvert', 'is_admin', 'parametre_entier', 'rechercher_prestataires', 'signature_avis'}
 RESERVEES_AU_SERVEUR = ['journaliser', 'permission_de', 'admin_bloquer', 'envoyer_expo', 'notifier_litige',
-                        'consigner_suppression_compte', 'preparer_suppression_compte', 'anonymiser_compte']
+                        'consigner_suppression_compte', 'preparer_suppression_compte', 'anonymiser_compte', 'langue_de']
 TABLES_ADMIN = ['admin_membres', 'admin_roles', 'admin_permissions', 'admin_role_permissions', 'journal_admin', 'signalements',
-                'envois_push', 'litiges', 'litige_messages', 'parametres', 'demandes_donnees']
+                'envois_push', 'litiges', 'litige_messages', 'parametres', 'demandes_donnees', 'langues_profils']
 FONCTIONS = "from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'"
 TABLES = "from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public'"
 
@@ -323,7 +323,7 @@ x = sql(f"select c.relname {TABLES} and c.relname in ({', '.join(repr(t) for t i
         "has_table_privilege('anon', c.oid, 'SELECT') or has_table_privilege('authenticated', c.oid, 'SELECT') "
         "or has_table_privilege('authenticated', c.oid, 'INSERT') or has_table_privilege('authenticated', c.oid, 'UPDATE') "
         "or has_table_privilege('authenticated', c.oid, 'DELETE'))")
-verifier('Tables d’administration : aucun accès direct', not x, ', '.join(x))
+verifier('Tables d’administration et langues des comptes : aucun accès direct', not x, ', '.join(x))
 x = sql("select tgname from pg_trigger where tgrelid = 'public.journal_admin'::regclass and not tgisinternal")
 verifier('Journal d’audit : déclencheurs d’inaltérabilité en place', {'journal_admin_immuable', 'journal_admin_non_vidable'} <= set(x), ', '.join(x))
 x = sql("select id from storage.buckets where id in ('messages', 'verifications', 'litiges') and not public")

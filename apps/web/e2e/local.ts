@@ -34,6 +34,8 @@ export type Donnees = {
   nomFiche2: string;
   reservation: string;
   reservationLitige: string;
+  /** Prestation de la seconde fiche, tirée du modèle « Coiffeuse » (questions, option). */
+  prestationModele: string;
 };
 
 export const ecrire = (d: Donnees) => writeFileSync(FICHIER, JSON.stringify(d));

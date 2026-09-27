@@ -106,7 +106,7 @@ function Liste({ moi }: { moi: User }) {
                   <span className={`statut ${r.statut}`}>{libelleStatut(o, r.statut)}</span>
                 </div>
                 <span className="secondaire">
-                  {[resumeCreneau(o, r), r.prestation_titre ?? o.catalogue(r.prestataire?.categories?.label)].filter(Boolean).join(' · ')}
+                  {[resumeCreneau(o, r), o.catalogue(r.prestation_titre ?? r.prestataire?.categories?.label)].filter(Boolean).join(' · ')}
                 </span>
                 <span className="tertiaire">{noteDe(o, r, pro)}</span>
                 <div className="ligne">

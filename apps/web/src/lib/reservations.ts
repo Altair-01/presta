@@ -10,7 +10,7 @@ export type ReservationListee = Reservation & {
 export const SELECTION_RESERVATION =
   '*, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
 
-/** « sam. 3 oct. · 14h00 – 17h00 (3 h) » */
+/** « sam. 3 oct. · 14h00 – 17h00 (3 h) », « Sat 3 Oct · 14:00 – 17:00 (3 h) » */
 export function resumeCreneau(
   o: Outils,
   r: Pick<Reservation, 'type_creneau' | 'date_evenement' | 'heure_debut' | 'duree_heures' | 'date_fin'>,
@@ -18,8 +18,7 @@ export function resumeCreneau(
   if (r.type_creneau === 'horaire' && r.heure_debut && r.duree_heures) {
     const debut = Number(r.heure_debut.slice(0, 2)) * 60 + Number(r.heure_debut.slice(3, 5));
     const fin = debut + Number(r.duree_heures) * 60;
-    const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
-    return `${o.dateCourte(r.date_evenement)} · ${h(debut)} – ${h(fin)} (${Number(r.duree_heures).toLocaleString(o.locale)} h)`;
+    return `${o.dateCourte(r.date_evenement)} · ${o.heure(debut)} – ${o.heure(fin)} (${Number(r.duree_heures).toLocaleString(o.locale)} h)`;
   }
   if (r.type_creneau === 'periode' && r.date_fin) {
     return o.t('du {debut} au {fin}', { debut: o.dateCourte(r.date_evenement), fin: o.dateCourte(r.date_fin) });
@@ -52,9 +51,18 @@ export function libelleSerie(o: Outils, frequence: string | null, occurrences: n
   return f ? o.t('{frequence}, {n} fois', { frequence: f.toLowerCase(), n: occurrences }) : null;
 }
 
-/** Réponses au devis écrites par le serveur, redites dans la langue de l'interface. */
+/**
+ * Textes écrits par le serveur dans un fil (devis, réponse à un devis), en
+ * français : redits dans la langue de l'interface, montant compris.
+ */
 export function texteMessage(o: Outils, contenu: string): string {
-  const m = contenu.match(/^Devis de (.+) (accepté|refusé)\.$/);
-  if (!m) return contenu;
-  return m[2] === 'accepté' ? o.t('Devis de {prix} accepté.', { prix: m[1] }) : o.t('Devis de {prix} refusé.', { prix: m[1] });
+  const montant = (texte: string) => o.fcfa(Number(texte.replace(/\D/g, '')));
+  const reponse = contenu.match(/^Devis de (.+) FCFA (accepté|refusé)\.$/);
+  if (reponse) {
+    return reponse[2] === 'accepté'
+      ? o.t('Devis de {prix} accepté.', { prix: montant(reponse[1]) })
+      : o.t('Devis de {prix} refusé.', { prix: montant(reponse[1]) });
+  }
+  const devis = contenu.match(/^Devis : (.+) FCFA$/);
+  return devis ? o.t('Devis : {prix}', { prix: montant(devis[1]) }) : contenu;
 }

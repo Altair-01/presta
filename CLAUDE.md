@@ -142,6 +142,20 @@ textes sans traduction ; il doit rester à zéro. Sur le web, le choix vit dans 
 cookie `langue`, que `menu.js` écrit aussi depuis le site vitrine ; dans
 l'application, dans le trousseau, et changer de langue relance l'app.
 
+Textes venus des données, pas du code :
+- **Modèles de métier** (questions, aides, choix, options, unités, réponses
+  oui / non) : `packages/i18n/src/modeles-en.ts`, affichés par `tm()` (app) ou
+  `o.modele()` (web). La valeur envoyée garde le texte français d'origine. Le
+  vérificateur contrôle que chaque texte de la migration des modèles est traduit.
+- **Catalogue** et titre d'une prestation resté celui de son métier : `tc()` /
+  `o.catalogue()`. Un texte écrit par une personne ne se traduit pas.
+- **Heures et durées** : `heureLue()` / `o.heure()` (« 14h00 », « 14:00 ») et
+  `dureeLue()` / `o.duree()` ; jamais de `${h}h${m}` écrit à la main.
+- **Textes écrits par le serveur** (notifications, push) : dans la langue du
+  destinataire, `langue_de(personne)` + `selon_langue(langue, fr, en)` ; les
+  apps envoient la langue par `definir_langue`. Les messages d'un fil, partagés
+  par deux personnes, restent en français et sont redits par `texteMessage()`.
+
 En développement, `apps/web/.env.development.local` pointe la base locale
 (`supabase start`) ; la production lit `.env.local` et les variables du projet
 Vercel (adresse et clé anon uniquement).

@@ -96,8 +96,8 @@ export default function ReservationAdmin({ params }: { params: Promise<{ id: str
                       <dd>{r.urgence ? t('Oui') : t('Non')}</dd>
                       {(r.reponses_libellees ?? []).map((q) => (
                         <Fragment key={q.libelle}>
-                          <dt>{q.libelle}</dt>
-                          <dd>{q.valeur}</dd>
+                          <dt>{o.modele(q.libelle)}</dt>
+                          <dd>{o.modele(q.valeur)}</dd>
                         </Fragment>
                       ))}
                       {r.message ? (

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Entete } from '@/components/Entete';
+import { SynchroLangue } from '@/components/SynchroLangue';
 import { tServeur } from '@/lib/langue-serveur';
 import { moiServeur } from '@/lib/session-serveur';
 
@@ -9,6 +10,7 @@ export default async function Site({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Entete moi={moi} />
+      <SynchroLangue compte={moi?.id ?? null} />
       <main>{children}</main>
       <footer className="pied">
         <div className="dedans">

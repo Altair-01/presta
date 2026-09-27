@@ -46,14 +46,15 @@ function CarteDemande({ r, horodatage, pourLeClient, o }: { r: ReservationListee
         : fcfa(r.estimation_fcfa)
       : null;
   const lignes: [string, string][] = [
-    ...(r.prestation_titre ? [[t('Prestation'), r.prestation_titre] as [string, string]] : []),
+    ...(r.prestation_titre ? [[t('Prestation'), o.catalogue(r.prestation_titre)] as [string, string]] : []),
     [r.urgence ? t('Quand') : r.hors_calendrier ? t('Livraison') : t('Créneau'), momentDemande(o, r)],
     ...(libelleSerie(o, r.serie_frequence, r.serie_occurrences) ? [[t('Répétition'), libelleSerie(o, r.serie_frequence, r.serie_occurrences)!] as [string, string]] : []),
-    ...reponses.map((x) => [x.libelle, x.valeur] as [string, string]),
+    // Questions et réponses du modèle de métier, dans la langue de l'interface.
+    ...reponses.map((x) => [o.modele(x.libelle), o.modele(x.valeur)] as [string, string]),
     ...(!r.prestation_titre && r.lieu ? [[t('Lieu'), r.lieu] as [string, string]] : []),
     ...(!r.prestation_titre && r.nb_personnes ? [[t('Personnes'), String(r.nb_personnes)] as [string, string]] : []),
     ...(r.quantite ? [[t('Quantité'), String(r.quantite)] as [string, string]] : []),
-    ...(options.length ? [[t('Options'), options.map((x) => (x.quantite > 1 ? `${x.libelle} × ${x.quantite}` : x.libelle)).join(', ')] as [string, string]] : []),
+    ...(options.length ? [[t('Options'), options.map((x) => (x.quantite > 1 ? `${o.modele(x.libelle)} × ${x.quantite}` : o.modele(x.libelle))).join(', ')] as [string, string]] : []),
     ...(estimation ? [[t('Estimation'), r.serie_occurrences ? t('{prix} par date', { prix: estimation }) : estimation] as [string, string]] : []),
   ];
   return (

@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { en } from './src/en.ts';
+import { modelesEn } from './src/modeles-en.ts';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dossiers = ['apps/mobile/src', 'apps/web/src'].map((d) => join(racine, d));
@@ -45,11 +46,26 @@ for (const d of dossiers) {
   }
 }
 
+// Textes des modèles de métier (questions, aides, choix, options, unités),
+// lus dans la migration qui les définit : chacun doit avoir sa traduction.
+{
+  const sql = readFileSync(join(racine, 'supabase/migrations/20260925100000_prestations.sql'), 'utf8').replace(/''/g, "'");
+  const modeles = new Set();
+  for (const m of sql.matchAll(/"(libelle|aide|unite)": "([^"]+)"/g)) modeles.add(m[2]);
+  for (const m of sql.matchAll(/"choix": \[([^\]]*)\]/g)) for (const c of m[1].matchAll(/"([^"]+)"/g)) modeles.add(c[1]);
+  const oublis = [...modeles].filter((t) => !(t in modelesEn));
+  for (const t of oublis) console.log(`supabase/migrations/20260925100000_prestations.sql\t${t}`);
+  if (oublis.length) {
+    console.log(`\n${modeles.size} textes de modèles, ${oublis.length} sans traduction (packages/i18n/src/modeles-en.ts).`);
+    process.exitCode = 1;
+  }
+}
+
 if (process.argv.includes('--tous')) {
   console.log(JSON.stringify([...textes.keys()], null, 1));
 } else {
   const manquants = [...textes].filter(([texte]) => !(texte in en));
   for (const [texte, f] of manquants) console.log(`${f}\t${texte}`);
   console.log(`\n${textes.size} textes, ${manquants.length} sans traduction.`);
-  process.exit(manquants.length ? 1 : 0);
+  process.exit(manquants.length || process.exitCode ? 1 : 0);
 }

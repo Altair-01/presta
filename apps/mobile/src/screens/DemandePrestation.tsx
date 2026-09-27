@@ -13,7 +13,7 @@ import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestat
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
 import { LIBELLES_FREQUENCE, libelleSerie, type FrequenceSerie } from '../lib/reservations';
-import { t } from '../lib/langue';
+import { t, tm, tc } from '../lib/langue';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
 
@@ -84,7 +84,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   // Pour une livraison, la date du calendrier répond aussi aux questions de date.
   const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
   const demandeQuantite = p.regle_prix === 'unite' || (p.regle_prix === 'heure' && !rendezVous);
-  const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ?? t('unités') }) : t('Nombre d’heures');
+  const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ? tm(p.unite) : t('unités') }) : t('Nombre d’heures');
 
   const jourChoisi = debut && jours ? jours[debut] : undefined;
   const heures = rendezVous && jourChoisi && p.duree_minutes ? heuresPossibles(jourChoisi, p.duree_minutes) : [];
@@ -180,7 +180,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
     for (const q of questions) {
       if (q.requis && q.type !== 'photos' && !reponses[q.cle]?.trim()) {
-        return setErreur(t('Répondez à « {libelle} ».', { libelle: q.libelle }));
+        return setErreur(t('Répondez à « {libelle} ».', { libelle: tm(q.libelle) }));
       }
     }
     if (demandeQuantite && !Number(quantite)) return setErreur(t('Indiquez : {quoi}.', { quoi: libelleQuantite.toLowerCase() }));
@@ -231,7 +231,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
         (error.hint && ERREURS[error.hint]) ||
           // Messages du serveur, en français : on en garde la donnée, pas la phrase.
           (error.hint === 'reponse_manquante'
-            ? t('Répondez à « {libelle} ».', { libelle: error.message.replace(/^Réponse manquante : /, '') })
+            ? t('Répondez à « {libelle} ».', { libelle: tm(error.message.replace(/^Réponse manquante : /, '')) })
             : null) ||
           (error.hint === 'serie_indisponible'
             ? t('Le prestataire n’est pas libre le {date}. Choisissez un autre jour, ou moins de répétitions.', {
@@ -261,7 +261,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
     <Screen padded={false}>
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-          <EnTete titre={p.titre} sousTitre={sousTitre} />
+          <EnTete titre={tc(p.titre)} sousTitre={sousTitre} />
           {onChanger ? <Button label={t('Choisir une autre prestation')} variante="discret" compact onPress={onChanger} /> : null}
 
           {p.accepte_urgence ? (
@@ -386,7 +386,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                       accessibilityState={{ checked: n > 0 }}
                       onPress={() => basculerOption(o.id)}
                     >
-                      <Typo niveau="body">{o.libelle}</Typo>
+                      <Typo niveau="body">{tm(o.libelle)}</Typo>
                       <Typo niveau="footnote" ton="laiton" chiffres>
                         + {fcfa(o.prix_fcfa)}
                         {o.quantite_max > 1 ? t(' l’unité') : ''}
@@ -411,7 +411,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                       onValueChange={() => basculerOption(o.id)}
                       trackColor={{ true: c.laiton, false: c.surfaceAlt }}
                       thumbColor={c.texte}
-                      accessibilityLabel={o.libelle}
+                      accessibilityLabel={tm(o.libelle)}
                     />
                   </View>
                 );

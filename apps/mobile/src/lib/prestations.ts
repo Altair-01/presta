@@ -9,7 +9,7 @@ import type {
 } from '@presta/types';
 import { supabase } from './supabase';
 import { fcfa } from './format';
-import { t } from './langue';
+import { dureeLue, t, tm } from './langue';
 
 /**
  * Prestations d'un prestataire, options comprises, dans l'ordre choisi par lui.
@@ -49,7 +49,7 @@ export function prixAffiche(p: Pick<Prestation, 'regle_prix' | 'prix_fcfa' | 'pr
     case 'fixe':
       return p.prix_fcfa !== null ? fcfa(p.prix_fcfa) : t('Prix à préciser');
     case 'unite':
-      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / ${p.unite ?? t('unité')}` : t('Prix à préciser');
+      return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / ${p.unite ? tm(p.unite) : t('unité')}` : t('Prix à préciser');
     case 'heure':
       return p.prix_fcfa !== null ? `${fcfa(p.prix_fcfa)} / h` : t('Prix à préciser');
     case 'fourchette':
@@ -62,13 +62,9 @@ export function prixAffiche(p: Pick<Prestation, 'regle_prix' | 'prix_fcfa' | 'pr
   }
 }
 
-/** « 1 h 30 », « 45 min ». */
+/** « 1 h 30 », « 45 min » ; « 1 h 30 min » en anglais. */
 export function dureeAffichee(minutes: number | null): string | null {
-  if (!minutes) return null;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+  return minutes ? dureeLue(minutes) : null;
 }
 
 /** Ce qu'on fait d'une prestation, dit du côté du client. */

@@ -195,7 +195,7 @@ function Prestations() {
                           </Link>
                         </td>
                         <td data-label={t('Prix')}>{prixAffiche(o, p)}</td>
-                        <td data-label={t('Durée')}>{dureeAffichee(p.duree_minutes) ?? '—'}</td>
+                        <td data-label={t('Durée')}>{dureeAffichee(o, p.duree_minutes) ?? '—'}</td>
                         <td className="nombre" data-label={t('Réservations')}>{nombre(o, p.reservations)}</td>
                         <td data-label={t('État')}>{p.actif ? <span className="statut actif">{t('Active')}</span> : <span className="statut annulee">{t('Désactivée')}</span>}</td>
                         <td data-label={t('Actions')}>

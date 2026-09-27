@@ -54,10 +54,10 @@ export default async function Reserver({ params, searchParams }: Props) {
           {prestations.map((p) => (
             <Link key={p.id} className="carte" href={`/prestataires/${id}/reserver?prestation=${p.id}`}>
               <div className="ligne entre">
-                <h3>{p.titre}</h3>
+                <h3>{o.catalogue(p.titre)}</h3>
                 <span className="laiton chiffres">{prixAffiche(o, p)}</span>
               </div>
-              <span className="tertiaire">{[dureeAffichee(p.duree_minutes), actionDe(o, p.mecanique)].filter(Boolean).join(' · ')}</span>
+              <span className="tertiaire">{[dureeAffichee(o, p.duree_minutes), actionDe(o, p.mecanique)].filter(Boolean).join(' · ')}</span>
             </Link>
           ))}
         </section>

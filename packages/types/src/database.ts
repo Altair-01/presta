@@ -638,6 +638,32 @@ export type Database = {
         }
         Relationships: []
       }
+      langues_profils: {
+        Row: {
+          langue: string
+          maj_le: string
+          profil_id: string
+        }
+        Insert: {
+          langue: string
+          maj_le?: string
+          profil_id: string
+        }
+        Update: {
+          langue?: string
+          maj_le?: string
+          profil_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "langues_profils_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: true
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       litige_messages: {
         Row: {
           auteur_id: string | null
@@ -1913,6 +1939,7 @@ export type Database = {
         Args: { frequence: string; jour: string; rang: number }
         Returns: string
       }
+      definir_langue: { Args: { langue: string }; Returns: undefined }
       dossier_modifiable: { Args: { prestataire: string }; Returns: boolean }
       dossier_uuid: { Args: { chemin: string }; Returns: string }
       dossiers_a_examiner: {
@@ -1943,15 +1970,21 @@ export type Database = {
         Returns: undefined
       }
       exiger: { Args: { permission: string }; Returns: undefined }
-      fcfa_texte: { Args: { montant: number }; Returns: string }
+      fcfa_texte:
+        | { Args: { montant: number }; Returns: string }
+        | { Args: { langue: string; montant: number }; Returns: string }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       fin_creneau: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
         Returns: string
       }
-      heure_courte: { Args: { h: string }; Returns: string }
+      heure_courte:
+        | { Args: { h: string }; Returns: string }
+        | { Args: { h: string; langue: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
-      jour_court: { Args: { d: string }; Returns: string }
+      jour_court:
+        | { Args: { d: string }; Returns: string }
+        | { Args: { d: string; langue: string }; Returns: string }
       journaliser: {
         Args: {
           acteur?: string
@@ -1967,14 +2000,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      langue_de: { Args: { personne: string }; Returns: string }
       libelle_cible: {
         Args: { cible_id: string; cible_type: string }
         Returns: string
       }
-      libelle_serie: {
-        Args: { frequence: string; occurrences: number }
-        Returns: string
-      }
+      libelle_serie:
+        | { Args: { frequence: string; occurrences: number }; Returns: string }
+        | {
+            Args: { frequence: string; langue: string; occurrences: number }
+            Returns: string
+          }
       ma_fiche: { Args: never; Returns: string }
       mes_conversations: {
         Args: { avant?: string; limite?: number }
@@ -2040,6 +2076,13 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      moment_reservation: {
+        Args: {
+          langue: string
+          r: Database["public"]["Tables"]["reservations"]["Row"]
+        }
+        Returns: string
+      }
       mon_litige: { Args: { litige: string }; Returns: Json }
       montant_reservation: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
@@ -2050,9 +2093,11 @@ export type Database = {
       notifier_litige: {
         Args: {
           corps: string
+          corps_en: string
           destinataire: string
           reservation: string
           titre: string
+          titre_en: string
         }
         Returns: undefined
       }
@@ -2147,10 +2192,18 @@ export type Database = {
         Args: { contenu: string; litige: string; piece?: string }
         Returns: undefined
       }
-      resume_creneau: {
-        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
-        Returns: string
-      }
+      resume_creneau:
+        | {
+            Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+            Returns: string
+          }
+        | {
+            Args: {
+              langue: string
+              r: Database["public"]["Tables"]["reservations"]["Row"]
+            }
+            Returns: string
+          }
       sans_accent: { Args: { t: string }; Returns: string }
       saturations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
@@ -2158,6 +2211,10 @@ export type Database = {
           debut: number
           fin: number
         }[]
+      }
+      selon_langue: {
+        Args: { en: string; fr: string; langue: string }
+        Returns: string
       }
       signaler: {
         Args: {

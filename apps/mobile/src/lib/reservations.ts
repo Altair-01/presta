@@ -3,7 +3,7 @@ import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { dateCourte } from './format';
-import { locale, t } from './langue';
+import { heureLue, locale, t } from './langue';
 
 export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
@@ -92,16 +92,15 @@ export function useMesReservations() {
   return { reservations, erreur, recharger: charger, plusAnciennes, toutCharge };
 }
 
-/** « sam. 3 oct. · 14h00 – 17h00 (3 h) » — même libellé que côté serveur. */
+/** « sam. 3 oct. · 14h00 – 17h00 (3 h) », « Sat 3 Oct · 14:00 – 17:00 (3 h) ». */
 export function resumeCreneau(
   r: Pick<Reservation, 'type_creneau' | 'date_evenement' | 'heure_debut' | 'duree_heures' | 'date_fin'>,
 ): string {
   if (r.type_creneau === 'horaire' && r.heure_debut && r.duree_heures) {
     const debut = Number(r.heure_debut.slice(0, 2)) * 60 + Number(r.heure_debut.slice(3, 5));
     const fin = debut + Number(r.duree_heures) * 60;
-    const h = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
     const duree = Number(r.duree_heures).toLocaleString(locale());
-    return `${dateCourte(r.date_evenement)} · ${h(debut)} – ${h(fin)} (${duree} h)`;
+    return `${dateCourte(r.date_evenement)} · ${heureLue(debut)} – ${heureLue(fin)} (${duree} h)`;
   }
   if (r.type_creneau === 'periode' && r.date_fin) {
     return t('du {debut} au {fin}', { debut: dateCourte(r.date_evenement), fin: dateCourte(r.date_fin) });

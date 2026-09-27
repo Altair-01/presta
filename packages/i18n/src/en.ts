@@ -394,6 +394,7 @@ export const en: Record<string, string> = {
   'Comment s\'est passée la prestation ?': 'How did the service go?',
   'Devis de {prix} accepté.': 'Quote of {prix} accepted.',
   'Devis de {prix} refusé.': 'Quote of {prix} declined.',
+  'Devis : {prix}': 'Quote: {prix}',
 
   // Conversation
   'Quand': 'When',

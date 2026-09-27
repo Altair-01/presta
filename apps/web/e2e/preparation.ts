@@ -63,5 +63,19 @@ export default async function preparation() {
     .select('id').single();
   if (eR2) throw eR2;
 
-  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, fiche2: fiche2!.id, nomFiche2, reservation: resa!.id, reservationLitige: resa2!.id });
+  // Une prestation tirée d'un modèle de métier (questions, choix, option), ouverte toute la semaine.
+  const { data: modele } = await s.from('categories').select('label, gabarit').eq('key', 'coiffeuse').single();
+  const g = modele!.gabarit as { champs: unknown[]; options: { libelle: string; prix_fcfa: number }[]; duree_minutes: number };
+  const { data: prestation, error: eP } = await s
+    .from('prestations')
+    .insert({
+      prestataire_id: fiche2!.id, titre: modele!.label, mecanique: 'instantanee', forme: 'creneau', regle_prix: 'fixe',
+      prix_fcfa: 15000, duree_minutes: g.duree_minutes, champs: g.champs, actif: true,
+    } as never)
+    .select('id').single();
+  if (eP) throw eP;
+  await s.from('prestation_options').insert(g.options.map((o) => ({ prestation_id: prestation!.id, libelle: o.libelle, prix_fcfa: o.prix_fcfa })) as never);
+  await s.from('disponibilites_hebdo').insert([1, 2, 3, 4, 5, 6, 7].map((j) => ({ prestataire_id: fiche2!.id, jour_semaine: j, heure_debut: '08:00', heure_fin: '20:00' })));
+
+  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, fiche2: fiche2!.id, nomFiche2, reservation: resa!.id, reservationLitige: resa2!.id, prestationModele: prestation!.id });
 }

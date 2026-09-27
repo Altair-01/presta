@@ -15,13 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement, useSignalement } from '../components';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
-import {
-  useFil,
-  interlocuteur,
-  chargerConversation,
-  conversationDeReservation,
-  type ConversationListee,
-} from '../lib/messagerie';
+import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
 import {
   chargerReservationsDe,
   natureDemande,
@@ -38,7 +32,7 @@ import { choisirPieceJointe, envoyerPieceJointe, useUrlSignee } from '../lib/pie
 import type { Message, Proposition } from '@presta/types';
 import { usePropositions, estExpiree, libelleStatutDevis, repondreDevis } from '../lib/propositions';
 import type { RootStackParamList } from '../navigation/types';
-import { locale, t } from '../lib/langue';
+import { locale, t, tm, tc } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
 
@@ -72,18 +66,19 @@ function CarteDemande({
       : null;
 
   const lignes: [string, string][] = [
-    ...(r.prestation_titre ? [[t('Prestation'), r.prestation_titre] as [string, string]] : []),
+    ...(r.prestation_titre ? [[t('Prestation'), tc(r.prestation_titre)] as [string, string]] : []),
     moment,
     ...(libelleSerie(r.serie_frequence, r.serie_occurrences)
       ? [[t('Répétition'), libelleSerie(r.serie_frequence, r.serie_occurrences)!] as [string, string]]
       : []),
-    ...reponses.map((x) => [x.libelle, x.valeur] as [string, string]),
+    // Questions et réponses du modèle de métier, dans la langue de l'interface.
+    ...reponses.map((x) => [tm(x.libelle), tm(x.valeur)] as [string, string]),
     // Demande libre, sans prestation : les anciens champs.
     ...(!r.prestation_titre && r.lieu ? [[t('Lieu'), r.lieu] as [string, string]] : []),
     ...(!r.prestation_titre && r.nb_personnes ? [[t('Personnes'), String(r.nb_personnes)] as [string, string]] : []),
     ...(r.quantite ? [[t('Quantité'), String(r.quantite)] as [string, string]] : []),
     ...(options.length
-      ? [[t('Options'), options.map((o) => (o.quantite > 1 ? `${o.libelle} × ${o.quantite}` : o.libelle)).join(', ')] as [string, string]]
+      ? [[t('Options'), options.map((o) => (o.quantite > 1 ? `${tm(o.libelle)} × ${o.quantite}` : tm(o.libelle))).join(', ')] as [string, string]]
       : []),
     ...(estimation
       ? [[t('Estimation'), r.serie_occurrences ? t('{prix} par date', { prix: estimation }) : estimation] as [string, string]]
@@ -118,17 +113,6 @@ function CarteDemande({
   );
 }
 
-/**
- * Réponses au devis, écrites par le serveur en français : on les redit dans
- * la langue de l'interface. Les messages des personnes restent tels quels.
- */
-function texteMessage(contenu: string): string {
-  const reponse = contenu.match(/^Devis de (.+) (accepté|refusé)\.$/);
-  if (!reponse) return contenu;
-  return reponse[2] === 'accepté'
-    ? t('Devis de {prix} accepté.', { prix: reponse[1] })
-    : t('Devis de {prix} refusé.', { prix: reponse[1] });
-}
 
 /**
  * Pièce jointe d'un message. Le bucket est privé : on demande une URL signée,

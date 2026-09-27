@@ -13,7 +13,7 @@ import { ouvrirConversation } from '../lib/messagerie';
 import { useFavori } from '../lib/favoris';
 import { usePrestations, prixAffiche, dureeAffichee, actionPrincipale, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
-import { locale, t } from '../lib/langue';
+import { locale, t, tc } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fiche'>;
 type Fiche = Prestataire & { categories: { label: string } | null };
@@ -127,7 +127,7 @@ export function FicheScreen({ route, navigation }: Props) {
                 <Pressable
                   key={p.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`${p.titre}, ${prixAffiche(p)}. ${ACTION_PAR_MECANIQUE[p.mecanique]}`}
+                  accessibilityLabel={`${tc(p.titre)}, ${prixAffiche(p)}. ${ACTION_PAR_MECANIQUE[p.mecanique]}`}
                   disabled={estProprietaire}
                   onPress={() => navigation.navigate('Demande', { prestataireId, prestationId: p.id })}
                   style={({ pressed }) => [
@@ -136,7 +136,7 @@ export function FicheScreen({ route, navigation }: Props) {
                   ]}
                 >
                   <View style={styles.plein}>
-                    <Typo niveau="headline">{p.titre}</Typo>
+                    <Typo niveau="headline">{tc(p.titre)}</Typo>
                     <Typo niveau="subheadline" ton="laiton" chiffres>
                       {prixAffiche(p)}
                     </Typo>
