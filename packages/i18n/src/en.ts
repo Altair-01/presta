@@ -1527,4 +1527,8 @@ export const en: Record<string, string> = {
   'Nombre entier attendu': 'Whole number expected',
   'Rôle inconnu': 'Unknown role',
   'Type inconnu': 'Unknown type',
+  // Titres de notifications écrits par le serveur avant que chaque compte ait sa langue
+  'Litige ouvert': 'Dispute opened',
+  "Litige : message de l'équipe": 'Dispute: message from the team',
+  "Litige : décision de l'équipe": 'Dispute: the team’s decision',
 };
