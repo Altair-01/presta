@@ -1,5 +1,6 @@
 'use client';
 import { useId, useRef, useState } from 'react';
+import { signalement } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { useT } from './Langue';
 
@@ -38,14 +39,10 @@ export function Signaler({ cible, id, libelle, compact }: { cible: Cible; id: st
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
-    if (!motif) return setErreur(t('Choisissez un motif.'));
+    const saisie = signalement.safeParse({ cible_type: cible, cible_id: id, motif, details: details || undefined });
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
     setEtat('envoi');
-    const { error } = await supabaseNavigateur().rpc('signaler', {
-      cible_type: cible,
-      cible_id: id,
-      motif,
-      details: details.trim() || undefined,
-    });
+    const { error } = await supabaseNavigateur().rpc('signaler', { ...saisie.data, details: saisie.data.details || undefined });
     if (error) {
       setEtat('saisie');
       const connus: Record<string, string> = {

@@ -49,6 +49,7 @@ export function Coque({ children }: { children: ReactNode }) {
         { href: '/admin', libelle: t('Tableau de bord'), icone: 'tableau', permission: 'dashboard.read', actif: (c) => c === '/admin' },
         { href: '/admin/reservations', libelle: t('Réservations'), icone: 'calendrier', permission: 'bookings.read' },
         { href: '/admin/paiements', libelle: t('Paiements'), icone: 'portefeuille', permission: 'payments.read' },
+        { href: '/admin/statistiques', libelle: t('Statistiques'), icone: 'courbe', permission: 'analytics.read' },
       ],
     },
     {
@@ -80,7 +81,16 @@ export function Coque({ children }: { children: ReactNode }) {
     },
     {
       titre: t('Contrôle'),
-      liens: [{ href: '/admin/journal', libelle: t('Journal d’audit'), icone: 'liste', permission: 'audit.read' }],
+      liens: [
+        { href: '/admin/litiges', libelle: t('Litiges'), icone: 'balance', permission: 'disputes.read' },
+        { href: '/admin/donnees', libelle: t('Données personnelles'), icone: 'dossier', permission: 'privacy.read' },
+        { href: '/admin/securite', libelle: t('Sécurité'), icone: 'cadenas', permission: 'security.read' },
+        { href: '/admin/journal', libelle: t('Journal d’audit'), icone: 'liste', permission: 'audit.read' },
+      ],
+    },
+    {
+      titre: t('Configuration'),
+      liens: [{ href: '/admin/parametres', libelle: t('Paramètres'), icone: 'reglages', permission: 'settings.read' }],
     },
   ];
   const groupes = tous

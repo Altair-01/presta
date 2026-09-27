@@ -6,6 +6,7 @@ import { useFiltres, useSaisieDifferee, ouNull } from '../_lib/url';
 import { libelleRoleMarche, nombre } from '../_lib/libelles';
 import { Charge, Garde, Vide } from '../_composants/Etats';
 import { Pagination } from '../_composants/Pagination';
+import { BoutonExport } from '../_composants/Export';
 import { StatutCompte } from '../_composants/Elements';
 
 type Ligne = {
@@ -35,6 +36,7 @@ export default function Utilisateurs() {
           <h1>{titre}</h1>
           <p className="secondaire">{t('Comptes de la plateforme. Les montants sont déclaratifs.')}</p>
         </div>
+        <BoutonExport type="utilisateurs" />
       </div>
 
       <div className="filtres" role="search">

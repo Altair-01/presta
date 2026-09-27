@@ -63,6 +63,8 @@ Deno.serve(async (requete) => {
   if (!etat.historique) {
     const { error } = await admin.auth.admin.deleteUser(personne.id);
     if (error) return reponse(500, { erreur: 'suppression' });
+    // Trace RGPD, sans rien d'identifiant : le compte n'existe plus.
+    await admin.rpc('consigner_suppression_compte', { mode: 'supprime' });
     return reponse(200, { resultat: 'supprime' });
   }
 
@@ -79,5 +81,6 @@ Deno.serve(async (requete) => {
   });
   if (eCompte) return reponse(500, { erreur: 'identifiants' });
   await admin.auth.admin.signOut(jeton, 'global');
+  await admin.rpc('consigner_suppression_compte', { mode: 'anonymise' });
   return reponse(200, { resultat: 'anonymise' });
 });

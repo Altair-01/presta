@@ -126,6 +126,7 @@ export function ProfilScreen() {
 
       <Groupe titre={t('Compte')}>
         <Rangee titre={t('Mes favoris')} onPress={() => navigation.navigate('Favoris')} />
+        <Rangee titre={t('Mes litiges')} onPress={() => navigation.navigate('Litiges')} />
         <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
         <Rangee titre={t('Réglages')} onPress={() => navigation.navigate('Reglages')} />
       </Groupe>

@@ -4,6 +4,7 @@ import { useFamilles } from '../_lib/catalogue';
 import { useFiltres, useSaisieDifferee, ouNull } from '../_lib/url';
 import { Garde } from '../_composants/Etats';
 import { ListeReservations } from '../_composants/ListeReservations';
+import { BoutonExport } from '../_composants/Export';
 
 export default function Reservations() {
   const o = useOutils();
@@ -19,6 +20,7 @@ export default function Reservations() {
           <h1>{t('Réservations')}</h1>
           <p className="secondaire">{t('Toutes les demandes et réservations de la plateforme.')}</p>
         </div>
+        <BoutonExport type="reservations" du={valeurs.du} au={valeurs.au} />
       </div>
       <div className="filtres" role="search">
         <label className="champ large">

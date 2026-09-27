@@ -345,6 +345,62 @@ export type Database = {
           },
         ]
       }
+      demandes_donnees: {
+        Row: {
+          created_at: string
+          cree_par: string | null
+          details: string | null
+          echeance: string
+          email: string | null
+          id: string
+          origine: string
+          profil_id: string | null
+          reponse: string | null
+          statut: string
+          traite_le: string | null
+          traite_par: string | null
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          cree_par?: string | null
+          details?: string | null
+          echeance: string
+          email?: string | null
+          id?: string
+          origine?: string
+          profil_id?: string | null
+          reponse?: string | null
+          statut?: string
+          traite_le?: string | null
+          traite_par?: string | null
+          type: string
+        }
+        Update: {
+          created_at?: string
+          cree_par?: string | null
+          details?: string | null
+          echeance?: string
+          email?: string | null
+          id?: string
+          origine?: string
+          profil_id?: string | null
+          reponse?: string | null
+          statut?: string
+          traite_le?: string | null
+          traite_par?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demandes_donnees_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       disponibilites: {
         Row: {
           created_at: string
@@ -582,6 +638,117 @@ export type Database = {
         }
         Relationships: []
       }
+      litige_messages: {
+        Row: {
+          auteur_id: string | null
+          auteur_role: string
+          contenu: string
+          created_at: string
+          id: string
+          interne: boolean
+          litige_id: string
+          piece_chemin: string | null
+        }
+        Insert: {
+          auteur_id?: string | null
+          auteur_role: string
+          contenu: string
+          created_at?: string
+          id?: string
+          interne?: boolean
+          litige_id: string
+          piece_chemin?: string | null
+        }
+        Update: {
+          auteur_id?: string | null
+          auteur_role?: string
+          contenu?: string
+          created_at?: string
+          id?: string
+          interne?: boolean
+          litige_id?: string
+          piece_chemin?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "litige_messages_litige_id_fkey"
+            columns: ["litige_id"]
+            isOneToOne: false
+            referencedRelation: "litiges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      litiges: {
+        Row: {
+          created_at: string
+          decision: string | null
+          description: string
+          id: string
+          maj_le: string
+          motif: string
+          ouvert_par: string | null
+          partie_adverse: string | null
+          remboursement_propose_fcfa: number | null
+          reservation_id: string
+          statut: string
+          traite_le: string | null
+          traite_par: string | null
+        }
+        Insert: {
+          created_at?: string
+          decision?: string | null
+          description: string
+          id?: string
+          maj_le?: string
+          motif: string
+          ouvert_par?: string | null
+          partie_adverse?: string | null
+          remboursement_propose_fcfa?: number | null
+          reservation_id: string
+          statut?: string
+          traite_le?: string | null
+          traite_par?: string | null
+        }
+        Update: {
+          created_at?: string
+          decision?: string | null
+          description?: string
+          id?: string
+          maj_le?: string
+          motif?: string
+          ouvert_par?: string | null
+          partie_adverse?: string | null
+          remboursement_propose_fcfa?: number | null
+          reservation_id?: string
+          statut?: string
+          traite_le?: string | null
+          traite_par?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "litiges_ouvert_par_fkey"
+            columns: ["ouvert_par"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "litiges_partie_adverse_fkey"
+            columns: ["partie_adverse"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "litiges_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           auteur_id: string
@@ -700,6 +867,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      parametres: {
+        Row: {
+          cle: string
+          libelle: string
+          maj_le: string
+          maj_par: string | null
+          maximum: number | null
+          minimum: number | null
+          section: string
+          valeur: Json
+        }
+        Insert: {
+          cle: string
+          libelle: string
+          maj_le?: string
+          maj_par?: string | null
+          maximum?: number | null
+          minimum?: number | null
+          section: string
+          valeur: Json
+        }
+        Update: {
+          cle?: string
+          libelle?: string
+          maj_le?: string
+          maj_par?: string | null
+          maximum?: number | null
+          minimum?: number | null
+          section?: string
+          valeur?: Json
+        }
+        Relationships: []
       }
       pieces_verification: {
         Row: {
@@ -1480,6 +1680,32 @@ export type Database = {
       }
       admin_consulter_piece: { Args: { piece: string }; Returns: string }
       admin_contact: { Args: { personne: string }; Returns: Json }
+      admin_creer_demande_donnees: {
+        Args: { details?: string; email: string; type: string }
+        Returns: string
+      }
+      admin_decider_litige: {
+        Args: {
+          decision?: string
+          litige: string
+          remboursement_propose?: number
+          statut: string
+        }
+        Returns: undefined
+      }
+      admin_demandes_donnees: {
+        Args: {
+          filtre_statut?: string
+          filtre_type?: string
+          page?: number
+          taille?: number
+        }
+        Returns: Json
+      }
+      admin_ecrire_litige: {
+        Args: { contenu: string; interne?: boolean; litige: string }
+        Returns: undefined
+      }
       admin_enregistrer_categorie: {
         Args: {
           categorie: string
@@ -1502,6 +1728,11 @@ export type Database = {
         Returns: Json
       }
       admin_equipe: { Args: never; Returns: Json }
+      admin_exporter: {
+        Args: { au?: string; du?: string; type: string }
+        Returns: Json
+      }
+      admin_exporter_donnees: { Args: { demande: string }; Returns: Json }
       admin_indicateurs_contenu: {
         Args: { au: string; du: string }
         Returns: Json
@@ -1520,8 +1751,22 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_litige: { Args: { litige: string }; Returns: Json }
+      admin_litiges: {
+        Args: {
+          filtre_statut?: string
+          motif?: string
+          page?: number
+          taille?: number
+        }
+        Returns: Json
+      }
       admin_moderer_avis: {
         Args: { avis: string; masquer: boolean; motif: string }
+        Returns: undefined
+      }
+      admin_modifier_parametre: {
+        Args: { cle: string; raison: string; valeur: number }
         Returns: undefined
       }
       admin_moi: { Args: never; Returns: Json }
@@ -1537,6 +1782,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_parametres: { Args: never; Returns: Json }
       admin_prestataire: { Args: { fiche: string }; Returns: Json }
       admin_prestataires: {
         Args: {
@@ -1584,7 +1830,13 @@ export type Database = {
         Returns: Json
       }
       admin_retirer_membre: { Args: { personne: string }; Returns: undefined }
+      admin_revoquer_sessions: {
+        Args: { personne: string; raison?: string; session?: string }
+        Returns: number
+      }
       admin_roles_permissions: { Args: never; Returns: Json }
+      admin_securite: { Args: { au: string; du: string }; Returns: Json }
+      admin_sessions: { Args: { personne: string }; Returns: Json }
       admin_signalement: { Args: { signalement: string }; Returns: Json }
       admin_signalements: {
         Args: {
@@ -1596,7 +1848,12 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_statistiques: { Args: { au: string; du: string }; Returns: Json }
       admin_tableau_de_bord: { Args: { au: string; du: string }; Returns: Json }
+      admin_traiter_demande_donnees: {
+        Args: { demande: string; reponse?: string; statut: string }
+        Returns: undefined
+      }
       admin_traiter_signalement: {
         Args: {
           decision?: string
@@ -1632,6 +1889,10 @@ export type Database = {
       }
       cloturer_prestations: { Args: never; Returns: number }
       compte_actif: { Args: { personne: string }; Returns: boolean }
+      consigner_suppression_compte: {
+        Args: { mode: string }
+        Returns: undefined
+      }
       conversation_de: {
         Args: { client: string; prestataire: string }
         Returns: string
@@ -1653,6 +1914,7 @@ export type Database = {
         Returns: string
       }
       dossier_modifiable: { Args: { prestataire: string }; Returns: boolean }
+      dossier_uuid: { Args: { chemin: string }; Returns: string }
       dossiers_a_examiner: {
         Args: never
         Returns: {
@@ -1730,6 +1992,7 @@ export type Database = {
           prestataire_profil_id: string
         }[]
       }
+      mes_litiges: { Args: never; Returns: Json }
       mes_reservations: {
         Args: { avant_date?: string; avant_id?: string; limite?: number }
         Returns: {
@@ -1777,12 +2040,22 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      mon_litige: { Args: { litige: string }; Returns: Json }
       montant_reservation: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
         Returns: number
       }
       motif_contient: { Args: { saisie: string }; Returns: string }
       nombre_non_lus: { Args: never; Returns: number }
+      notifier_litige: {
+        Args: {
+          corps: string
+          destinataire: string
+          reservation: string
+          titre: string
+        }
+        Returns: undefined
+      }
       occupations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
         Returns: {
@@ -1798,10 +2071,19 @@ export type Database = {
         }[]
       }
       ouvrir_conversation: { Args: { prestataire: string }; Returns: string }
+      ouvrir_litige: {
+        Args: { description: string; motif: string; reservation: string }
+        Returns: string
+      }
+      parametre_entier: {
+        Args: { cle: string; defaut: number }
+        Returns: number
+      }
       participe_conversation: {
         Args: { conversation: string }
         Returns: boolean
       }
+      partie_du_litige: { Args: { litige: string }; Returns: boolean }
       permission_de: {
         Args: { permission: string; personne: string }
         Returns: boolean
@@ -1859,6 +2141,10 @@ export type Database = {
       }
       repondre_devis: {
         Args: { accepter: boolean; proposition: string }
+        Returns: undefined
+      }
+      repondre_litige: {
+        Args: { contenu: string; litige: string; piece?: string }
         Returns: undefined
       }
       resume_creneau: {

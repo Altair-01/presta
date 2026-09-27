@@ -330,6 +330,87 @@ try {
   verifier(!(await OPS.c.rpc('admin_notifications', {})).error && refuse(await FIN.c.rpc('admin_notifications', {})), 'notifications : Opérations oui, Finance non');
   verifier(!(await SA.c.rpc('admin_envois_push', {})).error && !!(await X.c.from('envois_push').select('*')).error === true || ((await X.c.from('envois_push').select('*')).data ?? []).length === 0, 'journal des envois push : lecture directe impossible');
 
+  // ════════════ Lot 3 : litiges, paramètres, données, sessions, sécurité, exports ════════════
+  // Litiges (réservation terminée rt, entre X et P)
+  const { data: enAttente } = await service.from('reservations').insert({ client_id: X.id, prestataire_id: fiche.id, date_evenement: bientot, statut: 'en_attente' }).select('id').single();
+  verifier((await X.c.rpc('ouvrir_litige', { reservation: enAttente.id, motif: 'retard', description: 'Toujours en attente de réponse' })).error?.hint === 'reservation_non_eligible', 'litige : impossible sur une demande en attente');
+  verifier((await FIN.c.rpc('ouvrir_litige', { reservation: rt.id, motif: 'qualite', description: 'Je ne suis pas partie' })).error?.hint === 'introuvable', 'litige : impossible pour un tiers');
+  const lit = await X.c.rpc('ouvrir_litige', { reservation: rt.id, motif: 'qualite', description: 'Travail bâclé, finitions absentes' });
+  verifier(!lit.error && !!lit.data, 'le client ouvre un litige');
+  verifier((await X.c.rpc('ouvrir_litige', { reservation: rt.id, motif: 'qualite', description: 'Deuxième tentative identique' })).error?.hint === 'deja_ouvert', 'un seul litige ouvert par réservation');
+  verifier(((await P.c.rpc('mes_litiges')).data ?? []).some((l) => l.id === lit.data), 'le prestataire voit le litige ouvert contre lui');
+  const { data: notifP } = await service.from('notifications').select('id').eq('destinataire_id', P.id).eq('type', 'litige');
+  verifier((notifP ?? []).length >= 1, 'le prestataire est notifié');
+  verifier((await FIN.c.rpc('mon_litige', { litige: lit.data })).error?.hint === 'introuvable', 'un tiers ne lit pas le litige');
+  verifier(refuse(await FIN.c.rpc('admin_litige', { litige: lit.data })), 'Finance : pas d’accès aux litiges');
+  verifier(!(await P.c.rpc('repondre_litige', { litige: lit.data, contenu: 'Les finitions étaient prévues au devis' })).error, 'le prestataire répond');
+  // Pièce jointe : parties et équipe seulement
+  const cheminPiece = `${lit.data}/${t0}.png`;
+  const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
+  verifier(!(await X.c.storage.from('litiges').upload(cheminPiece, new Blob([png], { type: 'image/png' }))).error, 'une partie dépose une pièce');
+  verifier(!!(await FIN.c.storage.from('litiges').upload(`${lit.data}/intrus.png`, new Blob([png], { type: 'image/png' }))).error, 'un tiers ne dépose rien dans le litige');
+  verifier(!(await X.c.rpc('repondre_litige', { litige: lit.data, contenu: 'Photo des finitions', piece: cheminPiece })).error, 'la pièce est jointe au message');
+  verifier((await X.c.rpc('repondre_litige', { litige: lit.data, contenu: 'Pièce détournée', piece: `${crypto.randomUUID()}/x.png` })).error?.hint === 'piece_invalide', 'pièce d’un autre dossier refusée');
+  verifier(!!(await FIN.c.storage.from('litiges').createSignedUrl(cheminPiece, 60)).error, 'Finance : aucun accès aux pièces du litige');
+  verifier(!(await P.c.storage.from('litiges').createSignedUrl(cheminPiece, 60)).error, 'l’autre partie accède à la pièce');
+  verifier(!(await SA.c.storage.from('litiges').createSignedUrl(cheminPiece, 60)).error, 'l’équipe (disputes.read) accède à la pièce');
+  // Équipe : note interne, message, décision
+  verifier(!(await SA.c.rpc('admin_ecrire_litige', { litige: lit.data, contenu: 'Vérifier le devis initial', interne: true })).error, 'note interne');
+  verifier(!(await SA.c.rpc('admin_ecrire_litige', { litige: lit.data, contenu: 'Merci de nous transmettre le devis', interne: false })).error, 'message de l’équipe');
+  const vueClient = (await X.c.rpc('mon_litige', { litige: lit.data })).data;
+  verifier(!JSON.stringify(vueClient).includes('Vérifier le devis initial') && JSON.stringify(vueClient).includes('Merci de nous transmettre'), 'les parties ne voient pas les notes internes');
+  verifier((await SA.c.rpc('admin_decider_litige', { litige: lit.data, statut: 'resolu' })).error?.hint === 'raison_requise', 'résolution sans décision refusée');
+  verifier(!(await SA.c.rpc('admin_decider_litige', { litige: lit.data, statut: 'resolu', decision: 'Remise partielle accordée', remboursement_propose: 15000 })).error, 'litige résolu avec remboursement proposé');
+  const jLit = await journal('litige.resolu', lit.data);
+  verifier(jLit?.apres?.remboursement_propose === 15000 && jLit.raison === 'Remise partielle accordée', 'décision et montant journalisés');
+  verifier((await P.c.rpc('repondre_litige', { litige: lit.data, contenu: 'Encore un mot' })).error?.hint === 'litige_clos', 'litige clos : plus de réponse');
+  verifier(!!(await X.c.from('litiges').select('*')).error || ((await X.c.from('litiges').select('*')).data ?? []).length === 0, 'litiges : pas de lecture directe');
+
+  // Paramètres : effet réel sur la règle
+  verifier(refuse(await FIN.c.rpc('admin_modifier_parametre', { cle: 'reservation.delai_reponse_heures', valeur: 24, raison: 'finance' })), 'Finance : ne modifie pas les paramètres');
+  verifier((await SA.c.rpc('admin_modifier_parametre', { cle: 'reservation.delai_reponse_heures', valeur: 500, raison: 'trop long' })).error?.hint === 'hors_limites', 'paramètre hors limites refusé');
+  verifier(!(await SA.c.rpc('admin_modifier_parametre', { cle: 'reservation.delai_reponse_heures', valeur: 24, raison: 'Essai délai court' })).error, 'Super Admin règle le délai de réponse à 24 h');
+  const { data: dem, error: eDem } = await X.c.from('reservations').insert({ client_id: X.id, prestataire_id: fiche.id, date_evenement: new Date(Date.now() + 25 * 864e5).toISOString().slice(0, 10) }).select('reponse_attendue_avant').single();
+  verifier(!eDem, `un client peut toujours créer une demande${eDem ? ' — ' + eDem.message : ''}`);
+  const heures = dem ? (new Date(dem.reponse_attendue_avant).getTime() - Date.now()) / 3.6e6 : 0;
+  verifier(heures > 23 && heures < 25, `le nouveau délai s’applique aux demandes (${heures.toFixed(1)} h)`);
+  await SA.c.rpc('admin_modifier_parametre', { cle: 'reservation.delai_reponse_heures', valeur: 48, raison: 'Retour à 48 h' });
+  verifier(!!(await journal('parametre.modifier', 'reservation.delai_reponse_heures')), 'modification de paramètre journalisée');
+
+  // Données personnelles
+  const dd = await SA.c.rpc('admin_creer_demande_donnees', { email: X.email, type: 'acces', details: 'Reçue par e-mail' });
+  verifier(!dd.error, 'demande d’accès consignée');
+  verifier((await SA.c.rpc('admin_exporter_donnees', { demande: dd.data })).error?.hint === 'export_non_autorise', 'export impossible tant que la demande n’est pas prise en charge');
+  await SA.c.rpc('admin_traiter_demande_donnees', { demande: dd.data, statut: 'en_cours' });
+  const exp = await SA.c.rpc('admin_exporter_donnees', { demande: dd.data });
+  verifier(!exp.error && exp.data?.compte?.email === X.email && Array.isArray(exp.data?.reservations), 'export des données de la personne');
+  verifier(!!(await journal('donnees.exporter', dd.data)), 'export des données journalisé');
+  verifier(refuse(await MOD.c.rpc('admin_demandes_donnees', {})), 'Modération : pas d’accès aux demandes sur les données');
+  verifier((await SA.c.rpc('admin_traiter_demande_donnees', { demande: dd.data, statut: 'traitee' })).error?.hint === 'raison_requise', 'traitement sans réponse refusé');
+  verifier(!(await SA.c.rpc('admin_traiter_demande_donnees', { demande: dd.data, statut: 'traitee', reponse: 'Export envoyé par e-mail' })).error, 'demande traitée');
+
+  // Sessions
+  const sess = (await SA.c.rpc('admin_sessions', { personne: X.id })).data ?? [];
+  verifier(sess.length >= 1 && !JSON.stringify(sess).match(/token|refresh/i), 'sessions listées, sans aucun jeton');
+  verifier(refuse(await FIN.c.rpc('admin_sessions', { personne: X.id })), 'Finance : pas d’accès aux sessions');
+  const { data: avantRev } = await X.c.auth.getSession();
+  const rev = await SA.c.rpc('admin_revoquer_sessions', { personne: X.id, raison: 'Appareil perdu (test)' });
+  verifier(!rev.error && rev.data >= 1, `sessions révoquées (${rev.data})`);
+  const rafraichi = await client().auth.refreshSession({ refresh_token: avantRev.session.refresh_token });
+  verifier(!!rafraichi.error, 'session révoquée : le jeton de rafraîchissement ne sert plus');
+  verifier(!!(await journal('sessions.revoquer', X.id)), 'révocation journalisée');
+  // X se reconnecte pour la suite
+  await X.c.auth.signInWithPassword({ email: X.email, password: X.motDePasse });
+
+  // Sécurité, statistiques, exports
+  verifier(!(await SA.c.rpc('admin_securite', { du: '2026-01-01', au: '2026-12-31' })).error && refuse(await FIN.c.rpc('admin_securite', { du: '2026-01-01', au: '2026-12-31' })), 'sécurité : Super Admin oui, Finance non');
+  verifier(!(await FIN.c.rpc('admin_statistiques', { du: '2026-01-01', au: '2026-12-31' })).error && refuse(await MOD.c.rpc('admin_statistiques', { du: '2026-01-01', au: '2026-12-31' })), 'statistiques : Finance oui, Modération non');
+  const ex = await FIN.c.rpc('admin_exporter', { type: 'reservations' });
+  verifier(!ex.error && Array.isArray(ex.data), 'Finance exporte les réservations');
+  verifier(!!(await journal('export.reservations', 'reservations')), 'export journalisé');
+  verifier(refuse(await FIN.c.rpc('admin_exporter', { type: 'utilisateurs' })), 'Finance : pas d’export des utilisateurs');
+  verifier(refuse(await MOD.c.rpc('admin_exporter', { type: 'reservations' })), 'Modération : aucun export');
+
   // Lectures publiques : sans erreur pour un visiteur
   for (const [table, colonnes] of [['avis_publics', 'id'], ['avis', 'id'], ['regions', 'code'], ['categories', 'id'], ['prestataires', 'id'], ['prestations', 'id']]) {
     const r = await anonyme.from(table).select(colonnes).limit(1);
@@ -343,6 +424,17 @@ try {
   const apresSuppr = await service.from('journal_admin').select('id', { count: 'exact', head: true }).eq('acteur_id', OPS.id);
   verifier((avantSuppr.count ?? 0) > 0 && apresSuppr.count === avantSuppr.count, 'ses entrées du journal sont conservées, auteur compris');
 } finally {
+  await service.from('signalements').delete().in('auteur_id', crees);
+  await service.from('signalements').delete().in('cible_profil_id', crees);
+  await service.from('litiges').delete().in('ouvert_par', crees);
+  await service.from('demandes_donnees').delete().in('profil_id', crees);
+  {
+    const { data: pieces } = await service.storage.from('litiges').list();
+    for (const dossier of pieces ?? []) {
+      const { data: f } = await service.storage.from('litiges').list(dossier.name);
+      if (f?.length) await service.storage.from('litiges').remove(f.map((x) => `${dossier.name}/${x.name}`));
+    }
+  }
   await service.from('reservations').delete().in('client_id', crees);
   const { data: fiches } = await service.from('prestataires').select('id').in('profil_id', crees);
   for (const f of fiches ?? []) {

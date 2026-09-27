@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { raisonAdmin, raisonFacultative } from '@presta/schemas';
 import { useOutils } from '@/components/Langue';
 
 /**
@@ -49,13 +50,14 @@ export function Confirmation({
 
   async function confirmer(e: React.FormEvent) {
     e.preventDefault();
-    if (raison === 'obligatoire' && motif.trim().length < 5) {
-      setErreur(t('Indiquez une raison (5 caractères au moins) : elle est conservée au journal.'));
+    const saisie = (raison === 'obligatoire' ? raisonAdmin : raisonFacultative).safeParse(motif);
+    if (!saisie.success) {
+      setErreur(t(saisie.error.issues[0].message));
       return;
     }
     setEnvoi(true);
     setErreur(null);
-    const probleme = await executer(motif.trim());
+    const probleme = await executer(saisie.data);
     setEnvoi(false);
     if (probleme) return setErreur(probleme);
     fermer();

@@ -120,6 +120,11 @@ function Liste({ moi }: { moi: User }) {
                       {t('Laisser un avis')}
                     </Link>
                   ) : null}
+                  {r.statut === 'confirmee' || r.statut === 'terminee' || r.statut === 'annulee' ? (
+                    <Link className="bouton discret petit" href={`/litiges/nouveau?reservation=${r.id}`}>
+                      {t('Signaler un problème')}
+                    </Link>
+                  ) : null}
                 </div>
               </article>
             );

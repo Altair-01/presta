@@ -200,6 +200,15 @@ export function ReservationsScreen() {
                 </View>
               ) : null}
 
+              {item.statut === 'confirmee' || item.statut === 'terminee' || item.statut === 'annulee' ? (
+                <Button
+                  variante="discret"
+                  compact
+                  label={t('Signaler un problème')}
+                  onPress={() => navigation.navigate('Litige', { reservationId: item.id })}
+                />
+              ) : null}
+
               {aRepondre(item) ? (
                 <View style={styles.actions}>
                   <View style={styles.plein}>

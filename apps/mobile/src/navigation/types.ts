@@ -44,6 +44,9 @@ export type RootStackParamList = {
   Verifications: undefined;
   ExamenVerification: { prestataireId: string };
   Avis: { reservationId: string };
+  Litiges: undefined;
+  // Ouvrir un litige sur une réservation, ou consulter un litige existant.
+  Litige: { reservationId: string } | { litigeId: string };
   Notifications: undefined;
   Reglages: undefined;
   MotDePasseOublie: undefined;

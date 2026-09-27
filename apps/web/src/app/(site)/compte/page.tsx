@@ -45,6 +45,7 @@ export default async function Compte() {
       <section className="pile">
         <span className="titre-section">{t('Compte')}</span>
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
+        <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>
         <Link className="rangee" href="/notifications">{t('Notifications')}</Link>
         <Link className="rangee" href="/mot-de-passe-oublie">{t('Mot de passe')}</Link>
       </section>

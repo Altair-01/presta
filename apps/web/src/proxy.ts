@@ -65,7 +65,7 @@ export async function proxy(requete: NextRequest) {
   await clientSession.auth.getUser();
   reponse.headers.set('Content-Security-Policy', csp);
   // Pages privées : jamais en cache partagé (CDN, proxy), ni rejouées depuis le cache.
-  if (/^\/(compte|messages|reservations|favoris|notifications|espace|admin|devis|avis|nouveau-mot-de-passe)(\/|$)/.test(requete.nextUrl.pathname)) {
+  if (/^\/(compte|messages|reservations|favoris|notifications|espace|admin|devis|avis|litiges|nouveau-mot-de-passe)(\/|$)/.test(requete.nextUrl.pathname)) {
     reponse.headers.set('Cache-Control', 'private, no-store, max-age=0');
   }
   return reponse;

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { categorieCatalogue } from '@presta/schemas';
 import type { Prestation } from '@presta/types';
 import { useOutils } from '@/components/Langue';
 import { dureeAffichee, prixAffiche } from '@/lib/outils';
@@ -38,12 +39,14 @@ function Editeur({ edition, familles, fermer, apres }: { edition: Edition; famil
   const estMetier = edition.parent !== null;
   async function enregistrer(e: React.FormEvent) {
     e.preventDefault();
+    const saisie = categorieCatalogue.safeParse({ label: v.label, hint: v.hint || undefined, ordre: v.ordre.trim() ? Number(v.ordre) : undefined });
+    if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
     const { error } = await appeler('admin_enregistrer_categorie', {
       categorie: v.id,
       parent: estMetier ? v.parent : null,
-      label: v.label,
-      hint: v.hint,
-      ordre: v.ordre ? Number(v.ordre) : null,
+      label: saisie.data.label,
+      hint: saisie.data.hint ?? null,
+      ordre: saisie.data.ordre ?? null,
     });
     if (error) {
       const connus: Record<string, string> = { libelle_requis: t('Indiquez un libellé.'), niveau_invalide: t('Deux niveaux seulement : famille, puis métier.') };

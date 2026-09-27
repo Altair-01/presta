@@ -1,0 +1,141 @@
+'use client';
+import { useState } from 'react';
+import { valeurParametre } from '@presta/schemas';
+import { useOutils } from '@/components/Langue';
+import { appeler, useLecture } from '../_lib/rpc';
+import { usePeut } from '../_lib/contexte';
+import { Charge, Garde } from '../_composants/Etats';
+import { Confirmation } from '../_composants/Confirmation';
+import { messageErreur } from '../_composants/Elements';
+
+type Parametre = { cle: string; valeur: number; libelle: string; section: string; minimum: number | null; maximum: number | null; maj_le: string; maj_par: string | null };
+
+/**
+ * Paramètres : seulement les règles que la base applique réellement. Chaque
+ * modification est bornée, confirmée, motivée et journalisée.
+ */
+export default function Parametres() {
+  const o = useOutils();
+  const { t } = o;
+  const peut = usePeut();
+  const lecture = useLecture<Parametre[]>('admin_parametres', {});
+  const [saisies, setSaisies] = useState<Record<string, string>>({});
+  const [cible, setCible] = useState<{ p: Parametre; valeur: number } | null>(null);
+  const [erreurs, setErreurs] = useState<Record<string, string>>({});
+  const sections: Record<string, string> = {
+    reservation: t('Réservations'),
+    moderation: t('Modération'),
+    litiges: t('Litiges'),
+    confidentialite: t('Données personnelles'),
+  };
+  const libelle = (cle: string, defaut: string) =>
+    ({
+      'reservation.delai_reponse_heures': t('Délai de réponse d’un prestataire à une demande (heures)'),
+      'reservation.demandes_en_attente_max': t('Demandes en attente d’un même client chez un même prestataire'),
+      'moderation.signalements_par_jour': t('Signalements par personne et par jour'),
+      'litiges.delai_ouverture_jours': t('Délai pour ouvrir un litige après la prestation (jours)'),
+      'donnees.echeance_jours': t('Échéance interne de traitement d’une demande sur les données (jours)'),
+    })[cle] ?? defaut;
+
+  return (
+    <Garde permission="settings.read">
+      <div className="entete-page">
+        <div className="pile">
+          <h1>{t('Paramètres')}</h1>
+          <p className="secondaire">{t('Règles de fonctionnement appliquées par la base de données. Toute modification est motivée et inscrite au journal.')}</p>
+        </div>
+      </div>
+      <Charge {...lecture}>
+        {(liste) => (
+          <>
+            {Object.keys(sections).map((section) => {
+              const items = liste.filter((p) => p.section === section);
+              if (!items.length) return null;
+              return (
+                <section key={section} className="carte pile">
+                  <h2>{sections[section]}</h2>
+                  {items.map((p) => (
+                    <form
+                      key={p.cle}
+                      className="ligne entre"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const brut = (saisies[p.cle] ?? String(p.valeur)).trim();
+                        const saisie = valeurParametre(p.minimum, p.maximum).safeParse(brut ? Number(brut) : Number.NaN);
+                        if (!saisie.success) return setErreurs({ ...erreurs, [p.cle]: t(saisie.error.issues[0].message) });
+                        setErreurs({ ...erreurs, [p.cle]: '' });
+                        setCible({ p, valeur: saisie.data });
+                      }}
+                    >
+                      <label className="champ" style={{ flex: 1, minWidth: 240 }}>
+                        {libelle(p.cle, p.libelle)}
+                        <input
+                          className="saisie"
+                          type="number"
+                          min={p.minimum ?? undefined}
+                          max={p.maximum ?? undefined}
+                          disabled={!peut('settings.write')}
+                          value={saisies[p.cle] ?? String(p.valeur)}
+                          onChange={(e) => setSaisies({ ...saisies, [p.cle]: e.target.value })}
+                          aria-invalid={erreurs[p.cle] ? true : undefined}
+                        />
+                        {erreurs[p.cle] ? (
+                          <span className="erreur" role="alert">
+                            {erreurs[p.cle]}
+                          </span>
+                        ) : null}
+                        <span className="tertiaire">
+                          {t('Entre {min} et {max}', { min: p.minimum ?? '—', max: p.maximum ?? '—' })}
+                          {p.maj_par ? ` · ${t('modifié par {nom} le {date}', { nom: p.maj_par, date: o.dateHeure(p.maj_le) })}` : ''}
+                        </span>
+                      </label>
+                      {peut('settings.write') ? (
+                        <button className="bouton vide petit" disabled={(saisies[p.cle] ?? String(p.valeur)) === String(p.valeur)}>
+                          {t('Enregistrer')}
+                        </button>
+                      ) : null}
+                    </form>
+                  ))}
+                </section>
+              );
+            })}
+            <section className="carte">
+              <h2>{t('Non paramétrable ici')}</h2>
+              <ul className="petit secondaire" style={{ margin: 0, paddingLeft: 18 }}>
+                <li>{t('Paiements et commissions : pas encore intégrés.')}</li>
+                <li>{t('Langues (français, anglais) et zones : voir Zones et le catalogue.')}</li>
+                <li>{t('Politique de mot de passe, durée des sessions, captcha : tableau de bord Supabase (Authentication).')}</li>
+                <li>{t('Notifications : envoyées par les règles de la plateforme ; suivi dans Notifications.')}</li>
+              </ul>
+            </section>
+          </>
+        )}
+      </Charge>
+      {cible ? (
+        <Confirmation
+          ouverte
+          titre={t('Modifier ce paramètre ?')}
+          texte={t('« {nom} » passe de {avant} à {apres}. La règle s’applique immédiatement aux nouvelles opérations.', {
+            nom: libelle(cible.p.cle, cible.p.libelle),
+            avant: String(cible.p.valeur),
+            apres: String(cible.valeur),
+          })}
+          libelleConfirmer={t('Modifier')}
+          raison="obligatoire"
+          fermer={() => setCible(null)}
+          executer={async (raison) => {
+            const { error } = await appeler('admin_modifier_parametre', { cle: cible.p.cle, valeur: cible.valeur, raison });
+            if (error) return error.hint === 'hors_limites' ? t('Valeur hors limites.') : messageErreur(o, error);
+            setSaisies((s) => {
+              const n = { ...s };
+              delete n[cible.p.cle];
+              return n;
+            });
+            lecture.recharger();
+            return null;
+          }}
+        />
+      ) : null}
+    </Garde>
+  );
+}

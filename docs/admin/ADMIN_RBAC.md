@@ -20,6 +20,11 @@
 `notifications.read`, `privacy.read`, `privacy.manage`, `security.read`, `sessions.revoke`,
 `audit.read`, `exports.run`, `admins.manage`, `settings.read`, `settings.write`.
 
+Toutes servent depuis le lot 3, sauf `payments.refund` : aucun paiement ne transite par la
+plateforme, donc rien à rembourser ; la permission est réservée pour l'intégration des paiements
+(SCRUM-11). Un « remboursement proposé » dans un litige relève de `disputes.manage` : c'est une
+décision consignée, pas un paiement.
+
 ## Rôles
 
 | Rôle | Permissions |
@@ -42,6 +47,12 @@ changement de rôle (`users.write`). Un membre « Finance » ne voit donc aucune
 
 - Personne ne s'ajoute à l'équipe, ne change son rôle ni ne se retire lui-même.
 - L'équipe garde toujours au moins un Super Admin.
-- Un compte de l'équipe ne peut être sanctionné que par qui détient `admins.manage`.
+- Un compte de l'équipe ne peut être sanctionné que par qui détient `admins.manage` ; de même pour
+  la révocation de ses sessions.
+- Personne ne révoque ses propres sessions depuis l'administration.
+- Un export demande `exports.run` **et** la permission de lecture du type exporté : Finance exporte
+  les réservations, pas les utilisateurs ; Modération n'exporte rien.
+- L'export des données d'une personne (`privacy.manage`) n'est possible que dans le cadre d'une
+  demande d'accès ou de portabilité en cours.
 
 Super Admin initial : le compte de `omzosonko@gmail.com` (migration `20261001100000`).

@@ -33,6 +33,7 @@ export type Donnees = {
   fiche2: string;
   nomFiche2: string;
   reservation: string;
+  reservationLitige: string;
 };
 
 export const ecrire = (d: Donnees) => writeFileSync(FICHIER, JSON.stringify(d));

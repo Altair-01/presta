@@ -16,6 +16,11 @@ const TRACES: Record<string, string> = {
   etoile: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
   drapeau: 'M5 21V4M5 4h11l-2 4 2 4H5',
   cloche: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  balance: 'M12 4v16M5 20h14M6 8h12M6 8l-3 6a3 3 0 0 0 6 0zM18 8l-3 6a3 3 0 0 0 6 0z',
+  cadenas: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  courbe: 'M4 19h16M5 15l4-4 3 3 6-7',
+  reglages: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4',
+  dossier: 'M4 6h6l2 2h8v11H4z',
 };
 
 export function Icone({ nom, taille = 20 }: { nom: keyof typeof TRACES | string; taille?: number }) {

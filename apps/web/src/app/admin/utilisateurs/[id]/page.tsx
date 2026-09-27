@@ -7,6 +7,7 @@ import { appeler, useLecture } from '../../_lib/rpc';
 import { libelleRoleMarche, nombre } from '../../_lib/libelles';
 import { usePeut } from '../../_lib/contexte';
 import { Charge, Garde } from '../../_composants/Etats';
+import { Confirmation } from '../../_composants/Confirmation';
 import { ActionsCompte, Chronologie, messageErreur, Retour, StatutCompte, type EntreeJournal } from '../../_composants/Elements';
 
 type Detail = {
@@ -42,6 +43,80 @@ function Telephone({ personne, renseigne }: { personne: string; renseigne: boole
       </button>
       {erreur ? <span className="erreur">{erreur}</span> : null}
     </>
+  );
+}
+
+
+type Session = { id: string; creee_le: string; active_le: string | null; agent: string | null; ip: string | null; niveau: string | null; expire_le: string | null };
+
+/** Appareil lisible à partir de l'en-tête User-Agent. */
+function appareil(agent: string | null, t: (s: string) => string): string {
+  if (!agent) return t('Appareil inconnu');
+  if (/Expo|okhttp|CFNetwork|Darwin/i.test(agent)) return /Android|okhttp/i.test(agent) ? t('Application Android') : t('Application iOS');
+  const nav = /Edg\//.test(agent) ? 'Edge' : /Chrome\//.test(agent) ? 'Chrome' : /Firefox\//.test(agent) ? 'Firefox' : /Safari\//.test(agent) ? 'Safari' : t('Navigateur');
+  const sys = /iPhone|iPad/.test(agent) ? 'iOS' : /Android/.test(agent) ? 'Android' : /Mac OS/.test(agent) ? 'macOS' : /Windows/.test(agent) ? 'Windows' : '';
+  return [nav, sys].filter(Boolean).join(' · ');
+}
+
+/** Sessions ouvertes : appareil, adresse, dates — jamais de jeton. Révocation motivée et journalisée. */
+function Sessions({ personne }: { personne: string }) {
+  const o = useOutils();
+  const { t } = o;
+  const peut = usePeut();
+  const lecture = useLecture<Session[]>('admin_sessions', { personne });
+  const [cible, setCible] = useState<{ session: string | null } | null>(null);
+  return (
+    <section className="carte">
+      <h2>{t('Sessions')}</h2>
+      <Charge {...lecture} lignes={2}>
+        {(sessions) =>
+          sessions.length === 0 ? (
+            <p className="secondaire">{t('Aucune session ouverte.')}</p>
+          ) : (
+            <>
+              <ul className="chronologie">
+                {sessions.map((s) => (
+                  <li key={s.id}>
+                    <strong>{appareil(s.agent, t)}</strong>
+                    <span className="tertiaire">
+                      {s.ip ?? '—'} · {t('ouverte le {date}', { date: o.dateHeure(s.creee_le) })}
+                      {s.active_le ? ` · ${t('active le {date}', { date: o.dateHeure(s.active_le) })}` : ''}
+                    </span>
+                    {peut('sessions.revoke') ? (
+                      <button className="bouton discret" onClick={() => setCible({ session: s.id })}>
+                        {t('Révoquer cette session')}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              {peut('sessions.revoke') ? (
+                <button className="bouton danger petit" onClick={() => setCible({ session: null })}>
+                  {t('Révoquer toutes les sessions')}
+                </button>
+              ) : null}
+            </>
+          )
+        }
+      </Charge>
+      {cible ? (
+        <Confirmation
+          ouverte
+          titre={cible.session ? t('Révoquer cette session ?') : t('Révoquer toutes les sessions ?')}
+          texte={t('L’appareil devra se reconnecter ; un jeton déjà délivré reste valable au plus une heure.')}
+          libelleConfirmer={t('Révoquer')}
+          danger
+          raison="obligatoire"
+          fermer={() => setCible(null)}
+          executer={async (raison) => {
+            const { error } = await appeler('admin_revoquer_sessions', { personne, session: cible.session, raison });
+            if (error) return messageErreur(o, error);
+            lecture.recharger();
+            return null;
+          }}
+        />
+      ) : null}
+    </section>
   );
 }
 
@@ -191,6 +266,7 @@ export default function Utilisateur({ params }: { params: Promise<{ id: string }
                     <p className="tertiaire">{t('Votre rôle ne permet pas d’agir sur ce compte.')}</p>
                   ) : null}
                 </section>
+                {peut('security.read') ? <Sessions personne={u.id} /> : null}
                 <section className="carte">
                   <h2>{t('Historique administratif')}</h2>
                   <Chronologie entrees={u.journal} />

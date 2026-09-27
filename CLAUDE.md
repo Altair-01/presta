@@ -465,6 +465,15 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
 - L'équipe = `admin_membres` (pas `profils.role`). Rôles et permissions en base, refus par défaut.
 - Ne rien inventer : un module ou un indicateur sans données réelles n'est pas affiché, ou dit
   « Pas encore disponible ».
+- Saisies (admin comme utilisateurs) : schéma de `@presta/schemas` avant l'envoi (`raisonAdmin`
+  dans `Confirmation`, `signalement`, `nouveauLitige`…) ; la base refait les contrôles.
+- Paramètres : une règle métier lit sa valeur par `parametre_entier(clé, défaut)`. Cette fonction
+  reste exécutable par `anon` et `authenticated` : des déclencheurs aux droits de l'utilisateur
+  l'appellent (sans ce droit, plus aucune demande de réservation ne passe).
+- Litiges : fil propre (`litige_messages`), jamais la conversation privée des parties ; les notes
+  internes ne sortent pas vers les parties ; un « remboursement proposé » est consigné, pas payé.
+- Une nouvelle fonction appelée par une règle d'accès ou un déclencheur *invoker* doit être
+  exécutable par le rôle qui déclenche : le vérifier par un test (`scripts/test-admin.mjs`).
 - Tests : `node scripts/test-admin.mjs` et `pnpm --filter web test:e2e` (base locale ; arrêter le
   serveur de développement avant, Next refuse deux `next dev` sur le même projet).
 

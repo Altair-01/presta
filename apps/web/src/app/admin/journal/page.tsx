@@ -5,6 +5,7 @@ import { useFiltres, useSaisieDifferee, ouNull } from '../_lib/url';
 import { libelleAction, libelleResultat, libelleRole } from '../_lib/libelles';
 import { Charge, Garde, Vide } from '../_composants/Etats';
 import { Pagination } from '../_composants/Pagination';
+import { BoutonExport } from '../_composants/Export';
 
 type Ligne = {
   id: number; created_at: string; acteur_id: string | null; acteur_nom: string | null; acteur_role: string | null;
@@ -18,6 +19,9 @@ const ACTIONS = [
   'equipe.changer_role', 'equipe.retirer', 'signalement.consulter', 'signalement.en_cours', 'signalement.traite',
   'signalement.rejete', 'avis.masquer', 'avis.restaurer', 'catalogue.creer', 'catalogue.modifier', 'catalogue.activer',
   'catalogue.desactiver', 'prestation.activer', 'prestation.desactiver', 'zone.activer', 'zone.desactiver',
+  'litige.message', 'litige.note_interne', 'litige.en_examen', 'litige.attente_infos', 'litige.resolu', 'litige.rejete',
+  'donnees.consigner', 'donnees.en_cours', 'donnees.traitee', 'donnees.refusee', 'donnees.exporter', 'sessions.revoquer',
+  'parametre.modifier', 'export.utilisateurs', 'export.prestataires', 'export.reservations', 'export.journal',
 ];
 
 function lienRessource(ressource: string, id: string | null) {
@@ -29,6 +33,9 @@ function lienRessource(ressource: string, id: string | null) {
   if (ressource === 'avis') return '/admin/avis';
   if (ressource === 'categorie') return '/admin/catalogue';
   if (ressource === 'region') return '/admin/zones';
+  if (ressource === 'litige') return `/admin/litiges/${id}`;
+  if (ressource === 'demande_donnees') return '/admin/donnees?statut=toutes';
+  if (ressource === 'parametre') return '/admin/parametres';
   return null;
 }
 
@@ -63,6 +70,10 @@ export default function Journal() {
     avis: t('Avis'),
     categorie: t('Catégorie'),
     region: t('Région'),
+    litige: t('Litige'),
+    demande_donnees: t('Demande sur les données'),
+    parametre: t('Paramètre'),
+    export: t('Export'),
   };
 
   return (
@@ -72,6 +83,7 @@ export default function Journal() {
           <h1>{t('Journal d’audit')}</h1>
           <p className="secondaire">{t('Toutes les actions de l’équipe. Le journal ne peut être ni modifié ni effacé, y compris par un administrateur.')}</p>
         </div>
+        <BoutonExport type="journal" du={valeurs.du} au={valeurs.au} />
       </div>
       <div className="filtres" role="search">
         <label className="champ large">

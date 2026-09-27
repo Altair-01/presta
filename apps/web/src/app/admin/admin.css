@@ -204,3 +204,8 @@ blockquote.citation { margin: 0; padding: 12px 16px; border-left: 3px solid var(
 .statut.envoi-partiel { border-color: #c9a04b; color: #e0c084; }
 .statut.envoi-erreur { border-color: #e08a8a; color: #e08a8a; }
 .statut.envoi-envoye, .statut.envoi-inconnu { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }
+.statut.litige-ouvert { border-color: #c9a04b; color: #e0c084; }
+.statut.litige-en_examen, .statut.litige-attente_infos { border-color: #7f9cf5; color: #aebfff; }
+.statut.litige-resolu { border-color: #5fbf8b; color: #5fbf8b; }
+.statut.litige-rejete, .statut.litige-clos { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }
+.carte.note-interne { border: 1px dashed var(--laiton); background: rgba(201, 160, 75, 0.06); }

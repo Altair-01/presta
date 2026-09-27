@@ -6,7 +6,8 @@
 2. Mise en page serveur : session obligatoire, appartenance à l'équipe obligatoire.
 3. **Base de données** : chaque fonction `admin_*` exige sa permission ; les tables d'administration
    n'ont aucune règle d'accès (lecture et écriture directes impossibles, même pour un Super Admin).
-4. Stockage : pièces de vérification lisibles avec `providers.read` seulement.
+4. Stockage : pièces de vérification lisibles avec `providers.read` seulement ; pièces des litiges
+   (`litiges`, privé) déposées et lues par les deux parties du litige, lues par `disputes.read`.
 5. Clé de service : uniquement dans les fonctions serveur Supabase (`admin-actions`,
    `supprimer-compte`), jamais dans le navigateur ni le dépôt.
 
@@ -14,9 +15,17 @@
 
 Jetons d'accès ou de rafraîchissement, mots de passe, clés, contenu des conversations. La fiche
 utilisateur ne contient pas le téléphone (à la demande, tracé). Vérifié par `scripts/test-admin.mjs`
-(« aucun jeton ni mot de passe dans la fiche utilisateur »).
+(« aucun jeton ni mot de passe dans la fiche utilisateur », « sessions listées, sans aucun jeton »).
 
-## Tests d'attaque (base locale, `scripts/test-admin.mjs`, 125 contrôles)
+- Sessions : appareil, adresse IP et dates seulement.
+- Litiges : un fil propre, distinct de la conversation privée des parties ; les notes internes ne
+  sortent jamais vers les parties (`mon_litige` les exclut en base).
+- Seule exception, encadrée : l'export des données d'une personne contient les messages qu'**elle** a
+  écrits, parce qu'ils font partie de ses données. Il n'est possible que pour sa demande d'accès ou
+  de portabilité en cours, et il est journalisé. Les messages reçus d'autres personnes n'y figurent
+  pas.
+
+## Tests d'attaque (base locale, `scripts/test-admin.mjs`, 173 contrôles)
 
 - Anonyme et utilisateur ordinaire : les 17 fonctions d'administration refusent ; `admin_bloquer`,
   `permission_de`, `journaliser` inaccessibles ; lecture directe des 5 tables d'administration vide.
@@ -34,6 +43,19 @@ utilisateur ne contient pas le téléphone (à la demande, tracé). Vérifié pa
   son auteur et l'équipe, et sort de la note.
 - Effets réels : métier, région ou prestation désactivés sortent des lectures publiques et de la
   recherche.
+- Litiges : impossibles sur une demande en attente ou pour un tiers ; un seul ouvert par réservation ;
+  un tiers ne lit ni le litige ni ses pièces, ne dépose rien ; une pièce d'un autre dossier est
+  refusée ; Finance n'y a aucun accès ; les notes internes restent invisibles des parties ; plus de
+  réponse une fois le litige clos ; aucune lecture directe des tables.
+- Paramètres : Finance ne les modifie pas ; valeur hors bornes refusée ; après une modification, un
+  client peut toujours créer une demande (règle lue par un déclencheur aux droits de l'utilisateur)
+  et le nouveau délai s'applique.
+- Données personnelles : export impossible tant que la demande n'est pas prise en charge ;
+  Modération n'y a pas accès ; traitement sans réponse refusé ; export journalisé.
+- Sessions : Finance ne les voit pas ; une session révoquée ne se rafraîchit plus ; révocation
+  journalisée.
+- Exports : Finance exporte les réservations mais pas les utilisateurs ; Modération n'exporte rien ;
+  chaque export journalisé.
 - Lectures publiques (avis, régions, catégories, fiches, prestations) : sans erreur pour un visiteur.
   Ce contrôle a révélé qu'une règle appelant `a_la_permission()` échouait pour les visiteurs ; la
   fonction leur est désormais accessible (elle répond « non »).
@@ -45,4 +67,12 @@ utilisateur ne contient pas le téléphone (à la demande, tracé). Vérifié pa
 - La consultation d'une pièce est journalisée par l'interface avant de générer l'URL ; un membre
   ayant `providers.read` pourrait générer une URL signée directement par l'API de stockage sans passer
   par cette fonction.
-- Un compte bloqué garde une session déjà ouverte jusqu'à l'expiration du jeton d'accès (1 h).
+- Un compte bloqué, ou dont les sessions sont révoquées, garde son jeton d'accès déjà délivré
+  jusqu'à son expiration (1 h au plus).
+- Les tentatives de connexion échouées ne sont pas journalisées par Supabase Auth : le tableau de
+  sécurité ne peut pas détecter une attaque par force brute. Les alertes sont calculées à
+  l'affichage de la page, sans notification.
+- L'export des données d'une personne est un fichier téléchargé par un membre de l'équipe ; sa
+  transmission à la personne se fait hors de la plateforme.
+- Une pièce jointe de litige est déposée avant l'envoi du message : si l'envoi échoue, le fichier
+  reste dans le dossier du litige sans être rattaché à un message.

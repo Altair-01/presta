@@ -34,9 +34,8 @@ export function useSignalement() {
 
   async function envoyer() {
     if (!cible) return;
-    if (!motif) return setErreur(t('Choisissez un motif.'));
     setEnvoi(true);
-    const probleme = await envoyerSignalement(cible.type, cible.id, motif, details);
+    const probleme = await envoyerSignalement(cible.type, cible.id, motif ?? '', details);
     setEnvoi(false);
     if (probleme) return setErreur(probleme);
     setEnvoye(true);

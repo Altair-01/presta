@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { membreEquipe } from '@presta/schemas';
 import { useOutils } from '@/components/Langue';
 import { appeler, useLecture } from '../_lib/rpc';
 import { useMoiAdmin } from '../_lib/contexte';
@@ -27,6 +28,7 @@ export default function Equipe() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('support');
   const [ajout, setAjout] = useState(false);
+  const [erreurAjout, setErreurAjout] = useState<string | null>(null);
   const [changement, setChangement] = useState<{ membre: Membre; role: string } | null>(null);
   const [retrait, setRetrait] = useState<Membre | null>(null);
   const cles = roles.donnees?.roles.map((r) => r.cle) ?? [];
@@ -47,7 +49,10 @@ export default function Equipe() {
           className="filtres"
           onSubmit={(e) => {
             e.preventDefault();
-            if (email.trim()) setAjout(true);
+            const saisie = membreEquipe.safeParse({ email, role });
+            if (!saisie.success) return setErreurAjout(t(saisie.error.issues[0].message));
+            setErreurAjout(null);
+            setAjout(true);
           }}
         >
           <label className="champ large">
@@ -66,6 +71,11 @@ export default function Equipe() {
           </label>
           <button className="bouton plein">{t('Ajouter')}</button>
         </form>
+        {erreurAjout ? (
+          <p className="erreur" role="alert">
+            {erreurAjout}
+          </p>
+        ) : null}
       </section>
 
       <Charge {...equipe}>

@@ -1,3 +1,4 @@
+import { signalement } from '@presta/schemas';
 import { supabase } from './supabase';
 import { t } from './langue';
 
@@ -17,12 +18,9 @@ export const MOTIFS: { cle: string; libelle: () => string }[] = [
  * parvient, jamais la conversation. Renvoie un message d'erreur, ou null.
  */
 export async function envoyerSignalement(cible: CibleSignalement, id: string, motif: string, details: string) {
-  const { error } = await supabase.rpc('signaler', {
-    cible_type: cible,
-    cible_id: id,
-    motif,
-    details: details.trim() || undefined,
-  });
+  const saisie = signalement.safeParse({ cible_type: cible, cible_id: id, motif, details: details || undefined });
+  if (!saisie.success) return t(saisie.error.issues[0].message);
+  const { error } = await supabase.rpc('signaler', { ...saisie.data, details: saisie.data.details || undefined });
   if (!error) return null;
   const connus: Record<string, string> = {
     connexion_requise: t('Connectez-vous pour signaler.'),

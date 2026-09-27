@@ -26,6 +26,8 @@ import { FavorisScreen } from '../screens/FavorisScreen';
 import { ExamenVerificationsScreen } from '../screens/ExamenVerificationsScreen';
 import { ExamenVerificationScreen } from '../screens/ExamenVerificationScreen';
 import { AvisScreen } from '../screens/AvisScreen';
+import { LitigesScreen } from '../screens/LitigesScreen';
+import { LitigeScreen } from '../screens/LitigeScreen';
 import { ReglagesScreen } from '../screens/ReglagesScreen';
 import { MotDePasseOublieScreen } from '../screens/MotDePasseOublieScreen';
 import { NouveauMotDePasseScreen } from '../screens/NouveauMotDePasseScreen';
@@ -128,6 +130,8 @@ export function RootNavigator() {
         <Stack.Screen name="Verifications" component={ExamenVerificationsScreen} />
         <Stack.Screen name="ExamenVerification" component={ExamenVerificationScreen} />
         <Stack.Screen name="Avis" component={AvisScreen} />
+        <Stack.Screen name="Litiges" component={LitigesScreen} />
+        <Stack.Screen name="Litige" component={LitigeScreen} />
         <Stack.Screen name="Reglages" component={ReglagesScreen} />
         <Stack.Screen name="MotDePasseOublie" component={MotDePasseOublieScreen} />
         <Stack.Screen name="NouveauMotDePasse" component={NouveauMotDePasseScreen} />

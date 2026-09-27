@@ -226,3 +226,89 @@ export const prestation = z
     // Un rendez-vous sans durée ne peut pas se placer dans un calendrier.
     if (p.forme === 'creneau' && p.duree_minutes === undefined) manque('Indiquez la durée du rendez-vous', 'duree_minutes');
   });
+
+// ---------------------------------------------------------------------------
+// Signalements et litiges — en miroir des migrations
+// 20261002100000_admin_lot2.sql et 20261003100000_admin_lot3.sql.
+// ---------------------------------------------------------------------------
+export const MOTIFS_SIGNALEMENT = ['arnaque', 'harcelement', 'contenu_inapproprie', 'faux_profil', 'spam', 'autre'] as const;
+export const MOTIFS_LITIGE = ['prestation_non_realisee', 'qualite', 'retard', 'annulation', 'paiement', 'comportement', 'autre'] as const;
+
+export const signalement = z.object({
+  cible_type: z.enum(['prestataire', 'avis', 'message', 'profil'], { error: 'Cet élément n’est plus disponible.' }),
+  cible_id: z.guid('Cet élément n’est plus disponible.'),
+  motif: z.enum(MOTIFS_SIGNALEMENT, { error: 'Choisissez un motif.' }),
+  details: z.string().trim().max(2000, 'Précisions trop longues (2 000 caractères maximum)').optional(),
+});
+
+export const nouveauLitige = z.object({
+  reservation: z.guid('Réservation introuvable.'),
+  motif: z.enum(MOTIFS_LITIGE, { error: 'Choisissez un motif.' }),
+  description: z
+    .string()
+    .trim()
+    .min(10, 'Décrivez le problème en quelques phrases (10 caractères au moins).')
+    .max(4000, 'Description trop longue (4 000 caractères maximum)'),
+});
+
+/** Un message du fil d'un litige, d'une partie comme de l'équipe. */
+export const messageLitige = z
+  .string()
+  .trim()
+  .min(1, 'Message vide')
+  .max(4000, 'Message trop long (4 000 caractères maximum)');
+
+export const reponseLitige = z.object({
+  litige: z.guid('Litige introuvable'),
+  contenu: messageLitige,
+});
+
+export type Signalement = z.infer<typeof signalement>;
+export type NouveauLitige = z.infer<typeof nouveauLitige>;
+
+// ---------------------------------------------------------------------------
+// Espace administrateur. Les fonctions admin_* refont chaque contrôle en
+// base ; ces schémas donnent le bon message avant l'aller-retour.
+// ---------------------------------------------------------------------------
+export const ROLES_EQUIPE = ['super_admin', 'admin', 'moderation', 'support', 'finance', 'operations'] as const;
+export const TYPES_DEMANDE_DONNEES = ['acces', 'export', 'rectification', 'suppression', 'opposition', 'autre'] as const;
+
+const courriel = z.string().trim().max(254, 'Adresse e-mail invalide').pipe(z.email('Adresse e-mail invalide'));
+
+/** Raison d'une action sensible, conservée au journal d'audit. */
+export const raisonAdmin = z
+  .string()
+  .trim()
+  .min(5, 'Indiquez une raison (5 caractères au moins) : elle est conservée au journal.')
+  .max(1000, 'Raison trop longue (1 000 caractères maximum)');
+
+export const raisonFacultative = z.string().trim().max(1000, 'Raison trop longue (1 000 caractères maximum)');
+
+export const membreEquipe = z.object({
+  email: courriel,
+  role: z.enum(ROLES_EQUIPE, { error: 'Rôle inconnu' }),
+});
+
+export const demandeDonnees = z.object({
+  email: courriel,
+  type: z.enum(TYPES_DEMANDE_DONNEES, { error: 'Type inconnu' }),
+  details: z.string().trim().max(4000, 'Précisions trop longues (4 000 caractères maximum)').optional(),
+});
+
+/** Famille ou métier du catalogue. */
+export const categorieCatalogue = z.object({
+  label: z.string().trim().min(2, 'Indiquez un libellé.').max(80, 'Libellé trop long'),
+  hint: z.string().trim().max(160, 'Description trop longue').optional(),
+  ordre: z.number({ error: 'Nombre entier attendu' }).int('Nombre entier attendu').min(0, 'Nombre entier attendu').max(100_000, 'Nombre entier attendu').optional(),
+});
+
+/** Remboursement proposé dans une décision de litige : consigné, jamais payé par la plateforme. */
+export const remboursementPropose = montant;
+
+/** Valeur d'un paramètre : un entier, dans les bornes fixées en base. */
+export function valeurParametre(minimum: number | null, maximum: number | null) {
+  let valeur = z.number({ error: 'Valeur hors limites.' }).int('Valeur hors limites.');
+  if (minimum !== null) valeur = valeur.min(minimum, 'Valeur hors limites.');
+  if (maximum !== null) valeur = valeur.max(maximum, 'Valeur hors limites.');
+  return valeur;
+}

@@ -57,5 +57,11 @@ export default async function preparation() {
     .select('id').single();
   if (eF2) throw eF2;
 
-  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, fiche2: fiche2!.id, nomFiche2, reservation: resa!.id });
+  // Une demande du client chez la seconde fiche, pour le scénario de litige.
+  const { data: resa2, error: eR2 } = await clientConnecte
+    .from('reservations').insert({ client_id: comptes.client.id, prestataire_id: fiche2!.id, date_evenement: date, message: 'Demande E2E (litige)' })
+    .select('id').single();
+  if (eR2) throw eR2;
+
+  ecrire({ suffixe, comptes, fiche: fiche!.id, nomFiche, fiche2: fiche2!.id, nomFiche2, reservation: resa!.id, reservationLitige: resa2!.id });
 }

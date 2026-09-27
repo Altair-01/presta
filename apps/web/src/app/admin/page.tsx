@@ -78,6 +78,8 @@ function ActionsRequises() {
     signalements_urgents: { titre: t('Signalements graves à traiter'), href: '/admin/moderation?gravite=haute' },
     signalements: { titre: t('Signalements à traiter'), href: '/admin/moderation' },
     push_en_erreur: { titre: t('Notifications push en erreur (24 h)'), href: '/admin/notifications?onglet=push&statut=erreur' },
+    litiges: { titre: t('Litiges à traiter'), href: '/admin/litiges' },
+    demandes_donnees: { titre: t('Demandes sur les données personnelles'), href: '/admin/donnees' },
   };
   return (
     <section className="pile" aria-labelledby="actions-requises">
@@ -111,7 +113,10 @@ function ActionsRequises() {
 function IndicateursContenu({ du, au }: { du: string; au: string }) {
   const o = useOutils();
   const { t } = o;
-  const lecture = useLecture<{ signalements_ouverts: number; signalements_periode: number; avis_masques: number }>('admin_indicateurs_contenu', { du, au });
+  const lecture = useLecture<{
+    signalements_ouverts: number; signalements_periode: number; avis_masques: number;
+    litiges_ouverts: number; litiges_periode: number; remboursements_proposes: number;
+  }>('admin_indicateurs_contenu', { du, au });
   if (!lecture.donnees) return null;
   const d = lecture.donnees;
   return (
@@ -119,6 +124,10 @@ function IndicateursContenu({ du, au }: { du: string; au: string }) {
       <Indicateur nom={t('Signalements à traiter')} valeur={nombre(o, d.signalements_ouverts)}
         definition={t('{n} reçus sur la période', { n: nombre(o, d.signalements_periode) })} href="/admin/moderation" />
       <Indicateur nom={t('Avis masqués')} valeur={nombre(o, d.avis_masques)} definition={t('Depuis le début')} href="/admin/avis?statut=masque" />
+      <Indicateur nom={t('Litiges ouverts')} valeur={nombre(o, d.litiges_ouverts)}
+        definition={t('{n} ouverts sur la période', { n: nombre(o, d.litiges_periode) })} href="/admin/litiges" />
+      <Indicateur nom={t('Remboursements proposés')} valeur={o.fcfa(d.remboursements_proposes)}
+        definition={t('Décisions de litige de la période — déclaratif, rien n’est payé par la plateforme')} href="/admin/litiges?statut=resolu" />
     </div>
   );
 }
@@ -207,7 +216,7 @@ export default function TableauDeBord() {
                 </div>
                 <IndicateursContenu du={d.periode.du} au={d.periode.au} />
                 <div className="indicateurs">
-                  {[t('Commissions'), t('Remboursements'), t('Litiges ouverts')].map((nom) => (
+                  {[t('Commissions')].map((nom) => (
                     <div key={nom} className="indicateur indisponible">
                       <span className="valeur">{t('Pas encore disponible')}</span>
                       <span className="nom">{nom}</span>

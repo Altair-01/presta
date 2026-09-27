@@ -7,6 +7,7 @@ import { useFamilles, useRegions } from '../_lib/catalogue';
 import { nombre } from '../_lib/libelles';
 import { Charge, Garde, Vide } from '../_composants/Etats';
 import { Pagination } from '../_composants/Pagination';
+import { BoutonExport } from '../_composants/Export';
 import { StatutCompte, StatutVerification } from '../_composants/Elements';
 
 type Ligne = {
@@ -48,6 +49,7 @@ export default function Prestataires() {
           <h1>{t('Prestataires')}</h1>
           <p className="secondaire">{t('Fiches, vérifications et activité. Les revenus sont déclaratifs.')}</p>
         </div>
+        <BoutonExport type="prestataires" />
       </div>
 
       <div className="puces" role="group" aria-label={t('Vérification')}>

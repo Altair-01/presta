@@ -35,5 +35,22 @@ Table `journal_admin` : `id`, `created_at`, `acteur_id`, `acteur_role`, `action`
 | `prestation.activer` / `prestation.desactiver` | prestataire | obligatoire |
 | `zone.activer` / `zone.desactiver` | région | obligatoire pour désactiver |
 
+## Actions journalisées (lot 3)
+
+| Action | Ressource | Avant / après | Raison |
+|---|---|---|---|
+| `litige.message` / `litige.note_interne` | litige | — | — |
+| `litige.en_examen` / `.attente_infos` / `.resolu` / `.rejete` / `.clos` | litige | statut, remboursement proposé | décision, obligatoire sauf pour « en examen » |
+| `donnees.consigner` | demande sur les données | type, compte trouvé ou non | — |
+| `donnees.en_cours` / `.traitee` / `.refusee` | demande sur les données | statut | réponse, obligatoire pour traiter ou refuser |
+| `donnees.exporter` | demande sur les données | profil concerné | — |
+| `sessions.revoquer` | profil | nombre de sessions, toutes ou une | obligatoire |
+| `parametre.modifier` | paramètre | valeur | obligatoire |
+| `export.utilisateurs` / `.prestataires` / `.reservations` / `.journal` | export | nombre de lignes, période | — |
+
+Hors journal d'administration : l'ouverture d'un litige et les réponses des parties vivent dans
+`litiges` et `litige_messages` ; une suppression de compte en libre-service laisse une ligne
+« automatique » dans `demandes_donnees`, sans donnée identifiante.
+
 Vue : `/admin/journal` (filtres action, ressource, période, recherche), et l'historique
 administratif de chaque fiche (utilisateur, prestataire, réservation).
