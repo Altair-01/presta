@@ -59,7 +59,7 @@ export function Rangee({ titre, detail, losange, compteur, avant, valeur, enAtte
           {compteur}
         </Typo>
       ) : valeur ? (
-        <Typo niveau="subheadline" ton="secondaire">
+        <Typo niveau="subheadline" ton="secondaire" numberOfLines={1} ellipsizeMode="middle" style={styles.valeur}>
           {valeur}
         </Typo>
       ) : null}
@@ -80,4 +80,6 @@ const styles = StyleSheet.create({
   },
   losange: { width: 10, height: 10, borderRadius: 3, transform: [{ rotate: '45deg' }] },
   texte: { flex: 1, gap: 2 },
+  // Une valeur longue (adresse e-mail) se tronque au milieu au lieu d'écraser le titre.
+  valeur: { flexShrink: 1, maxWidth: '60%' },
 });

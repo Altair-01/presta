@@ -303,14 +303,15 @@ export function FilScreen({ route, navigation }: Props) {
     reservations
       .filter((r) => r.statut === 'en_attente' || r.statut === 'confirmee')
       .sort((a, b) => a.date_evenement.localeCompare(b.date_evenement))[0] ?? null;
-  // En tête : la réservation en cours, sinon la dernière.
-  const courante = enCours ?? reservations[0] ?? null;
   // Le prestataire répond depuis la conversation, sans repasser par la liste.
   // Une série se décide sur sa première date : les suivantes suivent.
   const aRepondre =
     reservations.find(
       (r) => r.statut === 'en_attente' && estLePrestataire(r, uid) && (r.serie_rang ?? 1) === 1,
     ) ?? null;
+  // En tête : la demande qui attend la réponse du prestataire (les boutons
+  // du bas portent sur elle), sinon la réservation en cours, sinon la dernière.
+  const courante = aRepondre ?? enCours ?? reservations[0] ?? null;
   const devisEnAttente = aRepondre
     ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null
     : null;
