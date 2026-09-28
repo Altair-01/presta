@@ -1,6 +1,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { ADRESSE_CONTACT } from '@presta/schemas';
 import { Screen, Typo, Rangee, Button, EnTete } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useProfil } from '../lib/profil';
@@ -12,6 +13,16 @@ import { Avatar } from './MessagesScreen';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
 
 const libellesRole = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') };
+
+/** Ouvre la messagerie du téléphone ; sans messagerie configurée, donne l'adresse. */
+function ecrireALEquipe() {
+  Linking.openURL(`mailto:${ADRESSE_CONTACT}`).catch(() =>
+    Alert.alert(
+      t('Nous contacter'),
+      t('Aucune messagerie n’est configurée sur cet appareil. Écrivez-nous à {adresse}.', { adresse: ADRESSE_CONTACT }),
+    ),
+  );
+}
 
 function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -45,6 +56,12 @@ export function ProfilScreen() {
       <Rangee titre={t('Langue')} valeur={nomLangue()} onPress={proposerLangues} />
     </Groupe>
   );
+  // Avec ou sans compte : l'équipe reste joignable.
+  const aide = (
+    <Groupe titre={t('Aide')}>
+      <Rangee titre={t('Nous contacter')} detail={ADRESSE_CONTACT} onPress={ecrireALEquipe} />
+    </Groupe>
+  );
 
   if (!session) {
     return (
@@ -58,16 +75,17 @@ export function ProfilScreen() {
             <Button
               variante="secondaire"
               label={t('Se connecter')}
-              onPress={() => navigation.navigate('Auth', { mode: 'connexion' })}
+              onPress={() => navigation.navigate('Auth', { mode: 'connexion', versAccueil: true })}
             />
             <Button
               variante="discret"
               label={t('Créer un compte')}
-              onPress={() => navigation.navigate('Auth', { mode: 'inscription' })}
+              onPress={() => navigation.navigate('Auth', { mode: 'inscription', versAccueil: true })}
             />
           </View>
         </View>
         {preferences}
+        {aide}
       </Screen>
     );
   }
@@ -130,6 +148,8 @@ export function ProfilScreen() {
         <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
         <Rangee titre={t('Réglages')} onPress={() => navigation.navigate('Reglages')} />
       </Groupe>
+
+      {aide}
 
       <View style={styles.deconnexion}>
         <Button variante="destructif" label={t('Se déconnecter')} onPress={() => seDeconnecter('local')} />

@@ -3,11 +3,28 @@ import type { Notification } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { useNomCanal } from './canal';
+import { memoireParCompte } from './memoire';
+
+async function lireNotifications(): Promise<Notification[] | null> {
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  return error ? null : ((data ?? []) as Notification[]);
+}
+
+const memoireNotifications = memoireParCompte<Notification[]>();
+
+/** Charge les notifications dès la connexion : l'écran s'ouvre ensuite rempli. */
+export function prechargerNotifications(compte: string) {
+  void lireNotifications().then((liste) => liste && memoireNotifications.garder(compte, liste));
+}
 
 export function useNotifications() {
   const { session } = useSession();
   const uid = session?.user.id;
-  const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [notifications, setNotifications] = useState<Notification[] | null>(() => memoireNotifications.lire(uid));
   const nomCanal = useNomCanal('notifications');
 
   const charger = useCallback(() => {
@@ -15,12 +32,17 @@ export function useNotifications() {
       setNotifications([]);
       return;
     }
-    supabase
-      .from('notifications')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(100)
-      .then(({ data }) => setNotifications((data ?? []) as Notification[]));
+    lireNotifications().then((liste) => {
+      // Hors ligne : on garde ce qu'on avait, sinon une liste vide.
+      if (!liste) return setNotifications((courantes) => courantes ?? []);
+      memoireNotifications.garder(uid, liste);
+      setNotifications(liste);
+    });
+  }, [uid]);
+
+  // Changement de compte : on repart de ce qu'on sait de ce compte-là.
+  useEffect(() => {
+    setNotifications(memoireNotifications.lire(uid));
   }, [uid]);
 
   useEffect(() => {

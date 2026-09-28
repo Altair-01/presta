@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { dateCourte } from './format';
 import { heureLue, locale, t } from './langue';
+import { memoireParCompte } from './memoire';
 
 export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
@@ -37,6 +38,24 @@ function aplatir(r: Brut): ReservationListee {
 
 const PAGE = 50;
 
+async function pageReservations(apres: ReservationListee | null): Promise<ReservationListee[] | null> {
+  const { data, error } = await supabase
+    .rpc('mes_reservations', {
+      limite: PAGE,
+      ...(apres ? { avant_date: apres.date_evenement, avant_id: apres.id } : {}),
+    })
+    .select(SELECTION);
+  if (error) return null;
+  return ((data ?? []) as unknown as Brut[]).map(aplatir);
+}
+
+const memoireReservations = memoireParCompte<ReservationListee[]>();
+
+/** Charge la première page dès la connexion : l'onglet s'ouvre ensuite rempli. */
+export function prechargerReservations(compte: string) {
+  void pageReservations(null).then((liste) => liste && memoireReservations.garder(compte, liste));
+}
+
 /**
  * Réservations visibles par l'utilisateur : celles qu'il a demandées comme
  * client, et celles qu'il a reçues comme prestataire. Lues par pages de 50,
@@ -45,47 +64,45 @@ const PAGE = 50;
  */
 export function useMesReservations() {
   const { session } = useSession();
-  const [reservations, setReservations] = useState<ReservationListee[] | null>(null);
+  const uid = session?.user.id;
+  const [reservations, setReservations] = useState<ReservationListee[] | null>(() => memoireReservations.lire(uid));
   const [erreur, setErreur] = useState(false);
   const [toutCharge, setToutCharge] = useState(false);
   const [enCours, setEnCours] = useState(false);
 
-  const page = useCallback(async (apres: ReservationListee | null) => {
-    const { data, error } = await supabase
-      .rpc('mes_reservations', {
-        limite: PAGE,
-        ...(apres ? { avant_date: apres.date_evenement, avant_id: apres.id } : {}),
-      })
-      .select(SELECTION);
-    if (error) return null;
-    return ((data ?? []) as unknown as Brut[]).map(aplatir);
-  }, []);
-
   const charger = useCallback(() => {
-    if (!session) {
+    if (!uid) {
       setReservations([]);
       return;
     }
     setErreur(false);
-    page(null).then((liste) => {
+    pageReservations(null).then((liste) => {
       if (!liste) return setErreur(true);
+      memoireReservations.garder(uid, liste);
       setReservations(liste);
       setToutCharge(liste.length < PAGE);
     });
-  }, [session, page]);
+  }, [uid]);
 
   const plusAnciennes = useCallback(async () => {
     if (!reservations?.length || toutCharge || enCours) return;
     setEnCours(true);
-    const suite = await page(reservations[reservations.length - 1]);
+    const suite = await pageReservations(reservations[reservations.length - 1]);
     setEnCours(false);
     if (!suite) return;
     setReservations((courantes) => {
       const deja = new Set((courantes ?? []).map((r) => r.id));
-      return [...(courantes ?? []), ...suite.filter((r) => !deja.has(r.id))];
+      const liste = [...(courantes ?? []), ...suite.filter((r) => !deja.has(r.id))];
+      if (uid) memoireReservations.garder(uid, liste);
+      return liste;
     });
     setToutCharge(suite.length < PAGE);
-  }, [reservations, toutCharge, enCours, page]);
+  }, [reservations, toutCharge, enCours, uid]);
+
+  // Changement de compte : on repart de ce qu'on sait de ce compte-là.
+  useEffect(() => {
+    setReservations(memoireReservations.lire(uid));
+  }, [uid]);
 
   useEffect(charger, [charger]);
 

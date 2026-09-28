@@ -31,6 +31,13 @@ export function AuthScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(false);
   const estInscription = mode === 'inscription';
 
+  // Depuis le Profil, se connecter n'a pas d'autre but : on ouvre l'accueil.
+  // Ailleurs (fiche, demande, onglet), on revient là où l'on était.
+  function terminer() {
+    if (route.params?.versAccueil) navigation.popTo('Onglets', { screen: 'Decouvrir' });
+    else navigation.goBack();
+  }
+
   async function submit() {
     // Validation côté client — jamais de donnée non validée envoyée au backend.
     const saisie = estInscription
@@ -59,7 +66,7 @@ export function AuthScreen({ navigation, route }: Props) {
         setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
         return;
       }
-      navigation.goBack();
+      terminer();
       return;
     }
 
@@ -83,7 +90,7 @@ export function AuthScreen({ navigation, route }: Props) {
       return;
     }
     if (data.session) {
-      navigation.goBack();
+      terminer();
       return;
     }
     setErreurs({

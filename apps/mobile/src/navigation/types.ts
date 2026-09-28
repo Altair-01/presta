@@ -51,5 +51,6 @@ export type RootStackParamList = {
   Reglages: undefined;
   MotDePasseOublie: undefined;
   NouveauMotDePasse: undefined;
-  Auth: { mode?: 'connexion' | 'inscription' } | undefined;
+  /** `versAccueil` : une fois connecté, ouvrir l'accueil plutôt que revenir en arrière. */
+  Auth: { mode?: 'connexion' | 'inscription'; versAccueil?: boolean } | undefined;
 };

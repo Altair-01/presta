@@ -10,7 +10,9 @@ import { langue } from '../lib/langue';
 import { useOnboarding } from '../lib/onboarding';
 import { useLienRecuperation } from '../lib/lienRecuperation';
 import { usePush, type DestinationPush } from '../lib/push';
-import { useNonLus } from '../lib/messagerie';
+import { prechargerFils, useNonLus } from '../lib/messagerie';
+import { prechargerReservations } from '../lib/reservations';
+import { prechargerNotifications } from '../lib/notifications';
 import { TabBar } from '../components';
 import { useTheme } from '../theme';
 import { AuthScreen } from '../screens/AuthScreen';
@@ -75,6 +77,15 @@ export function RootNavigator() {
   // l'interface. Changer de langue relance l'application, donc repasse ici.
   useEffect(() => {
     if (compte) void supabase.rpc('definir_langue', { langue: langue() });
+  }, [compte]);
+
+  // Messages, réservations et notifications se chargent dès la connexion :
+  // les onglets s'ouvrent ensuite avec leur contenu, sans attendre le réseau.
+  useEffect(() => {
+    if (!compte) return;
+    prechargerFils(compte);
+    prechargerReservations(compte);
+    prechargerNotifications(compte);
   }, [compte]);
   const nav = useRef<NavigationContainerRef<RootStackParamList>>(null);
 

@@ -6,6 +6,7 @@ import { useSession } from './useSession';
 import { useNomCanal } from './canal';
 import { chargerReservations, type ReservationListee } from './reservations';
 import { fcfa, t } from './langue';
+import { memoireParCompte } from './memoire';
 
 /** Une conversation client–prestataire, avec ce qu'il faut pour l'afficher. */
 export type ConversationListee = {
@@ -160,6 +161,41 @@ type ResumeConversation = {
   non_lus: number;
 };
 
+async function lireFils(limite: number, avant?: string): Promise<Fil[] | null> {
+  const { data, error } = await supabase.rpc('mes_conversations', { limite, ...(avant ? { avant } : {}) });
+  if (error) return null;
+  const lignes = (data ?? []) as ResumeConversation[];
+  const demandes = lignes
+    .map((l) => l.dernier as Message)
+    .filter((m) => m.type === 'demande' && m.reservation_id)
+    .map((m) => m.reservation_id as string);
+  const parId = new Map((await chargerReservations(demandes)).map((r) => [r.id, r]));
+  return lignes.map((l) => {
+    const dernier = l.dernier as Message;
+    return {
+      conversation: {
+        id: l.id,
+        created_at: l.created_at,
+        client_id: l.client_id,
+        prestataire_id: l.prestataire_id,
+        prestataire: { nom_entreprise: l.prestataire_nom, profil_id: l.prestataire_profil_id },
+        client: { nom_complet: l.client_nom },
+        categorie: l.categorie ? t(l.categorie) : null,
+      },
+      dernier,
+      reservation: dernier.reservation_id ? parId.get(dernier.reservation_id) ?? null : null,
+      nonLus: l.non_lus,
+    };
+  });
+}
+
+const memoireFils = memoireParCompte<Fil[]>();
+
+/** Charge la liste dès la connexion : l'onglet Messages s'ouvre ensuite rempli. */
+export function prechargerFils(compte: string) {
+  void lireFils(PAGE_FILS).then((liste) => liste && memoireFils.garder(compte, liste));
+}
+
 /**
  * Liste des conversations, de la plus récemment active à la plus ancienne,
  * par pages. Une conversation ouverte sans message écrit n'y figure pas.
@@ -168,7 +204,7 @@ type ResumeConversation = {
 export function useFils() {
   const { session } = useSession();
   const uid = session?.user.id;
-  const [fils, setFils] = useState<Fil[] | null>(null);
+  const [fils, setFils] = useState<Fil[] | null>(() => memoireFils.lire(uid));
   const [erreur, setErreur] = useState(false);
   const [toutCharge, setToutCharge] = useState(false);
   const nomCanal = useNomCanal('fils');
@@ -176,56 +212,35 @@ export function useFils() {
   // les pages déjà ouvertes.
   const affichees = useRef(PAGE_FILS);
 
-  const lire = useCallback(async (limite: number, avant?: string): Promise<Fil[] | null> => {
-    const { data, error } = await supabase.rpc('mes_conversations', { limite, ...(avant ? { avant } : {}) });
-    if (error) return null;
-    const lignes = (data ?? []) as ResumeConversation[];
-    const demandes = lignes
-      .map((l) => l.dernier as Message)
-      .filter((m) => m.type === 'demande' && m.reservation_id)
-      .map((m) => m.reservation_id as string);
-    const parId = new Map((await chargerReservations(demandes)).map((r) => [r.id, r]));
-    return lignes.map((l) => {
-      const dernier = l.dernier as Message;
-      return {
-        conversation: {
-          id: l.id,
-          created_at: l.created_at,
-          client_id: l.client_id,
-          prestataire_id: l.prestataire_id,
-          prestataire: { nom_entreprise: l.prestataire_nom, profil_id: l.prestataire_profil_id },
-          client: { nom_complet: l.client_nom },
-          categorie: l.categorie ? t(l.categorie) : null,
-        },
-        dernier,
-        reservation: dernier.reservation_id ? parId.get(dernier.reservation_id) ?? null : null,
-        nonLus: l.non_lus,
-      };
-    });
-  }, []);
-
   const recharger = useCallback(async () => {
     if (!uid) {
       setFils([]);
       return;
     }
     setErreur(false);
-    const liste = await lire(Math.min(affichees.current, 100));
+    const liste = await lireFils(Math.min(affichees.current, 100));
     if (!liste) return setErreur(true);
+    memoireFils.garder(uid, liste);
     setFils(liste);
     setToutCharge(liste.length < affichees.current);
-  }, [uid, lire]);
+  }, [uid]);
 
   const plusAnciens = useCallback(async () => {
     if (!fils?.length || toutCharge) return;
-    const suite = await lire(PAGE_FILS, fils[fils.length - 1].dernier.created_at);
+    const suite = await lireFils(PAGE_FILS, fils[fils.length - 1].dernier.created_at);
     if (!suite) return;
     const deja = new Set(fils.map((f) => f.conversation.id));
     const liste = [...fils, ...suite.filter((f) => !deja.has(f.conversation.id))];
     affichees.current = liste.length;
+    if (uid) memoireFils.garder(uid, liste);
     setFils(liste);
     setToutCharge(suite.length < PAGE_FILS);
-  }, [fils, toutCharge, lire]);
+  }, [fils, toutCharge, uid]);
+
+  // Changement de compte : on repart de ce qu'on sait de ce compte-là.
+  useEffect(() => {
+    setFils(memoireFils.lire(uid));
+  }, [uid]);
 
   useEffect(() => {
     recharger();
