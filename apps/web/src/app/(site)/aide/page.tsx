@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ADRESSE_CONTACT } from '@presta/schemas';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 
@@ -68,7 +69,18 @@ export default async function Aide() {
           ))}
         </section>
       ))}
-      <p className="tertiaire">{t('Pour une question sur une réservation, écrivez au prestataire dans la conversation ; pour un problème, utilisez « Signaler un problème ».')}</p>
+      <section id="contact" className="pile">
+        <h2 className="titre-section">{t('Nous contacter')}</h2>
+        <div className="carte">
+          <p className="secondaire">{t('Pour une question sur une réservation, écrivez au prestataire dans la conversation ; pour un problème, utilisez « Signaler un problème ».')}</p>
+          <p className="secondaire">
+            {t('Pour tout le reste, écrivez à l’équipe :')}{' '}
+            <a className="lien" href={`mailto:${ADRESSE_CONTACT}`}>
+              {ADRESSE_CONTACT}
+            </a>
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

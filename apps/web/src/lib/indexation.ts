@@ -4,7 +4,8 @@
  * Vercel, puis redéployer.
  */
 export const INDEXATION_OUVERTE = process.env.INDEXATION === 'ouverte';
-export const ADRESSE_SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://presta-konnect.vercel.app').replace(/\/$/, '');
+// Domaine de la plateforme depuis le 28/09/2026 (presta-konnect.vercel.app reste servi).
+export const ADRESSE_SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://prestakonnect.com').replace(/\/$/, '');
 
 /** Pages réservées aux comptes ou à l'équipe : jamais indexées. */
 export const CHEMINS_PRIVES = [

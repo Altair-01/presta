@@ -129,7 +129,11 @@ notifications restent consultables dans l'écran Notifications. Le chemin serveu
 lui, est vérifié.
 
 ## Site web
-`apps/web/` : Next.js, publié sur Vercel à l'adresse `presta-konnect.vercel.app`.
+`apps/web/` : Next.js, publié sur Vercel à l'adresse `prestakonnect.com` (domaine
+réservé chez IONOS ; `www` redirige vers la racine ; `presta-konnect.vercel.app`
+reste servi). La zone DNS est chez IONOS : deux A vers Vercel et un CNAME `www` ;
+les enregistrements « Mail » d'IONOS (MX, SPF, DKIM, DMARC) font vivre
+`contact@prestakonnect.com` et ne se touchent pas.
 Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
 en-tête (recherche et connexion d'abord), un seul pied de page (plan du site,
 choix de langue, mentions). Plan : accueil, `/recherche`, `/categories`
@@ -181,7 +185,8 @@ précaution : Next le lirait sinon, et la production pointerait la base locale.
 
 Les liens envoyés par e-mail (mot de passe oublié, confirmation) reviennent
 sur `/auth/callback`. Supabase n'y renvoie que si
-`https://presta-konnect.vercel.app/**` figure dans les adresses de redirection
+`https://prestakonnect.com/**` (et `https://presta-konnect.vercel.app/**`, tant
+que l'ancienne adresse sert) figure dans les adresses de redirection
 autorisées du projet (Authentication → URL Configuration).
 
 La politique de sécurité est posée dans `next.config.ts` : scripts du site
@@ -197,6 +202,26 @@ Référencement fermé tant que le lancement n'est pas décidé : `robots.txt`
 ouvrir, puis redéployer ; voir `lib/indexation.ts`). Le plan du site
 (`/sitemap.xml`) liste les pages publiques et les fiches vérifiées. Le pied de
 page annonce des documents légaux pas encore publiés : lever les deux ensemble.
+
+## E-mails d'authentification
+Envoi par **Resend** (compte au nom de l'entreprise, ouvert avec
+`contact@prestakonnect.com`), domaine `prestakonnect.com`, région Irlande
+(`eu-west-1`). Chez IONOS : TXT `resend._domainkey` (DKIM), MX et TXT sur
+`send` (retours et SPF d'Amazon SES). Ils ne touchent pas à la messagerie
+IONOS ; « Enable Receiving » reste coupé dans Resend, sinon le courrier de
+contact@ partirait chez Resend.
+
+Côté Supabase en ligne (tableau de bord, pas `config push`) : SMTP personnalisé
+`smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = une clé d'API
+Resend limitée à l'envoi ; expéditeur « Presta Konnect
+<contact@prestakonnect.com> », pour que les réponses arrivent dans la boîte.
+
+Modèles bilingues (français puis anglais) dans `supabase/templates/` :
+confirmation d'inscription et mot de passe oublié. En local, `config.toml` les
+branche et les messages arrivent dans Mailpit (http://127.0.0.1:54324) ;
+Supabase ne relit les modèles qu'au démarrage (`supabase stop && supabase
+start`). En ligne, on les colle dans Authentication → Emails → Templates, avec
+les sujets indiqués en tête de chaque fichier.
 
 ## Le projet ne vit pas dans un dossier synchronisé
 Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau

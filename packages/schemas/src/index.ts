@@ -312,3 +312,9 @@ export function valeurParametre(minimum: number | null, maximum: number | null) 
   if (maximum !== null) valeur = valeur.max(maximum, 'Valeur hors limites.');
   return valeur;
 }
+
+// ---------------------------------------------------------------------------
+// Coordonnées publiques, affichées sur le site et dans l'application.
+// ---------------------------------------------------------------------------
+/** Adresse de contact de l'équipe (messagerie IONOS du domaine prestakonnect.com). */
+export const ADRESSE_CONTACT = 'contact@prestakonnect.com';

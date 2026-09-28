@@ -1644,4 +1644,8 @@ export const en: Record<string, string> = {
   'Bientôt sur': 'Coming soon to',
   'l’App Store': 'the App Store',
   'Plombier, coiffeuse…': 'Plumber, hairdresser…',
+  // Contact de l'équipe (site et application)
+  'Nous contacter': 'Contact us',
+  'Pour tout le reste, écrivez à l’équipe :': 'For anything else, write to the team:',
+  'Aucune messagerie n’est configurée sur cet appareil. Écrivez-nous à {adresse}.': 'No email app is set up on this device. Write to us at {adresse}.',
 };

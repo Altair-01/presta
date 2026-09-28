@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ADRESSE_CONTACT } from '@presta/schemas';
 import { Entete } from '@/components/Entete';
 import { Signe } from '@/components/Signe';
 import { ChoixLangue } from '@/components/ChoixLangue';
@@ -22,6 +23,12 @@ export default async function Site({ children }: { children: React.ReactNode }) 
               <span>presta konnect</span>
             </Link>
             <p>{t('Des prestataires vérifiés partout au Sénégal.')}</p>
+            <p>
+              {t('Une question ?')}{' '}
+              <a className="lien" href={`mailto:${ADRESSE_CONTACT}`}>
+                {ADRESSE_CONTACT}
+              </a>
+            </p>
           </div>
           <nav className="pied-liens" aria-label={t('Plan du site')}>
             <Link href="/">{t('Accueil')}</Link>

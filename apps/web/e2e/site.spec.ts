@@ -46,6 +46,19 @@ test('langue : automatique, puis au choix en bas de page', async ({ page, browse
   await expect(page.getByRole('heading', { level: 1 })).toContainText('The right professional');
 });
 
+test('contact : pied de page et aide', async ({ page }) => {
+  await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
+  await page.goto('/');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'contact@prestakonnect.com' })).toHaveAttribute(
+    'href',
+    'mailto:contact@prestakonnect.com',
+  );
+  await page.goto('/aide');
+  const contact = page.locator('#contact');
+  await expect(contact.getByRole('heading', { name: 'Nous contacter' })).toBeVisible();
+  await expect(contact.getByRole('link', { name: 'contact@prestakonnect.com' })).toHaveAttribute('href', 'mailto:contact@prestakonnect.com');
+});
+
 test('pages publiques, robots et plan du site', async ({ page, request }) => {
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
   for (const [adresse, titre] of [['/devenir-prestataire', 'Devenir prestataire'], ['/aide', 'Aide'], ['/categories', 'Métiers']]) {
