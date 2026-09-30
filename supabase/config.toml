@@ -256,6 +256,10 @@ content_path = "./supabase/templates/confirmation.html"
 subject = "Réinitialisez votre mot de passe · Reset your password"
 content_path = "./supabase/templates/recovery.html"
 
+[auth.email.template.reauthentication]
+subject = "Votre code de confirmation · Your confirmation code"
+content_path = "./supabase/templates/reauthentication.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true

@@ -45,12 +45,37 @@ export async function demanderReinitialisation(adresse: string): Promise<boolean
   return !error || error.status === 429;
 }
 
-/** Nouveau mot de passe ; les autres appareils sont déconnectés. */
-export async function changerMotDePasse(valeur: string): Promise<'ok' | 'invalide' | 'identique' | 'expire'> {
-  if (!motDePasse.safeParse(valeur).success) return 'invalide';
+/**
+ * Code de confirmation envoyé par e-mail. Le serveur l'exige pour changer le
+ * mot de passe quand la session a plus de 24 h (réglage « Secure password
+ * change ») : une session restée ouverte ne suffit pas.
+ */
+export async function envoyerCodeMotDePasse(): Promise<'ok' | 'patienter' | 'erreur'> {
   const supabase = await supabaseServeur();
-  const { error } = await supabase.auth.updateUser({ password: valeur });
-  if (error) return error.message.toLowerCase().includes('different') ? 'identique' : 'expire';
+  const { error } = await supabase.auth.reauthenticate();
+  if (!error) return 'ok';
+  return error.status === 429 ? 'patienter' : 'erreur';
+}
+
+/**
+ * Nouveau mot de passe ; les autres appareils sont déconnectés. `code` : celui
+ * reçu par e-mail, quand le serveur le demande (`code_requis`).
+ */
+export async function changerMotDePasse(
+  valeur: string,
+  code?: string,
+): Promise<'ok' | 'invalide' | 'identique' | 'expire' | 'code_requis' | 'code_invalide'> {
+  if (!motDePasse.safeParse(valeur).success) return 'invalide';
+  const nonce = code?.replace(/\s/g, '');
+  if (code !== undefined && !/^\d{6,10}$/.test(nonce!)) return 'code_invalide';
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.updateUser({ password: valeur, ...(nonce ? { nonce } : {}) });
+  if (error) {
+    if (error.code === 'reauthentication_needed') return 'code_requis';
+    if (error.code === 'reauthentication_not_valid') return 'code_invalide';
+    if (error.code === 'weak_password') return 'invalide';
+    return error.code === 'same_password' || error.message.toLowerCase().includes('different') ? 'identique' : 'expire';
+  }
   await supabase.auth.signOut({ scope: 'others' });
   return 'ok';
 }

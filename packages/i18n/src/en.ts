@@ -1778,4 +1778,11 @@ export const en: Record<string, string> = {
   "Firefox": "Firefox",
   "Chrome": "Chrome",
   "Safari": "Safari",
+  "Pour confirmer que c’est bien vous, nous venons d’envoyer un code à l’adresse de votre compte.": "To confirm it’s you, we just sent a code to your account’s email address.",
+  "Patientez un instant avant de demander un nouveau code.": "Please wait a moment before asking for a new code.",
+  "Impossible d’envoyer le code. Réessayez.": "The code could not be sent. Please try again.",
+  "Saisissez le code à 6 chiffres reçu par e-mail.": "Enter the 6-digit code you received by email.",
+  "Code incorrect ou expiré.": "Incorrect or expired code.",
+  "Code reçu par e-mail": "Code received by email",
+  "Renvoyer le code": "Send the code again",
 };

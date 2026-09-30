@@ -289,7 +289,8 @@ Resend limitée à l'envoi ; expéditeur « Presta Konnect
 <contact@prestakonnect.com> », pour que les réponses arrivent dans la boîte.
 
 Modèles bilingues (français puis anglais) dans `supabase/templates/` :
-confirmation d'inscription et mot de passe oublié. En local, `config.toml` les
+confirmation d'inscription, mot de passe oublié et code de confirmation
+(`reauthentication.html`, modèle « Reauthentication »). En local, `config.toml` les
 branche et les messages arrivent dans Mailpit (http://127.0.0.1:54324) ;
 Supabase ne relit les modèles qu'au démarrage (`supabase stop && supabase
 start`). En ligne, on les colle dans Authentication → Emails → Templates, avec
@@ -634,6 +635,12 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
   nouveau mot de passe) : envoyé avant que la page soit prête (connexion lente), un formulaire en GET
   mettait l'e-mail et le mot de passe dans l'adresse et l'historique. En POST, Next rend simplement la
   page de nouveau, rien ne fuit.
+- **Changer son mot de passe** (réglage Supabase « Secure password change », actif en local) : si la
+  session a plus de 24 h, le serveur refuse (`reauthentication_needed`) ; la page demande alors un code
+  envoyé par e-mail (`reauthenticate()`), renvoyé avec le mot de passe (`nonce`). Une session récente —
+  celle d'un lien « mot de passe oublié » — s'en passe. Site : `/nouveau-mot-de-passe`
+  (`changerMotDePasse`, `envoyerCodeMotDePasse`) ; application : `NouveauMotDePasseScreen`. Test :
+  `e2e/motdepasse.spec.ts` (session vieillie en base locale, code lu dans Mailpit).
 - **Mobile en PKCE** (`flowType: 'pkce'`) : un lien e-mail ne s'échange que sur l'appareil demandeur.
 - **Suppression de compte** : fonction Supabase `supprimer-compte` (clé de service côté serveur). Sans
   réservation : suppression ; avec historique : anonymisation ; réservation en cours : refus (409).
