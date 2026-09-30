@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "Presta",
-    "slug": "presta",
+    "slug": "presta-konnect",
+    "owner": "presta-konnect",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -42,7 +43,10 @@
     },
     "extra": {
       "supabaseUrl": "SUPABASE_URL_A_CONFIGURER",
-      "supabaseAnonKey": "SUPABASE_ANON_KEY_A_CONFIGURER"
+      "supabaseAnonKey": "SUPABASE_ANON_KEY_A_CONFIGURER",
+      "eas": {
+        "projectId": "e5a119ff-d034-4da7-a1bf-79655459ff71"
+      }
     },
     "plugins": [
       [

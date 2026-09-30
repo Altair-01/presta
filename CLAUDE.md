@@ -133,8 +133,10 @@ l'API push d'Expo (pg_net) pour tous les appareils du destinataire, table
 `appareils` (RLS propriétaire). Une tâche horaire purge les jetons qu'Expo
 signale comme morts (`DeviceNotRegistered`).
 
-**Limite connue** : le jeton exige un `projectId` EAS, et Expo Go ne reçoit plus
-de push distant depuis le SDK 53. Tant que la tâche EAS Build n'est pas faite,
+**Limite connue** : le jeton exige le `projectId` EAS (dans `app.json` depuis le
+30/09/2026), et Expo Go ne reçoit plus de push distant depuis le SDK 53 : la
+vérification demande une vraie build (la 10, première avec le `projectId`). Sans
+jeton (simulateur, autorisation refusée, build Android sans Firebase),
 l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
@@ -148,15 +150,28 @@ visible dans l'écran. Réglage : Réglages → Notifications dans l'application
 (`ReglagesNotificationsScreen`, avec l'état de l'autorisation du téléphone), et
 « Ce que je reçois sur mon téléphone » en tête de /notifications sur le site.
 
-Pour activer réellement le push, étapes à faire par l'entreprise (comptes à son
-nom) : créer le compte Expo, `eas init` (le `projectId` va dans `app.json`,
-`extra.eas.projectId`), clé APNs (.p8) du compte Apple déposée chez Expo
-(`eas credentials`), projet Firebase et compte de service FCM V1 déposé chez
-Expo, `google-services.json` dans l'application Android — gardé hors du dépôt,
-`~/Developer/presta-cles/android/google-services.json`, que `build-android.sh`
-passe à Expo (`GOOGLE_SERVICES_JSON`, lu par `app.config.ts`) ; absent, la build
-part sans push Android. L'écran de réglage
-affiche « Pas encore actives dans cette version » tant que le `projectId` manque.
+**Projet Expo** (30/09/2026) : organisation `presta-konnect` (au nom de
+l'entreprise), projet `presta-konnect`, relié dans `app.json` (`owner`, `slug`,
+`extra.eas.projectId`). EAS refuse le lien si `owner` ou `slug` diffèrent du
+projet en ligne.
+
+**Clés push chez Expo** : les assistants du site expo.dev (« New bundle
+identifier », « New application identifier ») exigent le certificat de
+distribution, le profil et la clé de signature Android, faits pour compiler
+chez Expo. On ne les confie pas : on signe nous-mêmes. Les clés push passent
+donc par `npx eas-cli@latest credentials`, lancé par l'entreprise :
+- iOS : profil `production` → *Push Notifications* → *Set up your project to
+  use Push Notifications*, clé `.p8` créée dans Apple Developer (Team
+  `8752P326JS`), sans connexion Apple ;
+- Android : profil `production` → *Google Service Account* → *Manage your
+  Google Service Account Key for Push Notifications (FCM V1)* → *Upload a new
+  service account key* (compte de service généré dans Firebase, projet
+  `presta-konnect`). Firebase ne sert qu'à ça.
+`google-services.json` (appli Android `sn.presta.app` dans Firebase) reste hors
+du dépôt, `~/Developer/presta-cles/android/google-services.json`, que
+`build-android.sh` passe à Expo (`GOOGLE_SERVICES_JSON`, lu par
+`app.config.ts`) ; absent, la build part sans push Android. Sans `projectId`,
+l'écran de réglage affiche « Pas encore actives dans cette version ».
 
 ## Site web
 `apps/web/` : Next.js, publié sur Vercel à l'adresse `prestakonnect.com` (domaine
