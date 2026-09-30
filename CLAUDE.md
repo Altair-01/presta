@@ -179,7 +179,11 @@ clé APNs se téléchargent toutes deux sous le nom `AuthKey_<ID>.p8`. L'e-mail
 du 25/09/2026 qui transmettait la clé App Store Connect portait aussi un autre
 identifiant (`XS3W5CY9M2`), pris le 30/09 pour une clé APNs : la clé App Store
 Connect a ainsi été déposée trois fois chez Expo comme clé push. Le Key ID est
-celui du nom de fichier, rien d'autre.
+celui du nom de fichier, rien d'autre. `XS3W5CY9M2` est en fait une première
+clé App Store Connect (Gestionnaire d'apps) créée le 25/09, dont on n'a pas le
+fichier et que nos scripts n'utilisent pas. Les clés APNs ne se créent pas dans
+App Store Connect (Intégrations) mais sur developer.apple.com → Certificates,
+Identifiers & Profiles → Keys.
 `google-services.json` (appli Android `sn.presta.app` dans Firebase) reste hors
 du dépôt, `~/Developer/presta-cles/android/google-services.json`, que
 `build-android.sh` passe à Expo (`GOOGLE_SERVICES_JSON`, lu par
