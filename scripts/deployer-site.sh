@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Déploie le site en production sur Vercel, depuis la racine du dépôt (le
+# projet Vercel a apps/web pour dossier racine ; déployer depuis apps/web
+# casse la résolution des paquets du monorepo).
+#
+# Le fichier d'environnement de développement est mis de côté le temps de la
+# compilation — Next le lirait sinon, et la production pointerait la base
+# locale — puis remis en place, même si une étape échoue.
+#
+#   ./scripts/deployer-site.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  . "$HOME/.nvm/nvm.sh"
+  nvm use 24 >/dev/null
+fi
+set -a
+. "$HOME/Developer/presta-cles/vercel.env"
+set +a
+
+DEV=apps/web/.env.development.local
+DE_COTE="$(mktemp -d)/env-dev"
+remettre() { if [ -f "$DE_COTE" ]; then mv "$DE_COTE" "$DEV"; fi; }
+trap remettre EXIT
+if [ -f "$DEV" ]; then mv "$DEV" "$DE_COTE"; fi
+
+npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+npx vercel build --prod --yes --token "$VERCEL_TOKEN"
+npx vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"

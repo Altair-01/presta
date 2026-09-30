@@ -201,9 +201,10 @@ En développement, `apps/web/.env.development.local` pointe la base locale
 (`supabase start`) ; la production lit `.env.local` et les variables du projet
 Vercel (adresse et clé anon uniquement).
 
-Déploiement, depuis la racine du dépôt (le projet Vercel a `apps/web` pour
-dossier racine ; déployer depuis `apps/web` casse la résolution des paquets du
-monorepo) :
+Déploiement : `./scripts/deployer-site.sh`, qui enchaîne les étapes ci-dessous et
+remet le fichier de développement en place même en cas d'échec. À la main, depuis
+la racine du dépôt (le projet Vercel a `apps/web` pour dossier racine ; déployer
+depuis `apps/web` casse la résolution des paquets du monorepo) :
 
     set -a; . ~/Developer/presta-cles/vercel.env; set +a
     mv apps/web/.env.development.local /tmp/presta-env-dev
