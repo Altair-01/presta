@@ -27,4 +27,15 @@ if [ -f "$DEV" ]; then mv "$DEV" "$DE_COTE"; fi
 
 npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
 npx vercel build --prod --yes --token "$VERCEL_TOKEN"
-npx vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
+
+# Sur une connexion instable, l'envoi échoue parfois (« fetch failed ») alors
+# que la compilation a réussi : on ne retente que l'envoi.
+for essai in 1 2 3; do
+  if npx vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"; then
+    exit 0
+  fi
+  echo "Envoi interrompu (essai $essai sur 3)." >&2
+  if [ "$essai" -lt 3 ]; then sleep 10; fi
+done
+echo "L'envoi a échoué trois fois : vérifier la connexion, puis relancer le script." >&2
+exit 1
