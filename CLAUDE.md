@@ -167,14 +167,19 @@ donc par `npx eas-cli@latest credentials`, lancé par l'entreprise :
   Google Service Account Key for Push Notifications (FCM V1)* → *Upload a new
   service account key* (compte de service généré dans Firebase, projet
   `presta-konnect`). Firebase ne sert qu'à ça.
-Clé FCM V1 (compte de service `firebase-adminsdk`) déposée le 30/09/2026. Clé
-APNs : `XS3WSCY9M2` (Team `8752P326JS`). Leur bon fonctionnement se vérifie au
-premier envoi réel (build 10).
+Clé FCM V1 (compte de service `firebase-adminsdk`) déposée le 30/09/2026.
+**Clé APNs : pas encore obtenue.** Le compte Apple Developer (Team
+`8752P326JS`) est tenu par Khady : c'est elle qui crée la clé (Keys → « + » →
+*Apple Push Notifications service (APNs)*) et transmet le `.p8` par un canal
+chiffré, jamais par e-mail. Le bon fonctionnement se vérifie au premier envoi
+réel (build 10).
 **Écueil** : la clé App Store Connect (envoi TestFlight, `APPLE_KEY_ID` dans
 `presta-cles/apple.env`, fichier dans `~/.appstoreconnect/private_keys/`) et la
-clé APNs se téléchargent toutes deux sous le nom `AuthKey_<ID>.p8`. Le
-30/09/2026, la clé App Store Connect a été déposée chez Expo à la place de la
-clé APNs. Toujours vérifier que l'ID du nom de fichier est le Key ID saisi.
+clé APNs se téléchargent toutes deux sous le nom `AuthKey_<ID>.p8`. L'e-mail
+du 25/09/2026 qui transmettait la clé App Store Connect portait aussi un autre
+identifiant (`XS3W5CY9M2`), pris le 30/09 pour une clé APNs : la clé App Store
+Connect a ainsi été déposée trois fois chez Expo comme clé push. Le Key ID est
+celui du nom de fichier, rien d'autre.
 `google-services.json` (appli Android `sn.presta.app` dans Firebase) reste hors
 du dépôt, `~/Developer/presta-cles/android/google-services.json`, que
 `build-android.sh` passe à Expo (`GOOGLE_SERVICES_JSON`, lu par
