@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Button, EnTete, Champ, Chargement, Etat, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chargement, Etat, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import {
@@ -11,16 +11,41 @@ import {
   libelleStatutLitige,
   ouvrirLitige,
   repondreLitige,
+  BUCKET_LITIGES,
+  TAILLE_MAX_PREUVE,
   type LitigeDetail,
+  type PreuveLitige,
 } from '../lib/litiges';
+import { useUrlSignee } from '../lib/pieceJointe';
+import { choisirImages, demanderChoix } from '../lib/image';
+import { choisirPdf, estPdf, ouvrirDocument } from '../lib/document';
 import { fcfa, dateCourte } from '../lib/format';
 import { locale, t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Litige'>;
 
+/** Une preuve déposée dans le litige : photo entière, ou PDF à ouvrir. */
+function Preuve({ chemin }: { chemin: string }) {
+  const { c } = useTheme();
+  const url = useUrlSignee(chemin, BUCKET_LITIGES);
+  const [enGrand, setEnGrand] = useState(false);
+  if (!url) return <ActivityIndicator color={c.laitonTexte} style={styles.attente} />;
+  if (estPdf(chemin)) {
+    return (
+      <Button compact variante="secondaire" icone="document-text-outline" label={t('Ouvrir le PDF')} onPress={() => ouvrirDocument(url)} />
+    );
+  }
+  return (
+    <>
+      <PhotoEntiere uri={url} largeurMax={260} hauteurMax={260} onPress={() => setEnGrand(true)} libelle={t('Pièce jointe, voir en grand')} />
+      <Visionneuse photos={[url]} index={enGrand ? 0 : null} onFermer={() => setEnGrand(false)} />
+    </>
+  );
+}
+
 /**
  * Un litige : l'ouvrir sur une réservation, puis échanger avec l'équipe et
- * l'autre partie. Les pièces jointes se déposent depuis le site web.
+ * l'autre partie, preuves à l'appui (photo ou PDF).
  */
 export function LitigeScreen({ route, navigation }: Props) {
   const { c } = useTheme();
@@ -31,6 +56,7 @@ export function LitigeScreen({ route, navigation }: Props) {
   const [texte, setTexte] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [preuve, setPreuve] = useState<{ fichier: PreuveLitige; nom: string } | null>(null);
 
   const charger = useCallback(() => {
     if (litigeId) chargerLitige(litigeId).then(setDetail);
@@ -52,11 +78,30 @@ export function LitigeScreen({ route, navigation }: Props) {
     if (!litigeId) return;
     setEnvoi(true);
     setErreur(null);
-    const probleme = await repondreLitige(litigeId, texte);
+    const probleme = await repondreLitige(litigeId, texte, preuve?.fichier);
     setEnvoi(false);
     if (probleme) return setErreur(probleme);
     setTexte('');
+    setPreuve(null);
     charger();
+  }
+
+  async function joindre() {
+    const source = await demanderChoix(t('Joindre une preuve'), [
+      { valeur: 'appareil', libelle: t('Prendre une photo') },
+      { valeur: 'galerie', libelle: t('Choisir dans la galerie') },
+      { valeur: 'pdf', libelle: t('Document PDF') },
+    ]);
+    if (!source) return;
+    setErreur(null);
+    if (source === 'pdf') {
+      const choisi = await choisirPdf(TAILLE_MAX_PREUVE);
+      if (!choisi) return;
+      if ('erreur' in choisi) return setErreur(choisi.erreur);
+      return setPreuve({ fichier: choisi, nom: choisi.nom });
+    }
+    const [uri] = await choisirImages(source);
+    if (uri) setPreuve({ fichier: { uri }, nom: t('Photo') });
   }
 
   // Ouverture d'un litige
@@ -140,11 +185,7 @@ export function LitigeScreen({ route, navigation }: Props) {
             {m.de_moi ? t('Vous') : role(m.role)} · {new Date(m.le).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
           </Typo>
           <Typo niveau="body">{m.contenu}</Typo>
-          {m.piece ? (
-            <Typo niveau="caption1" ton="tertiaire">
-              {t('Pièce jointe (à consulter sur le site)')}
-            </Typo>
-          ) : null}
+          {m.piece ? <Preuve chemin={m.piece} /> : null}
         </View>
       ))}
       {clos ? (
@@ -154,6 +195,19 @@ export function LitigeScreen({ route, navigation }: Props) {
       ) : (
         <>
           <Champ libelle={t('Votre message')} value={texte} onChangeText={setTexte} multiline maxLength={4000} />
+          {preuve ? (
+            <View style={[styles.preuve, { backgroundColor: c.surface }]}>
+              <Icone nom={'octets' in preuve.fichier ? 'document-text-outline' : 'image-outline'} taille={20} couleur={c.laitonTexte} />
+              <Typo niveau="subheadline" numberOfLines={1} style={styles.plein}>
+                {preuve.nom}
+              </Typo>
+              <Pressable onPress={() => setPreuve(null)} accessibilityRole="button" accessibilityLabel={t('Retirer la pièce jointe')} hitSlop={10}>
+                <Icone nom="close" taille={18} couleur={c.texte} />
+              </Pressable>
+            </View>
+          ) : (
+            <Button compact variante="discret" icone="attach" label={t('Joindre une photo ou un PDF')} onPress={joindre} />
+          )}
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}
@@ -171,4 +225,7 @@ const styles = StyleSheet.create({
   pile: { gap: spacing.xs },
   motif: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderRadius: radius.champ, padding: spacing.sm },
   bloc: { borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
+  preuve: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.champ, padding: spacing.sm },
+  plein: { flex: 1 },
+  attente: { alignSelf: 'flex-start' },
 });

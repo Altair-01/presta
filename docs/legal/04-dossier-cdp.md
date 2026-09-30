@@ -1,0 +1,211 @@
+# Dossier de formalités auprès de la CDP
+
+> **Document de préparation.** Il rassemble ce que la Commission de protection des données
+> personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires
+> officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur
+> ce document. Le régime applicable à chaque traitement est à **confirmer avec la CDP et
+> l'avocat**. Version 0.2 — 29 septembre 2026.
+
+## 1. Pourquoi, et quand
+
+La loi n° 2008-12 du 25 janvier 2008 impose une **formalité préalable** à tout traitement de
+données personnelles : une **déclaration** dans le cas général, une **demande
+d'autorisation** pour certains traitements plus sensibles. Elle doit être accomplie **avant**
+la mise en service. Tant que la bêta reste limitée à l'équipe et à des testeurs informés,
+l'exposition est faible ; l'ouverture au public doit attendre le récépissé.
+
+Le délai d'instruction n'étant pas maîtrisé, **déposer dès que les informations de
+l'entreprise sont réunies** (section 6).
+
+## 2. Régime proposé, traitement par traitement
+
+| Traitement | Régime proposé | Pourquoi |
+|---|---|---|
+| T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
+| **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne. La loi soumet à autorisation les traitements portant sur un identifiant national ; la photo est examinée à l'œil, sans traitement biométrique, ce qu'il faut préciser |
+| **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Hébergement dans l'Union européenne ; notifications par des services américains |
+
+> **Question à poser à la CDP** : un dépôt unique couvrant l'ensemble (déclaration avec volet
+> autorisation pour T3 et les transferts), ou des dossiers séparés.
+
+## 3. Registre des traitements
+
+Responsable pour tous : [RAISON SOCIALE], NINEA [NUMÉRO]. Service chargé de l'exercice des
+droits : [donnees@prestakonnect.com]. Aucune donnée sensible au sens de la loi (santé,
+opinions, origine, vie sexuelle, infractions) n'est demandée ; un champ libre (message,
+présentation) peut en contenir si une personne l'y écrit d'elle-même.
+
+### T1 — Comptes et authentification
+
+- **Finalité** : créer et gérer les comptes, authentifier, sécuriser l'accès.
+- **Personnes** : utilisateurs (clients, prestataires), membres de l'équipe.
+- **Données** : nom complet, adresse électronique, empreinte du mot de passe, rôle, langue,
+  téléphone (facultatif), statut du compte et motif, dates de création et de dernière
+  connexion.
+- **Destinataires** : la personne ; l'équipe (assistance, modération) ; Supabase
+  (hébergement), Resend (e-mails de compte).
+- **Durée** : durée du compte ; effacement ou anonymisation à la suppression.
+- **Fondement** : exécution du contrat.
+
+### T2 — Fiches prestataires et catalogue
+
+- **Finalité** : publier les fiches, les prestations et les disponibilités ; recherche.
+- **Personnes** : prestataires.
+- **Données** : nom d'entreprise, métier, présentation, région, ville, quartier, zones,
+  tarifs, prestations, photos, horaires et jours de fermeture, note moyenne.
+- **Destinataires** : public (fiches vérifiées) ; Supabase, Vercel.
+- **Durée** : tant que la fiche est publiée ou que le compte existe.
+- **Fondement** : exécution du contrat.
+
+### T3 — Vérification des prestataires
+
+- **Finalité** : contrôler l'identité et l'activité d'un prestataire avant de publier sa
+  fiche (mention « vérifié »).
+- **Personnes** : prestataires.
+- **Données** : pièce d'identité recto et verso (dont numéro, photo, date de naissance),
+  photo du prestataire tenant sa pièce, NINEA ou registre du commerce, photos de réalisations,
+  décision et motif.
+- **Destinataires** : l'équipe habilitée (permission dédiée) ; chaque consultation d'une pièce
+  est journalisée. Stockage privé chez Supabase, accès par lien signé de courte durée (une
+  minute pour l'équipe).
+- **Durée proposée** : [6] mois après la décision, puis suppression des pièces ; la décision
+  est conservée. *Purge automatique à mettre en place (voir section 7).*
+- **Fondement** : exécution du contrat (condition de publication prévue par les CGU).
+- **Mesures propres** : stockage privé, permission spécifique, journal des consultations,
+  aucune reconnaissance faciale, aucun partage.
+
+### T4 — Demandes, devis et réservations
+
+- **Finalité** : transmettre les demandes, établir les devis, confirmer les réservations,
+  clôturer les prestations.
+- **Personnes** : clients, prestataires.
+- **Données** : créneau, lieu de la prestation, nombre de personnes, réponses aux questions du
+  métier, options, message, devis (postes, total, validité), statuts et échéances.
+- **Destinataires** : les deux parties ; l'équipe (suivi, litiges) ; Supabase.
+- **Durée proposée** : [3] ans après la prestation (preuve) ; anonymisation à la suppression
+  du compte.
+- **Fondement** : exécution du contrat.
+
+### T5 — Conversations et pièces jointes
+
+- **Finalité** : permettre aux parties d'échanger avant et pendant une prestation.
+- **Personnes** : clients, prestataires.
+- **Données** : messages, photos, vidéos, documents PDF, accusés de lecture.
+- **Destinataires** : les deux participants seulement. L'équipe voit le seul message qui lui
+  est signalé ; l'export d'une personne pour sa propre demande d'accès comprend les messages
+  qu'elle a écrits. Stockage privé, liens signés d'une heure.
+- **Durée proposée** : [3] ans après la dernière prestation entre les parties.
+- **Fondement** : exécution du contrat.
+
+### T6 — Avis
+
+- **Finalité** : publier les avis sur les prestations réalisées, les modérer.
+- **Données** : note, commentaire, prénom et initiales de l'auteur, date ; masquage et motif.
+- **Destinataires** : public (prénom et initiales seulement) ; l'équipe (modération).
+- **Durée** : tant que la fiche existe.
+- **Fondement** : exécution du contrat.
+
+### T7 — Notifications
+
+- **Finalité** : prévenir les utilisateurs de ce qui concerne leurs réservations et messages.
+- **Données** : notifications (titre, texte), identifiants de notification des appareils et
+  plateforme, journal des envois sans le texte.
+- **Destinataires** : la personne ; Expo, Apple, Google pour l'acheminement (États-Unis).
+- **Durée proposée** : notifications [12] mois ; identifiants jusqu'à la déconnexion ou
+  l'invalidité de l'appareil.
+- **Fondement** : exécution du contrat.
+
+### T8 — Signalements et modération
+
+- **Finalité** : traiter les signalements de fiches, d'avis, de messages et de profils.
+- **Données** : auteur, cible, motif, précisions, extrait du contenu signalé, décision.
+- **Destinataires** : l'équipe habilitée.
+- **Durée proposée** : [3] ans après la clôture.
+- **Fondement** : exécution du contrat ; sécurité des Services.
+
+### T9 — Litiges
+
+- **Finalité** : examiner les différends entre clients et prestataires.
+- **Données** : réservation concernée, motif, description, échanges, preuves (photos, PDF),
+  notes internes de l'équipe, décision, remboursement proposé.
+- **Destinataires** : les deux parties (hors notes internes) ; l'équipe habilitée.
+- **Durée proposée** : [3] ans après la clôture.
+- **Fondement** : exécution du contrat.
+
+### T10 — Exercice des droits
+
+- **Finalité** : recevoir, suivre et traiter les demandes d'accès, de rectification,
+  d'effacement et d'opposition, dans un délai de 30 jours.
+- **Données** : identité et adresse du demandeur, type de demande, échéance, réponse, copie
+  des données exportées.
+- **Destinataires** : l'équipe habilitée.
+- **Durée proposée** : [3] ans après la réponse.
+- **Fondement** : obligation légale.
+
+### T11 — Sécurité et journal de l'équipe
+
+- **Finalité** : tracer les actions de l'équipe, détecter les abus, assurer la sécurité.
+- **Personnes** : membres de l'équipe ; personnes concernées par leurs actions.
+- **Données** : auteur, rôle, action, ressource, avant/après, motif, résultat, adresse IP,
+  navigateur.
+- **Destinataires** : l'équipe dirigeante (Super Admin).
+- **Durée proposée** : [3] ans.
+- **Fondement** : obligation de sécurité du responsable du traitement.
+
+### T12 — Paiement de l'acompte *(à venir)*
+
+À ajouter à l'ouverture du paiement en ligne : références de transaction Wave / Orange Money,
+montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10] ans.
+
+## 4. Sous-traitants et transferts
+
+| Sous-traitant | Rôle | Pays des données | Garantie à joindre |
+|---|---|---|---|
+| Supabase Inc. | Base, authentification, fichiers | Allemagne (AWS Francfort) | Accord de traitement (DPA) Supabase |
+| Vercel Inc. | Hébergement du site | Allemagne (Francfort) | DPA Vercel |
+| Resend | E-mails de compte | Irlande | DPA Resend |
+| IONOS SE | Messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
+| Expo (650 Industries, Inc.) | Acheminement des notifications | États-Unis | Conditions et DPA Expo |
+| Apple Inc., Google LLC | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
+
+Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom
+de l'expéditeur et le début du message (140 caractères au plus).
+
+## 5. Mesures de sécurité (à décrire dans le formulaire)
+
+- Chiffrement des échanges (HTTPS) ; hébergement dans des centres de données certifiés.
+- Contrôle d'accès dans la base (Row Level Security) sur chaque table : une personne n'obtient
+  que ses données ; tests automatisés de ces règles.
+- Équipe : rôles et permissions, refus par défaut, journal inaltérable, clé de service jamais
+  exposée aux navigateurs.
+- Fichiers privés (conversations, vérification, litiges) : accès par liens signés de courte
+  durée.
+- Mots de passe en empreinte ; sessions dans le trousseau sécurisé des téléphones et en
+  cookies inaccessibles aux scripts sur le site.
+- Audit de sécurité du 23 septembre 2026, constats corrigés et documentés.
+- Procédure de notification des violations : information de la CDP et des personnes
+  concernées sans délai.
+
+## 6. Pièces et informations à réunir
+
+- [ ] Statuts, RCCM et NINEA de l'entreprise.
+- [ ] Pièce d'identité du représentant légal.
+- [ ] Nom et coordonnées du service chargé des droits (adresse dédiée à créer :
+      [donnees@prestakonnect.com]).
+- [ ] Désignation éventuelle d'un correspondant à la protection des données.
+- [ ] Politique de confidentialité validée (document 03).
+- [ ] Accords de traitement des sous-traitants (section 4), téléchargés depuis leurs comptes.
+- [ ] Schéma des flux de données (application, site, base, notifications, e-mails).
+- [ ] Durées de conservation arrêtées (sections 3 et 7 de la politique).
+
+## 7. Ce qui reste à faire côté technique
+
+Ces engagements figurent dans la politique ; ils doivent être tenus par le code avant
+l'ouverture au public :
+
+1. **Purge des pièces de vérification** [6] mois après la décision (tâche planifiée).
+2. **Purge des notifications** de plus de [12] mois.
+3. **Purge ou anonymisation** des conversations et réservations au-delà de [3] ans.
+4. Adresse **donnees@** créée et reliée au traitement des demandes (module « Données
+   personnelles » de l'espace d'administration).
+5. Mention de la date de version des CGU acceptée à l'inscription.

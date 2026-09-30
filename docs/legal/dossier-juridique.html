@@ -14,10 +14,10 @@
     --laiton-voile: #f3e9d2;
     --alerte: #8c3a2b;
     --alerte-voile: #f7e6e1;
-    --ok: #2f6b4d;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --encre: #f2efe7;
       --encre-douce: #c3c0b7;
       --encre-tenue: #8e8b83;
@@ -30,10 +30,10 @@
       --laiton-voile: #332c1a;
       --alerte: #e8a294;
       --alerte-voile: #3a231e;
-      --ok: #7fc29e;
     }
   }
   :root[data-theme="dark"] {
+    color-scheme: dark;
     --encre: #f2efe7;
     --encre-douce: #c3c0b7;
     --encre-tenue: #8e8b83;
@@ -46,7 +46,6 @@
     --laiton-voile: #332c1a;
     --alerte: #e8a294;
     --alerte-voile: #3a231e;
-    --ok: #7fc29e;
   }
 
   body {
@@ -85,9 +84,7 @@
     padding: 7px 14px; cursor: pointer;
   }
   nav.onglets button:hover { border-color: var(--indigo-clair); color: var(--encre); }
-  nav.onglets button[aria-current="true"] {
-    background: var(--indigo); border-color: var(--indigo); color: var(--fond);
-  }
+  nav.onglets button[aria-current="true"] { background: var(--indigo); border-color: var(--indigo); color: var(--fond); }
   nav.onglets button:focus-visible { outline: 2px solid var(--laiton); outline-offset: 2px; }
 
   article { padding-block: 28px 8px; }
@@ -106,6 +103,8 @@
   ul, ol { margin: 0 0 14px; padding-left: 22px; }
   li { margin-bottom: 6px; }
   strong { font-weight: 600; }
+  code { font-size: .88em; background: var(--laiton-voile); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  a { color: var(--indigo-clair); }
 
   .avis {
     border-left: 3px solid var(--alerte); background: var(--alerte-voile);
@@ -121,8 +120,8 @@
 
   mark.champ {
     background: var(--laiton-voile); color: var(--laiton);
-    font-weight: 600; padding: 1px 5px; border-radius: 4px;
-    font-size: .92em; white-space: nowrap;
+    font-weight: 600; padding: 1px 5px; border-radius: 4px; font-size: .92em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
   }
 
   .tableau { overflow-x: auto; margin: 0 0 20px; }
@@ -131,30 +130,15 @@
   th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--encre-tenue); font-weight: 600; }
   tbody tr:last-child td { border-bottom: none; }
 
-  .cartes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 0 0 24px; }
-  .carte { background: var(--papier); border: 1px solid var(--filet); border-radius: 10px; padding: 16px; }
-  .carte h4 { margin: 0 0 4px; }
-  .carte p { font-size: 14px; color: var(--encre-douce); margin: 0; }
-
-  .decision { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--filet); }
-  .decision:last-of-type { border-bottom: none; }
-  .decision .num {
-    flex: none; width: 26px; height: 26px; border-radius: 50%;
-    background: var(--indigo); color: var(--fond);
-    display: grid; place-items: center; font-size: 13px; font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .decision .corps { flex: 1; }
-  .decision h4 { margin: 2px 0 4px; }
-  .decision p { font-size: 14.5px; color: var(--encre-douce); margin: 0; }
-
   footer.pied {
     margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--filet);
     font-size: 13px; color: var(--encre-tenue);
   }
   @media (max-width: 520px) {
     nav.onglets button { font-size: 13px; padding: 6px 11px; }
+    table { min-width: 520px; }
   }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 
 <div class="page">
@@ -162,574 +146,288 @@
     <p class="surtitre">Presta Konnect · à valider</p>
     <h1>Dossier juridique</h1>
     <p class="chapeau">
-      Trois textes à faire valider avant la bêta : les mentions légales, les conditions générales
-      d'utilisation et la politique de confidentialité, rédigés d'après le fonctionnement réel de
-      l'application et le cadre sénégalais applicable.
+      Les textes du site et de l'application, établis au regard du droit sénégalais d'après le
+      fonctionnement réel de la plateforme au 29 septembre 2026, et la préparation des formalités
+      auprès de la Commission de protection des données personnelles.
     </p>
     <div class="meta">
-      <span><b>Version</b> 0.1 — 23 septembre 2026</span>
+      <span><b>Version</b> 0.2 — 29 septembre 2026 (remplace la 0.1 du 23 septembre)</span>
       <span><b>Destinataire</b> Khady Drame, fondatrice</span>
-      <span><b>État</b> projets, non publiables en l'état</span>
+      <span><b>État</b> projets à faire relire par un avocat</span>
     </div>
   </header>
 
   <nav class="onglets" aria-label="Documents">
-    <button type="button" id="nav-note" aria-current="true" data-cible="doc-note">Note d'accompagnement</button>
-    <button type="button" id="nav-mentions" data-cible="doc-mentions">Mentions légales</button>
-    <button type="button" id="nav-cgu" data-cible="doc-cgu">Conditions générales</button>
-    <button type="button" id="nav-confidentialite" data-cible="doc-confidentialite">Confidentialité</button>
+    <button type="button" id="nav-note" aria-current="true" data-cible="doc-note">Note d’accompagnement</button>
+    <button type="button" id="nav-mentions" aria-current="false" data-cible="doc-mentions">Mentions légales</button>
+    <button type="button" id="nav-cgu" aria-current="false" data-cible="doc-cgu">Conditions d’utilisation</button>
+    <button type="button" id="nav-confidentialite" aria-current="false" data-cible="doc-confidentialite">Confidentialité</button>
+    <button type="button" id="nav-cdp" aria-current="false" data-cible="doc-cdp">Dossier CDP</button>
   </nav>
 
-  <!-- ─────────────── NOTE ─────────────── -->
-  <article id="doc-note">
-    <h2>Note d'accompagnement</h2>
-    <p class="sous">Ce qu'il reste à décider, et les formalités à engager</p>
+<article id="doc-note">
+<h2>Note d&#x27;accompagnement — documents juridiques Presta Konnect</h2>
+<p class="sous">Ce qu’il vous reste à fournir et à décider, et les formalités à engager</p>
+<p><strong>À l'attention de</strong> : Khady Drame, fondatrice<br><strong>Date</strong> : 29 septembre 2026 (version 0.2, qui remplace celle du 23 septembre)<br><strong>Objet</strong> : quatre documents à valider, les informations à fournir et les décisions à prendre</p>
+<h3>Ce que contient cet envoi</h3>
+<div class="tableau"><table><thead><tr><th>Document</th><th>Rôle</th><th>Où il apparaît</th></tr></thead><tbody><tr><td><code>01-mentions-legales.md</code></td><td>Identifie l'éditeur et les hébergeurs (obligatoire pour un service en ligne, loi n° 2008-08)</td><td>prestakonnect.com/mentions-legales, lien dans l'application</td></tr><tr><td><code>02-conditions-generales-utilisation.md</code></td><td>Le contrat entre la plateforme et ses utilisateurs, clients et prestataires</td><td>prestakonnect.com/conditions, acceptées à l'inscription</td></tr><tr><td><code>03-politique-de-confidentialite.md</code></td><td>Les données traitées, qui les voit, où elles sont, combien de temps, vos droits (loi n° 2008-12)</td><td>prestakonnect.com/confidentialite, exigée par l'App Store et Google Play</td></tr><tr><td><code>04-dossier-cdp.md</code></td><td>La préparation des formalités auprès de la CDP : registre des traitements, régime, pièces</td><td>Document interne, à déposer à la CDP</td></tr></tbody></table></div>
+<p><strong>Ces textes sont des projets.</strong> Ils décrivent le fonctionnement réel de la plateforme au 29 septembre 2026 et s'appuient sur le droit sénégalais. Ils doivent être <strong>relus par un avocat inscrit au barreau du Sénégal</strong> avant publication définitive : certaines références de textes et le régime CDP applicable sont à confirmer.</p>
+<h3>Ce qui a changé depuis le 23 septembre</h3>
+<ul><li><strong>Le site et l'application sont couverts ensemble</strong> (le 23/09, seule l'application l'était).</li><li><strong>Nouvelles fonctions décrites</strong> : conversations avant réservation avec photos, vidéos et PDF, devis, demandes urgentes, annulation d'une demande en attente, signalements, litiges avec preuves, suppression du compte depuis l'application.</li><li><strong>Le dossier de vérification est décrit</strong> (pièce d'identité, photo avec la pièce) : c'est la donnée la plus sensible de la plateforme, et probablement celle qui impose une <strong>autorisation</strong> de la CDP plutôt qu'une simple déclaration.</li><li><strong>Hébergement précisé</strong> : base de données chez Supabase, <strong>à Francfort (Allemagne)</strong> ; site chez Vercel, à Francfort ; e-mails par Resend, en Irlande ; notifications par des services américains (Expo, Apple, Google).</li><li><strong>Paiement</strong> : les CGU disent la vérité d'aujourd'hui — aucun paiement ne transite par la plateforme — et réservent un article à compléter à l'ouverture du paiement en ligne.</li></ul>
+<h3>1. Informations que vous seule pouvez fournir</h3>
+<ul><li><strong>Forme juridique et dénomination sociale</strong> exactes, <strong>capital</strong>.</li><li><strong>NINEA</strong> et <strong>numéro RCCM</strong>.</li><li><strong>Siège social</strong> : adresse complète.</li><li><strong>Votre qualité</strong> de directrice de la publication (gérante, présidente…).</li><li><strong>Téléphone</strong> de contact.</li><li><strong>Adresse dédiée aux données personnelles</strong> : nous proposons <code>donnees@prestakonnect.com</code> (à créer chez IONOS, comme contact@).</li></ul>
+<h3>2. Décisions à prendre</h3>
+<ol><li><strong>Taux de l'acompte</strong> (30, 40 ou 50 %) et <strong>qui l'encaisse</strong> : directement le prestataire, ou la plateforme au nom du prestataire (mandat). Encaisser pour le compte de tiers relève de la réglementation des services de paiement de l'UEMOA : à trancher avec l'avocat et avec Wave / Orange Money avant d'ouvrir le paiement.</li><li><strong>Règles d'annulation après confirmation</strong> : délai au-delà duquel l'acompte reste acquis au prestataire, cas de force majeure.</li><li><strong>Commission</strong> éventuelle de la plateforme : montant, et qui la paie.</li><li><strong>Durées de conservation</strong> (politique, article 7). Nos propositions : pièces de vérification supprimées <strong>6 mois</strong> après la décision ; réservations et conversations gardées <strong>3 ans</strong> ; notifications <strong>12 mois</strong>. Plus c'est court, plus c'est simple devant la CDP.</li><li><strong>Préavis</strong> avant une modification des CGU (nous proposons 15 jours) et <strong>délai de mise en demeure</strong> avant suspension d'un compte (nous proposons 8 jours).</li></ol>
+<h3>3. Formalités CDP</h3>
+<p>Le détail est dans <code>04-dossier-cdp.md</code>. En résumé :</p>
+<ol><li><strong>Déclaration</strong> des traitements courants (comptes, fiches, réservations, messages, avis, notifications, signalements, litiges).</li><li><strong>Demande d'autorisation</strong>, à confirmer avec la CDP, pour la <strong>vérification des prestataires</strong> (copies de pièces d'identité) et pour les <strong>transferts hors du Sénégal</strong>.</li><li>À réunir : statuts, RCCM, NINEA, pièce d'identité du représentant, accords de traitement des hébergeurs (nous les téléchargeons), politique de confidentialité validée.</li></ol>
+<p>La formalité doit précéder <strong>l'ouverture au public</strong>. La bêta avec des testeurs informés peut se poursuivre en attendant, mais le dépôt doit partir dès que la section 1 est complète.</p>
+<h3>4. Où en est l'intégration</h3>
+<ul><li>Les trois textes publics sont en ligne sur le site en <strong>version projet</strong>, signalée comme telle, avec les champs à compléter visibles : il suffira de remplacer les crochets.</li><li>L'application y renvoie depuis le Profil, et l'inscription (application et site) indique qu'en créant un compte on accepte les conditions et la politique de confidentialité.</li><li>Restent côté technique, avant l'ouverture au public : les purges automatiques correspondant aux durées que vous aurez choisies (dossier CDP, section 7).</li></ul>
+<h3>5. Ordre des opérations</h3>
+<ol><li>Vous complétez la section 1 et tranchez la section 2.</li><li>L'avocat relit les quatre documents et confirme le régime CDP.</li><li>Nous mettons à jour les textes en ligne et déposons le dossier à la CDP.</li><li>Ouverture au public après le récépissé (et l'autorisation, le cas échéant).</li></ol>
+</article>
 
-    <div class="avis">
-      <p><strong>Ces textes sont des projets.</strong> Ils doivent être relus et validés par un
-      avocat inscrit au barreau de Dakar avant toute mise en ligne. Certaines références
-      d'articles doivent être vérifiées dans leur version en vigueur, et la rédaction d'actes
-      juridiques est réservée aux professionnels du droit.</p>
-    </div>
+<article id="doc-mentions" hidden>
+<h2>Mentions légales</h2>
+<p class="sous">Identifie l’éditeur et les hébergeurs · loi n° 2008-08 sur les transactions électroniques</p>
+<div class="avis"><p><strong>Projet à valider.</strong> Les champs entre crochets doivent être complétés par l'éditeur ; le document doit être relu par un avocat inscrit au barreau du Sénégal avant publication. Version 0.2 — 29 septembre 2026.</p></div>
+<p>Les présentes mentions concernent le site <strong>prestakonnect.com</strong> et les applications mobiles <strong>Presta Konnect</strong> pour iPhone et Android (ensemble, les « Services »).</p>
+<h3>1. Éditeur</h3>
+<p>Les Services sont édités par :</p>
+<ul><li><strong>Dénomination sociale</strong> : <mark class="champ">RAISON SOCIALE</mark></li><li><strong>Forme juridique</strong> : <mark class="champ">SARL / SUARL / SAS / entreprise individuelle</mark>, au capital de <mark class="champ">MONTANT</mark> FCFA</li><li><strong>Siège social</strong> : <mark class="champ">ADRESSE COMPLÈTE</mark>, <mark class="champ">VILLE</mark>, Sénégal</li><li><strong>NINEA</strong> : <mark class="champ">NUMÉRO</mark></li><li><strong>Registre du commerce et du crédit mobilier (RCCM)</strong> : <mark class="champ">NUMÉRO</mark>, <mark class="champ">GREFFE</mark></li><li><strong>Directrice de la publication</strong> : Khady Drame, <mark class="champ">QUALITÉ</mark></li><li><strong>Adresse électronique</strong> : contact@prestakonnect.com</li><li><strong>Téléphone</strong> : <mark class="champ">+221 XX XXX XX XX</mark></li></ul>
+<h3>2. Hébergement</h3>
+<div class="tableau"><table><thead><tr><th>Prestataire</th><th>Ce qu'il héberge</th><th>Où</th></tr></thead><tbody><tr><td><strong>Supabase Inc.</strong>, <mark class="champ">ADRESSE À REPRENDRE DE SES CONDITIONS</mark></td><td>Base de données, comptes, fichiers déposés (photos, documents)</td><td>Serveurs Amazon Web Services à Francfort (Allemagne)</td></tr><tr><td><strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis</td><td>Site prestakonnect.com</td><td>Serveurs à Francfort (Allemagne) ; réseau de diffusion mondial pour les pages publiques</td></tr><tr><td><strong>IONOS SE</strong>, Elgendorfer Str. 57, 56410 Montabaur, Allemagne</td><td>Nom de domaine et messagerie contact@prestakonnect.com</td><td>Union européenne</td></tr></tbody></table></div>
+<p>Les applications mobiles sont distribuées par <strong>Apple Inc.</strong> (App Store) et <strong>Google LLC</strong> (Google Play).</p>
+<div class="note"><p><strong>À vérifier avant publication</strong> : les adresses des hébergeurs ci-dessus sont celles qu'ils publient sur leurs sites ; elles changent parfois. Les reprendre de leurs conditions contractuelles à la date de publication.</p></div>
+<h3>3. Nature du service</h3>
+<p>Presta Konnect est une <strong>plateforme de mise en relation</strong>. Elle permet à des clients de trouver des prestataires de services au Sénégal, de consulter leurs fiches et leurs disponibilités, d'échanger avec eux et de leur adresser des demandes de réservation.</p>
+<p><strong>L'éditeur n'est pas partie au contrat de prestation</strong> conclu entre le client et le prestataire. Il n'exécute lui-même aucune prestation et n'emploie pas les professionnels inscrits.</p>
+<h3>4. Vérification des prestataires</h3>
+<p>Une fiche marquée « vérifiée » a fait l'objet, avant sa publication, d'un contrôle documentaire par l'équipe : pièce d'identité du prestataire et photo de lui avec cette pièce, et, s'il les a fournis, NINEA ou registre du commerce et photos de réalisations. Ce contrôle porte sur les éléments présentés au moment de la vérification. Il ne constitue ni une garantie de résultat, ni une caution de la qualité des prestations, ni une certification professionnelle.</p>
+<h3>5. Propriété intellectuelle</h3>
+<p>La marque « Presta Konnect », le logo, la charte graphique, les textes, l'interface et le code des Services appartiennent à l'éditeur ou lui sont concédés. Toute reproduction, représentation ou extraction, totale ou partielle, sans autorisation écrite préalable, est interdite.</p>
+<p>Les photos, textes et documents publiés par les utilisateurs restent leur propriété ; ils en concèdent à l'éditeur une licence d'affichage dans les conditions prévues par les conditions générales d'utilisation.</p>
+<h3>6. Signaler un contenu</h3>
+<p>Un contenu manifestement illicite (fiche, avis, message) peut être signalé depuis les Services (« Signaler ») ou à contact@prestakonnect.com, en précisant l'élément concerné et le motif. L'équipe examine chaque signalement et, le cas échéant, retire le contenu.</p>
+<h3>7. Données personnelles</h3>
+<p>Le traitement des données personnelles est décrit dans la politique de confidentialité.</p>
+<h3>8. Textes de référence</h3>
+<ul><li>Loi n° 2008-08 du 25 janvier 2008 sur les transactions électroniques, et son décret d'application n° 2008-718 du 30 juin 2008 ;</li><li>Loi n° 2008-10 du 25 janvier 2008 portant loi d'orientation sur la société de l'information ;</li><li>Loi n° 2008-11 du 25 janvier 2008 portant sur la cybercriminalité ;</li><li>Loi n° 2008-12 du 25 janvier 2008 portant sur la protection des données à caractère personnel, et son décret d'application n° 2008-721 du 30 juin 2008 ;</li><li>Loi n° 2021-25 du 12 avril 2021 relative aux prix et à la protection du consommateur ;</li><li>Code des obligations civiles et commerciales ;</li><li>Acte uniforme OHADA relatif au droit commercial général.</li></ul>
+<div class="note"><p><strong>À vérifier par l'avocat</strong> : numéros et dates des décrets d'application, et texte en vigueur pour la protection du consommateur.</p></div>
+</article>
 
-    <h3>1. Informations que vous seule pouvez fournir</h3>
-    <p>Chaque champ surligné dans les documents doit être complété. Sans eux, rien n'est publiable.</p>
-    <ul>
-      <li><strong>Forme juridique et dénomination sociale</strong> exactes (SARL, SUARL, SAS…)</li>
-      <li><strong>NINEA</strong> et <strong>numéro du registre du commerce (RCCM)</strong></li>
-      <li><strong>Siège social</strong> : adresse complète à Dakar</li>
-      <li><strong>Représentant légal</strong> : nom et qualité</li>
-      <li><strong>Capital social</strong>, s'il doit figurer aux mentions légales</li>
-      <li><strong>Adresse électronique et téléphone</strong> de contact pour les utilisateurs</li>
-      <li><strong>Adresse dédiée aux données personnelles</strong>, interlocutrice des demandes d'accès et de suppression</li>
-    </ul>
+<article id="doc-cgu" hidden>
+<h2>Conditions générales d&#x27;utilisation</h2>
+<p class="sous">Le contrat entre la plateforme et ses utilisateurs, clients et prestataires</p>
+<div class="avis"><p><strong>Projet à valider.</strong> Champs entre crochets à compléter ; relecture par un avocat inscrit au barreau du Sénégal indispensable avant publication. Version 0.2 — 29 septembre 2026.</p></div>
+<p><strong>Dernière mise à jour</strong> : <mark class="champ">DATE DE PUBLICATION</mark></p>
+<h3>Article 1 — Objet</h3>
+<p>Les présentes conditions générales d'utilisation (les « CGU ») régissent l'accès et l'utilisation du site <strong>prestakonnect.com</strong> et des applications mobiles <strong>Presta Konnect</strong> (ensemble, les « Services »), édités par <mark class="champ">RAISON SOCIALE</mark> (la « Plateforme »).</p>
+<p>Les Services mettent en relation :</p>
+<ul><li>des personnes qui cherchent un service (les « <strong>Clients</strong> ») ;</li><li>des professionnels qui proposent leurs services au Sénégal (les « <strong>Prestataires</strong> »).</li></ul>
+<p>Clients et Prestataires sont ensemble les « <strong>Utilisateurs</strong> ».</p>
+<h3>Article 2 — Acceptation et modification</h3>
+<p>La création d'un compte suppose l'acceptation des CGU et de la politique de confidentialité, présentées à l'inscription. Le catalogue et les fiches restent consultables sans compte.</p>
+<p>La Plateforme peut modifier les CGU. Les Utilisateurs en sont informés dans les Services au moins <mark class="champ">15</mark> jours avant l'entrée en vigueur de la nouvelle version, qui indique sa date. Un Utilisateur qui la refuse peut supprimer son compte dans les conditions de l'article 13 ; à défaut, la nouvelle version s'applique à la date annoncée.</p>
+<h3>Article 3 — Rôle de la Plateforme</h3>
+<p><strong>La Plateforme est un intermédiaire technique.</strong> Elle n'est pas partie au contrat de prestation conclu entre un Client et un Prestataire, n'exécute aucune prestation et n'agit ni comme employeur, ni comme mandataire du Prestataire.</p>
+<p>Il en résulte que :</p>
+<ul><li>le contrat de prestation est conclu <strong>entre le Client et le Prestataire</strong> ;</li><li>la bonne exécution de la prestation incombe au seul Prestataire ;</li><li>un différend sur l'exécution se règle entre eux ; la Plateforme propose un examen du litige (article 10), sans être tenue d'en garantir l'issue.</li></ul>
+<h3>Article 4 — Compte</h3>
+<p>L'inscription est réservée aux personnes physiques majeures (18 ans révolus) et aux personnes morales régulièrement constituées, représentées par une personne habilitée.</p>
+<p>À l'inscription, l'Utilisateur indique s'il s'inscrit comme Client ou comme Prestataire. Il garantit l'exactitude des informations fournies et les tient à jour. Il est responsable de la confidentialité de son mot de passe et de l'activité menée depuis son compte ; toute utilisation frauduleuse est signalée sans délai à contact@prestakonnect.com.</p>
+<p>Le compte est <strong>personnel et incessible</strong>.</p>
+<h3>Article 5 — Fiche et vérification des Prestataires</h3>
+<p><strong>Publication après vérification.</strong> La fiche d'un Prestataire n'est visible des Clients qu'après vérification par l'équipe de la Plateforme. Le Prestataire dépose pour cela : sa pièce d'identité (recto et verso), une photo de lui tenant cette pièce et, s'il en dispose, son NINEA ou son inscription au registre du commerce, ainsi que des photos de ses réalisations. La Plateforme peut demander une correction ou refuser la publication, en motivant sa décision.</p>
+<p><strong>Mention « vérifié ».</strong> Elle signifie que ces éléments ont été contrôlés à la date indiquée ; elle ne garantit ni la qualité des prestations, ni les qualifications professionnelles du Prestataire. Toute modification du nom d'entreprise, du métier ou de la région remet la fiche en vérification : la mention garantit ce qui a été contrôlé, non ce qui l'a remplacé. La Plateforme peut la retirer à tout moment en cas de doute sérieux.</p>
+<p><strong>Engagements du Prestataire.</strong> Le Prestataire exerce son activité dans le respect de la réglementation sénégalaise (immatriculation, autorisations propres à son métier, obligations fiscales et sociales) et en justifie à la demande de la Plateforme. Il s'engage à :</p>
+<ol><li>publier une fiche exacte, décrivant des prestations qu'il est en mesure d'exécuter ;</li><li>tenir à jour ses horaires et ses jours de fermeture, la disponibilité affichée engageant sa parole ;</li><li>répondre aux demandes dans le délai prévu à l'article 7 ;</li><li>exécuter les prestations confirmées avec soin et dans les règles de l'art ;</li><li>ne publier que des photos et documents dont il détient les droits, représentant son propre travail.</li></ol>
+<h3>Article 6 — Échanges entre Utilisateurs</h3>
+<p>Un Client peut écrire à un Prestataire avant toute réservation. Les conversations peuvent contenir du texte, des photos, des vidéos courtes et des documents PDF.</p>
+<p>Les Utilisateurs s'engagent à n'y échanger que ce qui est utile à la prestation, sans propos injurieux, discriminatoires ou menaçants, ni sollicitation étrangère à l'objet des Services. Un message peut être signalé à l'équipe (article 9) : seul le message signalé lui est alors transmis.</p>
+<h3>Article 7 — Demandes, devis et réservations</h3>
+<p><strong>Formes de la demande.</strong> Selon la prestation, le Client adresse une réservation, une demande de réservation, une demande de devis ou une demande urgente. Il y précise le créneau (journée entière, horaire ou période de plusieurs jours), le lieu, le nombre de personnes et les informations propres au métier.</p>
+<p><strong>Confirmation.</strong> Une <strong>réservation directe</strong>, que le Prestataire peut ouvrir pour certaines prestations à créneau, est confirmée dès son envoi si le créneau est libre : en l'ouvrant, le Prestataire s'engage à honorer les créneaux qu'il laisse disponibles. Les autres formes (demande de réservation, de devis, demande urgente) ne deviennent fermes qu'une fois <strong>confirmées par le Prestataire</strong>. Le système refuse toute confirmation sur un créneau déjà confirmé pour une autre réservation.</p>
+<p><strong>Délai de réponse.</strong> Le Prestataire répond à une demande dans le délai affiché dans les Services (<strong>48 heures</strong> à la date des présentes). Passé ce délai, la demande est signalée au Client et à l'équipe ; elle n'est ni annulée ni renouvelée automatiquement.</p>
+<p><strong>Devis.</strong> Un devis adressé par le Prestataire détaille les postes et le total, et indique sa durée de validité. Le Client l'accepte ou le refuse depuis la conversation.</p>
+<p><strong>Limite.</strong> Pour préserver le service, le nombre de demandes en attente d'un même Client auprès d'un même Prestataire est limité (trois à la date des présentes).</p>
+<p><strong>Annulation.</strong> Tant que sa demande est en attente, le Client peut l'annuler depuis les Services, sans frais. Une fois la réservation confirmée, une annulation se convient entre les parties dans la conversation, et peut donner lieu à un litige (article 10).</p>
+<div class="note"><p><strong>À compléter à l'ouverture du paiement en ligne</strong> : règles d'annulation après confirmation (délai au-delà duquel l'acompte reste acquis au Prestataire, annulation par le Prestataire, force majeure) et délai de remboursement, qui dépend de l'opérateur de paiement.</p></div>
+<p><strong>Fin de prestation.</strong> Une réservation confirmée est réputée terminée une fois son créneau écoulé ; le Client est alors invité à laisser un avis.</p>
+<h3>Article 8 — Prix et paiement</h3>
+<p>Les tarifs affichés sont <strong>indicatifs</strong>, exprimés en francs CFA (FCFA) et fixés librement par le Prestataire, qui répond de leur exactitude et du respect de la réglementation des prix. Le prix définitif est celui convenu entre le Client et le Prestataire, le cas échéant par devis.</p>
+<p><strong>À la date des présentes, aucun paiement ne transite par la Plateforme</strong> : le prix est réglé directement entre le Client et le Prestataire, selon les modalités qu'ils conviennent.</p>
+<div class="note"><p><strong>À compléter à l'ouverture du paiement en ligne</strong> : taux de l'acompte (<mark class="champ">30 / 40 / 50</mark> %), encaissement (directement par le Prestataire, ou par la Plateforme au nom et pour le compte du Prestataire, sous mandat), opérateurs (Wave, Orange Money), commission éventuelle (<mark class="champ">MONTANT / POURCENTAGE</mark>, supportée par <mark class="champ">le Prestataire / le Client</mark>) et reversement. Ce montage relève de la réglementation des services de paiement de l'UEMOA : à valider avec l'avocat avant toute ouverture.</p></div>
+<h3>Article 9 — Avis et signalements</h3>
+<p><strong>Avis.</strong> Seul un Client dont la prestation a été réalisée peut déposer un avis, une seule fois par réservation. L'avis est publié avec le prénom et les initiales de son auteur, jamais son nom complet. Il doit être sincère, se rapporter à la prestation reçue, et ne contenir ni propos injurieux ou diffamatoires, ni données personnelles de tiers.</p>
+<p><strong>Signalements.</strong> Tout Utilisateur connecté peut signaler une fiche, un avis ou un message contraire aux présentes ou à la loi. L'équipe examine le signalement et peut masquer un avis, retirer un contenu ou prendre les mesures de l'article 12, en consignant le motif. La Plateforme ne masque pas un avis au seul motif qu'il est défavorable.</p>
+<h3>Article 10 — Litiges</h3>
+<p>Une partie à une réservation peut ouvrir un litige depuis les Services, dans un délai de <strong>30 jours</strong> après la prestation (délai en vigueur à la date des présentes). Le litige dispose de son propre fil d'échanges entre les parties et l'équipe ; chacun peut y joindre des preuves (photos, documents PDF).</p>
+<p>L'équipe examine le dossier et rend une décision motivée, qui peut consister à proposer un remboursement. Tant qu'aucun paiement ne transite par la Plateforme, un remboursement proposé est <strong>consigné</strong> dans le dossier et se règle entre les parties : la Plateforme ne le verse pas.</p>
+<p>L'examen par l'équipe ne prive aucune partie de son droit de saisir le juge compétent.</p>
+<h3>Article 11 — Comportements interdits</h3>
+<p>Il est notamment interdit :</p>
+<ol><li>d'usurper l'identité d'un tiers ou de créer un compte pour autrui sans mandat ;</li><li>de publier un contenu illicite, trompeur, contrefaisant ou portant atteinte aux droits d'un tiers ;</li><li>de détourner les Services de leur objet, notamment pour démarcher les Utilisateurs à d'autres fins ;</li><li>d'entraver le fonctionnement des Services, d'en extraire massivement le contenu, ou d'accéder à des données auxquelles on n'a pas droit ;</li><li>de proposer des prestations illicites, ou réservées à une profession réglementée sans y être habilité.</li></ol>
+<p>L'accès frauduleux à un système informatique est réprimé par la loi n° 2008-11 du 25 janvier 2008 portant sur la cybercriminalité.</p>
+<h3>Article 12 — Suspension et blocage</h3>
+<p>En cas de manquement aux CGU, la Plateforme peut suspendre ou bloquer un compte, retirer une fiche ou la mention « vérifié », après information de l'Utilisateur et, sauf urgence ou illicéité manifeste, mise en demeure restée sans effet pendant <mark class="champ">8</mark> jours. La décision est motivée ; l'Utilisateur peut la contester auprès de contact@prestakonnect.com.</p>
+<h3>Article 13 — Suppression du compte</h3>
+<p>L'Utilisateur peut supprimer son compte à tout moment depuis les réglages des Services :</p>
+<ul><li><strong>sans réservation passée</strong> : le compte et ses données sont supprimés ;</li><li><strong>avec un historique</strong> : les données du compte sont effacées ou rendues anonymes ; les réservations passées restent visibles de l'autre partie sous la mention « Compte supprimé » ;</li><li><strong>avec une réservation à venir</strong> : la suppression est refusée tant que la réservation n'est ni terminée, ni annulée.</li></ul>
+<p>La suppression du compte n'éteint pas les obligations nées des réservations antérieures.</p>
+<h3>Article 14 — Responsabilité</h3>
+<p>La Plateforme met en œuvre les moyens raisonnables pour assurer la disponibilité et la sécurité des Services, sans garantir un fonctionnement ininterrompu ni l'absence d'erreur.</p>
+<p><strong>La Plateforme ne répond pas</strong> de la qualité, de la ponctualité, de la légalité ou de la sécurité des prestations réalisées par les Prestataires, ni des informations qu'ils publient, ni des différends entre Utilisateurs, sous réserve de sa propre faute.</p>
+<p>Sa responsabilité ne peut être engagée qu'en cas de faute prouvée qui lui est propre, et dans la limite des dommages directs. Aucune clause des présentes n'écarte la responsabilité de la Plateforme lorsque la loi l'interdit.</p>
+<h3>Article 15 — Contenus et propriété intellectuelle</h3>
+<p>Chaque Utilisateur reste propriétaire des contenus qu'il publie (textes, photos, documents). Il concède à la Plateforme, pour la durée de leur publication, une licence non exclusive et gratuite de les héberger, de les reproduire et de les afficher dans les Services, aux seules fins de leur fonctionnement et de leur promotion. Les photos sont affichées entières, sans recadrage imposé.</p>
+<h3>Article 16 — Données personnelles</h3>
+<p>Le traitement des données personnelles est décrit dans la politique de confidentialité, qui fait partie des présentes.</p>
+<h3>Article 17 — Réclamations</h3>
+<p>Toute réclamation est adressée à contact@prestakonnect.com. La Plateforme en accuse réception sous <mark class="champ">5</mark> jours ouvrés et y répond sous <mark class="champ">30</mark> jours.</p>
+<p>Avant toute action en justice, les parties s'efforcent de régler leur différend à l'amiable, le cas échéant par la médiation d'un tiers choisi d'un commun accord.</p>
+<h3>Article 18 — Droit applicable et juridiction</h3>
+<p>Les présentes sont soumises au <strong>droit sénégalais</strong>. À défaut de règlement amiable, tout litige relève des <strong>tribunaux de Dakar</strong>, sous réserve des règles impératives de compétence protectrices du consommateur.</p>
+<h3>Article 19 — Dispositions diverses</h3>
+<p>Si une clause des CGU est jugée nulle ou inapplicable, les autres demeurent en vigueur. Le fait pour la Plateforme de ne pas se prévaloir d'un manquement ne vaut pas renonciation.</p>
+</article>
 
-    <h3>2. Décisions à prendre avant validation</h3>
+<article id="doc-confidentialite" hidden>
+<h2>Politique de confidentialité</h2>
+<p class="sous">Données traitées, visibilité, hébergement, durées, droits · loi n° 2008-12</p>
+<div class="avis"><p><strong>Projet à valider.</strong> Champs entre crochets à compléter ; relecture par un avocat indispensable, et formalités auprès de la CDP à accomplir avant l'ouverture au public (voir le dossier CDP). Version 0.2 — 29 septembre 2026.</p></div>
+<p><strong>Dernière mise à jour</strong> : <mark class="champ">DATE DE PUBLICATION</mark></p>
+<p>Cette politique explique quelles données personnelles Presta Konnect traite, pourquoi, qui les voit, où elles sont hébergées, combien de temps elles sont gardées et comment exercer vos droits. Elle concerne le site <strong>prestakonnect.com</strong> et les applications <strong>Presta Konnect</strong> pour iPhone et Android (les « Services »). Elle est établie au regard de la <strong>loi n° 2008-12 du 25 janvier 2008 portant sur la protection des données à caractère personnel</strong> et de son décret d'application.</p>
+<h3>1. Responsable du traitement</h3>
+<ul><li><strong>Responsable</strong> : <mark class="champ">RAISON SOCIALE</mark>, <mark class="champ">FORME JURIDIQUE</mark>, NINEA <mark class="champ">NUMÉRO</mark>, RCCM <mark class="champ">NUMÉRO</mark></li><li><strong>Siège</strong> : <mark class="champ">ADRESSE</mark>, <mark class="champ">VILLE</mark>, Sénégal</li><li><strong>Contact pour vos données</strong> : <mark class="champ">donnees@prestakonnect.com</mark></li><li><strong>Correspondant à la protection des données</strong> : <mark class="champ">NOM, ou « non désigné à ce jour »</mark></li></ul>
+<p>Formalités accomplies auprès de la <strong>Commission de protection des données personnelles (CDP)</strong> : <mark class="champ">NATURE ET RÉFÉRENCE DU RÉCÉPISSÉ OU DE L'AUTORISATION</mark>, <mark class="champ">RÉFÉRENCE DE L'AUTORISATION DE TRANSFERT</mark>.</p>
+<h3>2. Les données que nous traitons</h3>
+<p>Nous ne traitons que ce dont les Services ont besoin pour fonctionner.</p>
+<h4>2.1 Sans compte</h4>
+<p>Vous pouvez parcourir le catalogue et les fiches sans compte. Nous n'enregistrons alors aucune donnée vous concernant, en dehors des journaux techniques que tiennent nos hébergeurs (adresse IP, date, page demandée), conservés quelques jours pour la sécurité et le dépannage, et de la préférence de langue décrite à l'article 11.</p>
+<h4>2.2 Avec un compte</h4>
+<div class="tableau"><table><thead><tr><th>Données</th><th>Qui est concerné</th><th>Quand</th></tr></thead><tbody><tr><td>Nom complet, adresse électronique, rôle (client ou prestataire), langue de l'interface</td><td>Tous</td><td>Inscription</td></tr><tr><td>Mot de passe, conservé sous forme d'empreinte, jamais en clair</td><td>Tous</td><td>Inscription</td></tr><tr><td>Numéro de téléphone</td><td>Facultatif</td><td>Profil</td></tr><tr><td>Nom d'entreprise, métier, présentation, région, ville, quartier, zones d'intervention, tarifs, prestations proposées, photos</td><td>Prestataires</td><td>Fiche</td></tr><tr><td>Horaires d'ouverture et jours de fermeture</td><td>Prestataires</td><td>Disponibilités</td></tr><tr><td><strong>Pièce d'identité (recto et verso), photo de vous tenant la pièce</strong>, NINEA ou registre du commerce, photos de réalisations</td><td>Prestataires</td><td>Dossier de vérification</td></tr><tr><td>Date et créneau, <strong>lieu de la prestation</strong>, nombre de personnes, réponses aux questions du métier, options choisies, message</td><td>Clients</td><td>Demande de réservation</td></tr><tr><td>Messages, photos, vidéos et documents PDF échangés, devis</td><td>Tous</td><td>Conversations</td></tr><tr><td>Note et commentaire d'un avis</td><td>Clients</td><td>Après une prestation</td></tr><tr><td>Prestataires mis en favoris</td><td>Clients</td><td>Usage</td></tr><tr><td>Signalements que vous faites (motif, précisions)</td><td>Tous</td><td>Usage</td></tr><tr><td>Litiges : motif, description, échanges, preuves jointes (photos, PDF)</td><td>Parties à une réservation</td><td>Usage</td></tr><tr><td>Demandes d'exercice de vos droits et nos réponses</td><td>Tous</td><td>Sur demande</td></tr></tbody></table></div>
+<h4>2.3 Données produites par le service</h4>
+<p>Identifiant de compte, dates de création et de modification, statut des réservations et des dossiers, échéance de réponse, accusés de lecture des messages, notifications reçues, date de vérification d'une fiche, statut du compte (actif, suspendu, bloqué) et son motif, note moyenne d'un prestataire.</p>
+<p>Si vous activez les notifications sur votre téléphone : <strong>l'identifiant de notification</strong> de l'appareil et sa plateforme (iOS ou Android), et un journal technique des envois (date, nombre d'appareils, résultat) — sans le texte de la notification.</p>
+<h4>2.4 Ce que nous ne faisons pas</h4>
+<ul><li><strong>Aucune géolocalisation</strong> : la région de l'accueil est un choix que vous faites, gardé sur votre seul appareil.</li><li><strong>Aucun accès</strong> à vos contacts, à votre agenda, à votre position ou à votre micro. L'appareil photo et vos photos ne sont ouverts que lorsque vous choisissez d'y prendre ou d'y choisir une image ; l'application ne lit que ce que vous sélectionnez.</li><li><strong>Aucune publicité, aucun traceur publicitaire, aucun outil de mesure d'audience.</strong></li><li><strong>Aucune donnée bancaire</strong> : à ce jour, aucun paiement ne transite par les Services.</li><li><strong>Aucune vente ni location</strong> de vos données.</li><li><strong>Aucune reconnaissance faciale</strong> : la photo de vérification est examinée à l'œil par une personne de l'équipe.</li></ul>
+<h3>3. Pourquoi, et sur quel fondement</h3>
+<div class="tableau"><table><thead><tr><th>Finalité</th><th>Fondement</th></tr></thead><tbody><tr><td>Créer et gérer votre compte, vous authentifier</td><td>Exécution du contrat (CGU)</td></tr><tr><td>Publier les fiches et le catalogue, permettre la recherche</td><td>Exécution du contrat</td></tr><tr><td>Vérifier l'identité et l'activité des prestataires avant publication</td><td>Exécution du contrat (condition de publication prévue par les CGU)</td></tr><tr><td>Traiter les demandes, devis et réservations ; tenir les conversations</td><td>Exécution du contrat</td></tr><tr><td>Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail pour le compte)</td><td>Exécution du contrat</td></tr><tr><td>Publier et modérer les avis ; traiter les signalements</td><td>Exécution du contrat</td></tr><tr><td>Examiner les litiges</td><td>Exécution du contrat</td></tr><tr><td>Sécuriser les Services, prévenir la fraude et les abus, tracer les actions de l'équipe</td><td>Obligation légale de sécurité du responsable du traitement, et exécution du contrat</td></tr><tr><td>Répondre à vos demandes sur vos données</td><td>Obligation légale</td></tr><tr><td>Tenir la comptabilité, lorsque des paiements seront ouverts</td><td>Obligation légale</td></tr></tbody></table></div>
+<p>Aucune donnée n'est utilisée pour de la prospection commerciale sans votre consentement préalable.</p>
+<h3>4. Qui voit quoi</h3>
+<p><strong>Tout le monde, même sans compte</strong> : la fiche d'un prestataire vérifié (nom d'entreprise, métier, présentation, région, ville, quartier, zones, tarifs, photos, disponibilités) et les avis qui le concernent, signés du <strong>prénom et des initiales</strong> de leur auteur.</p>
+<p><strong>Votre interlocuteur seul</strong> : votre nom, la demande que vous lui adressez (dont le lieu de la prestation) et le contenu de votre conversation. Votre adresse électronique et votre téléphone ne lui sont pas communiqués par les Services.</p>
+<p><strong>Vous seul</strong> : votre adresse électronique, votre téléphone, vos notifications, vos favoris, la liste de vos réservations. Pour un prestataire : son dossier de vérification.</p>
+<p><strong>L'équipe Presta Konnect</strong>, selon le rôle de chacun et pour sa mission seulement :</p>
+<ul><li>le <strong>dossier de vérification</strong> d'un prestataire, pour l'examiner ; chaque consultation d'une pièce est enregistrée ;</li><li>le <strong>message, l'avis ou la fiche signalés</strong>, et eux seuls : d'une conversation, l'équipe ne voit que l'existence et le nombre de messages ;</li><li>le <strong>fil d'un litige</strong> et ses preuves ;</li><li>les informations de compte nécessaires à l'assistance et à la modération ;</li><li>pour répondre à <strong>votre propre demande d'accès</strong>, la copie de vos données, messages que vous avez écrits compris : cette copie n'est possible que lorsqu'une telle demande est en cours, et elle est tracée.</li></ul>
+<p>Ces cloisonnements sont appliqués par la base de données elle-même : une requête qui sort de votre périmètre est rejetée par le serveur. Chaque action de l'équipe qui modifie quelque chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP).</p>
+<h3>5. Destinataires et sous-traitants</h3>
+<div class="tableau"><table><thead><tr><th>Destinataire</th><th>Rôle</th><th>Où sont les données</th></tr></thead><tbody><tr><td><strong>Supabase Inc.</strong></td><td>Base de données, authentification, stockage des fichiers</td><td>Allemagne (Francfort, serveurs Amazon Web Services)</td></tr><tr><td><strong>Vercel Inc.</strong></td><td>Hébergement du site</td><td>Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial</td></tr><tr><td><strong>Resend</strong></td><td>Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié)</td><td>Irlande</td></tr><tr><td><strong>IONOS SE</strong></td><td>Messagerie contact@prestakonnect.com</td><td>Union européenne</td></tr><tr><td><strong>Expo (650 Industries, Inc.)</strong>, <strong>Apple</strong>, <strong>Google</strong></td><td>Acheminement des notifications sur votre téléphone : nom de l'expéditeur et début du message</td><td>États-Unis</td></tr><tr><td><strong>Apple</strong>, <strong>Google</strong></td><td>Distribution des applications</td><td>États-Unis</td></tr></tbody></table></div>
+<p>Ces prestataires agissent sur nos instructions et sont tenus à la confidentialité par contrat. Vos données peuvent en outre être communiquées aux autorités judiciaires ou administratives lorsque la loi l'impose.</p>
+<div class="note"><p><strong>À l'ouverture du paiement en ligne</strong> : ajouter Wave et Orange Money (Sénégal), qui ne nous transmettront que le résultat des opérations.</p></div>
+<h3>6. Transferts hors du Sénégal</h3>
+<p>Vos données sont hébergées <strong>hors du Sénégal</strong>, principalement dans l'Union européenne (Allemagne, Irlande). Les notifications transitent par des services situés aux États-Unis.</p>
+<p>La loi n° 2008-12 n'autorise le transfert de données vers un État tiers que si cet État assure un niveau de protection suffisant ; à défaut, le transfert est soumis à la CDP et encadré par des garanties contractuelles avec le destinataire. Vous pouvez demander une copie de ces garanties à <mark class="champ">donnees@prestakonnect.com</mark>.</p>
+<h3>7. Combien de temps</h3>
+<div class="tableau"><table><thead><tr><th>Données</th><th>Durée proposée</th></tr></thead><tbody><tr><td>Compte et profil</td><td>Tant que le compte existe ; effacés à sa suppression</td></tr><tr><td>Fiche prestataire</td><td>Tant qu'elle est publiée ou que le compte existe</td></tr><tr><td><strong>Pièces du dossier de vérification</strong></td><td><mark class="champ">6</mark> mois après la décision de l'équipe, puis supprimées ; seule la décision est conservée</td></tr><tr><td>Réservations, devis et conversations associées</td><td><mark class="champ">3</mark> ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte</td></tr><tr><td>Avis publiés</td><td>Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte</td></tr><tr><td>Notifications</td><td><mark class="champ">12</mark> mois</td></tr><tr><td>Identifiants de notification des appareils</td><td>Jusqu'à la déconnexion, ou dès que l'appareil n'est plus joignable</td></tr><tr><td>Signalements et litiges</td><td><mark class="champ">3</mark> ans après leur clôture</td></tr><tr><td>Demandes d'exercice des droits</td><td><mark class="champ">3</mark> ans après la réponse</td></tr><tr><td>Journal des actions de l'équipe</td><td><mark class="champ">3</mark> ans</td></tr><tr><td>Journaux techniques des hébergeurs</td><td>Quelques jours, selon l'hébergeur</td></tr><tr><td>Pièces comptables, lorsque des paiements seront ouverts</td><td><mark class="champ">10</mark> ans, selon la réglementation comptable</td></tr></tbody></table></div>
+<p>À l'issue de ces durées, les données sont supprimées ou rendues anonymes.</p>
+<h3>8. Sécurité</h3>
+<ul><li><strong>Chiffrement des échanges</strong> entre les Services et nos serveurs (HTTPS).</li><li><strong>Mots de passe</strong> conservés sous forme d'empreinte ; l'équipe n'y a pas accès.</li><li><strong>Sessions protégées</strong> : sur téléphone, dans le trousseau sécurisé de l'appareil (Keychain, Keystore), non sauvegardé et non transférable ; sur le site, dans des cookies inaccessibles aux scripts.</li><li><strong>Fichiers privés</strong> (conversations, dossiers de vérification, litiges) dans des espaces de stockage fermés : on n'y accède que par un lien signé, valable une heure au plus.</li><li><strong>Cloisonnement dans la base</strong> de chaque donnée selon l'identité de la personne qui la demande, <strong>rôles et permissions</strong> pour l'équipe, <strong>journal</strong> de ses actions.</li><li><strong>Audits de sécurité</strong> du code et de la base, avec correction documentée des constats.</li></ul>
+<p>Aucun système n'étant infaillible, nous vous informerions sans délai, ainsi que la CDP, d'une violation de données susceptible de vous porter atteinte.</p>
+<h3>9. Vos droits</h3>
+<p>Au titre de la loi n° 2008-12, vous disposez :</p>
+<ul><li>d'un <strong>droit d'information</strong> sur les traitements vous concernant (c'est l'objet de cette politique) ;</li><li>d'un <strong>droit d'accès</strong> à vos données, et d'en obtenir copie ;</li><li>d'un <strong>droit de rectification</strong> et d'<strong>effacement</strong> des données inexactes, incomplètes ou dont la conservation n'est plus justifiée ;</li><li>d'un <strong>droit d'opposition</strong>, pour un motif légitime, et sans motif à toute prospection.</li></ul>
+<p><strong>Supprimer votre compte</strong> se fait directement dans les réglages des Services (voir les CGU, article 13).</p>
+<p><strong>Pour exercer vos autres droits</strong>, écrivez à <mark class="champ">donnees@prestakonnect.com</mark> depuis l'adresse de votre compte, ou par courrier à <mark class="champ">ADRESSE</mark>. Nous répondons dans un délai de <strong>30 jours</strong>. Une preuve d'identité peut vous être demandée en cas de doute raisonnable.</p>
+<p><strong>Réclamation</strong> : vous pouvez saisir la <strong>Commission de protection des données personnelles (CDP)</strong> si vous estimez que vos droits ne sont pas respectés.</p>
+<h3>10. Notifications et e-mails</h3>
+<p>Les notifications sur votre téléphone (nouveau message, réponse à une demande, fin de prestation…) se désactivent dans les réglages du téléphone. Les e-mails de compte (confirmation d'adresse, mot de passe oublié) partent uniquement à votre demande ou lors de l'inscription. Aucune lettre d'information n'est envoyée sans votre accord.</p>
+<h3>11. Cookies et stockage sur votre appareil</h3>
+<p><strong>Sur le site</strong>, seuls deux types de cookies sont posés, tous deux nécessaires :</p>
+<div class="tableau"><table><thead><tr><th>Cookie</th><th>Rôle</th><th>Durée</th></tr></thead><tbody><tr><td><code>sb-…-auth-token</code></td><td>Maintenir votre session (illisible par les scripts de la page)</td><td>Jusqu'à la déconnexion, un an au plus</td></tr><tr><td><code>sb-…-auth-token-code-verifier</code></td><td>Sécuriser le lien « mot de passe oublié »</td><td>Le temps de la réinitialisation</td></tr><tr><td><code>langue</code></td><td>Retenir la langue choisie (français ou anglais)</td><td>Un an</td></tr></tbody></table></div>
+<p>Aucun cookie tiers, publicitaire ou de mesure d'audience. Ces cookies étant nécessaires au service demandé, aucun consentement n'est recueilli ; vous pouvez les effacer dans votre navigateur, ce qui vous déconnecte.</p>
+<p><strong>Dans l'application</strong>, votre session est gardée dans le trousseau sécurisé du téléphone ; la région choisie, la langue et le fait d'avoir vu l'introduction sont gardés sur l'appareil. Rien de cela ne quitte le téléphone.</p>
+<h3>12. Mineurs</h3>
+<p>Les Services sont réservés aux personnes <strong>majeures</strong>. Nous ne collectons pas sciemment de données concernant des mineurs ; un compte de mineur qui nous est signalé est supprimé.</p>
+<h3>13. Décisions automatisées</h3>
+<p>Aucune décision produisant des effets juridiques à votre égard n'est prise de manière exclusivement automatisée. Le classement des résultats de recherche (disponibilité, note) est un tri d'affichage. La vérification des prestataires et la modération sont faites par des personnes.</p>
+<h3>14. Modifications</h3>
+<p>Cette politique peut évoluer. Toute modification importante vous est signalée dans les Services au moins <mark class="champ">15</mark> jours avant son entrée en vigueur. La date de dernière mise à jour figure en tête du document.</p>
+</article>
 
-    <div class="decision">
-      <span class="num">1</span>
-      <div class="corps">
-        <h4>Taux de l'acompte : 30, 40 ou 50 %</h4>
-        <p>Il figure à l'article 7 des conditions générales et conditionne aussi le développement
-        du paiement, aujourd'hui à l'arrêt faute de cette décision.</p>
-      </div>
-    </div>
-
-    <div class="decision">
-      <span class="num">2</span>
-      <div class="corps">
-        <h4>Qui encaisse l'acompte</h4>
-        <p>C'est le point le plus sensible de l'envoi. Conserver des fonds appartenant à des tiers
-        relève de la réglementation bancaire de l'UEMOA : une plateforme qui n'est ni banque ni
-        établissement de monnaie électronique ne peut le faire librement. Trois montages à arbitrer
-        avec l'avocat et avec Wave ou Orange Money : paiement direct au prestataire avec simple
-        commission ; encaissement au nom et pour le compte du prestataire, sous mandat écrit ;
-        ou statut d'agent d'un établissement agréé, démarche longue.</p>
-      </div>
-    </div>
-
-    <div class="decision">
-      <span class="num">3</span>
-      <div class="corps">
-        <h4>Politique d'annulation et de remboursement</h4>
-        <p>Délai au-delà duquel l'acompte reste acquis au prestataire, et traitement de la force
-        majeure. L'article 8 propose une règle ; elle doit être la vôtre.</p>
-      </div>
-    </div>
-
-    <div class="decision">
-      <span class="num">4</span>
-      <div class="corps">
-        <h4>Commission de la plateforme</h4>
-        <p>Montant, et qui la supporte. L'application n'en prélève aucune à ce jour.</p>
-      </div>
-    </div>
-
-    <div class="decision">
-      <span class="num">5</span>
-      <div class="corps">
-        <h4>Durées de conservation des données</h4>
-        <p>Les durées proposées sont des ordres de grandeur usuels. Les obligations comptables
-        imposent dix ans pour les pièces comptables : à confirmer avec votre expert-comptable.</p>
-      </div>
-    </div>
-
-    <div class="decision">
-      <span class="num">6</span>
-      <div class="corps">
-        <h4>Âge minimum</h4>
-        <p>Les textes retiennent 18 ans. Autoriser les mineurs imposerait un consentement parental
-        et des garanties supplémentaires.</p>
-      </div>
-    </div>
-
-    <h3>3. Formalités obligatoires auprès de la CDP</h3>
-    <p>La loi n° 2008-12 du 25 janvier 2008 soumet tout traitement de données personnelles à une
-    formalité préalable auprès de la Commission de protection des données personnelles. Elle doit
-    être accomplie <strong>avant la mise en service</strong>, donc avant une bêta accueillant de
-    vrais utilisateurs.</p>
-
-    <div class="cartes">
-      <div class="carte">
-        <h4>Déclaration du traitement</h4>
-        <p>« Gestion des utilisateurs et des réservations d'une place de marché de services »,
-        déposée auprès de la CDP, qui délivre un récépissé.</p>
-      </div>
-      <div class="carte">
-        <h4>Autorisation de transfert</h4>
-        <p>Nos données sont hébergées chez Supabase, hors du Sénégal. Le transfert suppose une
-        autorisation de la CDP, appuyée sur les garanties contractuelles de l'hébergeur.</p>
-      </div>
-      <div class="carte">
-        <h4>Correspondant aux données</h4>
-        <p>À désigner si la CDP le demande au vu du volume traité ; à défaut, une personne
-        clairement identifiée en interne.</p>
-      </div>
-    </div>
-
-    <div class="note">
-      <p>Le délai d'instruction de la CDP n'est pas immédiat : engager la démarche maintenant,
-      pas à la veille de l'ouverture.</p>
-    </div>
-
-    <h3>4. Ce que les stores exigeront</h3>
-    <ul>
-      <li>Une <strong>adresse web publique</strong> pour la politique de confidentialité, accessible
-      sans compte : un fichier envoyé par message ne suffit pas.</li>
-      <li>La <strong>suppression du compte depuis l'application</strong>, exigée par Apple. L'écran
-      Réglages renvoie aujourd'hui vers un e-mail à l'équipe : cela ne passera pas la revue. Le
-      développement est prévu.</li>
-      <li>Le <strong>formulaire de confidentialité</strong> d'App Store Connect et de Google Play,
-      à remplir en cohérence avec la politique validée.</li>
-    </ul>
-
-    <h3>5. Ce qui reste à faire, dans l'ordre</h3>
-    <ol>
-      <li>Vous complétez les informations et tranchez les six décisions.</li>
-      <li>L'avocat relit les trois documents et arbitre le montage d'encaissement.</li>
-      <li>Nous engageons les formalités CDP.</li>
-      <li>Nous intégrons les textes validés dans l'application et sur une page publique.</li>
-      <li>Nous développons la suppression de compte dans l'application.</li>
-    </ol>
-  </article>
-
-  <!-- ─────────────── MENTIONS ─────────────── -->
-  <article id="doc-mentions" hidden>
-    <h2>Mentions légales</h2>
-    <p class="sous">Version 0.1 — obligatoire au titre de la loi n° 2008-08 sur les transactions électroniques</p>
-
-    <h3>1. Éditeur de l'application</h3>
-    <p>L'application mobile <strong>Presta Konnect</strong> est éditée par :</p>
-    <ul>
-      <li><strong>Dénomination sociale</strong> : <mark class="champ">RAISON SOCIALE</mark></li>
-      <li><strong>Forme juridique</strong> : <mark class="champ">SARL / SUARL / SAS</mark>, au capital de <mark class="champ">MONTANT</mark> FCFA</li>
-      <li><strong>Siège social</strong> : <mark class="champ">ADRESSE COMPLÈTE</mark>, Dakar, Sénégal</li>
-      <li><strong>NINEA</strong> : <mark class="champ">NUMÉRO</mark></li>
-      <li><strong>RCCM</strong> : <mark class="champ">NUMÉRO</mark></li>
-      <li><strong>Représentant légal, directrice de la publication</strong> : <mark class="champ">NOM, QUALITÉ</mark></li>
-      <li><strong>Adresse électronique</strong> : <mark class="champ">contact@prestakonnect.sn</mark></li>
-      <li><strong>Téléphone</strong> : <mark class="champ">+221 XX XXX XX XX</mark></li>
-    </ul>
-
-    <h3>2. Hébergement</h3>
-    <p>Les données de l'application sont hébergées par <strong>Supabase Inc.</strong>
-    (base de données, authentification, stockage des fichiers), région d'hébergement
-    <mark class="champ">RÉGION À PRÉCISER</mark>. La distribution de l'application est assurée par
-    Apple Inc. et Google LLC.</p>
-    <p>Ces prestataires techniques sont situés hors du Sénégal ; les conséquences de ce choix sur
-    les données personnelles sont exposées dans la politique de confidentialité.</p>
-
-    <h3>3. Nature du service</h3>
-    <p>Presta Konnect est une <strong>place de marché de mise en relation</strong>. L'éditeur met à
-    disposition un outil permettant à des clients de trouver des prestataires de services au
-    Sénégal, de consulter leurs disponibilités et de leur adresser des demandes de réservation.</p>
-    <p><strong>L'éditeur n'est pas partie au contrat de prestation</strong> conclu entre le client et
-    le prestataire, et n'exécute lui-même aucune prestation.</p>
-
-    <h3>4. Vérification des prestataires</h3>
-    <p>Les profils portant la mention « vérifié » ont fait l'objet d'un contrôle documentaire par
-    l'équipe avant publication. Ce contrôle porte sur les éléments déclarés au moment de la
-    vérification. Il ne constitue ni une garantie de résultat, ni une caution de la qualité des
-    prestations réalisées, ni une certification professionnelle.</p>
-
-    <h3>5. Propriété intellectuelle</h3>
-    <p>La marque « Presta Konnect », le logo, la charte graphique, les textes, l'interface et les
-    développements sont la propriété exclusive de l'éditeur ou font l'objet d'une licence à son
-    profit. Toute reproduction, représentation ou extraction, totale ou partielle, sans
-    autorisation écrite préalable, est interdite.</p>
-    <p>Les photographies et textes publiés par les prestataires restent leur propriété ; ils en
-    concèdent à l'éditeur une licence d'affichage dans les conditions prévues par les conditions
-    générales d'utilisation.</p>
-
-    <h3>6. Signalement d'un contenu illicite</h3>
-    <p>Tout contenu manifestement illicite peut être signalé à
-    <mark class="champ">contact@prestakonnect.sn</mark>, en précisant l'élément concerné et le motif
-    du signalement.</p>
-
-    <h3>7. Textes applicables</h3>
-    <ul>
-      <li>Loi n° 2008-08 du 25 janvier 2008 sur les transactions électroniques</li>
-      <li>Loi n° 2008-11 du 25 janvier 2008 portant sur la cybercriminalité</li>
-      <li>Loi n° 2008-12 du 25 janvier 2008 portant sur la protection des données à caractère personnel, et son décret d'application</li>
-      <li>Loi n° 94-63 du 22 août 1994 sur les prix, la concurrence et le contentieux économique</li>
-      <li>Code des obligations civiles et commerciales</li>
-    </ul>
-  </article>
-
-  <!-- ─────────────── CGU ─────────────── -->
-  <article id="doc-cgu" hidden>
-    <h2>Conditions générales d'utilisation</h2>
-    <p class="sous">Version 0.1 — dernière mise à jour <mark class="champ">DATE DE PUBLICATION</mark></p>
-
-    <h3>Article 1 — Objet</h3>
-    <p>Les présentes conditions générales d'utilisation (les « CGU ») régissent l'accès et
-    l'utilisation de l'application mobile <strong>Presta Konnect</strong> (l'« Application »),
-    éditée par <mark class="champ">RAISON SOCIALE</mark> (la « Plateforme »).</p>
-    <p>L'Application met en relation des personnes cherchant un service (les « <strong>Clients</strong> »)
-    et des professionnels proposant leurs services au Sénégal (les « <strong>Prestataires</strong> »),
-    désignés ensemble les « <strong>Utilisateurs</strong> ».</p>
-
-    <h3>Article 2 — Acceptation</h3>
-    <p>La création d'un compte vaut acceptation pleine et entière des CGU. La consultation du
-    catalogue reste possible sans compte ; elle emporte acceptation des seules stipulations qui lui
-    sont applicables.</p>
-    <p>La Plateforme peut modifier les CGU. Les Utilisateurs en sont informés au moins
-    <mark class="champ">15</mark> jours avant l'entrée en vigueur. La poursuite de l'utilisation
-    après cette date vaut acceptation.</p>
-
-    <h3>Article 3 — Rôle de la Plateforme</h3>
-    <p><strong>La Plateforme est un intermédiaire technique.</strong> Elle n'est pas partie au
-    contrat de prestation, ne fournit aucune prestation, et n'agit ni comme employeur ni comme
-    mandataire du Prestataire, sauf stipulation écrite contraire relative à l'encaissement des
-    paiements. Il en résulte que :</p>
-    <ul>
-      <li>le contrat de prestation est conclu <strong>entre le Client et le Prestataire</strong> ;</li>
-      <li>la bonne exécution de la prestation incombe au seul Prestataire ;</li>
-      <li>les litiges relatifs à l'exécution se règlent entre eux, la Plateforme pouvant proposer sa
-      médiation sans y être tenue.</li>
-    </ul>
-
-    <h3>Article 4 — Inscription et compte</h3>
-    <p>L'inscription est réservée aux personnes physiques majeures (18 ans révolus) et aux personnes
-    morales régulièrement constituées. L'Utilisateur garantit l'exactitude des informations
-    fournies, est responsable de la confidentialité de ses identifiants et de toute activité menée
-    depuis son compte. Le compte est <strong>personnel et incessible</strong>.</p>
-
-    <h3>Article 5 — Obligations des Prestataires</h3>
-    <p>Le Prestataire déclare exercer son activité en conformité avec la réglementation
-    sénégalaise : immatriculation, autorisations sectorielles, obligations fiscales et sociales.
-    Il s'engage à :</p>
-    <ol>
-      <li>publier une fiche exacte, décrivant des prestations qu'il est en mesure d'exécuter ;</li>
-      <li>tenir son calendrier à jour, la disponibilité affichée engageant sa parole ;</li>
-      <li>répondre aux demandes dans le délai de 48 heures prévu à l'article 6 ;</li>
-      <li>exécuter les prestations confirmées avec soin et dans les règles de l'art ;</li>
-      <li>ne publier que des photographies dont il détient les droits, représentant ses propres
-      réalisations.</li>
-    </ol>
-    <div class="note">
-      <p><strong>Mention « vérifié ».</strong> La Plateforme peut l'attribuer après contrôle
-      documentaire et la retirer à tout moment. Toute modification du nom d'entreprise, du métier ou
-      de la région entraîne automatiquement le retour de la fiche en vérification : la mention
-      garantit ce qui a été contrôlé, non ce qui l'a remplacé.</p>
-    </div>
-    <p>Le Prestataire concède à la Plateforme, pour la durée de publication de sa fiche, une licence
-    non exclusive d'affichage et de reproduction des contenus publiés, aux seules fins de
-    fonctionnement et de promotion de l'Application.</p>
-
-    <h3>Article 6 — Demande de réservation et délai de réponse</h3>
-    <p>Le Client adresse une demande précisant la date ou le créneau souhaité, le lieu et, le cas
-    échéant, le nombre de personnes. <strong>Cette demande ouvre une conversation</strong> avec le
-    Prestataire. Elle ne vaut pas réservation : elle devient ferme lorsque le Prestataire la
-    <strong>confirme</strong>.</p>
-    <p>Le Prestataire dispose de <strong>48 heures</strong> pour répondre. Passé ce délai sans
-    réponse, la demande est signalée au Client et à l'équipe. Elle n'est ni annulée ni renouvelée
-    automatiquement.</p>
-    <p>Afin de préserver le service, le nombre de demandes simultanément en attente auprès d'un même
-    Prestataire est limité à trois par Client.</p>
-
-    <h3>Article 7 — Prix, acompte et commission</h3>
-    <p>Les tarifs affichés sont <strong>indicatifs</strong>, exprimés en francs CFA et fixés
-    librement par le Prestataire, qui demeure responsable de leur exactitude. Le prix définitif est
-    celui convenu entre le Client et le Prestataire.</p>
-    <p>Lorsque la réservation est confirmée, un <strong>acompte de
-    <mark class="champ">30 / 40 / 50</mark> %</strong> du prix convenu est exigible pour sécuriser
-    la date. Il est réglé par les moyens de paiement proposés dans l'Application (Wave, Orange
-    Money). Le solde est réglé selon les modalités convenues, en principe le jour de la prestation.</p>
-    <div class="avis">
-      <p><strong>À arbitrer avant publication :</strong> la Plateforme encaisse-t-elle l'acompte, ou
-      celui-ci est-il versé directement au Prestataire ? La rédaction définitive de cet article
-      dépend du montage retenu et de la réglementation applicable aux services de paiement dans
-      l'UEMOA.</p>
-    </div>
-    <p>Le cas échéant, la Plateforme perçoit une commission de
-    <mark class="champ">MONTANT / POURCENTAGE</mark>, supportée par
-    <mark class="champ">le Prestataire / le Client</mark>, portée à la connaissance de l'intéressé
-    avant tout prélèvement.</p>
-
-    <h3>Article 8 — Annulation et remboursement</h3>
-    <p><strong>Annulation par le Client.</strong> Avant confirmation, le Client peut retirer sa
-    demande sans frais. Après confirmation, l'annulation intervenue plus de
-    <mark class="champ">X</mark> jours avant la date donne lieu au remboursement de l'acompte ; en
-    deçà, l'acompte reste acquis au Prestataire à titre d'indemnité forfaitaire.</p>
-    <p><strong>Annulation par le Prestataire.</strong> L'acompte est intégralement remboursé au
-    Client. Les annulations répétées peuvent entraîner le retrait de la mention « vérifié » ou la
-    suspension du compte.</p>
-    <p><strong>Force majeure.</strong> Les parties se rapprochent pour convenir d'un report ; à
-    défaut, l'acompte est remboursé.</p>
-    <p><strong>Délai de remboursement.</strong> Le remboursement est effectué par le canal de
-    paiement d'origine. Son délai dépend de l'opérateur concerné et ne peut être garanti par la
-    Plateforme.</p>
-
-    <h3>Article 9 — Avis</h3>
-    <p>Seul un Client dont la prestation a été effectivement réalisée peut déposer un avis, une
-    seule fois par réservation. L'avis est publié avec le prénom et les initiales de son auteur.</p>
-    <p>L'Utilisateur s'engage à un avis sincère, se rapportant à la prestation reçue, exempt de
-    propos injurieux, discriminatoires ou diffamatoires, et de données personnelles de tiers. La
-    Plateforme peut retirer un avis contraire à ces règles ou à la loi ; elle ne supprime pas un
-    avis au seul motif qu'il est défavorable.</p>
-
-    <h3>Article 10 — Comportements interdits</h3>
-    <ol>
-      <li>usurper l'identité d'un tiers ou créer un compte pour autrui sans mandat ;</li>
-      <li>publier un contenu illicite, trompeur, contrefaisant ou portant atteinte aux droits d'un tiers ;</li>
-      <li>détourner l'Application de son objet, notamment en sollicitant les Utilisateurs à d'autres fins ;</li>
-      <li>entraver le fonctionnement du service, en extraire massivement le contenu, ou accéder à des
-      données auxquelles on n'a pas droit ;</li>
-      <li>proposer des prestations illicites ou réservées à des professions réglementées sans y être habilité.</li>
-    </ol>
-    <p>Les faits d'accès frauduleux à un système d'information sont réprimés par la loi n° 2008-11
-    du 25 janvier 2008 portant sur la cybercriminalité.</p>
-
-    <h3>Article 11 — Suspension et résiliation</h3>
-    <p>L'Utilisateur peut fermer son compte à tout moment ; les réservations en cours doivent être
-    soldées ou annulées au préalable. La Plateforme peut suspendre ou fermer un compte en cas de
-    manquement, après information et, sauf urgence ou illicéité manifeste, mise en demeure restée
-    sans effet pendant <mark class="champ">8</mark> jours. La fermeture n'éteint pas les obligations
-    nées des réservations antérieures.</p>
-
-    <h3>Article 12 — Responsabilité</h3>
-    <p>La Plateforme fournit l'Application en l'état et met en œuvre les moyens raisonnables pour en
-    assurer la disponibilité et la sécurité, sans garantir un fonctionnement ininterrompu ni
-    l'absence d'erreur.</p>
-    <p><strong>La Plateforme n'est pas responsable</strong> de la qualité, de la ponctualité, de la
-    légalité ou de la sécurité des prestations réalisées par les Prestataires, ni des informations
-    qu'ils publient, ni des différends entre Utilisateurs. Sa responsabilité ne peut être engagée
-    qu'en cas de faute prouvée qui lui est propre, et dans la limite des dommages directs. Aucune
-    stipulation ne saurait écarter sa responsabilité dans les cas où la loi l'interdit.</p>
-
-    <h3>Article 13 — Données personnelles</h3>
-    <p>Le traitement des données personnelles est décrit dans la <strong>politique de
-    confidentialité</strong>, qui fait partie intégrante des présentes et est conforme à la loi
-    n° 2008-12 du 25 janvier 2008.</p>
-
-    <h3>Article 14 — Réclamations et médiation</h3>
-    <p>Toute réclamation est adressée à <mark class="champ">contact@prestakonnect.sn</mark>. La
-    Plateforme accuse réception sous <mark class="champ">5</mark> jours ouvrés et répond sous
-    <mark class="champ">30</mark> jours. Avant toute action contentieuse, les parties s'efforcent de
-    régler leur différend à l'amiable.</p>
-
-    <h3>Article 15 — Droit applicable et juridiction</h3>
-    <p>Les présentes sont soumises au <strong>droit sénégalais</strong>. À défaut de règlement
-    amiable, tout litige relève de la compétence des <strong>tribunaux de Dakar</strong>, sous
-    réserve des règles impératives protectrices du consommateur.</p>
-
-    <h3>Article 16 — Dispositions diverses</h3>
-    <p>Si une stipulation est jugée nulle ou inapplicable, les autres demeurent en vigueur. Le fait
-    de ne pas se prévaloir d'un manquement ne vaut pas renonciation. Les CGU, la politique de
-    confidentialité et les mentions légales expriment l'intégralité de l'accord entre la Plateforme
-    et l'Utilisateur au titre de l'usage de l'Application.</p>
-  </article>
-
-  <!-- ─────────────── CONFIDENTIALITÉ ─────────────── -->
-  <article id="doc-confidentialite" hidden>
-    <h2>Politique de confidentialité</h2>
-    <p class="sous">Version 0.1 — établie conformément à la loi n° 2008-12 et aux exigences de la CDP</p>
-
-    <h3>1. Responsable du traitement</h3>
-    <ul>
-      <li><strong>Responsable</strong> : <mark class="champ">RAISON SOCIALE</mark>, NINEA
-      <mark class="champ">NUMÉRO</mark>, RCCM <mark class="champ">NUMÉRO</mark></li>
-      <li><strong>Siège</strong> : <mark class="champ">ADRESSE</mark>, Dakar, Sénégal</li>
-      <li><strong>Contact données personnelles</strong> : <mark class="champ">donnees@prestakonnect.sn</mark></li>
-      <li><strong>Correspondant à la protection des données</strong> : <mark class="champ">NOM ou « non désigné »</mark></li>
-    </ul>
-    <p>Le traitement fait l'objet des formalités préalables auprès de la <strong>Commission de
-    protection des données personnelles (CDP)</strong> : déclaration n°
-    <mark class="champ">RÉFÉRENCE</mark> et autorisation de transfert hors du Sénégal n°
-    <mark class="champ">RÉFÉRENCE</mark>.</p>
-
-    <h3>2. Données collectées</h3>
-    <h4>2.1 Données que vous fournissez</h4>
-    <div class="tableau">
-      <table>
-        <thead><tr><th>Donnée</th><th>Qui</th><th>À quel moment</th></tr></thead>
-        <tbody>
-          <tr><td>Nom complet</td><td>Tous</td><td>Création du compte</td></tr>
-          <tr><td>Adresse électronique</td><td>Tous</td><td>Création du compte</td></tr>
-          <tr><td>Mot de passe, sous forme chiffrée</td><td>Tous</td><td>Création du compte</td></tr>
-          <tr><td>Rôle (client ou prestataire)</td><td>Tous</td><td>Création du compte</td></tr>
-          <tr><td>Numéro de téléphone</td><td>Facultatif</td><td>Profil</td></tr>
-          <tr><td>Nom d'entreprise, métier, présentation, région, quartier, ville, zones, tarif, photographies</td><td>Prestataires</td><td>Création de la fiche</td></tr>
-          <tr><td>Horaires d'ouverture et jours de fermeture</td><td>Prestataires</td><td>Planning</td></tr>
-          <tr><td>Date, créneau, lieu, nombre de personnes, message</td><td>Clients</td><td>Demande de réservation</td></tr>
-          <tr><td>Messages échangés</td><td>Tous</td><td>Usage</td></tr>
-          <tr><td>Note et commentaire d'un avis</td><td>Clients</td><td>Après une prestation</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h4>2.2 Données produites par le service</h4>
-    <p>Identifiant de compte, date de création, statut des réservations, échéance de réponse,
-    notifications, accusés de lecture des messages, date de vérification d'une fiche.</p>
-
-    <h4>2.3 Ce que nous ne collectons pas</h4>
-    <ul>
-      <li><strong>Aucune géolocalisation</strong> : la région affichée est un choix, enregistré sur
-      votre seul téléphone.</li>
-      <li><strong>Aucun accès</strong> à vos contacts, à votre galerie hors des photos envoyées
-      délibérément, à votre agenda, à votre microphone ou à votre caméra.</li>
-      <li><strong>Aucun identifiant publicitaire</strong>, aucun traceur, aucun outil de mesure
-      d'audience tiers à ce jour.</li>
-      <li><strong>Aucune donnée bancaire</strong> : les paiements sont traités par les opérateurs,
-      qui ne nous transmettent que le résultat de l'opération.</li>
-    </ul>
-
-    <h3>3. Finalités et fondement du traitement</h3>
-    <div class="tableau">
-      <table>
-        <thead><tr><th>Finalité</th><th>Fondement</th></tr></thead>
-        <tbody>
-          <tr><td>Créer et gérer votre compte</td><td>Exécution du contrat (les CGU)</td></tr>
-          <tr><td>Publier les fiches et le catalogue</td><td>Exécution du contrat</td></tr>
-          <tr><td>Traiter les demandes et les conversations</td><td>Exécution du contrat</td></tr>
-          <tr><td>Envoyer les notifications liées aux réservations</td><td>Exécution du contrat</td></tr>
-          <tr><td>Vérifier les prestataires avant publication</td><td>Intérêt légitime : la confiance des utilisateurs</td></tr>
-          <tr><td>Publier les avis</td><td>Exécution du contrat et intérêt légitime</td></tr>
-          <tr><td>Prévenir les abus, la fraude et le harcèlement</td><td>Intérêt légitime et obligation de sécurité</td></tr>
-          <tr><td>Répondre aux demandes et réclamations</td><td>Exécution du contrat</td></tr>
-          <tr><td>Obligations comptables et fiscales</td><td>Obligation légale</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Aucune donnée n'est utilisée à des fins de prospection sans consentement préalable, et
-    <strong>aucune donnée n'est vendue ni louée</strong>.</p>
-
-    <h3>4. Visibilité de vos données dans l'application</h3>
-    <ul>
-      <li><strong>Publiquement visible</strong>, y compris sans compte : la fiche d'un prestataire
-      vérifié et les avis le concernant, avec le <strong>prénom et les initiales</strong> de leur
-      auteur uniquement.</li>
-      <li><strong>Visible de votre interlocuteur seul</strong> : votre nom, le contenu de la demande
-      et des messages de la conversation concernée.</li>
-      <li><strong>Visible de vous seul</strong> : votre adresse électronique, votre numéro de
-      téléphone, vos notifications, la liste de vos réservations.</li>
-      <li><strong>Jamais publié</strong> : adresse électronique, numéro de téléphone, mot de passe.</li>
-    </ul>
-    <p>Ces cloisonnements sont appliqués par la base de données elle-même, et non par l'application :
-    une requête qui sortirait de votre périmètre est rejetée par le serveur.</p>
-
-    <h3>5. Destinataires et sous-traitants</h3>
-    <div class="tableau">
-      <table>
-        <thead><tr><th>Destinataire</th><th>Rôle</th><th>Localisation</th></tr></thead>
-        <tbody>
-          <tr><td>Supabase Inc.</td><td>Hébergement, authentification, stockage</td><td>Hors Sénégal — <mark class="champ">RÉGION</mark></td></tr>
-          <tr><td>Wave / Orange Money</td><td>Paiements et remboursements</td><td>Sénégal</td></tr>
-          <tr><td>Apple, Google</td><td>Distribution, notifications techniques</td><td>Hors Sénégal</td></tr>
-          <tr><td><mark class="champ">Prestataire SMTP</mark></td><td>E-mails de service</td><td><mark class="champ">À PRÉCISER</mark></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Ces prestataires agissent sur nos instructions et sont tenus à la confidentialité. Vos données
-    peuvent être communiquées aux autorités lorsque la loi l'impose.</p>
-
-    <h3>6. Transferts hors du Sénégal</h3>
-    <p>Nos données sont hébergées <strong>hors du territoire sénégalais</strong>, chez Supabase. La
-    loi n° 2008-12 encadre ces transferts : ils sont soumis à l'autorisation de la CDP, laquelle
-    s'appuie sur les garanties contractuelles obtenues de l'hébergeur. Vous pouvez demander une
-    copie de ces garanties à <mark class="champ">donnees@prestakonnect.sn</mark>.</p>
-
-    <h3>7. Durées de conservation</h3>
-    <div class="tableau">
-      <table>
-        <thead><tr><th>Donnée</th><th>Durée</th></tr></thead>
-        <tbody>
-          <tr><td>Compte et profil</td><td>Tant que le compte existe, puis <mark class="champ">12</mark> mois</td></tr>
-          <tr><td>Fiche prestataire</td><td>Tant que la fiche est publiée, puis <mark class="champ">12</mark> mois</td></tr>
-          <tr><td>Réservations et conversations</td><td><mark class="champ">3</mark> ans après la prestation, pour la preuve en cas de litige</td></tr>
-          <tr><td>Avis publiés</td><td>Tant que la fiche du prestataire existe</td></tr>
-          <tr><td>Notifications</td><td><mark class="champ">12</mark> mois</td></tr>
-          <tr><td>Pièces comptables</td><td><mark class="champ">10</mark> ans, selon la réglementation comptable</td></tr>
-          <tr><td>Journaux techniques de sécurité</td><td><mark class="champ">12</mark> mois</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>À l'issue de ces durées, les données sont supprimées ou rendues anonymes.</p>
-
-    <h3>8. Vos droits</h3>
-    <p>Conformément à la loi n° 2008-12, vous disposez des droits d'<strong>accès</strong>,
-    de <strong>rectification</strong>, d'<strong>opposition</strong> pour motif légitime,
-    de <strong>suppression</strong> sous réserve des données que nous devons conserver pour un motif
-    légal ou probatoire, et de <strong>retrait du consentement</strong> lorsque le traitement repose
-    sur celui-ci.</p>
-    <p><strong>Comment les exercer.</strong> Écrivez à
-    <mark class="champ">donnees@prestakonnect.sn</mark> depuis l'adresse de votre compte, ou par
-    courrier à <mark class="champ">ADRESSE</mark>. Nous répondons dans un délai de
-    <mark class="champ">30</mark> jours. Une preuve d'identité peut être demandée en cas de doute
-    raisonnable.</p>
-    <p><strong>Réclamation.</strong> Vous pouvez saisir la Commission de protection des données
-    personnelles (CDP), autorité de contrôle sénégalaise.</p>
-
-    <h3>9. Sécurité</h3>
-    <ul>
-      <li><strong>Chiffrement des échanges</strong> entre l'application et nos serveurs (HTTPS).</li>
-      <li><strong>Mots de passe</strong> stockés sous forme d'empreinte chiffrée, jamais en clair,
-      jamais accessibles à l'équipe.</li>
-      <li><strong>Jetons de connexion</strong> conservés dans l'enclave sécurisée du téléphone
-      (Keychain, Keystore), non transférables vers un autre appareil.</li>
-      <li><strong>Cloisonnement au niveau de la base</strong> : chaque requête est filtrée selon
-      l'identité de son auteur.</li>
-      <li><strong>Audit de sécurité</strong> du code et de la base, avec correction documentée des
-      constats.</li>
-    </ul>
-    <p>Aucun système n'étant infaillible, nous vous informerions sans délai, ainsi que la CDP, en cas
-    de violation de données susceptible de vous porter atteinte.</p>
-
-    <h3>10. Mineurs</h3>
-    <p>L'application est réservée aux personnes <strong>majeures</strong>. Nous ne collectons pas
-    sciemment de données concernant des mineurs ; un compte de mineur signalé est supprimé.</p>
-
-    <h3>11. Décision automatisée</h3>
-    <p>Aucune décision produisant des effets juridiques à votre égard n'est prise de manière
-    exclusivement automatisée. Le classement des résultats de recherche est un tri d'affichage,
-    sans effet sur vos droits.</p>
-
-    <h3>12. Modifications</h3>
-    <p>Toute modification substantielle est signalée dans l'application au moins
-    <mark class="champ">15</mark> jours avant son entrée en vigueur. La date de dernière mise à jour
-    figure en tête du document.</p>
-  </article>
+<article id="doc-cdp" hidden>
+<h2>Dossier de formalités auprès de la CDP</h2>
+<p class="sous">Registre des traitements et préparation des formalités auprès de la CDP</p>
+<div class="avis"><p><strong>Document de préparation.</strong> Il rassemble ce que la Commission de protection des données personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur ce document. Le régime applicable à chaque traitement est à <strong>confirmer avec la CDP et l'avocat</strong>. Version 0.2 — 29 septembre 2026.</p></div>
+<h3>1. Pourquoi, et quand</h3>
+<p>La loi n° 2008-12 du 25 janvier 2008 impose une <strong>formalité préalable</strong> à tout traitement de données personnelles : une <strong>déclaration</strong> dans le cas général, une <strong>demande d'autorisation</strong> pour certains traitements plus sensibles. Elle doit être accomplie <strong>avant</strong> la mise en service. Tant que la bêta reste limitée à l'équipe et à des testeurs informés, l'exposition est faible ; l'ouverture au public doit attendre le récépissé.</p>
+<p>Le délai d'instruction n'étant pas maîtrisé, <strong>déposer dès que les informations de l'entreprise sont réunies</strong> (section 6).</p>
+<h3>2. Régime proposé, traitement par traitement</h3>
+<div class="tableau"><table><thead><tr><th>Traitement</th><th>Régime proposé</th><th>Pourquoi</th></tr></thead><tbody><tr><td>T1 à T11 (section 3), sauf T3</td><td><strong>Déclaration</strong></td><td>Gestion de clientèle et de service, sans donnée sensible</td></tr><tr><td><strong>T3 — Vérification des prestataires</strong></td><td><strong>Demande d'autorisation</strong>, à confirmer</td><td>Copie de pièces d'identité portant un <strong>numéro d'identification national</strong>, et photo de la personne. La loi soumet à autorisation les traitements portant sur un identifiant national ; la photo est examinée à l'œil, sans traitement biométrique, ce qu'il faut préciser</td></tr><tr><td><strong>Transferts hors du Sénégal</strong> (section 4)</td><td><strong>Autorisation de transfert</strong>, à confirmer</td><td>Hébergement dans l'Union européenne ; notifications par des services américains</td></tr></tbody></table></div>
+<div class="note"><p><strong>Question à poser à la CDP</strong> : un dépôt unique couvrant l'ensemble (déclaration avec volet autorisation pour T3 et les transferts), ou des dossiers séparés.</p></div>
+<h3>3. Registre des traitements</h3>
+<p>Responsable pour tous : <mark class="champ">RAISON SOCIALE</mark>, NINEA <mark class="champ">NUMÉRO</mark>. Service chargé de l'exercice des droits : <mark class="champ">donnees@prestakonnect.com</mark>. Aucune donnée sensible au sens de la loi (santé, opinions, origine, vie sexuelle, infractions) n'est demandée ; un champ libre (message, présentation) peut en contenir si une personne l'y écrit d'elle-même.</p>
+<h4>T1 — Comptes et authentification</h4>
+<ul><li><strong>Finalité</strong> : créer et gérer les comptes, authentifier, sécuriser l'accès.</li><li><strong>Personnes</strong> : utilisateurs (clients, prestataires), membres de l'équipe.</li><li><strong>Données</strong> : nom complet, adresse électronique, empreinte du mot de passe, rôle, langue, téléphone (facultatif), statut du compte et motif, dates de création et de dernière connexion.</li><li><strong>Destinataires</strong> : la personne ; l'équipe (assistance, modération) ; Supabase (hébergement), Resend (e-mails de compte).</li><li><strong>Durée</strong> : durée du compte ; effacement ou anonymisation à la suppression.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T2 — Fiches prestataires et catalogue</h4>
+<ul><li><strong>Finalité</strong> : publier les fiches, les prestations et les disponibilités ; recherche.</li><li><strong>Personnes</strong> : prestataires.</li><li><strong>Données</strong> : nom d'entreprise, métier, présentation, région, ville, quartier, zones, tarifs, prestations, photos, horaires et jours de fermeture, note moyenne.</li><li><strong>Destinataires</strong> : public (fiches vérifiées) ; Supabase, Vercel.</li><li><strong>Durée</strong> : tant que la fiche est publiée ou que le compte existe.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T3 — Vérification des prestataires</h4>
+<ul><li><strong>Finalité</strong> : contrôler l'identité et l'activité d'un prestataire avant de publier sa fiche (mention « vérifié »).</li><li><strong>Personnes</strong> : prestataires.</li><li><strong>Données</strong> : pièce d'identité recto et verso (dont numéro, photo, date de naissance), photo du prestataire tenant sa pièce, NINEA ou registre du commerce, photos de réalisations, décision et motif.</li><li><strong>Destinataires</strong> : l'équipe habilitée (permission dédiée) ; chaque consultation d'une pièce est journalisée. Stockage privé chez Supabase, accès par lien signé de courte durée (une minute pour l'équipe).</li><li><strong>Durée proposée</strong> : <mark class="champ">6</mark> mois après la décision, puis suppression des pièces ; la décision est conservée. <em>Purge automatique à mettre en place (voir section 7).</em></li><li><strong>Fondement</strong> : exécution du contrat (condition de publication prévue par les CGU).</li><li><strong>Mesures propres</strong> : stockage privé, permission spécifique, journal des consultations, aucune reconnaissance faciale, aucun partage.</li></ul>
+<h4>T4 — Demandes, devis et réservations</h4>
+<ul><li><strong>Finalité</strong> : transmettre les demandes, établir les devis, confirmer les réservations, clôturer les prestations.</li><li><strong>Personnes</strong> : clients, prestataires.</li><li><strong>Données</strong> : créneau, lieu de la prestation, nombre de personnes, réponses aux questions du métier, options, message, devis (postes, total, validité), statuts et échéances.</li><li><strong>Destinataires</strong> : les deux parties ; l'équipe (suivi, litiges) ; Supabase.</li><li><strong>Durée proposée</strong> : <mark class="champ">3</mark> ans après la prestation (preuve) ; anonymisation à la suppression du compte.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T5 — Conversations et pièces jointes</h4>
+<ul><li><strong>Finalité</strong> : permettre aux parties d'échanger avant et pendant une prestation.</li><li><strong>Personnes</strong> : clients, prestataires.</li><li><strong>Données</strong> : messages, photos, vidéos, documents PDF, accusés de lecture.</li><li><strong>Destinataires</strong> : les deux participants seulement. L'équipe voit le seul message qui lui est signalé ; l'export d'une personne pour sa propre demande d'accès comprend les messages qu'elle a écrits. Stockage privé, liens signés d'une heure.</li><li><strong>Durée proposée</strong> : <mark class="champ">3</mark> ans après la dernière prestation entre les parties.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T6 — Avis</h4>
+<ul><li><strong>Finalité</strong> : publier les avis sur les prestations réalisées, les modérer.</li><li><strong>Données</strong> : note, commentaire, prénom et initiales de l'auteur, date ; masquage et motif.</li><li><strong>Destinataires</strong> : public (prénom et initiales seulement) ; l'équipe (modération).</li><li><strong>Durée</strong> : tant que la fiche existe.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T7 — Notifications</h4>
+<ul><li><strong>Finalité</strong> : prévenir les utilisateurs de ce qui concerne leurs réservations et messages.</li><li><strong>Données</strong> : notifications (titre, texte), identifiants de notification des appareils et plateforme, journal des envois sans le texte.</li><li><strong>Destinataires</strong> : la personne ; Expo, Apple, Google pour l'acheminement (États-Unis).</li><li><strong>Durée proposée</strong> : notifications <mark class="champ">12</mark> mois ; identifiants jusqu'à la déconnexion ou l'invalidité de l'appareil.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T8 — Signalements et modération</h4>
+<ul><li><strong>Finalité</strong> : traiter les signalements de fiches, d'avis, de messages et de profils.</li><li><strong>Données</strong> : auteur, cible, motif, précisions, extrait du contenu signalé, décision.</li><li><strong>Destinataires</strong> : l'équipe habilitée.</li><li><strong>Durée proposée</strong> : <mark class="champ">3</mark> ans après la clôture.</li><li><strong>Fondement</strong> : exécution du contrat ; sécurité des Services.</li></ul>
+<h4>T9 — Litiges</h4>
+<ul><li><strong>Finalité</strong> : examiner les différends entre clients et prestataires.</li><li><strong>Données</strong> : réservation concernée, motif, description, échanges, preuves (photos, PDF), notes internes de l'équipe, décision, remboursement proposé.</li><li><strong>Destinataires</strong> : les deux parties (hors notes internes) ; l'équipe habilitée.</li><li><strong>Durée proposée</strong> : <mark class="champ">3</mark> ans après la clôture.</li><li><strong>Fondement</strong> : exécution du contrat.</li></ul>
+<h4>T10 — Exercice des droits</h4>
+<ul><li><strong>Finalité</strong> : recevoir, suivre et traiter les demandes d'accès, de rectification, d'effacement et d'opposition, dans un délai de 30 jours.</li><li><strong>Données</strong> : identité et adresse du demandeur, type de demande, échéance, réponse, copie des données exportées.</li><li><strong>Destinataires</strong> : l'équipe habilitée.</li><li><strong>Durée proposée</strong> : <mark class="champ">3</mark> ans après la réponse.</li><li><strong>Fondement</strong> : obligation légale.</li></ul>
+<h4>T11 — Sécurité et journal de l'équipe</h4>
+<ul><li><strong>Finalité</strong> : tracer les actions de l'équipe, détecter les abus, assurer la sécurité.</li><li><strong>Personnes</strong> : membres de l'équipe ; personnes concernées par leurs actions.</li><li><strong>Données</strong> : auteur, rôle, action, ressource, avant/après, motif, résultat, adresse IP, navigateur.</li><li><strong>Destinataires</strong> : l'équipe dirigeante (Super Admin).</li><li><strong>Durée proposée</strong> : <mark class="champ">3</mark> ans.</li><li><strong>Fondement</strong> : obligation de sécurité du responsable du traitement.</li></ul>
+<h4>T12 — Paiement de l'acompte <em>(à venir)</em></h4>
+<p>À ajouter à l'ouverture du paiement en ligne : références de transaction Wave / Orange Money, montants, statuts ; aucune donnée bancaire conservée ; durée comptable de <mark class="champ">10</mark> ans.</p>
+<h3>4. Sous-traitants et transferts</h3>
+<div class="tableau"><table><thead><tr><th>Sous-traitant</th><th>Rôle</th><th>Pays des données</th><th>Garantie à joindre</th></tr></thead><tbody><tr><td>Supabase Inc.</td><td>Base, authentification, fichiers</td><td>Allemagne (AWS Francfort)</td><td>Accord de traitement (DPA) Supabase</td></tr><tr><td>Vercel Inc.</td><td>Hébergement du site</td><td>Allemagne (Francfort)</td><td>DPA Vercel</td></tr><tr><td>Resend</td><td>E-mails de compte</td><td>Irlande</td><td>DPA Resend</td></tr><tr><td>IONOS SE</td><td>Messagerie contact@</td><td>Union européenne</td><td>Contrat de sous-traitance IONOS</td></tr><tr><td>Expo (650 Industries, Inc.)</td><td>Acheminement des notifications</td><td>États-Unis</td><td>Conditions et DPA Expo</td></tr><tr><td>Apple Inc., Google LLC</td><td>Notifications, distribution des applications</td><td>États-Unis</td><td>Conditions des développeurs</td></tr></tbody></table></div>
+<p>Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom de l'expéditeur et le début du message (140 caractères au plus).</p>
+<h3>5. Mesures de sécurité (à décrire dans le formulaire)</h3>
+<ul><li>Chiffrement des échanges (HTTPS) ; hébergement dans des centres de données certifiés.</li><li>Contrôle d'accès dans la base (Row Level Security) sur chaque table : une personne n'obtient que ses données ; tests automatisés de ces règles.</li><li>Équipe : rôles et permissions, refus par défaut, journal inaltérable, clé de service jamais exposée aux navigateurs.</li><li>Fichiers privés (conversations, vérification, litiges) : accès par liens signés de courte durée.</li><li>Mots de passe en empreinte ; sessions dans le trousseau sécurisé des téléphones et en cookies inaccessibles aux scripts sur le site.</li><li>Audit de sécurité du 23 septembre 2026, constats corrigés et documentés.</li><li>Procédure de notification des violations : information de la CDP et des personnes concernées sans délai.</li></ul>
+<h3>6. Pièces et informations à réunir</h3>
+<ul><li>Statuts, RCCM et NINEA de l'entreprise.</li><li>Pièce d'identité du représentant légal.</li><li>Nom et coordonnées du service chargé des droits (adresse dédiée à créer : <mark class="champ">donnees@prestakonnect.com</mark>).</li><li>Désignation éventuelle d'un correspondant à la protection des données.</li><li>Politique de confidentialité validée (document 03).</li><li>Accords de traitement des sous-traitants (section 4), téléchargés depuis leurs comptes.</li><li>Schéma des flux de données (application, site, base, notifications, e-mails).</li><li>Durées de conservation arrêtées (sections 3 et 7 de la politique).</li></ul>
+<h3>7. Ce qui reste à faire côté technique</h3>
+<p>Ces engagements figurent dans la politique ; ils doivent être tenus par le code avant l'ouverture au public :</p>
+<ol><li><strong>Purge des pièces de vérification</strong> <mark class="champ">6</mark> mois après la décision (tâche planifiée).</li><li><strong>Purge des notifications</strong> de plus de <mark class="champ">12</mark> mois.</li><li><strong>Purge ou anonymisation</strong> des conversations et réservations au-delà de <mark class="champ">3</mark> ans.</li><li>Adresse <strong>donnees@</strong> créée et reliée au traitement des demandes (module « Données personnelles » de l'espace d'administration).</li><li>Mention de la date de version des CGU acceptée à l'inscription.</li></ol>
+</article>
 
   <footer class="pied">
-    Projets rédigés le 23 septembre 2026 d'après le fonctionnement réel de l'application.
-    Les champs surlignés restent à compléter. Relecture par un avocat inscrit au barreau de Dakar
-    requise avant publication.
+    Version 0.2 du 29 septembre 2026. Les champs surlignés restent à compléter ; les encadrés sont
+    des notes pour la relecture et ne figurent pas dans les textes publiés sur le site. Relecture par
+    un avocat inscrit au barreau du Sénégal requise avant publication définitive.
   </footer>
 </div>
 
 <script>
   (function () {
     var boutons = Array.prototype.slice.call(document.querySelectorAll('nav.onglets button'));
-    boutons.forEach(function (bouton) {
-      bouton.addEventListener('click', function () {
-        boutons.forEach(function (autre) {
-          var actif = autre === bouton;
-          autre.setAttribute('aria-current', actif ? 'true' : 'false');
-          document.getElementById(autre.dataset.cible).hidden = !actif;
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    function ouvrir(bouton, defiler) {
+      boutons.forEach(function (autre) {
+        var actif = autre === bouton;
+        autre.setAttribute('aria-current', actif ? 'true' : 'false');
+        document.getElementById(autre.dataset.cible).hidden = !actif;
       });
+      if (defiler) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    boutons.forEach(function (bouton) {
+      bouton.addEventListener('click', function () { ouvrir(bouton, true); });
     });
+    // Lien direct vers un document : #note, #mentions, #cgu, #confidentialite, #cdp.
+    var cible = document.getElementById('nav-' + location.hash.slice(1));
+    if (cible) ouvrir(cible, false);
   })();
 </script>

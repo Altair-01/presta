@@ -1,18 +1,21 @@
-import { useState } from 'react';
-import { View, StyleSheet, ScrollView, Image, Pressable, ActivityIndicator } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PieceVerification, TypePiece } from '@presta/types';
-import { Screen, Typo, Button, EnTete, Chargement, Etat, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, Chargement, Etat, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { useUrlSignee } from '../lib/pieceJointe';
+import { choisirImages, type SourceImage } from '../lib/image';
+import { choisirPdf, estPdf, ouvrirDocument } from '../lib/document';
 import {
   BUCKET_VERIFICATION,
   LIBELLES_STATUT_VERIFICATION,
   PIECES,
+  PIECES_MAX,
+  TAILLE_MAX_PIECE,
   ajouterPiece,
-  choisirPhoto,
   dossierModifiable,
   retirerPiece,
   soumettreVerification,
@@ -23,7 +26,11 @@ import { locale, t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Verification'>;
 
-/** Vignette d'une pièce déposée : le bucket est privé, l'image passe par une URL signée. */
+/**
+ * Une pièce déposée, montrée entière : le bucket est privé, le fichier passe
+ * par une URL signée. Une photo s'ouvre en grand (on y vérifie qu'elle est
+ * lisible), un PDF dans le navigateur intégré. `grande` : pour l'examen.
+ */
 export function Vignette({
   piece,
   onRetirer,
@@ -34,14 +41,48 @@ export function Vignette({
   grande?: boolean;
 }) {
   const { c } = useTheme();
+  const { width } = useWindowDimensions();
   const url = useUrlSignee(piece.chemin, BUCKET_VERIFICATION);
-  return (
-    <View style={[grande ? styles.grande : styles.vignette, { backgroundColor: c.surfaceAlt }]}>
-      {url ? (
-        <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={t('Pièce déposée')} />
-      ) : (
+  const [enGrand, setEnGrand] = useState(false);
+
+  let contenu: ReactNode;
+  if (!url) {
+    contenu = (
+      <View style={[grande ? styles.grande : styles.vignette, { backgroundColor: c.surfaceAlt }]}>
         <ActivityIndicator color={c.laitonTexte} />
-      )}
+      </View>
+    );
+  } else if (estPdf(piece.chemin)) {
+    contenu = (
+      <Pressable
+        onPress={() => ouvrirDocument(url)}
+        accessibilityRole="button"
+        accessibilityLabel={t('Ouvrir le document PDF')}
+        style={({ pressed }) => [grande ? styles.documentGrand : styles.vignette, { backgroundColor: pressed ? c.surfaceHaute : c.surfaceAlt }]}
+      >
+        <Icone nom="document-text-outline" taille={28} couleur={c.laitonTexte} />
+        <Typo niveau="caption1" ton="secondaire">
+          {grande ? t('Document PDF · toucher pour ouvrir') : 'PDF'}
+        </Typo>
+      </Pressable>
+    );
+  } else {
+    contenu = (
+      <>
+        <PhotoEntiere
+          uri={url}
+          {...(grande ? { largeurMax: width - 2 * spacing.ecran, hauteurMax: 480 } : { largeurMax: 128, hauteurMax: 96 })}
+          onPress={() => setEnGrand(true)}
+          libelle={t('Pièce déposée, voir en grand')}
+        />
+        <Visionneuse photos={[url]} index={enGrand ? 0 : null} onFermer={() => setEnGrand(false)} />
+      </>
+    );
+  }
+
+  return (
+    <View>
+      {contenu}
       {onRetirer ? (
         <Pressable
           onPress={onRetirer}
@@ -97,15 +138,34 @@ export function VerificationScreen({ navigation }: Props) {
   const statut = verification?.statut ?? 'brouillon';
   const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type));
 
-  async function ajouter(type: TypePiece, source: 'appareil' | 'galerie') {
+  // Plusieurs réalisations d'un coup ; une seule photo ou un seul PDF ailleurs.
+  async function ajouter(type: TypePiece, source: SourceImage | 'pdf', multiple?: boolean) {
     if (!fiche) return;
-    const uri = await choisirPhoto(source);
-    if (!uri) return;
+    const place = PIECES_MAX - pieces.length;
+    if (place <= 0) return setErreur(t('Dossier complet : retirez une pièce avant d’en ajouter.'));
+
+    let fichiers: Parameters<typeof ajouterPiece>[2][];
+    if (source === 'pdf') {
+      const choisi = await choisirPdf(TAILLE_MAX_PIECE);
+      if (!choisi) return;
+      if ('erreur' in choisi) return setErreur(choisi.erreur);
+      fichiers = [choisi];
+    } else {
+      const uris = await choisirImages(source, multiple ? Math.min(10, place) : 1);
+      fichiers = uris.map((uri) => ({ uri }));
+    }
+    if (!fichiers.length) return;
+
     setEnCours(type);
     setErreur(null);
-    const probleme = await ajouterPiece(fiche.id, type, uri);
+    for (const fichier of fichiers) {
+      const probleme = await ajouterPiece(fiche.id, type, fichier);
+      if (probleme) {
+        setErreur(probleme);
+        break;
+      }
+    }
     setEnCours(null);
-    if (probleme) setErreur(probleme);
     recharger();
   }
 
@@ -189,8 +249,18 @@ export function VerificationScreen({ navigation }: Props) {
                       icone="images-outline"
                       label={t('Galerie')}
                       disabled={enCours !== null}
-                      onPress={() => ajouter(p.type, 'galerie')}
+                      onPress={() => ajouter(p.type, 'galerie', p.multiple)}
                     />
+                    {p.pdf ? (
+                      <Button
+                        compact
+                        variante="discret"
+                        icone="document-text-outline"
+                        label={t('PDF')}
+                        disabled={enCours !== null}
+                        onPress={() => ajouter(p.type, 'pdf')}
+                      />
+                    ) : null}
                   </View>
                 )
               ) : null}
@@ -233,6 +303,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
   },
   grande: {
     width: '100%',
@@ -241,6 +312,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  documentGrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.carte,
+    padding: spacing.md,
   },
   retirer: {
     position: 'absolute',

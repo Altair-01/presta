@@ -95,6 +95,33 @@ export function jetonAppareil(): string | null {
   return jetonCourant;
 }
 
+/**
+ * Où en sont les notifications sur ce téléphone : autorisées, refusées dans
+ * les réglages du téléphone, encore jamais demandées — ou indisponibles
+ * (simulateur, Expo Go, ou build sans projet EAS : le jeton ne s'obtient pas).
+ */
+export type EtatTelephone = 'autorisees' | 'refusees' | 'a_demander' | 'indisponibles';
+
+export async function etatNotificationsTelephone(): Promise<EtatTelephone> {
+  const Notifications = notifications();
+  if (!Notifications || !Device.isDevice || !projetEas()) return 'indisponibles';
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
+  if (granted) return 'autorisees';
+  return canAskAgain ? 'a_demander' : 'refusees';
+}
+
+/** Demande l'autorisation, enregistre l'appareil s'il l'obtient, et renvoie le nouvel état. */
+export async function autoriserNotifications(uid: string): Promise<EtatTelephone> {
+  const jeton = await obtenirJeton();
+  if (jeton) {
+    jetonCourant = jeton;
+    await supabase
+      .from('appareils')
+      .upsert({ jeton, profil_id: uid, plateforme: Platform.OS === 'android' ? 'android' : 'ios' }, { onConflict: 'jeton' });
+  }
+  return etatNotificationsTelephone();
+}
+
 export function usePush(ouvrir: (destination: DestinationPush) => void) {
   const { session } = useSession();
   const uid = session?.user.id;

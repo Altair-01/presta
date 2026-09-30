@@ -4,16 +4,16 @@ import {
   StyleSheet,
   FlatList,
   View,
-  Image,
   TextInput,
   Pressable,
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
+import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement, useSignalement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement, PhotoEntiere, Visionneuse, useSignalement } from '../components';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
 import {
@@ -24,17 +24,24 @@ import {
   marquerTerminee,
   libelleSerie,
   estLePrestataire,
+  annulerDemande,
+  confirmerAnnulation,
+  annulableParLeClient,
   type ReservationListee,
 } from '../lib/reservations';
 import { fcfa } from '../lib/format';
 import { useHauteurClavier } from '../lib/clavier';
-import { choisirPieceJointe, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
+import { choisirPiecesJointes, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
+import { ouvrirDocument } from '../lib/document';
 import type { Message, Proposition } from '@presta/types';
 import { usePropositions, estExpiree, libelleStatutDevis, repondreDevis } from '../lib/propositions';
 import type { RootStackParamList } from '../navigation/types';
 import { locale, t, tm, tc } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
+
+/** Largeur d'une pièce jointe dans le fil. */
+const LARGEUR_PIECE = 240;
 
 /**
  * Premier message du fil : la demande elle-même, affichée en carte à partir
@@ -44,12 +51,26 @@ function CarteDemande({
   reservation: r,
   horodatage,
   pourLeClient,
+  uid,
+  onChange,
 }: {
   reservation: ReservationListee;
   horodatage: string;
   pourLeClient: boolean;
+  uid?: string;
+  onChange: () => void;
 }) {
   const { c } = useTheme();
+  const [annulation, setAnnulation] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
+
+  // Tant que le prestataire n'a pas répondu, le client peut retirer sa demande.
+  async function annuler() {
+    if (!(await confirmerAnnulation(r))) return;
+    setAnnulation({ encours: true });
+    const erreur = await annulerDemande(r.id);
+    setAnnulation({ encours: false, erreur: erreur ?? undefined });
+    onChange();
+  }
   // La demande est figée à l'envoi : on lit ce qui a été demandé, pas la
   // prestation telle qu'elle est devenue depuis.
   const reponses = (r.reponses_libellees ?? []) as { libelle: string; valeur: string }[];
@@ -109,19 +130,38 @@ function CarteDemande({
         {t('Envoyée le {date}', { date: new Date(horodatage).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })}
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </Typo>
+      {pourLeClient && annulableParLeClient(r, uid) ? (
+        <Button
+          variante="discret"
+          compact
+          icone="close-circle-outline"
+          label={t('Annuler ma demande')}
+          loading={annulation.encours}
+          onPress={annuler}
+        />
+      ) : null}
+      {annulation.erreur ? (
+        <Typo niveau="footnote" ton="erreur">
+          {annulation.erreur}
+        </Typo>
+      ) : null}
     </View>
   );
 }
 
 
 /**
- * Pièce jointe d'un message. Le bucket est privé : on demande une URL signée,
- * valable une heure, plutôt que d'exposer un lien permanent.
+ * Pièce jointe d'un message, montrée entière. Le bucket est privé : on
+ * demande une URL signée, valable une heure, plutôt que d'exposer un lien
+ * permanent. Une photo s'ouvre en grand, un document dans le navigateur
+ * intégré. `onLongPress` garde le signalement du message.
  */
-function PieceJointe({ message }: { message: Message }) {
+function PieceJointe({ message, onLongPress }: { message: Message; onLongPress?: () => void }) {
   const { c } = useTheme();
   const url = useUrlSignee(message.media_chemin);
   const lecteur = useVideoPlayer(message.media_type === 'video' ? url : null);
+  const { videoTrack } = useEvent(lecteur, 'videoTrackChange', { videoTrack: lecteur.videoTrack });
+  const [enGrand, setEnGrand] = useState(false);
 
   if (!url) {
     return (
@@ -131,25 +171,58 @@ function PieceJointe({ message }: { message: Message }) {
     );
   }
 
+  if (message.media_type === 'document') {
+    const nom = message.contenu || t('Document PDF');
+    return (
+      <Pressable
+        onPress={() => ouvrirDocument(url)}
+        onLongPress={onLongPress}
+        accessibilityRole="button"
+        accessibilityLabel={t('Ouvrir le document {nom}', { nom })}
+        style={styles.document}
+      >
+        <View style={[styles.documentIcone, { backgroundColor: c.surfaceAlt }]}>
+          <Icone nom="document-text-outline" taille={24} couleur={c.laitonTexte} />
+        </View>
+        <View style={styles.plein}>
+          <Typo niveau="subheadline" numberOfLines={2}>
+            {nom}
+          </Typo>
+          <Typo niveau="caption1" ton="tertiaire">
+            {t('PDF · toucher pour ouvrir')}
+          </Typo>
+        </View>
+      </Pressable>
+    );
+  }
+
   if (message.media_type === 'video') {
+    // Le cadre prend les proportions de la vidéo dès qu'on les connaît.
+    const { width = 0, height = 0 } = videoTrack?.size ?? {};
+    const ratio = width && height ? Math.min(1.8, Math.max(0.75, width / height)) : 4 / 3;
     return (
       <VideoView
         player={lecteur}
-        style={styles.media}
+        style={[styles.video, { aspectRatio: ratio }]}
         nativeControls
-        contentFit="cover"
+        contentFit="contain"
         accessibilityLabel={t('Vidéo envoyée dans la conversation')}
       />
     );
   }
 
   return (
-    <Image
-      source={{ uri: url }}
-      style={styles.media}
-      resizeMode="cover"
-      accessibilityLabel={t('Photo envoyée dans la conversation')}
-    />
+    <>
+      <PhotoEntiere
+        uri={url}
+        largeurMax={LARGEUR_PIECE}
+        hauteurMax={300}
+        onPress={() => setEnGrand(true)}
+        onLongPress={onLongPress}
+        libelle={t('Photo envoyée dans la conversation, voir en grand')}
+      />
+      <Visionneuse photos={[url]} index={enGrand ? 0 : null} onFermer={() => setEnGrand(false)} />
+    </>
   );
 }
 
@@ -346,13 +419,20 @@ export function FilScreen({ route, navigation }: Props) {
 
   async function joindre() {
     if (!uid || !conversationId) return;
-    const choix = await choisirPieceJointe();
-    if (!choix) return;
+    const choix = await choisirPiecesJointes();
+    if (!Array.isArray(choix)) return setErreur(choix.erreur);
+    if (!choix.length) return;
     setEnvoiPiece(true);
     setErreur(null);
-    const probleme = await envoyerPieceJointe(choix, conversationId, uid);
+    // Plusieurs photos choisies ensemble : un message chacune, dans l'ordre.
+    for (const piece of choix) {
+      const probleme = await envoyerPieceJointe(piece, conversationId, uid);
+      if (probleme) {
+        setErreur(probleme);
+        break;
+      }
+    }
     setEnvoiPiece(false);
-    if (probleme) setErreur(probleme);
   }
 
   async function soumettre() {
@@ -429,7 +509,15 @@ export function FilScreen({ route, navigation }: Props) {
             renderItem={({ item }) => {
               if (item.type === 'demande') {
                 const demandee = item.reservation_id ? parId.get(item.reservation_id) : undefined;
-                return demandee ? <CarteDemande reservation={demandee} horodatage={item.created_at} pourLeClient={jeSuisClient} /> : null;
+                return demandee ? (
+                  <CarteDemande
+                    reservation={demandee}
+                    horodatage={item.created_at}
+                    pourLeClient={jeSuisClient}
+                    uid={uid}
+                    onChange={recharger}
+                  />
+                ) : null;
               }
               if (item.type === 'proposition') {
                 const devis = item.proposition_id ? parProposition.get(item.proposition_id) : undefined;
@@ -453,7 +541,7 @@ export function FilScreen({ route, navigation }: Props) {
                     ]}
                   >
                     {item.type === 'media' ? (
-                      <PieceJointe message={item} />
+                      <PieceJointe message={item} onLongPress={deMoi ? undefined : () => proposerSignalement(item.id)} />
                     ) : (
                       <Typo niveau="body">{texteMessage(item.contenu)}</Typo>
                     )}
@@ -556,13 +644,13 @@ export function FilScreen({ route, navigation }: Props) {
               onPress={joindre}
               disabled={envoiPiece}
               accessibilityRole="button"
-              accessibilityLabel={t('Joindre une photo ou une vidéo')}
+              accessibilityLabel={t('Joindre une photo, une vidéo ou un document')}
               style={[styles.joindre, { backgroundColor: c.surface, borderColor: c.bordure }]}
             >
               {envoiPiece ? (
                 <ActivityIndicator color={c.laitonTexte} />
               ) : (
-                <Icone nom="image-outline" taille={22} couleur={c.texteSecondaire} />
+                <Icone nom="attach" taille={24} couleur={c.texteSecondaire} />
               )}
             </Pressable>
             <TextInput
@@ -652,8 +740,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   bullePiece: { padding: 4 },
-  media: { width: 220, height: 165, borderRadius: radius.champ, overflow: 'hidden' },
+  media: { width: LARGEUR_PIECE, height: 165, borderRadius: radius.champ, overflow: 'hidden' },
   mediaVide: { alignItems: 'center', justifyContent: 'center' },
+  video: { width: LARGEUR_PIECE, borderRadius: radius.champ, overflow: 'hidden' },
+  document: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, width: LARGEUR_PIECE, padding: spacing.xs },
+  documentIcone: { width: 44, height: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center' },
   joindre: {
     width: size.cible, height: size.cible, borderRadius: radius.pilule, borderWidth: 1,
     alignItems: 'center', justifyContent: 'center',

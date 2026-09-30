@@ -7,6 +7,7 @@ import { libelleStatut, resumeCreneau, SELECTION_RESERVATION, type ReservationLi
 import type { Outils } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { AnnulerDemande } from '@/components/AnnulerDemande';
 
 /** La ligne d'état sous chaque réservation, selon le côté où l'on se trouve. */
 function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): string {
@@ -126,6 +127,7 @@ function Liste({ moi }: { moi: User }) {
                     </Link>
                   ) : null}
                 </div>
+                {!pro && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={charger} /> : null}
               </article>
             );
           })}

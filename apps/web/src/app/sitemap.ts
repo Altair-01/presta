@@ -13,6 +13,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${ADRESSE_SITE}/categories`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${ADRESSE_SITE}/devenir-prestataire`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${ADRESSE_SITE}/aide`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${ADRESSE_SITE}/mentions-legales`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${ADRESSE_SITE}/conditions`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${ADRESSE_SITE}/confidentialite`, changeFrequency: 'yearly', priority: 0.2 },
   ];
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const cle = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

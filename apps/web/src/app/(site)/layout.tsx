@@ -40,7 +40,11 @@ export default async function Site({ children }: { children: React.ReactNode }) 
           <ChoixLangue />
         </div>
         <div className="dedans pied-mentions">
-          <p>{t('Mentions légales, conditions d’utilisation et politique de confidentialité : en cours de publication.')}</p>
+          <p className="pied-juridique">
+            <Link href="/mentions-legales">{t('Mentions légales')}</Link>
+            <Link href="/conditions">{t('Conditions d’utilisation')}</Link>
+            <Link href="/confidentialite">{t('Politique de confidentialité')}</Link>
+          </p>
           <p>{t('Presta Konnect met en relation des clients et des prestataires indépendants ; elle n’exécute pas les prestations et n’emploie pas les professionnels inscrits.')}</p>
           <p>© {new Date().getFullYear()} Presta Konnect</p>
         </div>

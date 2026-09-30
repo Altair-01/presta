@@ -17,6 +17,8 @@ import {
 import type { Outils } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { Signaler } from '@/components/Signaler';
+import { Visionneuse } from '@/components/Visionneuse';
+import { AnnulerDemande } from '@/components/AnnulerDemande';
 import { useOutils } from '@/components/Langue';
 
 type Conversation = {
@@ -35,7 +37,7 @@ function statutDevis(o: Outils, p: Proposition) {
 }
 
 /** La demande telle qu'elle a été envoyée, figée par le serveur. */
-function CarteDemande({ r, horodatage, pourLeClient, o }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; o: Outils }) {
+function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; o: Outils; onChange: () => void }) {
   const { t, fcfa } = o;
   const reponses = (r.reponses_libellees ?? []) as { libelle: string; valeur: string }[];
   const options = (r.options_choisies ?? []) as { libelle: string; quantite: number }[];
@@ -76,6 +78,7 @@ function CarteDemande({ r, horodatage, pourLeClient, o }: { r: ReservationListee
         {t('Envoyée le {date}', { date: o.dateHeure(horodatage) })}
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </span>
+      {pourLeClient && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={onChange} /> : null}
     </article>
   );
 }
@@ -142,14 +145,32 @@ function CarteDevis({ p, horodatage, pourLeClient, o, onRepondu }: { p: Proposit
   );
 }
 
+/** Pièce jointe, montrée entière : une photo s'ouvre en grand, un document dans un nouvel onglet. */
 function PieceJointe({ m, o }: { m: Message; o: Outils }) {
   const url = useUrlSignee(m.media_chemin);
+  const [enGrand, setEnGrand] = useState(false);
   if (!url) return <span className="tertiaire">…</span>;
-  return m.media_type === 'video' ? (
-    <video src={url} controls preload="metadata" aria-label={o.t('Vidéo envoyée dans la conversation')} />
-  ) : (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={o.t('Photo envoyée dans la conversation')} />
+  if (m.media_type === 'document') {
+    return (
+      <a className="piece-document" href={url} target="_blank" rel="noreferrer">
+        <span>
+          <strong style={{ display: 'block' }}>{m.contenu || o.t('Document PDF')}</strong>
+          <span className="tertiaire petit">{o.t('PDF · ouvrir')} ↗</span>
+        </span>
+      </a>
+    );
+  }
+  if (m.media_type === 'video') {
+    return <video src={url} controls preload="metadata" aria-label={o.t('Vidéo envoyée dans la conversation')} />;
+  }
+  return (
+    <>
+      <button type="button" onClick={() => setEnGrand(true)} aria-label={o.t('Photo envoyée dans la conversation, voir en grand')} style={{ padding: 0, border: 0, background: 'none', cursor: 'zoom-in', display: 'block' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="" />
+      </button>
+      <Visionneuse photos={[url]} index={enGrand ? 0 : null} onFermer={() => setEnGrand(false)} />
+    </>
   );
 }
 
@@ -324,13 +345,17 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
     const probleme = await envoyerPieceJointe(f, id, moi.id);
     setEnvoi(false);
     setErreur(
-      probleme === 'format'
+      probleme === 'video'
         ? t('Ce format vidéo ne se lit pas sur tous les téléphones. Envoyez un MP4 ou un MOV.')
-        : probleme === 'taille'
-          ? t('Fichier trop lourd : 25 Mo au maximum. Raccourcissez la vidéo.')
-          : probleme
-            ? t('Pièce jointe non envoyée. Réessayez.')
-            : null,
+        : probleme === 'image'
+          ? t('Cette photo n’a pas pu être lue. Envoyez une photo JPEG ou PNG.')
+          : probleme === 'pdf'
+            ? t('Ce fichier n’est pas un PDF lisible.')
+            : probleme === 'taille'
+              ? t('Fichier trop lourd : 25 Mo au maximum.')
+              : probleme
+                ? t('Pièce jointe non envoyée. Réessayez.')
+                : null,
     );
     if (fichier.current) fichier.current.value = '';
   }
@@ -367,7 +392,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         {messages.map((m) => {
           if (m.type === 'demande') {
             const r = m.reservation_id ? parId.get(m.reservation_id) : undefined;
-            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} /> : null;
+            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onChange={chargerContexte} /> : null;
           }
           if (m.type === 'proposition' && m.proposition_id && parDevis.get(m.proposition_id)) {
             return <CarteDevis key={m.id} p={parDevis.get(m.proposition_id)!} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onRepondu={chargerContexte} />;
@@ -435,8 +460,8 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
 
         {erreur ? <p className="erreur">{erreur}</p> : null}
         <form className="ligne" onSubmit={envoyerTexte} style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
-          <input ref={fichier} type="file" accept="image/*,video/mp4,video/quicktime" hidden onChange={(e) => joindre(e.target.files?.[0])} />
-          <button type="button" className="bouton vide" aria-label={t('Joindre une photo ou une vidéo')} title={t('Joindre une photo ou une vidéo')} disabled={envoi} onClick={() => fichier.current?.click()}>
+          <input ref={fichier} type="file" accept="image/*,video/mp4,video/quicktime,application/pdf" hidden onChange={(e) => joindre(e.target.files?.[0])} />
+          <button type="button" className="bouton vide" aria-label={t('Joindre une photo, une vidéo ou un document')} title={t('Joindre une photo, une vidéo ou un document')} disabled={envoi} onClick={() => fichier.current?.click()}>
             +
           </button>
           <textarea

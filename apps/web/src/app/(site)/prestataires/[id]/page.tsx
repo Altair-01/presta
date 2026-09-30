@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import type { PrestationAvecOptions } from '@presta/types';
+import type { JourCalendrier, PrestationAvecOptions } from '@presta/types';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import { actionDe, actionPrincipale, dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
 import { ActionsFiche } from './ActionsFiche';
 import { Signaler } from '@/components/Signaler';
+import { Galerie } from '@/components/Visionneuse';
+import { ProchainesDates } from '@/components/ProchainesDates';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -14,7 +16,10 @@ type AvisPublic = { id: string; note: number; commentaire: string | null; create
 
 async function charger(id: string) {
   const supabase = await supabaseServeur();
-  const [fiche, notes, prestations, avis] = await Promise.all([
+  // Les deux prochaines semaines, aujourd'hui compris (heure de Dakar : UTC).
+  const aujourdhui = new Date();
+  const dernier = new Date(aujourdhui.getTime() + 13 * 86_400_000);
+  const [fiche, notes, prestations, avis, calendrier] = await Promise.all([
     supabase.from('prestataires').select('*, categories(label)').eq('id', id).maybeSingle(),
     supabase.from('prestataires_notes').select('*').eq('prestataire_id', id).maybeSingle(),
     supabase.from('prestations').select('*, prestation_options(*)').eq('prestataire_id', id).eq('actif', true).order('created_at'),
@@ -24,12 +29,14 @@ async function charger(id: string) {
       .eq('prestataire_id', id)
       .order('created_at', { ascending: false })
       .limit(20),
+    supabase.rpc('calendrier_prestataire', { presta: id, du: aujourdhui.toISOString().slice(0, 10), au: dernier.toISOString().slice(0, 10) }),
   ]);
   return {
     fiche: fiche.data,
     notes: notes.data,
     prestations: (prestations.data ?? []) as unknown as PrestationAvecOptions[],
     avis: (avis.data ?? []) as AvisPublic[],
+    jours: ((calendrier.data ?? []) as JourCalendrier[]).filter((j) => j.etat !== 'passe'),
   };
 }
 
@@ -48,22 +55,17 @@ export default async function Fiche({ params }: Params) {
   const { id } = await params;
   const o = await outilsServeur();
   const { t } = o;
-  const { fiche, notes, prestations, avis } = await charger(id);
+  const { fiche, notes, prestations, avis, jours } = await charger(id);
   if (!fiche) notFound();
 
   const lieu = [fiche.quartier, fiche.ville].filter(Boolean).join(', ');
   const nbAvis = Number(notes?.nb_avis ?? 0);
-  const couverture = fiche.photos?.[0] ?? fiche.cover_image_url;
+  // Les photos entières, dans l'ordre choisi par le prestataire : rien n'est rogné.
+  const photos: string[] = fiche.photos?.length ? fiche.photos : fiche.cover_image_url ? [fiche.cover_image_url] : [];
 
   return (
     <div className="page">
-      {couverture ? (
-        <div
-          role="img"
-          aria-label={fiche.nom_entreprise}
-          style={{ aspectRatio: '16 / 5', borderRadius: 20, background: `var(--surface) url(${couverture}) center / cover` }}
-        />
-      ) : null}
+      <Galerie photos={photos} hauteur={240} />
       <div className="deux-colonnes">
         <div className="pile large">
           <div className="pile">
@@ -78,6 +80,12 @@ export default async function Fiche({ params }: Params) {
               </span>
             </div>
           </div>
+
+          <ProchainesDates
+            jours={jours}
+            o={o}
+            lien={(jour) => `/prestataires/${id}/reserver?${prestations.length === 1 ? `prestation=${prestations[0].id}&` : ''}date=${jour}`}
+          />
 
           {prestations.length ? (
             <section className="pile">

@@ -29,19 +29,20 @@ const DUREES = [1, 2, 3, 4, 6, 8];
  * créneau, le lieu, le nombre de personnes et le mot du client. Le compte n'est
  * demandé qu'à l'envoi, sans perdre la saisie.
  */
-export function DemandeLibre({ prestataireId, navigation }: { prestataireId: string; navigation: Navigation }) {
+export function DemandeLibre({ prestataireId, navigation, date }: { prestataireId: string; navigation: Navigation; date?: string }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const clavier = useHauteurClavier();
   const { session } = useSession();
 
-  const maintenant = new Date();
-  const [annee, setAnnee] = useState(maintenant.getFullYear());
-  const [mois, setMois] = useState(maintenant.getMonth());
+  // Un jour choisi sur la fiche ouvre le calendrier sur son mois, déjà sélectionné.
+  const depart = date ? new Date(`${date}T00:00:00`) : new Date();
+  const [annee, setAnnee] = useState(depart.getFullYear());
+  const [mois, setMois] = useState(depart.getMonth());
   const { jours, recharger } = useCalendrier(prestataireId, annee, mois);
 
   const [mode, setMode] = useState<TypeCreneau>('journee');
-  const [debut, setDebut] = useState<string | null>(null);
+  const [debut, setDebut] = useState<string | null>(date ?? null);
   const [fin, setFin] = useState<string | null>(null);
   const [duree, setDuree] = useState(2);
   const [heure, setHeure] = useState<number | null>(null);

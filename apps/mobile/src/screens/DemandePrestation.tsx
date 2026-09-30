@@ -23,6 +23,8 @@ interface Props {
   navigation: Navigation;
   /** Revenir au choix des prestations, quand la fiche en propose plusieurs. */
   onChanger?: () => void;
+  /** Jour déjà choisi sur la fiche (« Prochaines dates »). */
+  date?: string;
 }
 
 /** Messages des garde-fous du serveur, dits du côté du client. */
@@ -46,22 +48,23 @@ function jourLocal(d: Date): string {
  * un créneau pour un rendez-vous, une journée pour un événement, une date de
  * livraison pour une commande, rien du tout pour une urgence.
  */
-export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger }: Props) {
+export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger, date }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const clavier = useHauteurClavier();
   const { session } = useSession();
 
-  const maintenant = new Date();
-  const [annee, setAnnee] = useState(maintenant.getFullYear());
-  const [mois, setMois] = useState(maintenant.getMonth());
+  // Un jour choisi sur la fiche ouvre le calendrier sur son mois, déjà sélectionné.
+  const depart = date ? new Date(`${date}T00:00:00`) : new Date();
+  const [annee, setAnnee] = useState(depart.getFullYear());
+  const [mois, setMois] = useState(depart.getMonth());
   const { jours, recharger } = useCalendrier(prestataireId, annee, mois);
 
   const [urgence, setUrgence] = useState(false);
   const [repetition, setRepetition] = useState<FrequenceSerie | null>(null);
   const [fois, setFois] = useState(4);
   const [periode, setPeriode] = useState<'journee' | 'periode'>('journee');
-  const [debut, setDebut] = useState<string | null>(null);
+  const [debut, setDebut] = useState<string | null>(date ?? null);
   const [fin, setFin] = useState<string | null>(null);
   const [heure, setHeure] = useState<number | null>(null);
   const [reponses, setReponses] = useState<Record<string, string>>({});

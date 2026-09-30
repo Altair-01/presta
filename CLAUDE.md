@@ -101,6 +101,17 @@ il passe par `useTheme()` et ses rôles sémantiques.
   Réservations (demandes reçues en tête) ou depuis la conversation. Confirmer
   revérifie le créneau côté serveur : un créneau ne peut être confirmé qu'une
   fois, et le refus ferme le fil.
+- **Réservation directe** (prestation à mécanique `instantanee`, hors urgence) :
+  confirmée d'office à l'envoi si le créneau est libre
+  (`reservations_confirmer_directe`) ; les conditions d'utilisation le disent.
+- **Annulation par le client** : il retire une demande **en attente** (« Annuler
+  ma demande », liste des réservations et carte de demande du fil) ; le
+  prestataire est prévenu, une série s'annule avec sa première date. Une
+  réservation confirmée ne s'annule pas depuis les applications : elle se
+  discute dans la conversation, ou passe en litige.
+- **Prochaines dates** : la fiche montre les quatorze jours à venir (libre,
+  complet, fermé — en mot autant qu'en couleur) ; un jour libre ouvre la demande
+  sur cette date (paramètre `date`, application et site).
 - **Disponibilités** : planning hebdomadaire (`disponibilites_hebdo`) plus
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
   hebdomadaire, le prestataire est réputé toujours disponible. Seules les
@@ -128,10 +139,31 @@ l'enregistrement est ignoré silencieusement — l'application fonctionne, les
 notifications restent consultables dans l'écran Notifications. Le chemin serveur,
 lui, est vérifié.
 
+**Préférences** (`preferences_notifications`, une ligne par personne, sans ligne :
+tout est reçu) : quatre catégories — messages, demandes (prestataires),
+réservations (confirmation, refus, annulation, sans réponse, fin), litiges. Le
+serveur s'y tient à l'envoi (`push_souhaite()` dans `envoyer_push` et
+`pousser_message`) ; la notification reste écrite dans `notifications` et
+visible dans l'écran. Réglage : Réglages → Notifications dans l'application
+(`ReglagesNotificationsScreen`, avec l'état de l'autorisation du téléphone), et
+« Ce que je reçois sur mon téléphone » en tête de /notifications sur le site.
+
+Pour activer réellement le push, étapes à faire par l'entreprise (comptes à son
+nom) : créer le compte Expo, `eas init` (le `projectId` va dans `app.json`,
+`extra.eas.projectId`), clé APNs (.p8) du compte Apple déposée chez Expo
+(`eas credentials`), projet Firebase et compte de service FCM V1 déposé chez
+Expo, `google-services.json` dans l'application Android. L'écran de réglage
+affiche « Pas encore actives dans cette version » tant que le `projectId` manque.
+
 ## Site web
 `apps/web/` : Next.js, publié sur Vercel à l'adresse `prestakonnect.com` (domaine
-réservé chez IONOS ; `www` redirige vers la racine ; `presta-konnect.vercel.app`
-reste servi). La zone DNS est chez IONOS : deux A vers Vercel et un CNAME `www` ;
+réservé chez IONOS ; `www` redirige vers la racine). L'ancienne adresse
+`presta-konnect.vercel.app` renvoie en 308 vers le domaine, chemin et paramètres
+compris (`proxy.ts`, `ANCIENNE_ADRESSE`) ; les fichiers statiques (`confirme.html`)
+restent servis sur les deux. Les fonctions serveur tournent à **Francfort**
+(`vercel.json`, `regions: ["fra1"]`), à côté de la base (Supabase, AWS
+`eu-central-1`) : moins de latence, et les données restent dans l'Union
+européenne, comme l'annonce la politique de confidentialité. La zone DNS est chez IONOS : deux A vers Vercel et un CNAME `www` ;
 les enregistrements « Mail » d'IONOS (MX, SPF, DKIM, DMARC) font vivre
 `contact@prestakonnect.com` et ne se touchent pas.
 Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
@@ -200,8 +232,12 @@ l'application : seule page statique du site.
 Référencement fermé tant que le lancement n'est pas décidé : `robots.txt`
 (`app/robots.ts`) et `noindex` suivent la variable `INDEXATION` (`ouverte` pour
 ouvrir, puis redéployer ; voir `lib/indexation.ts`). Le plan du site
-(`/sitemap.xml`) liste les pages publiques et les fiches vérifiées. Le pied de
-page annonce des documents légaux pas encore publiés : lever les deux ensemble.
+(`/sitemap.xml`) liste les pages publiques, les textes juridiques et les fiches
+vérifiées.
+
+Zod tourne en `jitless` (réglé en tête de `@presta/schemas`) : sans cela, il teste
+`new Function` au premier formulaire, la politique de sécurité le refuse, et le
+navigateur l'écrit dans la console à chaque page.
 
 ## E-mails d'authentification
 Envoi par **Resend** (compte au nom de l'entreprise, ouvert avec
@@ -222,6 +258,26 @@ branche et les messages arrivent dans Mailpit (http://127.0.0.1:54324) ;
 Supabase ne relit les modèles qu'au démarrage (`supabase stop && supabase
 start`). En ligne, on les colle dans Authentication → Emails → Templates, avec
 les sujets indiqués en tête de chaque fichier.
+
+## Textes juridiques
+Source unique : `docs/legal/` (Markdown, relu par l'avocat) — mentions légales,
+conditions d'utilisation, politique de confidentialité, dossier CDP et note au
+client. Les encadrés (lignes `>`) sont des notes de travail : ils ne sont pas
+publiés. `node scripts/juridique.mjs` recopie les trois textes publics dans
+`apps/web/src/contenu/juridique.ts` (rien n'est lu sur le disque à l'exécution) ;
+le relancer à chaque modification. Pages : `/mentions-legales`, `/conditions`,
+`/confidentialite`, avec un bandeau « projet » tant que la version n'est pas
+validée ; les champs entre crochets y sont surlignés. L'application les ouvre dans
+le navigateur intégré (Profil → Aide, et à l'inscription).
+
+À l'inscription, créer un compte vaut acceptation : la version
+(`VERSION_CONDITIONS`, `@presta/schemas`) part dans les métadonnées du compte, et le
+serveur écrit `profils.conditions_version` et `conditions_acceptees_le` — personne
+ne les réécrit depuis l'API. Changer de version : mettre à jour la ligne « Version »
+des trois textes **et** `VERSION_CONDITIONS` (le script refuse un écart).
+
+Ne jamais présenter ces textes comme « conformes » : ils sont établis *au regard*
+du droit sénégalais, la validation revient à l'avocat et à la CDP.
 
 ## Le projet ne vit pas dans un dossier synchronisé
 Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau
@@ -386,13 +442,40 @@ Android, ne s'ouvrent pas nativement sur iOS, et un refus clair à l'envoi vaut
 mieux qu'une vidéo muette à l'arrivée.
 Les photos sont converties en JPEG et redimensionnées avant envoi : l'iPhone
 produit du HEIC, illisible ailleurs et inutilement lourd sur une connexion
-mobile.
+mobile. Les **documents PDF** sont admis (`media_type = 'document'`) ; le nom du
+fichier voyage dans `contenu`, et le push les annonce « Document ». Plusieurs
+photos ou vidéos choisies ensemble partent en autant de messages.
+
+## Photos et documents : règles d'import
+- **Jamais de recadrage imposé** : aucun `allowsEditing` au choix d'une photo.
+  Seul le plus grand côté est borné (2000 px, sans agrandir une petite image),
+  JPEG à 0,8 : `normaliserImage` dans `apps/mobile/src/lib/image.ts` et
+  `apps/web/src/lib/client/medias.ts`.
+- **Affichage entier** : `PhotoEntiere` (le cadre prend les proportions de la
+  photo) et la visionneuse plein écran (`Visionneuse`, application et site). Les
+  cartes de résultat montrent la couverture entière sur un fond flouté tiré de la
+  même photo.
+- **PDF** : dossier de vérification (pièce d'identité, NINEA / registre), litiges,
+  messages. Contrôle avant envoi : taille, puis en-tête `%PDF-` (un fichier renommé
+  ne passe pas). Ouverture : navigateur intégré dans l'application
+  (`expo-web-browser`), nouvel onglet sur le site — la politique de sécurité
+  interdit les cadres.
+- **Choix** : feuille « Prendre une photo / Choisir dans la galerie » (et
+  « Document PDF » là où il est admis) ; plusieurs photos d'un coup pour la fiche,
+  les réalisations et la messagerie. Sur le site, pas d'attribut `capture` : il
+  imposerait l'appareil photo sur téléphone.
 
 ## Photos des fiches
 Bucket Supabase Storage `fiches`, lecture publique. Chaque prestataire écrit dans
 `fiches/<profil_id>/` : c'est le nom du dossier qui porte l'autorisation, personne
 n'écrit chez un autre. 5 Mo et JPEG/PNG/WebP au plus, 10 photos par fiche. La base
-refuse toute URL de photo qui ne vient pas de ce stockage.
+refuse toute URL de photo qui ne désigne pas le bucket `fiches` de ce projet, dans
+le dossier du propriétaire de la fiche (`photos_de_sa_fiche`). La première photo est
+la couverture ; l'étoile en fait passer une autre en tête. Une photo retirée n'est
+effacée du stockage qu'à l'enregistrement de la fiche (retirée avant d'avoir été
+enregistrée : effacée aussitôt) ; rien ne s'efface en quittant l'écran — un
+rechargement de code en développement l'a montré, il ne doit jamais coûter une
+photo.
 
 ## Couverture géographique
 Les 14 régions du Sénégal (table `regions`), pas seulement Dakar. Chaque fiche
@@ -460,6 +543,14 @@ la consultation des fiches restent ouvertes aux visiteurs.
 - Espace administrateur (reporté juste après la bêta)
 - Règlement du solde en ligne (seul l'acompte passe par la plateforme)
 
+## Tests de sécurité de la base
+`supabase test db` (base locale, pgTAP) rejoue les règles d'accès dans des
+transactions annulées : droits des rôles d'API, profils et fiches (rôle, statut,
+badge, photos, coordonnées), réservations (délai de réponse, prestataire non
+publié, limite de demandes, transitions, annulation), conversations, avis,
+préférences de notifications. Fichiers : `supabase/tests/`. À lancer après chaque
+migration ; un scénario d'attaque découvert s'y ajoute avant sa correction.
+
 ## Sécurité — acquis de l'audit du 23/09/2026
 Rapport : `docs/audit-securite-2026-09-23.md`. Trois règles en sont sorties, à tenir pour
 tout nouveau développement :
@@ -493,6 +584,16 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
   (`lib/supabase/client.ts`) reçoit un jeton d'accès d'une heure par `/api/session`. Tout ce qui écrit la
   session passe par une action serveur (`app/actions/compte.ts`) ; la connexion part du navigateur puis
   remet la session au serveur (`ouvrirSession`). Après un changement de session : `sessionChangee()`.
+- **Limites de session du site** (Paramètres → Sécurité, `limites_session()`) : déconnexion après
+  60 min d'inactivité (30 min dans /admin), durée maximale de 30 jours. Appliquées deux fois : par
+  `proxy.ts` à chaque requête (cookies HttpOnly `presta-activite` et `presta-ouverture` ; la session est
+  fermée côté serveur puis renvoi vers `/connexion?raison=inactivite|duree`), et dans la page par
+  `SurveillanceSession` (avertissement une minute avant, activité partagée entre onglets, signal
+  `/api/activite` au plus une fois par minute). Ne comptent pas comme activité : le préchargement des
+  liens et le renouvellement du jeton (`/api/session`) — sinon un onglet oublié resterait connecté.
+- **Appareils connectés** (`mes_sessions()`, `fermer_une_session()`) : Mon compte sur le site,
+  Réglages → Appareils connectés dans l'application ; l'appareil fermé perd l'accès dans l'heure.
+  L'application garde sa session dans le trousseau (pas de limite d'inactivité, comme toute app).
 - **Mobile en PKCE** (`flowType: 'pkce'`) : un lien e-mail ne s'échange que sur l'appareil demandeur.
 - **Suppression de compte** : fonction Supabase `supprimer-compte` (clé de service côté serveur). Sans
   réservation : suppression ; avec historique : anonymisation ; réservation en cours : refus (409).

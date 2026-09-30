@@ -78,14 +78,14 @@ function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: st
  * Demande — ou réservation directe — d'une prestation. Mêmes règles que
  * l'application ; le serveur revérifie tout (créneau, prix des options, réponses).
  */
-export function Demande({ prestataireId, prestation: p, clientId }: { prestataireId: string; prestation: PrestationAvecOptions; clientId: string }) {
+export function Demande({ prestataireId, prestation: p, clientId, date }: { prestataireId: string; prestation: PrestationAvecOptions; clientId: string; date?: string }) {
   const o = useOutils();
   const { t, fcfa } = o;
   const router = useRouter();
 
   const [urgence, setUrgence] = useState(false);
   const [periode, setPeriode] = useState<'journee' | 'periode'>('journee');
-  const [debut, setDebut] = useState<string | null>(null);
+  const [debut, setDebut] = useState<string | null>(date ?? null);
   const [fin, setFin] = useState<string | null>(null);
   const [heure, setHeure] = useState<number | null>(null);
   const [jours, setJours] = useState<Record<string, JourCalendrier>>({});
@@ -276,6 +276,7 @@ export function Demande({ prestataireId, prestation: p, clientId }: { prestatair
             ) : null}
             <Calendrier
               prestataireId={prestataireId}
+              depart={date}
               debut={debut}
               fin={fin}
               onChoisir={choisir}

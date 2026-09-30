@@ -5,9 +5,11 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { libelleMotifLitige, libelleStatutLitige } from '@/lib/litiges';
+import { estPdf, normaliserImage, verifierPdf, TYPE_PDF } from '@/lib/client/medias';
+import { Visionneuse } from '@/components/Visionneuse';
 
-/** Types acceptés par le compartiment « litiges ». */
-const EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+/** Même plafond que le compartiment « litiges ». */
+const TAILLE_MAX = 10 * 1024 * 1024;
 
 type Detail = {
   litige: {
@@ -18,20 +20,34 @@ type Detail = {
   messages: { id: string; le: string; role: string; de_moi: boolean; contenu: string; piece: string | null }[];
 };
 
+/** Une preuve jointe : photo entière (qui s'ouvre en grand) ou PDF (nouvel onglet). */
 function Piece({ chemin }: { chemin: string }) {
   const { t } = useOutils();
   const [url, setUrl] = useState<string | null>(null);
+  const [enGrand, setEnGrand] = useState(false);
   useEffect(() => {
     supabaseNavigateur()
       .storage.from('litiges')
       .createSignedUrl(chemin, 300)
       .then(({ data }) => setUrl(data?.signedUrl ?? null));
   }, [chemin]);
-  return url ? (
-    <a className="lien petit" href={url} target="_blank" rel="noreferrer">
-      {t('Pièce jointe')}
-    </a>
-  ) : null;
+  if (!url) return null;
+  if (estPdf(chemin)) {
+    return (
+      <a className="piece-document" href={url} target="_blank" rel="noreferrer" style={{ justifySelf: 'start' }}>
+        {t('Pièce jointe : ouvrir le PDF')} ↗
+      </a>
+    );
+  }
+  return (
+    <>
+      <button type="button" onClick={() => setEnGrand(true)} aria-label={t('Pièce jointe, voir en grand')} style={{ justifySelf: 'start', padding: 0, border: 0, background: 'none', cursor: 'zoom-in' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="" style={{ display: 'block', maxWidth: 260, maxHeight: 260, width: 'auto', height: 'auto', borderRadius: 12, objectFit: 'contain' }} />
+      </button>
+      <Visionneuse photos={[url]} index={enGrand ? 0 : null} onFermer={() => setEnGrand(false)} />
+    </>
+  );
 }
 
 function Fil({ id }: { id: string }) {
@@ -60,18 +76,27 @@ function Fil({ id }: { id: string }) {
     let piece: string | null = null;
     const f = fichier.current?.files?.[0];
     if (f) {
-      if (f.size > 10 * 1024 * 1024) {
-        setEnvoi(false);
-        return setErreur(t('Fichier trop lourd (10 Mo au plus).'));
-      }
+      // Une photo passe en JPEG, entière ; un PDF est contrôlé puis part tel quel.
       // L'extension suit le type réel du fichier, jamais son nom.
-      const extension = EXTENSIONS[f.type];
-      if (!extension) {
-        setEnvoi(false);
-        return setErreur(t('Pièce refusée : images (JPEG, PNG, WebP) ou PDF, 10 Mo au plus.'));
+      let contenu: Blob | null = f;
+      let probleme: string | null = null;
+      if (f.type === TYPE_PDF) {
+        const p = await verifierPdf(f, TAILLE_MAX);
+        if (p) probleme = p === 'taille' ? t('Fichier trop lourd (10 Mo au plus).') : t('Ce fichier n’est pas un PDF lisible.');
+      } else {
+        contenu = await normaliserImage(f).catch(() => null);
+        if (!contenu) probleme = t('Pièce refusée : images (JPEG, PNG, WebP) ou PDF, 10 Mo au plus.');
+        else if (contenu.size > TAILLE_MAX) probleme = t('Fichier trop lourd (10 Mo au plus).');
       }
-      piece = `${id}/${Date.now()}.${extension}`;
-      const { error } = await supabaseNavigateur().storage.from('litiges').upload(piece, f, { contentType: f.type, upsert: false });
+      if (probleme || !contenu) {
+        setEnvoi(false);
+        return setErreur(probleme);
+      }
+      const pdf = f.type === TYPE_PDF;
+      piece = `${id}/${Date.now()}.${pdf ? 'pdf' : 'jpg'}`;
+      const { error } = await supabaseNavigateur()
+        .storage.from('litiges')
+        .upload(piece, contenu, { contentType: pdf ? TYPE_PDF : 'image/jpeg', upsert: false });
       if (error) {
         setEnvoi(false);
         return setErreur(t('Pièce refusée : images (JPEG, PNG, WebP) ou PDF, 10 Mo au plus.'));
@@ -146,7 +171,7 @@ function Fil({ id }: { id: string }) {
           </label>
           <label className="champ">
             {t('Pièce jointe (facultatif) : photo ou PDF')}
-            <input ref={fichier} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+            <input ref={fichier} type="file" accept="image/*,application/pdf" />
           </label>
           {erreur ? (
             <p className="erreur" role="alert">

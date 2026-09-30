@@ -4,10 +4,13 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { PieceVerification, TypePiece, Verification } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
-import { normaliserImage } from '@/lib/client/medias';
+import { normaliserImage, verifierPdf, TYPE_PDF } from '@/lib/client/medias';
 import { Connecte } from '@/components/Connecte';
 import { Vignette } from '@/components/Vignette';
 import { useOutils } from '@/components/Langue';
+
+/** Même plafond que le stockage : on refuse avant l'envoi plutôt qu'après. */
+const TAILLE_MAX = 10 * 1024 * 1024;
 
 function Dossier({ moi }: { moi: User }) {
   const o = useOutils();
@@ -21,11 +24,12 @@ function Dossier({ moi }: { moi: User }) {
   const cible = useRef<TypePiece | null>(null);
   const fichier = useRef<HTMLInputElement>(null);
 
-  const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean }[] = [
-    { type: 'identite_recto', titre: t('Pièce d’identité, recto'), aide: t('Carte d’identité, passeport ou permis, lisible et en entier.'), requise: true },
-    { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true },
+  // `pdf` : la pièce existe souvent en document scanné ; la photo de soi, elle, se prend.
+  const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean; pdf?: boolean }[] = [
+    { type: 'identite_recto', titre: t('Pièce d’identité, recto'), aide: t('Carte d’identité, passeport ou permis, lisible et en entier.'), requise: true, pdf: true },
+    { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true, pdf: true },
     { type: 'selfie', titre: t('Photo de vous avec la pièce'), aide: t('Votre visage et la pièce d’identité sur la même photo.'), requise: true },
-    { type: 'registre', titre: t('NINEA ou registre du commerce'), aide: t('Si vous en avez un. Il rassure les clients professionnels.'), requise: false },
+    { type: 'registre', titre: t('NINEA ou registre du commerce'), aide: t('Si vous en avez un. Il rassure les clients professionnels. Photo ou PDF.'), requise: false, pdf: true },
     { type: 'realisation', titre: t('Réalisations'), aide: t('Quelques photos de votre travail : elles aident l’équipe à valider votre métier.'), requise: false, multiple: true },
   ];
 
@@ -70,26 +74,42 @@ function Dossier({ moi }: { moi: User }) {
     refusee: t('L’équipe vous demande une correction avant de valider votre fiche.'),
   }[statut];
 
-  async function ajouter(f: File | undefined) {
+  /** Une pièce : photo convertie en JPEG (entière) ou PDF tel quel. Renvoie l'erreur à afficher. */
+  async function deposer(f: File, type: TypePiece, fiche: { id: string }): Promise<string | null> {
+    let contenu: Blob;
+    let extension: string;
+    if (f.type === TYPE_PDF) {
+      const probleme = await verifierPdf(f, TAILLE_MAX);
+      if (probleme) return probleme === 'taille' ? t('Fichier trop lourd : 10 Mo au maximum.') : t('Ce fichier n’est pas un PDF lisible.');
+      [contenu, extension] = [f, 'pdf'];
+    } else {
+      const image = await normaliserImage(f).catch(() => null);
+      if (!image) return t('Cette photo n’a pas pu être lue. Envoyez une photo JPEG ou PNG.');
+      if (image.size > TAILLE_MAX) return t('Fichier trop lourd : 10 Mo au maximum.');
+      [contenu, extension] = [image, 'jpg'];
+    }
+    const chemin = `${fiche.id}/${type}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+    const { error: depot } = await supabase.storage
+      .from('verifications')
+      .upload(chemin, contenu, { contentType: extension === 'pdf' ? TYPE_PDF : 'image/jpeg', upsert: false });
+    if (depot) return t('Envoi impossible. Vérifiez votre connexion, puis réessayez.');
+    const { error } = await supabase.from('pieces_verification').insert({ prestataire_id: fiche.id, type, chemin });
+    if (!error) return null;
+    await supabase.storage.from('verifications').remove([chemin]);
+    return error.hint === 'trop_de_pieces' ? t('Dossier complet : retirez une pièce avant d’en ajouter.') : t('Pièce non enregistrée. Réessayez.');
+  }
+
+  async function ajouter(liste: FileList | null) {
     const type = cible.current;
-    if (!f || !type || !fiche) return;
+    if (!liste?.length || !type || !fiche) return;
     setEnCours(type);
     setErreur(null);
-    const image = await normaliserImage(f).catch(() => null);
-    if (!image) {
-      setEnCours(null);
-      return setErreur(t('Envoi impossible.'));
-    }
-    const chemin = `${fiche.id}/${type}-${Date.now()}.jpg`;
-    const { error: depot } = await supabase.storage.from('verifications').upload(chemin, image, { contentType: 'image/jpeg', upsert: false });
-    if (depot) {
-      setEnCours(null);
-      return setErreur(t('Envoi impossible. Vérifiez votre connexion, puis réessayez.'));
-    }
-    const { error } = await supabase.from('pieces_verification').insert({ prestataire_id: fiche.id, type, chemin });
-    if (error) {
-      await supabase.storage.from('verifications').remove([chemin]);
-      setErreur(error.hint === 'trop_de_pieces' ? t('Dossier complet : retirez une pièce avant d’en ajouter.') : t('Pièce non enregistrée. Réessayez.'));
+    for (const f of Array.from(liste).slice(0, 10)) {
+      const probleme = await deposer(f, type, fiche);
+      if (probleme) {
+        setErreur(probleme);
+        break;
+      }
     }
     setEnCours(null);
     if (fichier.current) fichier.current.value = '';
@@ -130,7 +150,9 @@ function Dossier({ moi }: { moi: User }) {
         {statut === 'refusee' && verification?.motif_refus ? <p className="laiton">{verification.motif_refus}</p> : null}
         <p className="tertiaire">{t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter.')}</p>
       </div>
-      <input ref={fichier} type="file" accept="image/*" capture="environment" hidden onChange={(e) => ajouter(e.target.files?.[0])} />
+      {/* Pas d'attribut « capture » : sur téléphone, il imposerait l'appareil photo
+          et interdirait une pièce déjà enregistrée (photo, scan). */}
+      <input ref={fichier} type="file" accept="image/*" hidden onChange={(e) => ajouter(e.target.files)} />
       {PIECES.map((p) => {
         const deposees = pieces.filter((x) => x.type === p.type);
         const peutAjouter = modifiable && (p.multiple || deposees.length === 0);
@@ -155,11 +177,21 @@ function Dossier({ moi }: { moi: User }) {
                 style={{ justifySelf: 'start' }}
                 disabled={enCours !== null}
                 onClick={() => {
+                  const champ = fichier.current;
+                  if (!champ) return;
                   cible.current = p.type;
-                  fichier.current?.click();
+                  champ.accept = p.pdf ? `image/*,${TYPE_PDF}` : 'image/*';
+                  champ.multiple = !!p.multiple;
+                  champ.click();
                 }}
               >
-                {enCours === p.type ? t('Envoi…') : t('Ajouter une photo')}
+                {enCours === p.type
+                  ? t('Envoi…')
+                  : p.pdf
+                    ? t('Ajouter une photo ou un PDF')
+                    : p.multiple
+                      ? t('Ajouter des photos')
+                      : t('Ajouter une photo')}
               </button>
             ) : null}
           </section>

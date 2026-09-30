@@ -124,7 +124,7 @@ function Liste({ moi }: { moi: User }) {
                 : f.dernier.type === 'proposition'
                   ? `${prefixe}${texteMessage(o, f.dernier.contenu.split('\n')[0])}`
                   : f.dernier.type === 'media'
-                    ? `${prefixe}${f.dernier.media_type === 'video' ? t('Vidéo') : t('Photo')}`
+                    ? `${prefixe}${f.dernier.media_type === 'video' ? t('Vidéo') : f.dernier.media_type === 'document' ? t('Document') : t('Photo')}`
                     : `${prefixe}${texteMessage(o, f.dernier.contenu)}`;
             return (
               <Link key={f.conversation.id} href={`/messages/${f.conversation.id}`} className="rangee">

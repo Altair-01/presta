@@ -12,6 +12,8 @@ export { Filtres, nbFiltres } from './Filtres';
 export { Icone } from './Icone';
 export type { NomIcone } from './Icone';
 export { Logo } from './Logo';
+export { PhotoEntiere, Visionneuse } from './Photo';
+export { ProchainesDates } from './ProchainesDates';
 export { QuestionDemande } from './QuestionDemande';
 export { Rangee } from './Rangee';
 export { Screen } from './Screen';

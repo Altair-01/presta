@@ -1,183 +1,252 @@
-# Politique de confidentialité — Presta Konnect
+# Politique de confidentialité
 
-> **Projet à valider.** Champs entre crochets à compléter ; relecture par un conseil
-> juridique indispensable, et formalités CDP à accomplir avant la mise en service.
-> Version 0.1 — 23 septembre 2026.
+> **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat
+> indispensable, et formalités auprès de la CDP à accomplir avant l'ouverture au public
+> (voir le dossier CDP). Version 0.2 — 29 septembre 2026.
 
 **Dernière mise à jour** : [DATE DE PUBLICATION]
 
-Cette politique explique quelles données personnelles Presta Konnect collecte, pourquoi, avec
-qui elles sont partagées, combien de temps elles sont conservées, et comment exercer vos
-droits. Elle est établie conformément à la **loi n° 2008-12 du 25 janvier 2008 portant sur la
-protection des données à caractère personnel** et à son décret d'application.
+Cette politique explique quelles données personnelles Presta Konnect traite, pourquoi, qui
+les voit, où elles sont hébergées, combien de temps elles sont gardées et comment exercer vos
+droits. Elle concerne le site **prestakonnect.com** et les applications **Presta Konnect**
+pour iPhone et Android (les « Services »). Elle est établie au regard de la **loi n° 2008-12
+du 25 janvier 2008 portant sur la protection des données à caractère personnel** et de son
+décret d'application.
 
 ## 1. Responsable du traitement
 
 - **Responsable** : [RAISON SOCIALE], [FORME JURIDIQUE], NINEA [NUMÉRO], RCCM [NUMÉRO]
-- **Siège** : [ADRESSE], Dakar, Sénégal
-- **Contact pour les données personnelles** : [donnees@prestakonnect.sn]
-- **Correspondant à la protection des données** : [NOM ou « non désigné à ce jour »]
+- **Siège** : [ADRESSE], [VILLE], Sénégal
+- **Contact pour vos données** : [donnees@prestakonnect.com]
+- **Correspondant à la protection des données** : [NOM, ou « non désigné à ce jour »]
 
-Le traitement fait l'objet des formalités préalables prévues par la loi auprès de la
-**Commission de protection des données personnelles (CDP)** : déclaration n° [RÉFÉRENCE DU
-RÉCÉPISSÉ] et autorisation de transfert hors du Sénégal n° [RÉFÉRENCE].
+Formalités accomplies auprès de la **Commission de protection des données personnelles
+(CDP)** : [NATURE ET RÉFÉRENCE DU RÉCÉPISSÉ OU DE L'AUTORISATION], [RÉFÉRENCE DE
+L'AUTORISATION DE TRANSFERT].
 
-## 2. Données collectées
+## 2. Les données que nous traitons
 
-Nous ne collectons que ce dont l'application a besoin pour fonctionner.
+Nous ne traitons que ce dont les Services ont besoin pour fonctionner.
 
-### 2.1 Données que vous fournissez
+### 2.1 Sans compte
 
-| Donnée | Qui | À quel moment |
+Vous pouvez parcourir le catalogue et les fiches sans compte. Nous n'enregistrons alors
+aucune donnée vous concernant, en dehors des journaux techniques que tiennent nos hébergeurs
+(adresse IP, date, page demandée), conservés quelques jours pour la sécurité et le
+dépannage, et de la préférence de langue décrite à l'article 11.
+
+### 2.2 Avec un compte
+
+| Données | Qui est concerné | Quand |
 |---|---|---|
-| Nom complet | Tous | Création du compte |
-| Adresse électronique | Tous | Création du compte |
-| Mot de passe (sous forme chiffrée, jamais en clair) | Tous | Création du compte |
-| Rôle (client ou prestataire) | Tous | Création du compte |
+| Nom complet, adresse électronique, rôle (client ou prestataire), langue de l'interface | Tous | Inscription |
+| Mot de passe, conservé sous forme d'empreinte, jamais en clair | Tous | Inscription |
 | Numéro de téléphone | Facultatif | Profil |
-| Nom d'entreprise, métier, présentation, région, quartier, ville, zones d'intervention, tarif indicatif, photographies | Prestataires | Création de la fiche |
-| Horaires d'ouverture et jours de fermeture | Prestataires | Planning |
-| Date, créneau, lieu, nombre de personnes, message | Clients | Demande de réservation |
-| Messages échangés dans une conversation | Tous | Usage |
+| Nom d'entreprise, métier, présentation, région, ville, quartier, zones d'intervention, tarifs, prestations proposées, photos | Prestataires | Fiche |
+| Horaires d'ouverture et jours de fermeture | Prestataires | Disponibilités |
+| **Pièce d'identité (recto et verso), photo de vous tenant la pièce**, NINEA ou registre du commerce, photos de réalisations | Prestataires | Dossier de vérification |
+| Date et créneau, **lieu de la prestation**, nombre de personnes, réponses aux questions du métier, options choisies, message | Clients | Demande de réservation |
+| Messages, photos, vidéos et documents PDF échangés, devis | Tous | Conversations |
 | Note et commentaire d'un avis | Clients | Après une prestation |
+| Prestataires mis en favoris | Clients | Usage |
+| Signalements que vous faites (motif, précisions) | Tous | Usage |
+| Litiges : motif, description, échanges, preuves jointes (photos, PDF) | Parties à une réservation | Usage |
+| Demandes d'exercice de vos droits et nos réponses | Tous | Sur demande |
 
-### 2.2 Données produites par le service
+### 2.3 Données produites par le service
 
-Identifiant de compte, date de création, statut des réservations, échéance de réponse,
-notifications, accusés de lecture des messages, date de vérification d'une fiche.
+Identifiant de compte, dates de création et de modification, statut des réservations et des
+dossiers, échéance de réponse, accusés de lecture des messages, notifications reçues, date de
+vérification d'une fiche, statut du compte (actif, suspendu, bloqué) et son motif, note
+moyenne d'un prestataire.
 
-### 2.3 Ce que nous ne collectons pas
+Si vous activez les notifications sur votre téléphone : **l'identifiant de notification** de
+l'appareil et sa plateforme (iOS ou Android), et un journal technique des envois (date,
+nombre d'appareils, résultat) — sans le texte de la notification.
 
-Pour être clair sur ce que l'application **ne fait pas** :
+### 2.4 Ce que nous ne faisons pas
 
-- **aucune géolocalisation** : la région affichée est un choix que vous faites, enregistré sur
-  votre seul téléphone ;
-- **aucun accès** à vos contacts, à votre galerie hors des photos que vous envoyez
-  délibérément, à votre agenda, à votre microphone ou à votre caméra ;
-- **aucun identifiant publicitaire**, aucun traceur publicitaire, aucun outil de mesure
-  d'audience tiers à ce jour ;
-- **aucune donnée bancaire** : les paiements sont traités par les opérateurs de paiement, qui
-  ne nous transmettent que le résultat de l'opération.
+- **Aucune géolocalisation** : la région de l'accueil est un choix que vous faites, gardé sur
+  votre seul appareil.
+- **Aucun accès** à vos contacts, à votre agenda, à votre position ou à votre micro.
+  L'appareil photo et vos photos ne sont ouverts que lorsque vous choisissez d'y prendre ou
+  d'y choisir une image ; l'application ne lit que ce que vous sélectionnez.
+- **Aucune publicité, aucun traceur publicitaire, aucun outil de mesure d'audience.**
+- **Aucune donnée bancaire** : à ce jour, aucun paiement ne transite par les Services.
+- **Aucune vente ni location** de vos données.
+- **Aucune reconnaissance faciale** : la photo de vérification est examinée à l'œil par une
+  personne de l'équipe.
 
-## 3. Finalités et fondement du traitement
+## 3. Pourquoi, et sur quel fondement
 
 | Finalité | Fondement |
 |---|---|
-| Créer et gérer votre compte | Exécution du contrat (les CGU) |
-| Publier les fiches prestataires et le catalogue | Exécution du contrat |
-| Traiter les demandes de réservation et les conversations | Exécution du contrat |
-| Envoyer les notifications liées à vos réservations | Exécution du contrat |
-| Vérifier les prestataires avant publication | Intérêt légitime : la confiance des utilisateurs |
-| Publier les avis | Exécution du contrat et intérêt légitime |
-| Prévenir les abus, la fraude et le harcèlement | Intérêt légitime et obligation de sécurité |
-| Répondre à vos demandes et réclamations | Exécution du contrat |
-| Respecter nos obligations comptables et fiscales | Obligation légale |
+| Créer et gérer votre compte, vous authentifier | Exécution du contrat (CGU) |
+| Publier les fiches et le catalogue, permettre la recherche | Exécution du contrat |
+| Vérifier l'identité et l'activité des prestataires avant publication | Exécution du contrat (condition de publication prévue par les CGU) |
+| Traiter les demandes, devis et réservations ; tenir les conversations | Exécution du contrat |
+| Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail pour le compte) | Exécution du contrat |
+| Publier et modérer les avis ; traiter les signalements | Exécution du contrat |
+| Examiner les litiges | Exécution du contrat |
+| Sécuriser les Services, prévenir la fraude et les abus, tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
+| Répondre à vos demandes sur vos données | Obligation légale |
+| Tenir la comptabilité, lorsque des paiements seront ouverts | Obligation légale |
 
-Aucune donnée n'est utilisée à des fins de prospection commerciale sans votre consentement
-préalable, et **aucune donnée n'est vendue ni louée à des tiers**.
+Aucune donnée n'est utilisée pour de la prospection commerciale sans votre consentement
+préalable.
 
-## 4. Visibilité de vos données dans l'application
+## 4. Qui voit quoi
 
-C'est le point sur lequel les utilisateurs se posent le plus de questions.
+**Tout le monde, même sans compte** : la fiche d'un prestataire vérifié (nom d'entreprise,
+métier, présentation, région, ville, quartier, zones, tarifs, photos, disponibilités) et les
+avis qui le concernent, signés du **prénom et des initiales** de leur auteur.
 
-- **Publiquement visible**, y compris sans compte : la fiche d'un prestataire vérifié (nom
-  d'entreprise, métier, présentation, région, quartier, ville, zones, tarif indicatif,
-  photographies, disponibilités) et les avis le concernant, avec le **prénom et les
-  initiales** de leur auteur uniquement.
-- **Visible de votre interlocuteur seul** : votre nom, ainsi que le contenu de la demande et
-  des messages de la conversation concernée.
-- **Visible de vous seul** : votre adresse électronique, votre numéro de téléphone, vos
-  notifications et la liste de vos réservations.
-- **Jamais publié** : votre adresse électronique, votre numéro de téléphone, votre mot de
-  passe.
+**Votre interlocuteur seul** : votre nom, la demande que vous lui adressez (dont le lieu de
+la prestation) et le contenu de votre conversation. Votre adresse électronique et votre
+téléphone ne lui sont pas communiqués par les Services.
 
-Techniquement, ces cloisonnements sont appliqués par la base de données elle-même, et non par
-l'application : une requête qui sortirait de votre périmètre est rejetée par le serveur.
+**Vous seul** : votre adresse électronique, votre téléphone, vos notifications, vos favoris,
+la liste de vos réservations. Pour un prestataire : son dossier de vérification.
+
+**L'équipe Presta Konnect**, selon le rôle de chacun et pour sa mission seulement :
+
+- le **dossier de vérification** d'un prestataire, pour l'examiner ; chaque consultation
+  d'une pièce est enregistrée ;
+- le **message, l'avis ou la fiche signalés**, et eux seuls : d'une conversation, l'équipe
+  ne voit que l'existence et le nombre de messages ;
+- le **fil d'un litige** et ses preuves ;
+- les informations de compte nécessaires à l'assistance et à la modération ;
+- pour répondre à **votre propre demande d'accès**, la copie de vos données, messages que
+  vous avez écrits compris : cette copie n'est possible que lorsqu'une telle demande est en
+  cours, et elle est tracée.
+
+Ces cloisonnements sont appliqués par la base de données elle-même : une requête qui sort
+de votre périmètre est rejetée par le serveur. Chaque action de l'équipe qui modifie quelque
+chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP).
 
 ## 5. Destinataires et sous-traitants
 
-| Destinataire | Rôle | Localisation |
+| Destinataire | Rôle | Où sont les données |
 |---|---|---|
-| **Supabase Inc.** | Hébergement de la base, authentification, stockage des fichiers | Hors Sénégal — [RÉGION] |
-| **Wave / Orange Money** | Traitement des paiements et des remboursements | Sénégal |
-| **Apple, Google** | Distribution de l'application, notifications techniques | Hors Sénégal |
-| **[Prestataire SMTP]** | Envoi des e-mails de service (confirmation, réinitialisation) | [À PRÉCISER] |
+| **Supabase Inc.** | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
+| **Vercel Inc.** | Hébergement du site | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial |
+| **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié) | Irlande |
+| **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
+| **Expo (650 Industries, Inc.)**, **Apple**, **Google** | Acheminement des notifications sur votre téléphone : nom de l'expéditeur et début du message | États-Unis |
+| **Apple**, **Google** | Distribution des applications | États-Unis |
 
-Ces prestataires agissent sur nos instructions et sont tenus à la confidentialité. Vos données
-peuvent en outre être communiquées aux autorités judiciaires ou administratives lorsque la loi
-l'impose.
+Ces prestataires agissent sur nos instructions et sont tenus à la confidentialité par
+contrat. Vos données peuvent en outre être communiquées aux autorités judiciaires ou
+administratives lorsque la loi l'impose.
+
+> **À l'ouverture du paiement en ligne** : ajouter Wave et Orange Money (Sénégal), qui ne nous
+> transmettront que le résultat des opérations.
 
 ## 6. Transferts hors du Sénégal
 
-Nos données sont hébergées **hors du territoire sénégalais**, chez Supabase. La loi
-n° 2008-12 encadre ces transferts : ils sont soumis à l'autorisation de la CDP, laquelle
-s'appuie sur les garanties contractuelles obtenues de l'hébergeur.
+Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
+(Allemagne, Irlande). Les notifications transitent par des services situés aux États-Unis.
 
-Nous vous informons de ce transfert lors de la création de votre compte. Vous pouvez à tout
-moment demander une copie des garanties encadrant ce transfert à [donnees@prestakonnect.sn].
+La loi n° 2008-12 n'autorise le transfert de données vers un État tiers que si cet État
+assure un niveau de protection suffisant ; à défaut, le transfert est soumis à la CDP et
+encadré par des garanties contractuelles avec le destinataire. Vous pouvez demander une copie
+de ces garanties à [donnees@prestakonnect.com].
 
-## 7. Durées de conservation
+## 7. Combien de temps
 
-| Donnée | Durée |
+| Données | Durée proposée |
 |---|---|
-| Compte et profil | Tant que le compte existe, puis [12] mois |
-| Fiche prestataire | Tant que la fiche est publiée, puis [12] mois |
-| Réservations et conversations associées | [3] ans à compter de la prestation, pour la preuve en cas de litige |
-| Avis publiés | Tant que la fiche du prestataire existe |
+| Compte et profil | Tant que le compte existe ; effacés à sa suppression |
+| Fiche prestataire | Tant qu'elle est publiée ou que le compte existe |
+| **Pièces du dossier de vérification** | [6] mois après la décision de l'équipe, puis supprimées ; seule la décision est conservée |
+| Réservations, devis et conversations associées | [3] ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte |
+| Avis publiés | Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte |
 | Notifications | [12] mois |
-| Pièces comptables liées aux paiements | Durée imposée par la réglementation comptable, soit [10] ans |
-| Journaux techniques de sécurité | [12] mois |
+| Identifiants de notification des appareils | Jusqu'à la déconnexion, ou dès que l'appareil n'est plus joignable |
+| Signalements et litiges | [3] ans après leur clôture |
+| Demandes d'exercice des droits | [3] ans après la réponse |
+| Journal des actions de l'équipe | [3] ans |
+| Journaux techniques des hébergeurs | Quelques jours, selon l'hébergeur |
+| Pièces comptables, lorsque des paiements seront ouverts | [10] ans, selon la réglementation comptable |
 
 À l'issue de ces durées, les données sont supprimées ou rendues anonymes.
 
-## 8. Vos droits
+## 8. Sécurité
 
-Conformément à la loi n° 2008-12, vous disposez des droits suivants :
+- **Chiffrement des échanges** entre les Services et nos serveurs (HTTPS).
+- **Mots de passe** conservés sous forme d'empreinte ; l'équipe n'y a pas accès.
+- **Sessions protégées** : sur téléphone, dans le trousseau sécurisé de l'appareil (Keychain,
+  Keystore), non sauvegardé et non transférable ; sur le site, dans des cookies inaccessibles
+  aux scripts.
+- **Fichiers privés** (conversations, dossiers de vérification, litiges) dans des espaces de
+  stockage fermés : on n'y accède que par un lien signé, valable une heure au plus.
+- **Cloisonnement dans la base** de chaque donnée selon l'identité de la personne qui la
+  demande, **rôles et permissions** pour l'équipe, **journal** de ses actions.
+- **Audits de sécurité** du code et de la base, avec correction documentée des constats.
 
-- **accès** : savoir quelles données vous concernant nous traitons, et en obtenir copie ;
-- **rectification** : corriger une donnée inexacte ou incomplète ;
-- **opposition** : vous opposer, pour un motif légitime, à un traitement ;
-- **suppression** : demander l'effacement de vos données, sous réserve de celles que nous
-  devons conserver pour un motif légal ou probatoire ;
-- **retrait du consentement**, lorsque le traitement repose sur celui-ci.
+Aucun système n'étant infaillible, nous vous informerions sans délai, ainsi que la CDP, d'une
+violation de données susceptible de vous porter atteinte.
 
-**Comment les exercer.** Écrivez à [donnees@prestakonnect.sn] depuis l'adresse de votre
-compte, ou par courrier à [ADRESSE]. Nous répondons dans un délai de [30] jours. Une preuve
-d'identité peut vous être demandée en cas de doute raisonnable.
+## 9. Vos droits
 
-**Réclamation.** Vous pouvez saisir la **Commission de protection des données personnelles
-(CDP)**, autorité de contrôle sénégalaise, si vous estimez que vos droits ne sont pas
-respectés.
+Au titre de la loi n° 2008-12, vous disposez :
 
-## 9. Sécurité
+- d'un **droit d'information** sur les traitements vous concernant (c'est l'objet de cette
+  politique) ;
+- d'un **droit d'accès** à vos données, et d'en obtenir copie ;
+- d'un **droit de rectification** et d'**effacement** des données inexactes, incomplètes ou
+  dont la conservation n'est plus justifiée ;
+- d'un **droit d'opposition**, pour un motif légitime, et sans motif à toute prospection.
 
-Nous mettons en œuvre les mesures suivantes :
+**Supprimer votre compte** se fait directement dans les réglages des Services (voir les CGU,
+article 13).
 
-- **chiffrement des échanges** entre l'application et nos serveurs (HTTPS) ;
-- **mots de passe** stockés sous forme d'empreinte chiffrée, jamais en clair, et jamais
-  accessibles à l'équipe ;
-- **jetons de connexion** conservés dans l'enclave sécurisée du téléphone (Keychain sous iOS,
-  Keystore sous Android), non transférables vers un autre appareil ;
-- **cloisonnement des données au niveau de la base** : chaque requête est filtrée selon
-  l'identité de son auteur ;
-- **audit de sécurité** du code et de la base, avec correction documentée des constats.
+**Pour exercer vos autres droits**, écrivez à [donnees@prestakonnect.com] depuis l'adresse de
+votre compte, ou par courrier à [ADRESSE]. Nous répondons dans un délai de **30 jours**. Une
+preuve d'identité peut vous être demandée en cas de doute raisonnable.
 
-Aucun système n'étant infaillible, nous vous informerions sans délai, ainsi que la CDP, en cas
-de violation de données susceptible de vous porter atteinte.
+**Réclamation** : vous pouvez saisir la **Commission de protection des données personnelles
+(CDP)** si vous estimez que vos droits ne sont pas respectés.
 
-## 10. Mineurs
+## 10. Notifications et e-mails
 
-L'application est réservée aux personnes **majeures**. Nous ne collectons pas sciemment de
-données concernant des mineurs. Si un compte de mineur nous est signalé, il est supprimé.
+Les notifications sur votre téléphone (nouveau message, réponse à une demande, fin de
+prestation…) se désactivent dans les réglages du téléphone. Les e-mails de compte
+(confirmation d'adresse, mot de passe oublié) partent uniquement à votre demande ou lors
+de l'inscription. Aucune lettre d'information n'est envoyée sans votre accord.
 
-## 11. Décision automatisée
+## 11. Cookies et stockage sur votre appareil
+
+**Sur le site**, seuls deux types de cookies sont posés, tous deux nécessaires :
+
+| Cookie | Rôle | Durée |
+|---|---|---|
+| `sb-…-auth-token` | Maintenir votre session (illisible par les scripts de la page) | Jusqu'à la déconnexion, un an au plus |
+| `sb-…-auth-token-code-verifier` | Sécuriser le lien « mot de passe oublié » | Le temps de la réinitialisation |
+| `langue` | Retenir la langue choisie (français ou anglais) | Un an |
+
+Aucun cookie tiers, publicitaire ou de mesure d'audience. Ces cookies étant nécessaires au
+service demandé, aucun consentement n'est recueilli ; vous pouvez les effacer dans votre
+navigateur, ce qui vous déconnecte.
+
+**Dans l'application**, votre session est gardée dans le trousseau sécurisé du téléphone ;
+la région choisie, la langue et le fait d'avoir vu l'introduction sont gardés sur l'appareil.
+Rien de cela ne quitte le téléphone.
+
+## 12. Mineurs
+
+Les Services sont réservés aux personnes **majeures**. Nous ne collectons pas sciemment de
+données concernant des mineurs ; un compte de mineur qui nous est signalé est supprimé.
+
+## 13. Décisions automatisées
 
 Aucune décision produisant des effets juridiques à votre égard n'est prise de manière
 exclusivement automatisée. Le classement des résultats de recherche (disponibilité, note) est
-un tri d'affichage, sans effet sur vos droits.
+un tri d'affichage. La vérification des prestataires et la modération sont faites par des
+personnes.
 
-## 12. Modifications
+## 14. Modifications
 
-Cette politique peut évoluer. Toute modification substantielle vous est signalée dans
-l'application au moins [15] jours avant son entrée en vigueur. La date de dernière mise à jour
+Cette politique peut évoluer. Toute modification importante vous est signalée dans les
+Services au moins [15] jours avant son entrée en vigueur. La date de dernière mise à jour
 figure en tête du document.

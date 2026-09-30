@@ -82,7 +82,12 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
     >
       <View style={[styles.bandeau, { backgroundColor: c.surfaceHaute }]}>
         {p.photo ? (
-          <Image source={{ uri: p.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          // La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné.
+          <>
+            <Image source={{ uri: p.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={16} />
+            <View style={[StyleSheet.absoluteFill, styles.voile, { backgroundColor: c.fond }]} />
+            <Image source={{ uri: p.photo }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+          </>
         ) : (
           <Icone nom="image-outline" taille={22} couleur={c.texteDesactive} />
         )}
@@ -131,7 +136,8 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
 const styles = StyleSheet.create({
   carte: { borderRadius: 18, overflow: 'hidden' },
   pleine: { alignSelf: 'stretch' },
-  bandeau: { height: 68, alignItems: 'center', justifyContent: 'center' },
+  bandeau: { height: 68, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  voile: { opacity: 0.35 },
   badge: { position: 'absolute', top: 10, left: 10 },
   corps: { padding: spacing.sm, gap: 6 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

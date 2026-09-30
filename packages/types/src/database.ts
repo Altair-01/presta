@@ -966,6 +966,41 @@ export type Database = {
           },
         ]
       }
+      preferences_notifications: {
+        Row: {
+          demandes: boolean
+          litiges: boolean
+          maj_le: string
+          messages: boolean
+          profil_id: string
+          reservations: boolean
+        }
+        Insert: {
+          demandes?: boolean
+          litiges?: boolean
+          maj_le?: string
+          messages?: boolean
+          profil_id: string
+          reservations?: boolean
+        }
+        Update: {
+          demandes?: boolean
+          litiges?: boolean
+          maj_le?: string
+          messages?: boolean
+          profil_id?: string
+          reservations?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preferences_notifications_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: true
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prestataires: {
         Row: {
           a_partir_de_fcfa: number | null
@@ -1212,6 +1247,8 @@ export type Database = {
       profils: {
         Row: {
           avatar_url: string | null
+          conditions_acceptees_le: string | null
+          conditions_version: string | null
           created_at: string
           id: string
           nom_complet: string | null
@@ -1223,6 +1260,8 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          conditions_acceptees_le?: string | null
+          conditions_version?: string | null
           created_at?: string
           id: string
           nom_complet?: string | null
@@ -1234,6 +1273,8 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          conditions_acceptees_le?: string | null
+          conditions_version?: string | null
           created_at?: string
           id?: string
           nom_complet?: string | null
@@ -1913,6 +1954,7 @@ export type Database = {
           ouvertures: Json
         }[]
       }
+      categorie_notification: { Args: { type: string }; Returns: string }
       cloturer_prestations: { Args: never; Returns: number }
       compte_actif: { Args: { personne: string }; Returns: boolean }
       consigner_suppression_compte: {
@@ -1973,6 +2015,7 @@ export type Database = {
       fcfa_texte:
         | { Args: { montant: number }; Returns: string }
         | { Args: { langue: string; montant: number }; Returns: string }
+      fermer_une_session: { Args: { session: string }; Returns: undefined }
       fil_ouvert: { Args: { reservation: string }; Returns: boolean }
       fin_creneau: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
@@ -2011,6 +2054,7 @@ export type Database = {
             Args: { frequence: string; langue: string; occurrences: number }
             Returns: string
           }
+      limites_session: { Args: never; Returns: Json }
       ma_fiche: { Args: never; Returns: string }
       mes_conversations: {
         Args: { avant?: string; limite?: number }
@@ -2076,6 +2120,17 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      mes_sessions: {
+        Args: never
+        Returns: {
+          active_le: string
+          adresse: string
+          appareil: string
+          courante: boolean
+          creee_le: string
+          id: string
+        }[]
+      }
       moment_reservation: {
         Args: {
           langue: string
@@ -2134,6 +2189,10 @@ export type Database = {
         Returns: boolean
       }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
+      photos_de_sa_fiche: {
+        Args: { proprietaire: string; urls: string[] }
+        Returns: boolean
+      }
       pousser: {
         Args: {
           corps: string
@@ -2158,6 +2217,10 @@ export type Database = {
         Returns: string
       }
       purger_appareils_invalides: { Args: never; Returns: number }
+      push_souhaite: {
+        Args: { categorie: string; personne: string }
+        Returns: boolean
+      }
       rechercher_prestataires: {
         Args: {
           budget_max?: number

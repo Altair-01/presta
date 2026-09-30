@@ -18,7 +18,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Demande'>;
  * une seule, et on y va directement.
  */
 export function DemandeScreen({ route, navigation }: Props) {
-  const { prestataireId, prestationId } = route.params;
+  const { prestataireId, prestationId, date } = route.params;
   const { prestations } = usePrestations(prestataireId);
   const [choisie, setChoisie] = useState<string | undefined>(prestationId);
 
@@ -32,7 +32,7 @@ export function DemandeScreen({ route, navigation }: Props) {
   }
 
   const actives = prestations.filter((p) => p.actif);
-  if (actives.length === 0) return <DemandeLibre prestataireId={prestataireId} navigation={navigation} />;
+  if (actives.length === 0) return <DemandeLibre prestataireId={prestataireId} navigation={navigation} date={date} />;
 
   const prestation = actives.find((p) => p.id === choisie) ?? (actives.length === 1 ? actives[0] : undefined);
   if (!prestation) return <ChoixPrestation prestations={actives} onChoisir={setChoisie} />;
@@ -42,6 +42,7 @@ export function DemandeScreen({ route, navigation }: Props) {
       prestataireId={prestataireId}
       prestation={prestation}
       navigation={navigation}
+      date={date}
       onChanger={actives.length > 1 ? () => setChoisie(undefined) : undefined}
     />
   );

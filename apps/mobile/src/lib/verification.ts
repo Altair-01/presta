@@ -1,22 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
-import * as ImagePicker from 'expo-image-picker';
 import type { PieceVerification, TypePiece, Verification } from '@presta/types';
 import { supabase } from './supabase';
 import { normaliserImage } from './image';
+import { TYPE_PDF, type DocumentPdf } from './document';
 import { t } from './langue';
-import { permissionRefusee } from './deconnexion';
 
 export const BUCKET_VERIFICATION = 'verifications';
+/** Mêmes plafonds que le stockage et la base, pour refuser avant l'envoi. */
+export const TAILLE_MAX_PIECE = 10 * 1024 * 1024;
+export const PIECES_MAX = 20;
 
-/** Ce que l'équipe demande, dans l'ordre où on le demande. */
-export const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean }[] = [
+/**
+ * Ce que l'équipe demande, dans l'ordre où on le demande. `pdf` : la pièce
+ * existe souvent en document scanné ; la photo de soi, elle, se prend.
+ */
+export const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean; pdf?: boolean }[] = [
   {
     type: 'identite_recto',
     titre: t('Pièce d’identité, recto'),
     aide: t('Carte d’identité, passeport ou permis, lisible et en entier.'),
     requise: true,
+    pdf: true,
   },
-  { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true },
+  { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true, pdf: true },
   {
     type: 'selfie',
     titre: t('Photo de vous avec la pièce'),
@@ -26,8 +32,9 @@ export const PIECES: { type: TypePiece; titre: string; aide: string; requise: bo
   {
     type: 'registre',
     titre: t('NINEA ou registre du commerce'),
-    aide: t('Si vous en avez un. Il rassure les clients professionnels.'),
+    aide: t('Si vous en avez un. Il rassure les clients professionnels. Photo ou PDF.'),
     requise: false,
+    pdf: true,
   },
   {
     type: 'realisation',
@@ -72,36 +79,36 @@ export function dossierModifiable(v: Verification | null | undefined): boolean {
   return !v || v.statut === 'brouillon' || v.statut === 'refusee';
 }
 
-/** Photo prise sur le moment, ou choisie dans la galerie. */
-export async function choisirPhoto(source: 'appareil' | 'galerie'): Promise<string | null> {
-  if (source === 'appareil') {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      permissionRefusee('appareil');
-      return null;
-    }
-    const resultat = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
-    return resultat.canceled ? null : resultat.assets[0].uri;
-  }
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
-    permissionRefusee('photos');
-    return null;
-  }
-  const resultat = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-  return resultat.canceled ? null : resultat.assets[0].uri;
-}
-
 /**
  * Dépose une pièce : le fichier d'abord, dans le dossier privé de la fiche,
- * puis la ligne qui le rattache au dossier.
+ * puis la ligne qui le rattache au dossier. Une photo (adresse locale) passe
+ * en JPEG, entière ; un PDF part tel quel.
  */
-export async function ajouterPiece(prestataireId: string, type: TypePiece, uri: string): Promise<string | null> {
-  const image = await normaliserImage(uri);
-  const chemin = `${prestataireId}/${type}-${Date.now()}.jpg`;
+export async function ajouterPiece(
+  prestataireId: string,
+  type: TypePiece,
+  fichier: { uri: string } | DocumentPdf,
+): Promise<string | null> {
+  let octets: Uint8Array;
+  let contentType: string;
+  let extension: string;
+  if ('octets' in fichier) {
+    octets = fichier.octets;
+    contentType = TYPE_PDF;
+    extension = 'pdf';
+  } else {
+    const image = await normaliserImage(fichier.uri).catch(() => null);
+    if (!image) return t('Cette photo n’a pas pu être lue. Essayez-en une autre.');
+    octets = image.octets;
+    contentType = image.type;
+    extension = 'jpg';
+  }
+  if (octets.byteLength > TAILLE_MAX_PIECE) return t('Fichier trop lourd : 10 Mo au maximum.');
+
+  const chemin = `${prestataireId}/${type}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
   const { error: erreurEnvoi } = await supabase.storage
     .from(BUCKET_VERIFICATION)
-    .upload(chemin, image.octets, { contentType: image.type, upsert: false });
+    .upload(chemin, octets, { contentType, upsert: false });
   if (erreurEnvoi) return t('Envoi impossible. Vérifiez votre connexion, puis réessayez.');
 
   const { error } = await supabase.from('pieces_verification').insert({ prestataire_id: prestataireId, type, chemin });

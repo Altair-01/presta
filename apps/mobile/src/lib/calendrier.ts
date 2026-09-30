@@ -42,6 +42,24 @@ export function useCalendrier(prestataireId: string | null | undefined, annee: n
 }
 
 /**
+ * Les `n` prochains jours, aujourd'hui compris, et leur état chez le
+ * prestataire : de quoi dire sur la fiche, avant toute demande, quand il est
+ * libre.
+ */
+export function useProchainsJours(prestataireId: string | undefined, n = 14) {
+  const [jours, setJours] = useState<JourCalendrier[] | null>(null);
+  useEffect(() => {
+    if (!prestataireId) return;
+    const aujourdhui = new Date();
+    const dernier = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate() + n - 1);
+    supabase
+      .rpc('calendrier_prestataire', { presta: prestataireId, du: iso(aujourdhui), au: iso(dernier) })
+      .then(({ data }) => setJours(((data ?? []) as JourCalendrier[]).filter((j) => j.etat !== 'passe')));
+  }, [prestataireId, n]);
+  return jours;
+}
+
+/**
  * Heures de début possibles pour une durée donnée, par pas de 30 minutes :
  * le créneau doit tenir dans une plage d'ouverture et ne chevaucher aucune
  * réservation confirmée. Même règle que creneau_disponible côté serveur.

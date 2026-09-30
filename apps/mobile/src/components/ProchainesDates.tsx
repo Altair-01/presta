@@ -1,0 +1,87 @@
+import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import type { JourCalendrier } from '@presta/types';
+import { radius, spacing, useTheme } from '../theme';
+import { useProchainsJours } from '../lib/calendrier';
+import { locale, t } from '../lib/langue';
+import { Typo } from './Typo';
+
+const LIBELLES: Record<JourCalendrier['etat'], () => string> = {
+  libre: () => t('Libre'),
+  pris: () => t('Complet'),
+  ferme: () => t('Fermé'),
+  passe: () => t('Passé'),
+};
+
+/**
+ * Les deux prochaines semaines d'un prestataire, jour par jour : libre,
+ * complet ou fermé — en mot autant qu'en couleur. Un jour libre ouvre la
+ * demande sur cette date.
+ */
+export function ProchainesDates({ prestataireId, onChoisir }: { prestataireId: string; onChoisir?: (jour: string) => void }) {
+  const { c } = useTheme();
+  const jours = useProchainsJours(prestataireId);
+  if (!jours?.length) return null;
+  const libres = jours.filter((j) => j.etat === 'libre').length;
+
+  return (
+    <View style={styles.section}>
+      <Typo niveau="title3">{t('Prochaines dates')}</Typo>
+      <Typo niveau="footnote" ton="secondaire">
+        {libres > 1
+          ? t('{n} jours libres sur les deux prochaines semaines.', { n: libres })
+          : libres === 1
+            ? t('Un jour libre sur les deux prochaines semaines.')
+          : t('Aucun jour libre sur les deux prochaines semaines : écrivez au prestataire.')}
+      </Typo>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilement} contentContainerStyle={styles.jours}>
+        {jours.map((j) => {
+          const couleurs = c.jours[j.etat === 'libre' ? 'libre' : j.etat === 'pris' ? 'pris' : 'passe'];
+          const d = new Date(`${j.jour}T00:00:00`);
+          const libelle = LIBELLES[j.etat]();
+          const actif = j.etat === 'libre' && !!onChoisir;
+          return (
+            <Pressable
+              key={j.jour}
+              onPress={actif ? () => onChoisir?.(j.jour) : undefined}
+              disabled={!actif}
+              accessibilityRole={actif ? 'button' : undefined}
+              accessibilityLabel={`${d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}, ${libelle}`}
+              accessibilityHint={actif ? t('Ouvre la demande sur cette date') : undefined}
+              style={({ pressed }) => [
+                styles.jour,
+                { backgroundColor: pressed ? c.surfaceAlt : couleurs.fond, borderColor: couleurs.bordure },
+              ]}
+            >
+              <Typo niveau="caption1" style={{ color: couleurs.texte }}>
+                {d.toLocaleDateString(locale(), { weekday: 'short' })}
+              </Typo>
+              <Typo niveau="title3" chiffres style={{ color: couleurs.texte }}>
+                {d.getDate()}
+              </Typo>
+              <Typo niveau="caption2" style={{ color: couleurs.texte }}>
+                {libelle}
+              </Typo>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.xs, marginTop: spacing.xs },
+  // La rangée va d'un bord à l'autre de l'écran.
+  defilement: { marginHorizontal: -spacing.ecran },
+  jours: { gap: spacing.xs, paddingHorizontal: spacing.ecran },
+  jour: {
+    width: 64,
+    minHeight: 76,
+    borderRadius: radius.champ,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingVertical: spacing.xs,
+  },
+});

@@ -7,6 +7,8 @@ import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { BoutonDeconnexion } from './BoutonDeconnexion';
 import { ChoixLangue } from './ChoixLangue';
 import { SuppressionCompte } from './SuppressionCompte';
+import { NomCompte } from './NomCompte';
+import { Appareils } from './Appareils';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -44,6 +46,7 @@ export default async function Compte() {
 
       <section className="pile">
         <span className="titre-section">{t('Compte')}</span>
+        <NomCompte id={moi.id} nom={moi.nom} />
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
         <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>
         <Link className="rangee" href="/notifications">{t('Notifications')}</Link>
@@ -54,6 +57,8 @@ export default async function Compte() {
         <span className="titre-section">{t('Langue')}</span>
         <ChoixLangue langues={LANGUES} courante={langue} />
       </section>
+
+      <Appareils />
 
       <section className="carte pile">
         <strong>{t('Supprimer mon compte')}</strong>

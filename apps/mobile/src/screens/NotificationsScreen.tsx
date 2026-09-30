@@ -1,6 +1,6 @@
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
 import type { TypeNotification } from '@presta/types';
-import { Screen, Typo, Etat, Chargement, EnTete, Button } from '../components';
+import { Screen, Typo, Etat, Chargement, EnTete, Button, BoutonIcone } from '../components';
 import { radius, spacing, useTheme, type Palette } from '../theme';
 import { useNotifications } from '../lib/notifications';
 import { momentRelatif } from '../lib/format';
@@ -29,7 +29,16 @@ export function NotificationsScreen() {
         ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
         ListHeaderComponent={
           <View>
-            <EnTete titre={t('Notifications')} />
+            <EnTete
+              titre={t('Notifications')}
+              droite={
+                <BoutonIcone
+                  icone="settings-outline"
+                  libelle={t('Régler les notifications')}
+                  onPress={() => navigation.navigate('ReglagesNotifications')}
+                />
+              }
+            />
             {nonLues > 0 ? (
               <Button variante="discret" compact label={t('Tout marquer comme lu')} onPress={toutMarquerLu} />
             ) : null}

@@ -27,6 +27,7 @@ export default function Parametres() {
     moderation: t('Modération'),
     litiges: t('Litiges'),
     confidentialite: t('Données personnelles'),
+    securite: t('Sécurité'),
   };
   const libelle = (cle: string, defaut: string) =>
     ({
@@ -35,6 +36,9 @@ export default function Parametres() {
       'moderation.signalements_par_jour': t('Signalements par personne et par jour'),
       'litiges.delai_ouverture_jours': t('Délai pour ouvrir un litige après la prestation (jours)'),
       'donnees.echeance_jours': t('Échéance interne de traitement d’une demande sur les données (jours)'),
+      'session.inactivite_minutes': t('Déconnexion après inactivité sur le site (minutes)'),
+      'session.inactivite_equipe_minutes': t('Déconnexion après inactivité dans l’espace d’administration (minutes)'),
+      'session.duree_max_jours': t('Durée maximale d’une session sur le site (jours)'),
     })[cle] ?? defaut;
 
   return (

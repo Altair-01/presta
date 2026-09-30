@@ -83,7 +83,7 @@ export type TypeCreneau = 'journee' | 'horaire' | 'periode';
  * « proposition » : un devis, écrit par le serveur quand le prestataire l'envoie.
  */
 export type TypeMessage = 'texte' | 'demande' | 'media' | 'proposition';
-export type TypeMedia = 'image' | 'video';
+export type TypeMedia = 'image' | 'video' | 'document';
 
 /**
  * Prestations. Voir docs/architecture-produit.md, sections 4 et 5.

@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+// Pas de compilation à la volée : pour l'activer, Zod teste `new Function`, que
+// la politique de sécurité du site interdit (pas de `unsafe-eval`). Le test
+// est rattrapé, mais le navigateur le signale dans la console à chaque page.
+// Réglage global, posé avant tout schéma : il vaut aussi pour l'application.
+z.config({ jitless: true });
+
 /**
  * Schémas de validation partagés front/back.
  *
@@ -41,13 +47,12 @@ export const connexion = z.object({
   password: z.string().min(1, 'Saisissez votre mot de passe'),
 });
 
+/** Le nom de la personne, tel que l'autre partie le lit ; même borne qu'en base. */
+export const nomComplet = z.string().trim().min(2, 'Indiquez votre nom').max(120, 'Nom trop long');
+
 export const inscription = connexion.extend({
   password: motDePasse,
-  nom_complet: z
-    .string()
-    .trim()
-    .min(2, 'Indiquez votre nom')
-    .max(120, 'Nom trop long'),
+  nom_complet: nomComplet,
   role: roleInscription,
 });
 
@@ -318,3 +323,57 @@ export function valeurParametre(minimum: number | null, maximum: number | null) 
 // ---------------------------------------------------------------------------
 /** Adresse de contact de l'équipe (messagerie IONOS du domaine prestakonnect.com). */
 export const ADRESSE_CONTACT = 'contact@prestakonnect.com';
+
+/**
+ * Ce qu'une session dit de son appareil, lu dans l'en-tête User-Agent : de quoi
+ * le reconnaître dans « Appareils connectés » (« Safari sur iPhone »,
+ * « Application sur Android »). Une session du site renouvelée par nos
+ * serveurs ne garde plus le navigateur d'origine : elle reste « site ».
+ */
+export type Appareil = { genre: 'application' | 'navigateur' | 'site'; navigateur: string | null; systeme: string | null };
+
+export function decrireAppareil(agent: string | null | undefined): Appareil {
+  const ua = agent ?? '';
+  const systeme = /iPhone/.test(ua)
+    ? 'iPhone'
+    : /iPad/.test(ua)
+      ? 'iPad'
+      : /Android|okhttp/i.test(ua)
+        ? 'Android'
+        : /CFNetwork|Darwin/.test(ua)
+          ? 'iPhone'
+          : /Macintosh|Mac OS X/.test(ua)
+            ? 'Mac'
+            : /Windows/.test(ua)
+              ? 'Windows'
+              : /Linux/.test(ua)
+                ? 'Linux'
+                : null;
+  // Les applications parlent au serveur sans navigateur : CFNetwork (iOS), okhttp (Android), Expo.
+  if (/CFNetwork|okhttp|Expo|Presta/i.test(ua) && !/Mozilla/.test(ua)) return { genre: 'application', navigateur: null, systeme };
+  const navigateur = /Edg\//.test(ua)
+    ? 'Edge'
+    : /OPR\/|Opera/.test(ua)
+      ? 'Opera'
+      : /SamsungBrowser/.test(ua)
+        ? 'Samsung Internet'
+        : /Firefox\/|FxiOS/.test(ua)
+          ? 'Firefox'
+          : /Chrome\/|CriOS/.test(ua)
+            ? 'Chrome'
+            : /Safari\//.test(ua)
+              ? 'Safari'
+              : null;
+  if (!navigateur) return { genre: 'site', navigateur: null, systeme: null };
+  return { genre: 'navigateur', navigateur, systeme };
+}
+
+/** Le site public : textes juridiques, fiches partagées. */
+export const ADRESSE_SITE_PUBLIC = 'https://prestakonnect.com';
+
+/**
+ * Version des conditions d'utilisation et de la politique de confidentialité
+ * présentées à l'inscription, gardée avec le profil comme preuve de
+ * l'acceptation. Suit docs/legal (scripts/juridique.mjs le vérifie).
+ */
+export const VERSION_CONDITIONS = '0.2';

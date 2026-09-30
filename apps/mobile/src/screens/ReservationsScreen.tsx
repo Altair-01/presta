@@ -18,6 +18,9 @@ import {
   resumeCreneau,
   repondreDemande,
   estLePrestataire,
+  annulerDemande,
+  confirmerAnnulation,
+  annulableParLeClient,
   type ReservationListee,
 } from '../lib/reservations';
 import { interlocuteur } from '../lib/messagerie';
@@ -99,6 +102,14 @@ export function ReservationsScreen() {
   async function repondre(r: ReservationListee, statut: 'confirmee' | 'refusee') {
     setReponse({ id: r.id });
     const erreur = await repondreDemande(r.id, statut);
+    setReponse(erreur ? { id: r.id, erreur } : null);
+    recharger();
+  }
+
+  async function annuler(r: ReservationListee) {
+    if (!(await confirmerAnnulation(r))) return;
+    setReponse({ id: r.id });
+    const erreur = await annulerDemande(r.id);
     setReponse(erreur ? { id: r.id, erreur } : null);
     recharger();
   }
@@ -206,6 +217,17 @@ export function ReservationsScreen() {
                   compact
                   label={t('Signaler un problème')}
                   onPress={() => navigation.navigate('Litige', { reservationId: item.id })}
+                />
+              ) : null}
+
+              {annulableParLeClient(item, uid) ? (
+                <Button
+                  variante="discret"
+                  compact
+                  icone="close-circle-outline"
+                  label={t('Annuler ma demande')}
+                  loading={reponse?.id === item.id && !reponse.erreur}
+                  onPress={() => annuler(item)}
                 />
               ) : null}
 

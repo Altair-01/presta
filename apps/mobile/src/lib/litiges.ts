@@ -1,6 +1,15 @@
 import { nouveauLitige, reponseLitige } from '@presta/schemas';
 import { supabase } from './supabase';
+import { normaliserImage } from './image';
+import { TYPE_PDF, type DocumentPdf } from './document';
 import { t } from './langue';
+
+export const BUCKET_LITIGES = 'litiges';
+/** Même plafond que le stockage : on refuse avant l'envoi plutôt qu'après. */
+export const TAILLE_MAX_PREUVE = 10 * 1024 * 1024;
+
+/** Une preuve jointe à un message : photo (adresse locale) ou PDF. */
+export type PreuveLitige = { uri: string } | DocumentPdf;
 
 export { MOTIFS_LITIGE } from '@presta/schemas';
 
@@ -64,10 +73,33 @@ export async function ouvrirLitige(reservation: string, motif: string, descripti
   return { erreur: connus[error?.hint ?? ''] ?? t('Envoi impossible pour le moment. Réessayez dans un instant.') };
 }
 
-export async function repondreLitige(id: string, contenu: string): Promise<string | null> {
+/**
+ * Répond dans le litige, avec une preuve si besoin : déposée d'abord dans le
+ * dossier du litige (seules les parties et l'équipe la lisent), puis citée
+ * par le message.
+ */
+export async function repondreLitige(id: string, contenu: string, preuve?: PreuveLitige | null): Promise<string | null> {
   const saisie = reponseLitige.safeParse({ litige: id, contenu });
   if (!saisie.success) return t(saisie.error.issues[0].message);
-  const { error } = await supabase.rpc('repondre_litige', saisie.data);
+
+  let piece: string | undefined;
+  if (preuve) {
+    const fichier =
+      'octets' in preuve
+        ? { octets: preuve.octets, type: TYPE_PDF, extension: 'pdf' }
+        : await normaliserImage(preuve.uri)
+            .then((image) => ({ ...image, extension: 'jpg' }))
+            .catch(() => null);
+    if (!fichier) return t('Cette photo n’a pas pu être lue. Essayez-en une autre.');
+    if (fichier.octets.byteLength > TAILLE_MAX_PREUVE) return t('Fichier trop lourd : 10 Mo au maximum.');
+    piece = `${id}/${Date.now()}.${fichier.extension}`;
+    const { error } = await supabase.storage
+      .from(BUCKET_LITIGES)
+      .upload(piece, fichier.octets, { contentType: fichier.type, upsert: false });
+    if (error) return t('Pièce jointe non envoyée. Vérifiez votre connexion, puis réessayez.');
+  }
+
+  const { error } = await supabase.rpc('repondre_litige', { ...saisie.data, piece });
   if (!error) return null;
   return error.hint === 'litige_clos' ? t('Ce litige est clos.') : t('Envoi impossible pour le moment. Réessayez dans un instant.');
 }

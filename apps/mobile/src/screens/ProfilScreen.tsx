@@ -11,6 +11,7 @@ import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification }
 import { useNav } from '../navigation/hooks';
 import { Avatar } from './MessagesScreen';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
+import { ouvrirTexteJuridique } from '../lib/juridique';
 
 const libellesRole = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') };
 
@@ -38,17 +39,19 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 export function ProfilScreen() {
   const navigation = useNav();
   const { c } = useTheme();
-  const { session, profil } = useProfil();
+  const { session, profil, recharger: rechargerProfil } = useProfil();
   const { fiche, recharger } = useMaFiche();
   const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
   const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer();
-  // Retour de « Ma fiche » ou du dossier : l'état (créée, soumise, publiée) doit suivre.
+  // Retour de « Ma fiche », du dossier ou des réglages : l'état (fiche créée,
+  // dossier soumis, nom changé) doit suivre.
   useFocusEffect(
     useCallback(() => {
+      rechargerProfil();
       recharger();
       rechargerVerification();
       if (profil?.role === 'admin') rechargerDossiers();
-    }, [recharger, rechargerVerification, rechargerDossiers, profil?.role]),
+    }, [rechargerProfil, recharger, rechargerVerification, rechargerDossiers, profil?.role]),
   );
 
   const preferences = (
@@ -60,6 +63,9 @@ export function ProfilScreen() {
   const aide = (
     <Groupe titre={t('Aide')}>
       <Rangee titre={t('Nous contacter')} detail={ADRESSE_CONTACT} onPress={ecrireALEquipe} />
+      <Rangee titre={t('Conditions d’utilisation')} onPress={() => ouvrirTexteJuridique('conditions')} />
+      <Rangee titre={t('Politique de confidentialité')} onPress={() => ouvrirTexteJuridique('confidentialite')} />
+      <Rangee titre={t('Mentions légales')} onPress={() => ouvrirTexteJuridique('mentions-legales')} />
     </Groupe>
   );
 

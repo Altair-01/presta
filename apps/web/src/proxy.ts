@@ -1,8 +1,58 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { optionsCookies } from './lib/supabase/cookies';
+import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
 
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
+
+/** Pages réservées à une personne connectée : jamais en cache, et hors session on les quitte. */
+const PRIVEES = /^\/(compte|messages|reservations|favoris|notifications|espace|admin|devis|avis|litiges|nouveau-mot-de-passe)(\/|$)/;
+
+// ─── Limites de session ──────────────────────────────────────────────────────
+// Deux cookies HttpOnly, posés ici : l'heure de la dernière activité et celle
+// de l'ouverture de la session. Au-delà des limites réglées par l'équipe
+// (Paramètres → Sécurité), la session est fermée à la requête suivante — le
+// compte à rebours de la page (SurveillanceSession) la ferme avant, quand
+// l'onglet est ouvert.
+const COOKIE_ACTIVITE = 'presta-activite';
+const COOKIE_OUVERTURE = 'presta-ouverture';
+const OPTIONS_TEMOINS = { ...optionsCookies, maxAge: 60 * 60 * 24 * 90 };
+
+type Limites = { inactivite: number; inactiviteEquipe: number; dureeMax: number };
+let limitesEnCache: { valeurs: Limites; jusqua: number } | null = null;
+
+/** Limites en secondes, relues au plus toutes les cinq minutes. */
+async function limites(client: SupabaseClient): Promise<Limites> {
+  if (limitesEnCache && limitesEnCache.jusqua > Date.now()) return limitesEnCache.valeurs;
+  const { data, error } = await client.rpc('limites_session');
+  const d = (data ?? {}) as { inactivite_minutes?: number; inactivite_equipe_minutes?: number; duree_max_jours?: number };
+  const valeurs = {
+    inactivite: (d.inactivite_minutes ?? 60) * 60,
+    inactiviteEquipe: (d.inactivite_equipe_minutes ?? 30) * 60,
+    dureeMax: (d.duree_max_jours ?? 30) * 86_400,
+  };
+  // En cas d'échec, les valeurs par défaut, et on réessaie vite.
+  limitesEnCache = { valeurs, jusqua: Date.now() + (error ? 60_000 : 5 * 60_000) };
+  return valeurs;
+}
+
+/**
+ * Ce qui compte comme activité : une page ouverte, une navigation dans le
+ * site, une action, ou le signal de la page quand on s'en sert
+ * (/api/activite). Pas le préchargement des liens, ni le renouvellement
+ * automatique du jeton (/api/session) : un onglet oublié ne se garde pas en vie.
+ */
+function estActivite(requete: NextRequest): boolean {
+  if (requete.headers.get('next-router-prefetch')) return false;
+  if (requete.nextUrl.pathname === '/api/activite') return requete.method === 'POST';
+  if (requete.nextUrl.pathname.startsWith('/api/')) return false;
+  return (
+    requete.headers.get('sec-fetch-mode') === 'navigate' ||
+    requete.headers.get('rsc') === '1' ||
+    requete.headers.has('next-action')
+  );
+}
 
 /**
  * Politique de sécurité à nonce : seuls les scripts portant le nonce de cette
@@ -42,6 +92,13 @@ function politique(nonce: string) {
  * et pose la politique de sécurité de la page.
  */
 export async function proxy(requete: NextRequest) {
+  // L'ancienne adresse renvoie vers le domaine, chemin et paramètres compris :
+  // liens déjà partagés, favoris, fiches envoyées par message. Seul l'alias de
+  // production est concerné ; les aperçus de déploiement gardent leur adresse.
+  if (requete.headers.get('host') === ANCIENNE_ADRESSE) {
+    return NextResponse.redirect(new URL(requete.nextUrl.pathname + requete.nextUrl.search, ADRESSE_SITE), 308);
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const csp = politique(nonce);
   requete.headers.set('x-nonce', nonce);
@@ -62,10 +119,50 @@ export async function proxy(requete: NextRequest) {
       },
     },
   );
-  await clientSession.auth.getUser();
+  const {
+    data: { user },
+  } = await clientSession.auth.getUser();
+
+  const chemin = requete.nextUrl.pathname;
+  const maintenant = Math.floor(Date.now() / 1000);
+  if (user) {
+    const l = await limites(clientSession as unknown as SupabaseClient);
+    const derniere = Number(requete.cookies.get(COOKIE_ACTIVITE)?.value) || maintenant;
+    const ouverture = Number(requete.cookies.get(COOKIE_OUVERTURE)?.value) || maintenant;
+    // L'espace d'administration a sa propre limite, plus courte.
+    const inactivite = chemin.startsWith('/admin') ? l.inactiviteEquipe : l.inactivite;
+    const raison = maintenant - ouverture > l.dureeMax ? 'duree' : maintenant - derniere > inactivite ? 'inactivite' : null;
+
+    if (raison) {
+      // Session fermée côté serveur : le jeton de renouvellement est révoqué et
+      // les cookies effacés (par setAll ci-dessus).
+      await clientSession.auth.signOut({ scope: 'local' });
+      reponse.cookies.delete(COOKIE_ACTIVITE);
+      reponse.cookies.delete(COOKIE_OUVERTURE);
+      if (PRIVEES.test(chemin) && estActivite(requete) && !requete.headers.has('next-action')) {
+        const connexion = new URL('/connexion', requete.nextUrl);
+        connexion.searchParams.set('raison', raison);
+        connexion.searchParams.set('retour', chemin + requete.nextUrl.search);
+        const redirection = NextResponse.redirect(connexion);
+        reponse.cookies.getAll().forEach((c) => redirection.cookies.set(c));
+        return redirection;
+      }
+    } else {
+      if (!requete.cookies.has(COOKIE_OUVERTURE)) reponse.cookies.set(COOKIE_OUVERTURE, String(ouverture), OPTIONS_TEMOINS);
+      // Une écriture par minute au plus : inutile de reposer le cookie à chaque requête.
+      if (!requete.cookies.has(COOKIE_ACTIVITE) || (estActivite(requete) && maintenant - derniere >= 60)) {
+        reponse.cookies.set(COOKIE_ACTIVITE, String(maintenant), OPTIONS_TEMOINS);
+      }
+    }
+  } else if (requete.cookies.has(COOKIE_ACTIVITE) || requete.cookies.has(COOKIE_OUVERTURE)) {
+    // Plus de session : on repart de zéro à la prochaine connexion.
+    reponse.cookies.delete(COOKIE_ACTIVITE);
+    reponse.cookies.delete(COOKIE_OUVERTURE);
+  }
+
   reponse.headers.set('Content-Security-Policy', csp);
   // Pages privées : jamais en cache partagé (CDN, proxy), ni rejouées depuis le cache.
-  if (/^\/(compte|messages|reservations|favoris|notifications|espace|admin|devis|avis|litiges|nouveau-mot-de-passe)(\/|$)/.test(requete.nextUrl.pathname)) {
+  if (PRIVEES.test(chemin)) {
     reponse.headers.set('Cache-Control', 'private, no-store, max-age=0');
   }
   return reponse;

@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Prestataire, PrestataireNotes } from '@presta/types';
-import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone, Etoiles, useSignalement } from '../components';
+import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone, Etoiles, PhotoEntiere, Visionneuse, ProchainesDates, useSignalement } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -18,6 +18,9 @@ import { locale, t, tc } from '../lib/langue';
 type Props = NativeStackScreenProps<RootStackParamList, 'Fiche'>;
 type Fiche = Prestataire & { categories: { label: string } | null };
 
+/** Les photos de la fiche, entières : leur largeur suit leurs proportions. */
+const HAUTEUR_PHOTO = 200;
+
 export function FicheScreen({ route, navigation }: Props) {
   const { prestataireId } = route.params;
   const { c } = useTheme();
@@ -30,6 +33,7 @@ export function FicheScreen({ route, navigation }: Props) {
   const [ouverture, setOuverture] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
   const { favori, basculer, connecte } = useFavori(prestataireId);
   const signalement = useSignalement();
+  const [vue, setVue] = useState<number | null>(null);
 
   // Une question avant de réserver : la conversation s'ouvre sans engagement.
   async function ecrire() {
@@ -116,6 +120,40 @@ export function FicheScreen({ route, navigation }: Props) {
         </View>
 
         {fiche.verifie ? <BadgeVerifie taille="bandeau" depuis={fiche.verifie_at} /> : null}
+
+        {fiche.photos.length ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.galerie}
+            contentContainerStyle={styles.photos}
+          >
+            {fiche.photos.map((url, i) => (
+              <PhotoEntiere
+                key={url}
+                uri={url}
+                hauteur={HAUTEUR_PHOTO}
+                onPress={() => setVue(i)}
+                libelle={t('Photo {n} sur {total}, voir en grand', { n: i + 1, total: fiche.photos.length })}
+              />
+            ))}
+          </ScrollView>
+        ) : null}
+        <Visionneuse photos={fiche.photos} index={vue} onFermer={() => setVue(null)} />
+
+        <ProchainesDates
+          prestataireId={prestataireId}
+          onChoisir={
+            estProprietaire
+              ? undefined
+              : (date) =>
+                  navigation.navigate('Demande', {
+                    prestataireId,
+                    prestationId: prestations?.length === 1 ? prestations[0].id : undefined,
+                    date,
+                  })
+          }
+        />
 
         {prestations?.length ? (
           <View style={styles.section}>
@@ -300,6 +338,9 @@ const styles = StyleSheet.create({
   prestation: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },
   section: { gap: spacing.xs, marginTop: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  // La rangée de photos va d'un bord à l'autre de l'écran.
+  galerie: { marginHorizontal: -spacing.ecran },
+  photos: { gap: spacing.xs, paddingHorizontal: spacing.ecran },
   action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
   boutons: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

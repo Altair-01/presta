@@ -1,20 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
-import { View, Image, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
 import { useCatalogue, sansAccent } from '../lib/catalogue';
 import { useRegions } from '../lib/regions';
-import { choisirPhoto, envoyerPhoto, supprimerPhoto, PHOTOS_MAX } from '../lib/photos';
+import { envoyerPhoto, supprimerPhotos, PHOTOS_MAX } from '../lib/photos';
+import { choisirImages, demanderSourceImage } from '../lib/image';
 import type { RootStackParamList } from '../navigation/types';
 import { useHauteurClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
+
+/** Hauteur des photos de la fiche en édition ; leur largeur suit leurs proportions. */
+const HAUTEUR_VIGNETTE = 96;
 
 /** Création et édition de la fiche publique. Le badge vérifié est en lecture seule. */
 export function MaFicheScreen({ navigation }: Props) {
@@ -35,12 +39,20 @@ export function MaFicheScreen({ navigation }: Props) {
   const [tarif, setTarif] = useState('');
   const [zones, setZones] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
-  const [photoEnCours, setPhotoEnCours] = useState(false);
+  const [envoiPhotos, setEnvoiPhotos] = useState<{ fait: number; total: number } | null>(null);
+  const [vue, setVue] = useState<number | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
+  // Ménage du stockage. Une photo déjà publiée n'est effacée qu'une fois la
+  // fiche enregistrée sans elle : jusque-là, la fiche en ligne la montre
+  // encore. Une photo envoyée puis retirée avant l'enregistrement n'a jamais
+  // été publiée : on l'efface aussitôt. Rien ne s'efface en quittant l'écran.
+  const enLigne = useRef<string[]>([]);
+
   useEffect(() => {
     if (!fiche) return;
+    enLigne.current = fiche.photos;
     setNom(fiche.nom_entreprise);
     setMetierId(fiche.category_id);
     setDescription(fiche.description ?? '');
@@ -60,23 +72,35 @@ export function MaFicheScreen({ navigation }: Props) {
   const terme = sansAccent(recherche.trim());
   const suggestions = terme.length >= 2 ? metiers.filter((m) => sansAccent(m.label).includes(terme)).slice(0, 8) : [];
 
-  async function ajouterPhoto() {
-    if (!uid || photos.length >= PHOTOS_MAX) return;
-    const choix = await choisirPhoto();
-    if (!choix) return;
+  // Plusieurs photos d'un coup depuis la galerie, envoyées l'une après l'autre.
+  async function ajouterPhotos() {
+    const restant = PHOTOS_MAX - photos.length;
+    if (!uid || restant <= 0 || envoiPhotos) return;
+    const source = await demanderSourceImage(t('Ajouter des photos'));
+    if (!source) return;
+    const choisies = await choisirImages(source, restant);
+    if (!choisies.length) return;
 
-    setPhotoEnCours(true);
     setErreur(null);
-    const { photo, erreur: probleme } = await envoyerPhoto(choix, uid);
-    setPhotoEnCours(false);
-    if (probleme || !photo) return setErreur(probleme ?? t('Envoi impossible.'));
-    setPhotos((actuelles) => [...actuelles, photo.url]);
+    for (const [i, uri] of choisies.entries()) {
+      setEnvoiPhotos({ fait: i, total: choisies.length });
+      const resultat = await envoyerPhoto(uri, uid);
+      if ('erreur' in resultat) {
+        setErreur(resultat.erreur);
+        break;
+      }
+      setPhotos((actuelles) => [...actuelles, resultat.url]);
+    }
+    setEnvoiPhotos(null);
   }
 
   function retirerPhoto(url: string) {
-    // La fiche fait foi : on retire d'abord de la liste, on efface ensuite.
     setPhotos((actuelles) => actuelles.filter((p) => p !== url));
-    supprimerPhoto(url);
+    if (!enLigne.current.includes(url)) void supprimerPhotos([url]);
+  }
+
+  function mettreEnCouverture(url: string) {
+    setPhotos((actuelles) => [url, ...actuelles.filter((p) => p !== url)]);
   }
 
   async function enregistrer() {
@@ -109,6 +133,9 @@ export function MaFicheScreen({ navigation }: Props) {
     setEnvoi(false);
 
     if (error) return setErreur(t('Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.'));
+    const retirees = enLigne.current.filter((url) => !saisie.data.photos.includes(url));
+    enLigne.current = saisie.data.photos;
+    void supprimerPhotos(retirees);
     navigation.goBack();
   }
 
@@ -186,40 +213,66 @@ export function MaFicheScreen({ navigation }: Props) {
               {t('Photos ({n} / {max})', { n: photos.length, max: PHOTOS_MAX })}
             </Typo>
             <Typo niveau="caption1" ton="tertiaire">
-              {t('La première photo est celle que les clients voient dans les résultats.')}</Typo>
+              {t('La photo de couverture apparaît dans les résultats de recherche. L’étoile en met une autre en couverture.')}</Typo>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
-              {photos.map((url) => (
-                <View key={url} style={styles.vignette}>
-                  <Image source={{ uri: url }} style={styles.image} resizeMode="cover" />
+              {photos.map((url, i) => (
+                <View key={url}>
+                  <PhotoEntiere
+                    uri={url}
+                    hauteur={HAUTEUR_VIGNETTE}
+                    largeurMin={80}
+                    onPress={() => setVue(i)}
+                    libelle={i === 0 ? t('Photo de couverture, voir en grand') : t('Photo {n}, voir en grand', { n: i + 1 })}
+                  />
                   <Pressable
                     onPress={() => retirerPhoto(url)}
                     accessibilityRole="button"
                     accessibilityLabel={t('Retirer cette photo')}
-                    hitSlop={8}
-                    style={[styles.retirer, { backgroundColor: c.fond }]}
+                    hitSlop={10}
+                    style={[styles.pastille, styles.retirer, { backgroundColor: c.fond }]}
                   >
                     <Icone nom="close" taille={16} couleur={c.texte} />
                   </Pressable>
+                  {i === 0 ? (
+                    <View style={[styles.pastille, styles.couverture, { backgroundColor: c.fond }]} accessibilityElementsHidden>
+                      <Icone nom="star" taille={14} couleur={c.texte} />
+                    </View>
+                  ) : (
+                    <Pressable
+                      onPress={() => mettreEnCouverture(url)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('Mettre en couverture')}
+                      hitSlop={10}
+                      style={[styles.pastille, styles.couverture, { backgroundColor: c.fond }]}
+                    >
+                      <Icone nom="star-outline" taille={14} couleur={c.texte} />
+                    </Pressable>
+                  )}
                 </View>
               ))}
               {photos.length < PHOTOS_MAX ? (
                 <Pressable
-                  onPress={ajouterPhoto}
-                  disabled={photoEnCours}
+                  onPress={ajouterPhotos}
+                  disabled={!!envoiPhotos}
                   accessibilityRole="button"
-                  accessibilityLabel={t('Ajouter une photo')}
+                  accessibilityLabel={t('Ajouter des photos')}
                   style={({ pressed }) => [
                     styles.ajout,
                     { borderColor: c.bordure, backgroundColor: pressed ? c.surfaceAlt : c.surface },
                   ]}
                 >
-                  <Icone nom={photoEnCours ? 'cloud-upload-outline' : 'add'} taille={24} couleur={c.laitonTexte} />
-                  <Typo niveau="caption1" ton="secondaire">
-                    {photoEnCours ? t('Envoi…') : t('Ajouter')}
+                  <Icone nom={envoiPhotos ? 'cloud-upload-outline' : 'add'} taille={24} couleur={c.laitonTexte} />
+                  <Typo niveau="caption1" ton="secondaire" chiffres>
+                    {envoiPhotos
+                      ? envoiPhotos.total > 1
+                        ? t('Envoi {n} / {total}…', { n: envoiPhotos.fait + 1, total: envoiPhotos.total })
+                        : t('Envoi…')
+                      : t('Ajouter')}
                   </Typo>
                 </Pressable>
               ) : null}
             </ScrollView>
+            <Visionneuse photos={photos} index={vue} onFermer={() => setVue(null)} />
           </View>
 
           <View style={styles.bloc}>
@@ -287,16 +340,16 @@ const styles = StyleSheet.create({
   famille: { flexShrink: 1 },
   ligne: { flexDirection: 'row', gap: spacing.sm },
   multiligne: { minHeight: 88, textAlignVertical: 'top' },
-  photos: { gap: spacing.xs, paddingVertical: spacing.xxs },
-  vignette: { width: 108, height: 81, borderRadius: radius.champ, overflow: 'hidden' },
-  image: { width: '100%', height: '100%' },
-  retirer: {
-    position: 'absolute', top: 4, right: 4,
+  photos: { gap: spacing.xs, paddingVertical: spacing.xxs, alignItems: 'flex-start' },
+  pastille: {
+    position: 'absolute',
     width: 24, height: 24, borderRadius: 12,
     alignItems: 'center', justifyContent: 'center', opacity: 0.9,
   },
+  retirer: { top: 4, right: 4 },
+  couverture: { bottom: 4, left: 4 },
   ajout: {
-    width: 108, height: 81, borderRadius: radius.champ, borderWidth: 1, borderStyle: 'dashed',
+    width: HAUTEUR_VIGNETTE, height: HAUTEUR_VIGNETTE, borderRadius: radius.champ, borderWidth: 1, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center', gap: 2,
   },
   action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },

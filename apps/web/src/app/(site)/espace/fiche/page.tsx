@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
@@ -7,10 +7,13 @@ import type { Prestataire } from '@presta/types';
 import { fichePrestataire } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { normaliserImage } from '@/lib/client/medias';
+import { Visionneuse } from '@/components/Visionneuse';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 
 const PHOTOS_MAX = 10;
+const MARQUE = '/object/public/fiches/';
+const cheminDe = (url: string) => (url.includes(MARQUE) ? url.slice(url.indexOf(MARQUE) + MARQUE.length) : null);
 const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 type Categorie = { id: string; label: string; parent_id: string | null };
 
@@ -34,8 +37,23 @@ function Formulaire({ moi }: { moi: User }) {
   const [photos, setPhotos] = useState<string[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
-  const [photoEnCours, setPhotoEnCours] = useState(false);
+  const [envoiPhotos, setEnvoiPhotos] = useState<{ fait: number; total: number } | null>(null);
+  const [vue, setVue] = useState<number | null>(null);
   const fichier = useRef<HTMLInputElement>(null);
+
+  // Ménage du stockage. Une photo déjà publiée n'est effacée qu'une fois la
+  // fiche enregistrée sans elle : jusque-là, la fiche en ligne la montre
+  // encore. Une photo envoyée puis retirée avant l'enregistrement n'a jamais
+  // été publiée : on l'efface aussitôt. Rien ne s'efface en quittant la page —
+  // un rechargement ou un retour arrière ne doit jamais coûter une photo.
+  const enLigne = useRef<string[]>([]);
+  const effacer = useCallback(
+    (urls: string[]) => {
+      const chemins = urls.map(cheminDe).filter((c): c is string => !!c);
+      if (chemins.length) void supabase.storage.from('fiches').remove(chemins);
+    },
+    [supabase],
+  );
 
   useEffect(() => {
     Promise.all([
@@ -57,6 +75,7 @@ function Formulaire({ moi }: { moi: User }) {
         setTarif(p.a_partir_de_fcfa !== null ? String(p.a_partir_de_fcfa) : '');
         setZones((p.zones_intervention ?? []).join(', '));
         setPhotos(p.photos ?? []);
+        enLigne.current = p.photos ?? [];
       }
     });
   }, [supabase, moi.id]);
@@ -67,32 +86,42 @@ function Formulaire({ moi }: { moi: User }) {
   const terme = sansAccent(recherche.trim());
   const suggestions = terme.length >= 2 ? metiers.filter((m) => sansAccent(o.catalogue(m.label)).includes(terme)).slice(0, 8) : [];
 
-  async function ajouterPhoto(f: File | undefined) {
-    if (!f || photos.length >= PHOTOS_MAX) return;
-    setPhotoEnCours(true);
-    setErreur(null);
+  /** Une photo : convertie en JPEG, entière. Renvoie son URL publique, ou l'erreur à afficher. */
+  async function envoyerPhoto(f: File): Promise<{ url: string } | { erreur: string }> {
     const image = await normaliserImage(f).catch(() => null);
-    if (!image) {
-      setPhotoEnCours(false);
-      return setErreur(t('Envoi impossible.'));
-    }
-    if (image.size > 5 * 1024 * 1024) {
-      setPhotoEnCours(false);
-      return setErreur(t('Photo trop lourde : 5 Mo au maximum.'));
-    }
-    const chemin = `${moi.id}/${Date.now()}.jpg`;
+    if (!image) return { erreur: t('Cette photo n’a pas pu être lue. Envoyez une photo JPEG ou PNG.') };
+    if (image.size > 5 * 1024 * 1024) return { erreur: t('Photo trop lourde : 5 Mo au maximum.') };
+    const chemin = `${moi.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
     const { error } = await supabase.storage.from('fiches').upload(chemin, image, { contentType: 'image/jpeg', upsert: false });
-    setPhotoEnCours(false);
+    if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
+    return { url: supabase.storage.from('fiches').getPublicUrl(chemin).data.publicUrl };
+  }
+
+  // Plusieurs photos d'un coup, envoyées l'une après l'autre.
+  async function ajouterPhotos(liste: FileList | null) {
+    const choisies = Array.from(liste ?? []).slice(0, PHOTOS_MAX - photos.length);
     if (fichier.current) fichier.current.value = '';
-    if (error) return setErreur(t('Envoi impossible. Vérifiez votre connexion, puis réessayez.'));
-    setPhotos((x) => [...x, supabase.storage.from('fiches').getPublicUrl(chemin).data.publicUrl]);
+    if (!choisies.length || envoiPhotos) return;
+    setErreur(null);
+    for (const [i, f] of choisies.entries()) {
+      setEnvoiPhotos({ fait: i, total: choisies.length });
+      const resultat = await envoyerPhoto(f);
+      if ('erreur' in resultat) {
+        setErreur(resultat.erreur);
+        break;
+      }
+      setPhotos((x) => [...x, resultat.url]);
+    }
+    setEnvoiPhotos(null);
   }
 
   function retirerPhoto(url: string) {
     setPhotos((x) => x.filter((p) => p !== url));
-    const marque = '/object/public/fiches/';
-    const i = url.indexOf(marque);
-    if (i >= 0) supabase.storage.from('fiches').remove([url.slice(i + marque.length)]);
+    if (!enLigne.current.includes(url)) effacer([url]);
+  }
+
+  function mettreEnCouverture(url: string) {
+    setPhotos((x) => [url, ...x.filter((p) => p !== url)]);
   }
 
   async function enregistrer() {
@@ -122,6 +151,8 @@ function Formulaire({ moi }: { moi: User }) {
       : await supabase.from('prestataires').insert({ ...valeurs, profil_id: moi.id });
     setEnvoi(false);
     if (error) return setErreur(t('Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.'));
+    effacer(enLigne.current.filter((url) => !saisie.data.photos.includes(url)));
+    enLigne.current = saisie.data.photos;
     router.push(fiche ? '/espace/prestations' : '/espace/verification');
     router.refresh();
   }
@@ -182,26 +213,47 @@ function Formulaire({ moi }: { moi: User }) {
 
       <div className="pile">
         <span className="petit secondaire">{t('Photos ({n} / {max})', { n: photos.length, max: PHOTOS_MAX })}</span>
-        <p className="tertiaire">{t('La première photo est celle que les clients voient dans les résultats.')}</p>
-        <div className="ligne">
-          {photos.map((url) => (
-            <div key={url} style={{ position: 'relative' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 12 }} />
+        <p className="tertiaire">{t('La photo de couverture apparaît dans les résultats de recherche. L’étoile en met une autre en couverture.')}</p>
+        <div className="ligne" style={{ alignItems: 'flex-start' }}>
+          {photos.map((url, i) => (
+            <div key={url} style={{ position: 'relative', height: 96 }}>
+              <button
+                type="button"
+                onClick={() => setVue(i)}
+                aria-label={i === 0 ? t('Photo de couverture, voir en grand') : t('Photo {n}, voir en grand', { n: i + 1 })}
+                style={{ padding: 0, border: 0, background: 'var(--surface)', borderRadius: 12, overflow: 'hidden', height: '100%', minWidth: 80, cursor: 'zoom-in', display: 'flex', justifyContent: 'center' }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt="" style={{ display: 'block', height: '100%', width: 'auto', maxWidth: 260, objectFit: 'contain' }} />
+              </button>
               <button type="button" className="bouton discret" aria-label={t('Retirer cette photo')} style={{ position: 'absolute', top: 2, right: 2, background: 'var(--nuit)', minHeight: 28 }} onClick={() => retirerPhoto(url)}>
                 ✕
               </button>
+              {i === 0 ? (
+                <span title={t('Couverture')} style={{ position: 'absolute', bottom: 4, left: 4, background: 'var(--nuit)', borderRadius: 999, width: 28, height: 28, display: 'grid', placeItems: 'center' }}>
+                  ★
+                </span>
+              ) : (
+                <button type="button" className="bouton discret" aria-label={t('Mettre en couverture')} title={t('Mettre en couverture')} style={{ position: 'absolute', bottom: 2, left: 2, background: 'var(--nuit)', minHeight: 28 }} onClick={() => mettreEnCouverture(url)}>
+                  ☆
+                </button>
+              )}
             </div>
           ))}
           {photos.length < PHOTOS_MAX ? (
             <>
-              <input ref={fichier} type="file" accept="image/*" hidden onChange={(e) => ajouterPhoto(e.target.files?.[0])} />
-              <button type="button" className="bouton vide" disabled={photoEnCours} onClick={() => fichier.current?.click()}>
-                {photoEnCours ? t('Envoi…') : t('Ajouter une photo')}
+              <input ref={fichier} type="file" accept="image/*" multiple hidden onChange={(e) => ajouterPhotos(e.target.files)} />
+              <button type="button" className="bouton vide" disabled={!!envoiPhotos} onClick={() => fichier.current?.click()}>
+                {envoiPhotos
+                  ? envoiPhotos.total > 1
+                    ? t('Envoi {n} / {total}…', { n: envoiPhotos.fait + 1, total: envoiPhotos.total })
+                    : t('Envoi…')
+                  : t('Ajouter des photos')}
               </button>
             </>
           ) : null}
         </div>
+        <Visionneuse photos={photos} index={vue} onFermer={() => setVue(null)} />
       </div>
 
       <label className="champ">

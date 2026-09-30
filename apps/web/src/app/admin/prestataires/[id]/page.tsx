@@ -5,6 +5,7 @@ import type { Prestation } from '@presta/types';
 import { useOutils } from '@/components/Langue';
 import { dureeAffichee, prixAffiche, libelleForme } from '@/lib/outils';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { estPdf } from '@/lib/client/medias';
 import { appeler, useLecture, type Page } from '../../_lib/rpc';
 import { useFiltres } from '../../_lib/url';
 import { usePeut } from '../../_lib/contexte';
@@ -41,12 +42,14 @@ function Piece({ piece }: { piece: Detail['pieces'][number] }) {
   const o = useOutils();
   const { t } = o;
   const [url, setUrl] = useState<string | null>(null);
+  const [pdf, setPdf] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   async function ouvrir() {
     const { data: chemin, error } = await appeler<string>('admin_consulter_piece', { piece: piece.id });
     if (error || !chemin) return setErreur(messageErreur(o, error));
     const { data, error: e } = await supabaseNavigateur().storage.from('verifications').createSignedUrl(chemin, 60);
     if (e || !data) return setErreur(t('Pièce inaccessible.'));
+    setPdf(estPdf(chemin));
     setUrl(data.signedUrl);
   }
   return (
@@ -55,8 +58,13 @@ function Piece({ piece }: { piece: Detail['pieces'][number] }) {
         <strong>{libellePiece(o, piece.type)}</strong>
         <span className="tertiaire">{o.dateHeure(piece.depose_le)}</span>
       </div>
-      {url ? (
-        <img src={url} alt={libellePiece(o, piece.type)} style={{ borderRadius: 12, maxHeight: 420, objectFit: 'contain' }} />
+      {url && pdf ? (
+        // Un PDF s'ouvre à côté : la politique du site interdit les cadres.
+        <a className="piece-document" href={url} target="_blank" rel="noreferrer" style={{ justifySelf: 'start' }}>
+          {t('Document PDF : ouvrir')} ↗
+        </a>
+      ) : url ? (
+        <img src={url} alt={libellePiece(o, piece.type)} style={{ borderRadius: 12, maxHeight: 520, maxWidth: '100%', objectFit: 'contain' }} />
       ) : (
         <button className="bouton vide petit" onClick={ouvrir}>
           {t('Afficher (consultation tracée)')}
@@ -311,7 +319,7 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                   {d.fiche.photos.length ? (
                     <div className="grille">
                       {d.fiche.photos.map((p) => (
-                                        <img key={p} src={p} alt="" style={{ borderRadius: 12, aspectRatio: '4 / 3', objectFit: 'cover' }} />
+                                        <img key={p} src={p} alt="" style={{ borderRadius: 12, aspectRatio: '4 / 3', objectFit: 'contain', background: 'var(--surface-haute)', width: '100%' }} />
                       ))}
                     </div>
                   ) : (

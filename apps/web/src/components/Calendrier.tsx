@@ -17,8 +17,11 @@ export function Calendrier({
   onJours,
   toutSelectionnable = false,
   recharge = 0,
+  depart,
 }: {
   prestataireId: string;
+  /** Mois affiché d'abord : celui de ce jour (« aaaa-mm-jj »), sinon le mois en cours. */
+  depart?: string;
   debut: string | null;
   fin?: string | null;
   onChoisir: (jour: string) => void;
@@ -28,7 +31,10 @@ export function Calendrier({
 }) {
   const o = useOutils();
   const maintenant = new Date();
-  const [mois, setMois] = useState({ a: maintenant.getFullYear(), m: maintenant.getMonth() });
+  const [mois, setMois] = useState(() => {
+    const d = depart ? new Date(`${depart}T00:00:00`) : maintenant;
+    return { a: d.getFullYear(), m: d.getMonth() };
+  });
   const [jours, setJours] = useState<Record<string, JourCalendrier> | null>(null);
   const aujourdhui = iso(maintenant);
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
@@ -162,6 +163,46 @@ export async function repondreDemande(
     return t('Ce créneau vient d’être confirmé pour une autre réservation.');
   }
   return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
+}
+
+/**
+ * Le client retire sa demande tant qu'elle attend une réponse ; le prestataire
+ * en est prévenu. Une série s'annule avec sa première date. Renvoie un
+ * message d'erreur lisible, ou null.
+ */
+export async function annulerDemande(id: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('reservations')
+    .update({ statut: 'annulee' })
+    .eq('id', id)
+    .eq('statut', 'en_attente')
+    .select('id');
+  if (error) return t('Demande non annulée. Vérifiez votre connexion, puis réessayez.');
+  // Rien n'a bougé : le prestataire a répondu entre-temps.
+  if (!data?.length) return t('Le prestataire a déjà répondu : cette demande ne s’annule plus ici.');
+  return null;
+}
+
+/** Confirmation avant d'annuler une demande ; `true` si la personne confirme. */
+export function confirmerAnnulation(r: Pick<Reservation, 'serie_occurrences'>): Promise<boolean> {
+  return new Promise((resoudre) =>
+    Alert.alert(
+      t('Annuler cette demande ?'),
+      r.serie_occurrences
+        ? t('Toutes les dates de la série seront annulées. Le prestataire en sera prévenu.')
+        : t('Le prestataire en sera prévenu.'),
+      [
+        { text: t('Garder'), style: 'cancel', onPress: () => resoudre(false) },
+        { text: t('Annuler la demande'), style: 'destructive', onPress: () => resoudre(true) },
+      ],
+      { cancelable: true, onDismiss: () => resoudre(false) },
+    ),
+  );
+}
+
+/** Le client peut encore retirer cette demande (une série se décide sur sa première date). */
+export function annulableParLeClient(r: ReservationListee, uid?: string): boolean {
+  return !!uid && r.client_id === uid && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
 }
 
 /** Le prestataire clôt la prestation ; le client est alors invité à laisser un avis. */

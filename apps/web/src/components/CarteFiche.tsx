@@ -23,7 +23,10 @@ export function CarteFiche({ p, o }: { p: FicheListee; o: Outils }) {
       : null;
   return (
     <Link href={`/prestataires/${p.id}`} className="fiche-carte">
-      <div className="couverture" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>
+      {/* La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné. */}
+      <div className="couverture" style={p.photo ? ({ '--photo': `url(${p.photo})` } as React.CSSProperties) : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {p.photo ? <img src={p.photo} alt="" loading="lazy" /> : null}
         <span className="verifie">✓ {o.t('Vérifié')}</span>
       </div>
       <div className="corps">

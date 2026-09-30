@@ -1,12 +1,85 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import type { User } from '@supabase/supabase-js';
 import type { Notification } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 
-function Liste() {
+type Categorie = 'messages' | 'demandes' | 'reservations' | 'litiges';
+type Preferences = Record<Categorie, boolean>;
+/** Sans réglage enregistré, tout est reçu. */
+const PAR_DEFAUT: Preferences = { messages: true, demandes: true, reservations: true, litiges: true };
+
+/**
+ * Ce qui part sur le téléphone, dans l'application : les mêmes réglages que
+ * dans l'app, le serveur s'y tient à l'envoi. Tout reste consultable ici.
+ */
+function ReglagesTelephone({ moi }: { moi: User }) {
+  const { t } = useOutils();
+  const supabase = supabaseNavigateur();
+  const [preferences, setPreferences] = useState<Preferences | null>(null);
+  const [prestataire, setPrestataire] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  useEffect(() => {
+    Promise.all([
+      supabase.from('preferences_notifications').select('messages, demandes, reservations, litiges').eq('profil_id', moi.id).maybeSingle(),
+      supabase.from('profils').select('role').eq('id', moi.id).maybeSingle(),
+    ]).then(([p, r]) => {
+      setPreferences(p.data ?? PAR_DEFAUT);
+      setPrestataire(r.data?.role === 'prestataire');
+    });
+  }, [supabase, moi.id]);
+
+  async function changer(cle: Categorie, valeur: boolean) {
+    if (!preferences) return;
+    const avant = preferences;
+    const apres = { ...preferences, [cle]: valeur };
+    setPreferences(apres);
+    setErreur(null);
+    const { error } = await supabase.from('preferences_notifications').upsert({ profil_id: moi.id, ...apres }, { onConflict: 'profil_id' });
+    if (error) {
+      setPreferences(avant);
+      setErreur(t('Réglage non enregistré. Vérifiez votre connexion, puis réessayez.'));
+    }
+  }
+
+  const categories: { cle: Categorie; titre: string; detail: string }[] = [
+    { cle: 'messages', titre: t('Messages'), detail: t('Un nouveau message dans une conversation.') },
+    ...(prestataire ? [{ cle: 'demandes' as const, titre: t('Demandes reçues'), detail: t('Une nouvelle demande de client, à traiter dans les délais.') }] : []),
+    { cle: 'reservations', titre: t('Réservations'), detail: t('Confirmation, refus, annulation, fin de prestation.') },
+    { cle: 'litiges', titre: t('Litiges'), detail: t('Les échanges et les décisions de l’équipe.') },
+  ];
+
+  return (
+    <details className="carte question">
+      <summary>{t('Ce que je reçois sur mon téléphone')}</summary>
+      <p className="secondaire petit">
+        {t('Notifications de l’application Presta Konnect. Tout reste consultable ici, même ce que vous ne recevez pas sur le téléphone.')}
+      </p>
+      {preferences
+        ? categories.map(({ cle, titre, detail }) => (
+            <label key={cle} className="ligne entre" style={{ cursor: 'pointer', flexWrap: 'nowrap' }}>
+              <span>
+                <strong style={{ display: 'block' }}>{titre}</strong>
+                <span className="tertiaire petit">{detail}</span>
+              </span>
+              <input type="checkbox" aria-label={titre} checked={preferences[cle]} onChange={(e) => changer(cle, e.target.checked)} style={{ width: 22, height: 22, flex: 'none' }} />
+            </label>
+          ))
+        : null}
+      {erreur ? (
+        <p className="erreur" role="alert">
+          {erreur}
+        </p>
+      ) : null}
+    </details>
+  );
+}
+
+function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
@@ -36,6 +109,7 @@ function Liste() {
           </button>
         ) : null}
       </div>
+      <ReglagesTelephone moi={moi} />
       {notifications === null ? null : notifications.length === 0 ? (
         <div className="vide">
           <h2>{t('Rien de nouveau')}</h2>
@@ -74,5 +148,5 @@ function Liste() {
 }
 
 export default function Notifications() {
-  return <Connecte>{() => <Liste />}</Connecte>;
+  return <Connecte>{(moi) => <Liste moi={moi} />}</Connecte>;
 }

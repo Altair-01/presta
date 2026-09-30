@@ -1,8 +1,8 @@
 # Note d'accompagnement — documents juridiques Presta Konnect
 
 **À l'attention de** : Khady Drame, fondatrice
-**Date** : 23 septembre 2026
-**Objet** : trois projets de documents à valider, et les décisions qu'ils supposent
+**Date** : 29 septembre 2026 (version 0.2, qui remplace celle du 23 septembre)
+**Objet** : quatre documents à valider, les informations à fournir et les décisions à prendre
 
 ---
 
@@ -10,108 +10,83 @@
 
 | Document | Rôle | Où il apparaît |
 |---|---|---|
-| `01-mentions-legales.md` | Identifie l'éditeur de l'application — obligatoire pour le commerce électronique (loi n° 2008-08) | Profil › Réglages › Mentions légales, et fiches des stores |
-| `02-conditions-generales-utilisation.md` | Le contrat entre la plateforme et ses utilisateurs (clients et prestataires) | Acceptation à la création du compte |
-| `03-politique-de-confidentialite.md` | Le traitement des données personnelles, au sens de la loi n° 2008-12 et des exigences de la CDP | Lien obligatoire sur les fiches App Store et Google Play |
+| `01-mentions-legales.md` | Identifie l'éditeur et les hébergeurs (obligatoire pour un service en ligne, loi n° 2008-08) | prestakonnect.com/mentions-legales, lien dans l'application |
+| `02-conditions-generales-utilisation.md` | Le contrat entre la plateforme et ses utilisateurs, clients et prestataires | prestakonnect.com/conditions, acceptées à l'inscription |
+| `03-politique-de-confidentialite.md` | Les données traitées, qui les voit, où elles sont, combien de temps, vos droits (loi n° 2008-12) | prestakonnect.com/confidentialite, exigée par l'App Store et Google Play |
+| `04-dossier-cdp.md` | La préparation des formalités auprès de la CDP : registre des traitements, régime, pièces | Document interne, à déposer à la CDP |
 
-**Ces textes sont des projets.** Ils ont été rédigés à partir du fonctionnement réel de
-l'application et du cadre sénégalais applicable. Ils doivent être **relus et validés par un
-avocat inscrit au barreau de Dakar** avant toute mise en ligne : la rédaction d'actes
-juridiques est réservée aux professionnels du droit, et certaines références d'articles
-doivent être vérifiées dans leur version en vigueur.
+**Ces textes sont des projets.** Ils décrivent le fonctionnement réel de la plateforme au
+29 septembre 2026 et s'appuient sur le droit sénégalais. Ils doivent être **relus par un
+avocat inscrit au barreau du Sénégal** avant publication définitive : certaines références de
+textes et le régime CDP applicable sont à confirmer.
 
----
+## Ce qui a changé depuis le 23 septembre
+
+- **Le site et l'application sont couverts ensemble** (le 23/09, seule l'application l'était).
+- **Nouvelles fonctions décrites** : conversations avant réservation avec photos, vidéos et
+  PDF, devis, demandes urgentes, annulation d'une demande en attente, signalements, litiges
+  avec preuves, suppression du compte depuis l'application.
+- **Le dossier de vérification est décrit** (pièce d'identité, photo avec la pièce) : c'est la
+  donnée la plus sensible de la plateforme, et probablement celle qui impose une
+  **autorisation** de la CDP plutôt qu'une simple déclaration.
+- **Hébergement précisé** : base de données chez Supabase, **à Francfort (Allemagne)** ; site
+  chez Vercel, à Francfort ; e-mails par Resend, en Irlande ; notifications par des services
+  américains (Expo, Apple, Google).
+- **Paiement** : les CGU disent la vérité d'aujourd'hui — aucun paiement ne transite par la
+  plateforme — et réservent un article à compléter à l'ouverture du paiement en ligne.
 
 ## 1. Informations que vous seule pouvez fournir
 
-Chaque champ entre crochets doit être complété. Sans eux, les documents ne sont pas
-publiables :
+- **Forme juridique et dénomination sociale** exactes, **capital**.
+- **NINEA** et **numéro RCCM**.
+- **Siège social** : adresse complète.
+- **Votre qualité** de directrice de la publication (gérante, présidente…).
+- **Téléphone** de contact.
+- **Adresse dédiée aux données personnelles** : nous proposons `donnees@prestakonnect.com`
+  (à créer chez IONOS, comme contact@).
 
-- **Forme juridique et dénomination sociale** exactes (SARL, SUARL, SAS…).
-- **NINEA** et **numéro du registre du commerce (RCCM)**.
-- **Siège social** : adresse complète à Dakar.
-- **Représentant légal** : nom et qualité (gérante, présidente…).
-- **Capital social**, s'il doit figurer sur les mentions légales.
-- **Adresse électronique de contact** pour les utilisateurs, et **numéro de téléphone**.
-- **Adresse dédiée aux données personnelles** (par exemple `donnees@prestakonnect.sn`),
-  qui sera l'interlocuteur des demandes d'accès et de suppression.
+## 2. Décisions à prendre
 
----
+1. **Taux de l'acompte** (30, 40 ou 50 %) et **qui l'encaisse** : directement le prestataire,
+   ou la plateforme au nom du prestataire (mandat). Encaisser pour le compte de tiers relève
+   de la réglementation des services de paiement de l'UEMOA : à trancher avec l'avocat et
+   avec Wave / Orange Money avant d'ouvrir le paiement.
+2. **Règles d'annulation après confirmation** : délai au-delà duquel l'acompte reste acquis au
+   prestataire, cas de force majeure.
+3. **Commission** éventuelle de la plateforme : montant, et qui la paie.
+4. **Durées de conservation** (politique, article 7). Nos propositions : pièces de
+   vérification supprimées **6 mois** après la décision ; réservations et conversations
+   gardées **3 ans** ; notifications **12 mois**. Plus c'est court, plus c'est simple devant
+   la CDP.
+5. **Préavis** avant une modification des CGU (nous proposons 15 jours) et **délai de mise en
+   demeure** avant suspension d'un compte (nous proposons 8 jours).
 
-## 2. Décisions à prendre avant validation
+## 3. Formalités CDP
 
-Ces points changent le contenu des documents ; ils ne peuvent pas être tranchés à votre place.
+Le détail est dans `04-dossier-cdp.md`. En résumé :
 
-1. **Taux de l'acompte** : 30, 40 ou 50 %. Il figure à l'article 7 des CGU et conditionne
-   aussi le développement du paiement, aujourd'hui à l'arrêt faute de cette décision.
-2. **Qui encaisse l'acompte.** Le texte actuel prévoit que la plateforme le conserve puis le
-   reverse au prestataire après la prestation. **C'est le point le plus sensible de tout
-   l'envoi** : conserver des fonds appartenant à des tiers relève de la réglementation
-   bancaire de l'UEMOA, et une plateforme qui n'est ni banque ni établissement de monnaie
-   électronique ne peut le faire librement. Trois montages possibles, à arbitrer avec
-   l'avocat et avec Wave / Orange Money :
-   - le paiement va **directement au prestataire**, la plateforme ne prélevant qu'une
-     commission — le plus simple juridiquement ;
-   - la plateforme encaisse **au nom et pour le compte** du prestataire, sous mandat écrit
-     inséré aux conditions prestataires ;
-   - la plateforme devient **agent** d'un établissement agréé, ce qui suppose une démarche
-     longue.
-3. **Politique d'annulation et de remboursement** : délai au-delà duquel l'acompte reste
-   acquis au prestataire, et cas de force majeure. L'article 8 propose une règle ; elle doit
-   être la vôtre.
-4. **Commission de la plateforme** : montant, et qui la supporte. À ce jour l'application n'en
-   prélève aucune ; l'article 7 la mentionne comme facultative.
-5. **Durées de conservation des données** (article 6 de la politique de confidentialité). Les
-   durées proposées sont des ordres de grandeur usuels ; les obligations comptables
-   sénégalaises imposent dix ans pour les pièces comptables, à confirmer avec votre
-   expert-comptable.
-6. **Âge minimum** : le texte retient 18 ans. Autoriser les mineurs imposerait un
-   consentement parental et des garanties supplémentaires.
+1. **Déclaration** des traitements courants (comptes, fiches, réservations, messages, avis,
+   notifications, signalements, litiges).
+2. **Demande d'autorisation**, à confirmer avec la CDP, pour la **vérification des
+   prestataires** (copies de pièces d'identité) et pour les **transferts hors du Sénégal**.
+3. À réunir : statuts, RCCM, NINEA, pièce d'identité du représentant, accords de traitement
+   des hébergeurs (nous les téléchargeons), politique de confidentialité validée.
 
----
+La formalité doit précéder **l'ouverture au public**. La bêta avec des testeurs informés peut
+se poursuivre en attendant, mais le dépôt doit partir dès que la section 1 est complète.
 
-## 3. Formalités obligatoires auprès de la CDP
+## 4. Où en est l'intégration
 
-La loi n° 2008-12 du 25 janvier 2008 soumet tout traitement de données personnelles à une
-**formalité préalable** auprès de la Commission de protection des données personnelles.
-Ce n'est pas une option : la formalité doit être accomplie **avant** la mise en service, donc
-avant la bêta si celle-ci accueille de vrais utilisateurs.
+- Les trois textes publics sont en ligne sur le site en **version projet**, signalée comme
+  telle, avec les champs à compléter visibles : il suffira de remplacer les crochets.
+- L'application y renvoie depuis le Profil, et l'inscription (application et site) indique
+  qu'en créant un compte on accepte les conditions et la politique de confidentialité.
+- Restent côté technique, avant l'ouverture au public : les purges automatiques
+  correspondant aux durées que vous aurez choisies (dossier CDP, section 7).
 
-Trois démarches à prévoir :
+## 5. Ordre des opérations
 
-1. **Déclaration du traitement** « gestion des utilisateurs et des réservations d'une place de
-   marché de services ». À déposer auprès de la CDP, qui délivre un récépissé.
-2. **Autorisation de transfert hors du Sénégal.** C'est le point technique qui vous concerne
-   directement : nos données sont hébergées chez **Supabase**, dont les serveurs ne sont pas
-   au Sénégal. La loi encadre les transferts vers des pays tiers ; ils supposent une
-   autorisation de la CDP, appuyée sur des garanties contractuelles avec l'hébergeur.
-   À préparer : la localisation exacte de la région d'hébergement, et le contrat de
-   sous-traitance de Supabase.
-3. **Désignation d'un correspondant** à la protection des données, si la CDP le demande au vu
-   du volume traité. À défaut, une personne clairement identifiée en interne.
-
-Le délai d'instruction de la CDP n'est pas immédiat : **engager la démarche maintenant**, pas
-à la veille de l'ouverture.
-
----
-
-## 4. Ce que les stores exigeront
-
-- **Une adresse web publique** pour la politique de confidentialité, accessible sans compte.
-  Un fichier envoyé par message ne suffit pas : il faudra une page en ligne (le site
-  institutionnel, ou une page dédiée).
-- **La suppression du compte depuis l'application**, exigée par Apple pour toute application
-  qui permet d'en créer un. Aujourd'hui l'écran Réglages renvoie vers un e-mail à l'équipe :
-  cela ne passera pas la revue. Le développement est prévu.
-- **Le formulaire de confidentialité** d'App Store Connect et de Google Play, à remplir en
-  cohérence avec la politique validée.
-
----
-
-## 5. Ce qui reste à faire, dans l'ordre
-
-1. Vous complétez les informations de la section 1 et tranchez la section 2.
-2. L'avocat relit les trois documents et arbitre le montage d'encaissement.
-3. Nous engageons les formalités CDP (section 3).
-4. Nous intégrons les textes validés dans l'application et sur une page publique.
-5. Nous développons la suppression de compte dans l'application.
+1. Vous complétez la section 1 et tranchez la section 2.
+2. L'avocat relit les quatre documents et confirme le régime CDP.
+3. Nous mettons à jour les textes en ligne et déposons le dossier à la CDP.
+4. Ouverture au public après le récépissé (et l'autorisation, le cas échéant).

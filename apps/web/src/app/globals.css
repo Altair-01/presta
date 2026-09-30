@@ -171,8 +171,10 @@ a.carte:hover { background: var(--surface-haute); }
 /* Fiches dans les listes */
 .fiche-carte { background: var(--surface); border-radius: var(--rayon); overflow: hidden; text-decoration: none; display: grid; transition: background-color 0.15s ease; }
 .fiche-carte:hover { background: var(--surface-haute); }
-.fiche-carte .couverture { aspect-ratio: 16 / 7; background: var(--surface-haute) center / cover no-repeat; position: relative; }
-.fiche-carte .couverture .verifie { position: absolute; top: 10px; left: 10px; }
+.fiche-carte .couverture { aspect-ratio: 16 / 7; background: var(--surface-haute); position: relative; overflow: hidden; }
+.fiche-carte .couverture::before { content: ''; position: absolute; inset: -24px; background: var(--photo) center / cover no-repeat; filter: blur(18px) brightness(0.65); }
+.fiche-carte .couverture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.fiche-carte .couverture .verifie { position: absolute; top: 10px; left: 10px; z-index: 1; }
 .fiche-carte .corps { padding: 14px 16px 16px; display: grid; gap: 4px; }
 
 /* Recherche */
@@ -206,7 +208,7 @@ a.carte:hover { background: var(--surface-haute); }
 .heure { font-size: 12px; color: var(--creme-3); }
 .bulle + .heure { margin-top: -6px; }
 .heure.moi { justify-self: end; }
-.bulle img, .bulle video { border-radius: 12px; max-width: 280px; }
+.bulle img, .bulle video { display: block; border-radius: 12px; max-width: 280px; max-height: 360px; width: auto; height: auto; object-fit: contain; }
 .carte-fil { border: 1px solid var(--trait); }
 .carte-fil dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
 .carte-fil dt { color: var(--creme-2); font-size: 14px; }
@@ -240,3 +242,57 @@ details.question summary::-webkit-details-marker { display: none; }
 details.question summary::after { content: '+'; color: var(--laiton-clair); font-weight: 400; }
 details.question[open] summary::after { content: '−'; }
 details.question p { margin: 4px 0 0; }
+
+/* Photos entières : une rangée qui défile, dont chaque photo garde ses
+   proportions ; au clic, la visionneuse les montre en grand, sans rien rogner. */
+.galerie { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+.galerie-photo { flex: none; padding: 0; border: 0; border-radius: var(--rayon-champ); overflow: hidden; background: var(--surface); cursor: zoom-in; scroll-snap-align: start; }
+.galerie-photo img { display: block; height: 100%; width: auto; max-width: 80vw; object-fit: contain; }
+.galerie-photo:focus-visible { outline: 2px solid var(--laiton); outline-offset: 2px; }
+dialog.visionneuse { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--creme); }
+dialog.visionneuse[open] { display: grid; place-items: center; }
+dialog.visionneuse::backdrop { background: rgba(5, 7, 24, 0.94); }
+dialog.visionneuse img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 96px); object-fit: contain; border-radius: 8px; }
+dialog.visionneuse .bouton-icone { position: absolute; width: 44px; height: 44px; background: var(--surface); font-size: 22px; }
+dialog.visionneuse .fermer { top: 16px; right: 16px; }
+dialog.visionneuse .precedente { left: 16px; top: 50%; transform: translateY(-50%); }
+dialog.visionneuse .suivante { right: 16px; top: 50%; transform: translateY(-50%); }
+dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--creme-2); }
+.piece-document { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--rayon-champ); background: var(--surface-haute); text-decoration: none; }
+
+/* Textes juridiques : lisibles d'abord. Les champs encore à compléter sont surlignés. */
+.pied-juridique { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.pied-juridique a { color: var(--creme-2); }
+.pied-juridique a:hover { color: var(--creme); }
+.juridique { display: grid; gap: 14px; max-width: 76ch; }
+.juridique h1 { margin-top: 8px; }
+.juridique h2 { font-size: 21px; margin-top: 18px; }
+.juridique h3 { font-size: 17px; margin-top: 8px; }
+.juridique p, .juridique li { color: var(--creme-2); }
+.juridique strong { color: var(--creme); }
+.juridique ul, .juridique ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.juridique mark { background: rgba(201, 160, 75, 0.22); color: var(--creme); border-radius: 4px; padding: 0 3px; }
+.juridique code { font-size: 14px; background: var(--surface); border-radius: 4px; padding: 0 4px; }
+.juridique .avertissement { color: var(--creme); font-size: 15px; }
+.tableau-defilant { overflow-x: auto; border: 1px solid var(--trait); border-radius: var(--rayon-champ); }
+.juridique table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+.juridique th, .juridique td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--trait); color: var(--creme-2); }
+.juridique th { color: var(--creme); font-weight: 600; background: var(--surface); }
+.juridique tr:last-child td { border-bottom: 0; }
+
+/* Prochaines dates d'un prestataire, sur sa fiche : l'état se lit en mot autant qu'en couleur. */
+.prochaines-dates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.jour-dispo { flex: none; width: 68px; min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
+.jour-dispo strong { font-size: 20px; }
+.jour-dispo.libre { background: var(--surface-haute); border-color: var(--laiton); color: var(--creme); }
+a.jour-dispo.libre:hover { background: var(--surface); }
+.jour-dispo.pris { border-color: rgba(224, 138, 138, 0.55); color: var(--erreur); }
+
+/* Avertissement avant déconnexion pour inactivité : en bas de l'écran, au-dessus de tout. */
+.alerte-session {
+  position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 32px));
+  display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--trait-fort); box-shadow: 0 12px 40px rgba(5, 7, 24, 0.55);
+}
+.alerte-session p { margin: 0; }

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { View, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { connexion, inscription, type RoleInscription } from '@presta/schemas';
+import { connexion, inscription, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
 import { Typo, Button, Champ, Icone } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
+import { ouvrirTexteJuridique } from '../lib/juridique';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
 type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
@@ -76,7 +77,8 @@ export function AuthScreen({ navigation, route }: Props) {
     const { data, error } = await supabase.auth.signUp({
       email: donnees.email,
       password: donnees.password,
-      options: { data: { role: donnees.role, nom_complet: donnees.nom_complet } },
+      // Créer son compte vaut acceptation de cette version des conditions.
+      options: { data: { role: donnees.role, nom_complet: donnees.nom_complet, conditions: VERSION_CONDITIONS } },
     });
     setLoading(false);
 
@@ -196,6 +198,28 @@ export function AuthScreen({ navigation, route }: Props) {
             </Typo>
           ) : null}
 
+          {estInscription ? (
+            <Typo niveau="footnote" ton="secondaire" style={styles.acceptation}>
+              {t('En créant un compte, vous acceptez les')}{' '}
+              <Text
+                accessibilityRole="link"
+                onPress={() => ouvrirTexteJuridique('conditions')}
+                style={[styles.lien, { color: c.laitonTexte }]}
+              >
+                {t('conditions d’utilisation')}
+              </Text>{' '}
+              {t('et la')}{' '}
+              <Text
+                accessibilityRole="link"
+                onPress={() => ouvrirTexteJuridique('confidentialite')}
+                style={[styles.lien, { color: c.laitonTexte }]}
+              >
+                {t('politique de confidentialité')}
+              </Text>
+              .
+            </Typo>
+          ) : null}
+
           <View style={styles.action}>
             <Button
               label={estInscription ? t('Créer mon compte') : t('Se connecter')}
@@ -226,6 +250,8 @@ export function AuthScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   plein: { flex: 1 },
+  acceptation: { marginTop: spacing.xs },
+  lien: { textDecorationLine: 'underline' },
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.xxs },
   barre: { alignItems: 'center', height: size.cible + spacing.xs, justifyContent: 'center' },
   fermer: {

@@ -30,7 +30,8 @@ export type RootStackParamList = {
   Metiers: { familleId: string; titre: string };
   Prestataires: { metierId: string; titre: string };
   Fiche: { prestataireId: string };
-  Demande: { prestataireId: string; prestationId?: string };
+  /** `date` : jour choisi sur la fiche (« Prochaines dates »), déjà sélectionné. */
+  Demande: { prestataireId: string; prestationId?: string; date?: string };
   MaFiche: undefined;
   MesDisponibilites: undefined;
   MesPrestations: undefined;
@@ -48,6 +49,8 @@ export type RootStackParamList = {
   // Ouvrir un litige sur une réservation, ou consulter un litige existant.
   Litige: { reservationId: string } | { litigeId: string };
   Notifications: undefined;
+  ReglagesNotifications: undefined;
+  Appareils: undefined;
   Reglages: undefined;
   MotDePasseOublie: undefined;
   NouveauMotDePasse: undefined;

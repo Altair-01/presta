@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { connexion, inscription } from '@presta/schemas';
+import { connexion, inscription, VERSION_CONDITIONS } from '@presta/schemas';
 import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
 import { ouvrirSession } from '@/app/actions/compte';
 import { useT } from './Langue';
@@ -24,6 +24,14 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
   const [info, setInfo] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const estInscription = mode === 'inscription';
+  // Session fermée par le site (inactivité, durée maximale) : on le dit.
+  const raison = parametres.get('raison');
+  const sessionFermee =
+    raison === 'inactivite'
+      ? t('Session fermée après une période d’inactivité. Reconnectez-vous pour reprendre là où vous en étiez.')
+      : raison === 'duree'
+        ? t('Votre session a atteint sa durée maximale. Reconnectez-vous pour continuer.')
+        : null;
 
   async function soumettre(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,7 +72,8 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
       email: valeurs.email,
       password: valeurs.password,
       options: {
-        data: { role, nom_complet: valeurs.nom_complet },
+        // Créer son compte vaut acceptation de cette version des conditions.
+        data: { role, nom_complet: valeurs.nom_complet, conditions: VERSION_CONDITIONS },
         emailRedirectTo: `${location.origin}/auth/callback?suite=${encodeURIComponent(retour)}`,
       },
     });
@@ -90,6 +99,11 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         <h1 style={{ fontSize: 30 }}>{estInscription ? t('Créer un compte') : t('Se connecter')}</h1>
         <p className="secondaire">{t('Les meilleurs prestataires du Sénégal, au bon moment.')}</p>
       </div>
+      {sessionFermee && !estInscription ? (
+        <p className="carte" role="status">
+          {sessionFermee}
+        </p>
+      ) : null}
 
       {estInscription ? (
         <>
@@ -135,6 +149,19 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
       {erreurs.general ? <p className="erreur">{erreurs.general}</p> : null}
       {info ? <p className="succes">{info}</p> : null}
 
+      {estInscription ? (
+        <p className="petit secondaire">
+          {t('En créant un compte, vous acceptez les')}{' '}
+          <Link className="lien" href="/conditions" target="_blank">
+            {t('conditions d’utilisation')}
+          </Link>{' '}
+          {t('et la')}{' '}
+          <Link className="lien" href="/confidentialite" target="_blank">
+            {t('politique de confidentialité')}
+          </Link>
+          .
+        </p>
+      ) : null}
       <button className="bouton plein large" type="submit" disabled={envoi}>
         {estInscription ? t('Créer mon compte') : t('Se connecter')}
       </button>

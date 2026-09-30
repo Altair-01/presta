@@ -8,7 +8,7 @@ import { moiServeur } from '@/lib/session-serveur';
 import { actionDe, dureeAffichee, prixAffiche } from '@/lib/outils';
 import { Demande } from './Demande';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ prestation?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ prestation?: string; date?: string }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const o = await outilsServeur();
@@ -17,9 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Reserver({ params, searchParams }: Props) {
   const { id } = await params;
-  const { prestation } = await searchParams;
+  const recu = await searchParams;
+  const prestation = recu.prestation;
+  // Un jour choisi sur la fiche (« Prochaines dates ») arrive déjà sélectionné.
+  const date = recu.date && /^\d{4}-\d{2}-\d{2}$/.test(recu.date) ? recu.date : undefined;
+  const suite = new URLSearchParams({ ...(prestation ? { prestation } : {}), ...(date ? { date } : {}) }).toString();
   const moi = await moiServeur();
-  if (!moi) redirect(`/connexion?retour=${encodeURIComponent(`/prestataires/${id}/reserver${prestation ? `?prestation=${prestation}` : ''}`)}`);
+  if (!moi) redirect(`/connexion?retour=${encodeURIComponent(`/prestataires/${id}/reserver${suite ? `?${suite}` : ''}`)}`);
 
   const o = await outilsServeur();
   const { t } = o;
@@ -38,7 +42,7 @@ export default async function Reserver({ params, searchParams }: Props) {
         ← {fiche.nom_entreprise}
       </Link>
       {choisie ? (
-        <Demande prestataireId={id} prestation={{ ...choisie, prestation_options: choisie.prestation_options.filter((x) => x.actif) }} clientId={moi.id} />
+        <Demande prestataireId={id} prestation={{ ...choisie, prestation_options: choisie.prestation_options.filter((x) => x.actif) }} clientId={moi.id} date={date} />
       ) : prestations.length === 0 ? (
         <div className="vide">
           <h2>{t('Aucune prestation pour l’instant')}</h2>
@@ -52,7 +56,7 @@ export default async function Reserver({ params, searchParams }: Props) {
           <h1>{t('Quelle prestation ?')}</h1>
           <p className="secondaire">{t('Chacune a son prix et sa façon de réserver.')}</p>
           {prestations.map((p) => (
-            <Link key={p.id} className="carte" href={`/prestataires/${id}/reserver?prestation=${p.id}`}>
+            <Link key={p.id} className="carte" href={`/prestataires/${id}/reserver?prestation=${p.id}${date ? `&date=${date}` : ''}`}>
               <div className="ligne entre">
                 <h3>{o.catalogue(p.titre)}</h3>
                 <span className="laiton chiffres">{prixAffiche(o, p)}</span>
