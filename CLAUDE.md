@@ -167,6 +167,9 @@ donc par `npx eas-cli@latest credentials`, lancé par l'entreprise :
   Google Service Account Key for Push Notifications (FCM V1)* → *Upload a new
   service account key* (compte de service généré dans Firebase, projet
   `presta-konnect`). Firebase ne sert qu'à ça.
+Déposées le 30/09/2026 : clé APNs `XS3WSCY9M2` (Team `8752P326JS`), assignée à
+`sn.presta.app` ; clé FCM V1 du compte de service `firebase-adminsdk` de
+Firebase. Leur bon fonctionnement se vérifie au premier envoi réel (build 10).
 `google-services.json` (appli Android `sn.presta.app` dans Firebase) reste hors
 du dépôt, `~/Developer/presta-cles/android/google-services.json`, que
 `build-android.sh` passe à Expo (`GOOGLE_SERVICES_JSON`, lu par
