@@ -24,7 +24,7 @@ export default function MotDePasseOublie() {
 
   return (
     <div className="page etroite" style={{ maxWidth: 480 }}>
-      <form className="carte pile large" onSubmit={envoyer}>
+      <form className="carte pile large" method="post" onSubmit={envoyer}>
         <h1 style={{ fontSize: 30 }}>{t('Mot de passe oublié')}</h1>
         {envoye ? (
           <>

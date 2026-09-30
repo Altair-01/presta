@@ -35,21 +35,31 @@ export function Calendrier({
     const d = depart ? new Date(`${depart}T00:00:00`) : maintenant;
     return { a: d.getFullYear(), m: d.getMonth() };
   });
-  const [jours, setJours] = useState<Record<string, JourCalendrier> | null>(null);
+  // Les jours sont rangés avec le mois qu'ils décrivent : ceux d'un autre mois
+  // ne s'affichent jamais sur celui-ci, même un instant.
+  const cle = `${prestataireId}/${mois.a}-${mois.m}`;
+  const [charge, setCharge] = useState<{ cle: string; jours: Record<string, JourCalendrier> } | null>(null);
+  const jours = charge?.cle === cle ? charge.jours : null;
   const aujourdhui = iso(maintenant);
 
   useEffect(() => {
+    // En changeant vite de mois, la réponse du mois quitté peut arriver la
+    // dernière : elle est ignorée.
+    let actif = true;
     const du = iso(new Date(mois.a, mois.m, 1));
     const au = iso(new Date(mois.a, mois.m + 1, 0));
-    setJours(null);
     supabaseNavigateur()
       .rpc('calendrier_prestataire', { presta: prestataireId, du, au })
       .then(({ data }) => {
+        if (!actif) return;
         const parJour: Record<string, JourCalendrier> = {};
         for (const j of (data ?? []) as JourCalendrier[]) parJour[j.jour] = j;
-        setJours(parJour);
+        setCharge({ cle, jours: parJour });
         onJours?.(parJour);
       });
+    return () => {
+      actif = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prestataireId, mois, recharge]);
 

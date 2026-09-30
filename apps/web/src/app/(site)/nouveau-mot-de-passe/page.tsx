@@ -38,7 +38,7 @@ export default function NouveauMotDePasse() {
 
   return (
     <div className="page etroite" style={{ maxWidth: 480 }}>
-      <form className="carte pile large" onSubmit={enregistrer}>
+      <form className="carte pile large" method="post" onSubmit={enregistrer}>
         <h1 style={{ fontSize: 30 }}>{t('Nouveau mot de passe')}</h1>
         <label className="champ">
           {t('Nouveau mot de passe')}

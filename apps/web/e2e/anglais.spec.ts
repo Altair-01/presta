@@ -27,6 +27,8 @@ test('réservation en anglais : modèle de métier, durée et heures', async ({ 
 
   // Un jour libre à venir (aujourd'hui peut n'avoir plus d'heure) : les heures
   // s'écrivent « 14:00 », jamais « 14h00 ». En fin de mois, il se trouve le mois suivant.
+  const calendrier = page.locator('.calendrier .jours');
+  await expect(calendrier).toHaveAttribute('aria-busy', 'false');
   if ((await page.locator('button.libre').count()) < 2) await page.getByRole('button', { name: 'Next month' }).click();
   await page.locator('button.libre').nth(1).click();
   const heures = page.getByRole('button', { name: /^\d{2}:\d{2}$/ });

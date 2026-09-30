@@ -19,6 +19,14 @@ fi
 # shellcheck disable=SC1090
 set -a; . "$CLE"; set +a
 
+# Firebase (notifications push). Le fichier reste hors du dépôt, à côté de la clé.
+FIREBASE="${PRESTA_GOOGLE_SERVICES:-$(dirname "$CLE")/google-services.json}"
+if [ -f "$FIREBASE" ]; then
+  export GOOGLE_SERVICES_JSON="$FIREBASE"
+else
+  echo "Pas de google-services.json ($FIREBASE) : cette build ne recevra pas de notifications push." >&2
+fi
+
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # shellcheck disable=SC1091
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" && nvm use 24 >/dev/null

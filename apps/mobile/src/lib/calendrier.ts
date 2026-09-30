@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { JourCalendrier } from '@presta/types';
 import { supabase } from './supabase';
 import { heureLue } from './langue';
@@ -19,26 +19,34 @@ export function heureLisible(minutes: number): string {
   return heureLue(minutes);
 }
 
-/** Jours d'un mois donné, avec leur état chez le prestataire. */
+/**
+ * Jours d'un mois donné, avec leur état chez le prestataire. Les jours sont
+ * rangés avec le mois qu'ils décrivent, et seule la dernière demande compte :
+ * en changeant vite de mois, la réponse du mois quitté ne s'affiche pas sur le
+ * suivant.
+ */
 export function useCalendrier(prestataireId: string | null | undefined, annee: number, mois: number) {
-  const [jours, setJours] = useState<Record<string, JourCalendrier> | null>(null);
+  const cle = `${prestataireId}/${annee}-${mois}`;
+  const [charge, setCharge] = useState<{ cle: string; jours: Record<string, JourCalendrier> } | null>(null);
+  const derniere = useRef(0);
 
   const charger = useCallback(() => {
     if (!prestataireId) return;
+    const demande = ++derniere.current;
     const du = iso(new Date(annee, mois, 1));
     const au = iso(new Date(annee, mois + 1, 0));
-    setJours(null);
     supabase
       .rpc('calendrier_prestataire', { presta: prestataireId, du, au })
       .then(({ data }) => {
+        if (demande !== derniere.current) return;
         const parJour: Record<string, JourCalendrier> = {};
         for (const j of (data ?? []) as JourCalendrier[]) parJour[j.jour] = j;
-        setJours(parJour);
+        setCharge({ cle: `${prestataireId}/${annee}-${mois}`, jours: parJour });
       });
   }, [prestataireId, annee, mois]);
 
   useEffect(charger, [charger]);
-  return { jours, recharger: charger };
+  return { jours: charge?.cle === cle ? charge.jours : null, recharger: charger };
 }
 
 /**

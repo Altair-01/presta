@@ -94,7 +94,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
   }
 
   return (
-    <form className="carte pile large" onSubmit={soumettre} noValidate>
+    <form className="carte pile large" method="post" onSubmit={soumettre} noValidate>
       <div className="pile">
         <h1 style={{ fontSize: 30 }}>{estInscription ? t('Créer un compte') : t('Se connecter')}</h1>
         <p className="secondaire">{t('Les meilleurs prestataires du Sénégal, au bon moment.')}</p>

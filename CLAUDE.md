@@ -152,7 +152,10 @@ Pour activer réellement le push, étapes à faire par l'entreprise (comptes à 
 nom) : créer le compte Expo, `eas init` (le `projectId` va dans `app.json`,
 `extra.eas.projectId`), clé APNs (.p8) du compte Apple déposée chez Expo
 (`eas credentials`), projet Firebase et compte de service FCM V1 déposé chez
-Expo, `google-services.json` dans l'application Android. L'écran de réglage
+Expo, `google-services.json` dans l'application Android — gardé hors du dépôt,
+`~/Developer/presta-cles/android/google-services.json`, que `build-android.sh`
+passe à Expo (`GOOGLE_SERVICES_JSON`, lu par `app.config.ts`) ; absent, la build
+part sans push Android. L'écran de réglage
 affiche « Pas encore actives dans cette version » tant que le `projectId` manque.
 
 ## Site web
@@ -595,6 +598,10 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
 - **Appareils connectés** (`mes_sessions()`, `fermer_une_session()`) : Mon compte sur le site,
   Réglages → Appareils connectés dans l'application ; l'appareil fermé perd l'accès dans l'heure.
   L'application garde sa session dans le trousseau (pas de limite d'inactivité, comme toute app).
+- **Formulaires à mot de passe en `method="post"`** (connexion, inscription, mot de passe oublié,
+  nouveau mot de passe) : envoyé avant que la page soit prête (connexion lente), un formulaire en GET
+  mettait l'e-mail et le mot de passe dans l'adresse et l'historique. En POST, Next rend simplement la
+  page de nouveau, rien ne fuit.
 - **Mobile en PKCE** (`flowType: 'pkce'`) : un lien e-mail ne s'échange que sur l'appareil demandeur.
 - **Suppression de compte** : fonction Supabase `supprimer-compte` (clé de service côté serveur). Sans
   réservation : suppression ; avec historique : anonymisation ; réservation en cours : refus (409).
