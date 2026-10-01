@@ -472,7 +472,18 @@ variables se poussent chez EAS par profil :
 
 L'appli est **iPhone seul** (`supportsTablet: false`) : sur iPad, elle s'ouvre
 en mode iPhone. Déclarer l'iPad obligerait à fournir des captures iPad et à
-passer la revue d'Apple sur iPad.
+passer la revue d'Apple sur iPad. Choix confirmé le 01/10/2026 pour la sortie ;
+le vrai format iPad viendra dans une mise à jour.
+
+Apple teste quand même l'appli sur iPad. Depuis iPadOS 26, elle y tient dans
+une fenêtre dont les commandes (●●● en haut à gauche) recouvraient le bouton
+Retour : le toucher ouvrait les commandes, l'appli restait coincée. La marge de
+sécurité ne les compte pas ; le module local `modules/coin-fenetre` mesure la
+place qu'elles prennent (`UIView.LayoutRegion.safeArea(cornerAdaptation:)`,
+iOS 26) et `useCoinFenetre()` la rend : `EnTete`, l'accueil et la visionneuse
+s'en écartent. Toute nouvelle barre en haut à gauche doit faire de même.
+Absent d'Expo Go : les marges y restent nulles. Après l'ajout d'un module
+local, relancer `pod install` (le script de build le fait).
 
 Le compte Expo, comme les comptes Apple et Google, doit appartenir à
 l'entreprise et non au développeur — sinon l'identifiant du projet, dont

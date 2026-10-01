@@ -24,6 +24,7 @@ import { useRegions, useRegionChoisie, nomRegion } from '../lib/regions';
 import { useSession } from '../lib/useSession';
 import { useNav } from '../navigation/hooks';
 import { t } from '../lib/langue';
+import { useCoinFenetre } from '../../modules/coin-fenetre';
 
 /** « Événementiel & mariage » → « Événementiel », pour les tuiles. */
 const court = (label: string) => label.split(/\s*[&,]\s*/)[0];
@@ -52,6 +53,7 @@ function EnTeteSection({ titre, onToutVoir }: { titre: string; onToutVoir?: () =
 export function AccueilScreen() {
   const navigation = useNav();
   const { c } = useTheme();
+  const coin = useCoinFenetre();
   const { session } = useSession();
   const { nonLues, recharger: rechargerNotifications } = useNotifications();
   useFocusEffect(useCallback(() => rechargerNotifications(), [rechargerNotifications]));
@@ -79,7 +81,7 @@ export function AccueilScreen() {
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-        <View style={styles.barre}>
+        <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: spacing.ecran + coin.gauche }]}>
           <Logo taille={32} />
           <Typo niveau="title3" style={styles.plein}>
             {t('Presta Konnect')}</Typo>

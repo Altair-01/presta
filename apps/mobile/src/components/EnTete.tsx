@@ -5,6 +5,7 @@ import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { size, spacing, useTheme } from '../theme';
 import { t } from '../lib/langue';
+import { useCoinFenetre } from '../../modules/coin-fenetre';
 
 interface EnTeteProps {
   titre: string;
@@ -17,11 +18,15 @@ interface EnTeteProps {
 export function EnTete({ titre, sousTitre, racine, droite }: EnTeteProps) {
   const { c } = useTheme();
   const navigation = useNavigation();
+  // Sur iPad, les commandes de fenêtre occupent le coin haut gauche : la barre
+  // se décale vers la droite, un grand titre seul descend.
+  const coin = useCoinFenetre();
+  const avecBarre = !racine || !!droite;
 
   return (
-    <View style={styles.entete}>
-      {!racine || droite ? (
-        <View style={styles.barre}>
+    <View style={[styles.entete, !avecBarre && coin.haut > 0 && { paddingTop: spacing.xs + coin.haut }]}>
+      {avecBarre ? (
+        <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: coin.gauche }]}>
           {racine ? (
             <View />
           ) : (

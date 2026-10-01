@@ -16,6 +16,7 @@ import { radius, size, spacing, useTheme } from '../theme';
 import { t } from '../lib/langue';
 import { Icone } from './Icone';
 import { Typo } from './Typo';
+import { useCoinFenetre } from '../../modules/coin-fenetre';
 
 /** Proportions déjà lues, pour qu'une photo revue ne saute pas à l'affichage. */
 const proportions = new Map<string, number>();
@@ -88,6 +89,7 @@ export function PhotoEntiere({
 export function Visionneuse({ photos, index, onFermer }: { photos: string[]; index: number | null; onFermer: () => void }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const coin = useCoinFenetre();
   const { width, height } = useWindowDimensions();
   const [courante, setCourante] = useState(0);
   const depart = index ?? 0;
@@ -130,7 +132,7 @@ export function Visionneuse({ photos, index, onFermer }: { photos: string[]; ind
             </ScrollView>
           )}
         />
-        <View style={[styles.barre, { top: insets.top + spacing.xs }]} pointerEvents="box-none">
+        <View style={[styles.barre, { top: insets.top + spacing.xs, left: spacing.ecran + coin.gauche }]} pointerEvents="box-none">
           {photos.length > 1 ? (
             <View style={[styles.compteur, { backgroundColor: c.surface }]}>
               <Typo niveau="footnote" chiffres>
