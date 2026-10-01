@@ -6,6 +6,9 @@
   "types": "./src/index.ts",
   "license": "UNLICENSED",
   "scripts": {
-    "gen": "supabase gen types typescript --local > src/database.ts"
+    "gen": "supabase gen types typescript --local > src/database.ts && prettier --no-semi --write src/database.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9"
   }
 }

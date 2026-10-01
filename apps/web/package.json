@@ -7,7 +7,8 @@
     "dev": "next dev --port 3100",
     "build": "next build",
     "start": "next start --port 3100",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:audit": "playwright test -c playwright.audit.config.ts"
   },
   "dependencies": {
     "@presta/design-tokens": "workspace:*",

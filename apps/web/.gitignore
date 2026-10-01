@@ -6,3 +6,5 @@ next-env.d.ts
 e2e/.donnees.json
 test-results/
 playwright-report/
+e2e/audit/.audit.json
+e2e/audit/.resultats.json

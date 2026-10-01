@@ -48,9 +48,15 @@ presta/
 - **Expo SDK 57** : les versions des modules natifs suivent le SDK, on les met à
   jour avec `npx expo install --check`, jamais à la main au-delà.
 - **Supabase CLI** (brew) + Docker pour la base locale. `pnpm --filter @presta/types gen`
-  régénère les types après une migration. La CLI 2.119 ne met plus le fichier en
-  forme : le passer à `prettier --no-semi` avant de committer, sinon le diff
-  réécrit les 4 000 lignes. Ne jamais lancer `supabase config push`.
+  régénère les types après une migration (et les passe à `prettier --no-semi` :
+  la CLI 2.119 ne les met plus en forme, et le diff réécrirait les 4 000 lignes).
+  Ne jamais lancer `supabase config push`.
+- **Campagne d'audit** : `pnpm --filter web test:audit` construit le site en mode
+  production **sur la base locale** (port 3400) — `.env.local` visant la
+  production, les variables sont imposées et la build est refusée si un fichier
+  servi nomme le projet distant —, crée des comptes jetables pour chaque rôle et
+  croise leurs données. Registre des tests et anomalies :
+  `docs/audit/2026-10-01/outils/registre.py`.
 - Lancer l'app : `cd apps/mobile && npx expo start --clear --port 8081`, puis
   `exp://127.0.0.1:8081` dans le simulateur. `apps/mobile/.env` pointe vers le
   projet distant ; les comptes `@demo.sn` n'existent qu'en local.

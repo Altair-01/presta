@@ -1,0 +1,109 @@
+import { createHmac } from 'node:crypto';
+import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { execSync } from 'node:child_process';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+/** Base locale (refuse tout autre hôte), avec le secret des jetons pour en forger. */
+export function base() {
+  const env = Object.fromEntries(
+    execSync('supabase status -o env', { cwd: join(__dirname, '../../../..'), encoding: 'utf8' })
+      .split('\n')
+      .filter((l) => /^[A-Z_]+=/.test(l))
+      .map((l) => {
+        const i = l.indexOf('=');
+        return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')];
+      }),
+  );
+  if (!String(env.API_URL).startsWith('http://127.0.0.1')) throw new Error('Audit : base locale uniquement');
+  return { url: env.API_URL as string, anon: env.ANON_KEY as string, service: env.SERVICE_ROLE_KEY as string, secret: env.JWT_SECRET as string };
+}
+
+export type Compte = { id: string; email: string; motDePasse: string };
+export type CleCompte =
+  | 'clientA' | 'clientB' | 'prestaA' | 'prestaB' | 'prestaN' | 'suspendu' | 'bloque'
+  | 'super' | 'admin' | 'moderation' | 'support' | 'finance' | 'operations';
+
+export type DonneesAudit = {
+  suffixe: string;
+  comptes: Record<CleCompte, Compte>;
+  fiches: { A: string; B: string; N: string };
+  /** AA : client A chez A, en attente ; BB : client B chez B, confirmée ; AB : client A chez B, terminée ; SA : le compte suspendu chez A. */
+  reservations: { AA: string; BB: string; AB: string; SA: string };
+  conversations: { AA: string; BB: string; AB: string; SA: string };
+  messageAA: string;
+  pieces: { messageAA: string; verificationN: string };
+  avisAB: string;
+  litigeAB: string;
+  propositionAA: string;
+};
+
+const FICHIER = join(__dirname, '.audit.json');
+export const ecrire = (d: DonneesAudit) => writeFileSync(FICHIER, JSON.stringify(d, null, 1));
+export const lire = (): DonneesAudit => JSON.parse(readFileSync(FICHIER, 'utf8'));
+export const effacer = () => existsSync(FICHIER) && rmSync(FICHIER);
+
+export function service(): SupabaseClient {
+  const b = base();
+  return createClient(b.url, b.service, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+export function anonyme(): SupabaseClient {
+  const b = base();
+  return createClient(b.url, b.anon, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+/** Un client Supabase connecté avec les droits de ce compte (comme l'application). */
+export async function connecte(compte: Compte) {
+  const client = anonyme();
+  const { data, error } = await client.auth.signInWithPassword({ email: compte.email, password: compte.motDePasse });
+  if (error || !data.session) throw new Error(`Connexion impossible (${compte.email}) : ${error?.message}`);
+  return { client, session: data.session };
+}
+
+const b64 = (o: unknown) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+
+/** Jeton signé avec le secret LOCAL : pour tester l'expiration, le rôle, la signature. */
+export function jeton(charge: Record<string, unknown>, secret = base().secret, alg = 'HS256') {
+  const tete = b64({ alg, typ: 'JWT' });
+  const corps = b64(charge);
+  if (alg === 'none') return `${tete}.${corps}.`;
+  const signature = createHmac('sha256', secret).update(`${tete}.${corps}`).digest('base64url');
+  return `${tete}.${corps}.${signature}`;
+}
+
+/** Appel brut à l'API REST de la base (PostgREST), avec ou sans jeton. */
+export async function rest(chemin: string, options: { jeton?: string; methode?: string; corps?: unknown; entetes?: Record<string, string> } = {}) {
+  const b = base();
+  const r = await fetch(`${b.url}/rest/v1/${chemin}`, {
+    method: options.methode ?? 'GET',
+    headers: {
+      apikey: b.anon,
+      'Content-Type': 'application/json',
+      ...(options.jeton ? { Authorization: `Bearer ${options.jeton}` } : {}),
+      ...options.entetes,
+    },
+    body: options.corps === undefined ? undefined : typeof options.corps === 'string' ? options.corps : JSON.stringify(options.corps),
+  });
+  const texte = await r.text();
+  let json: unknown = null;
+  try {
+    json = texte ? JSON.parse(texte) : null;
+  } catch {
+    json = texte;
+  }
+  return { statut: r.status, json, texte, entetes: r.headers };
+}
+
+/** Appel d'une fonction de la base exposée par l'API (RPC). */
+export const rpc = (fonction: string, args: Record<string, unknown>, jetonAcces?: string) =>
+  rest(`rpc/${fonction}`, { methode: 'POST', corps: args, jeton: jetonAcces });
+
+/** Date ISO à J+n (jour seul). */
+export const jour = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
+/** Une petite image PNG valide (1×1). */
+export const PNG = Uint8Array.from(
+  atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='),
+  (c) => c.charCodeAt(0),
+);
