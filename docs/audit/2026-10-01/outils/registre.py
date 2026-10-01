@@ -120,6 +120,57 @@ t('API-017', 'API', 'Messagerie', 'Répétition massive', '60 messages en rafale
 t('API-018', 'API', 'Signalements', 'Répétition / concurrence', '10 signalements simultanés de la même cible', 'Client connecté', '10 rpc signaler en parallèle', 'Un seul signalement',
   'Low', 'OWASP A10:2025', 'PASS', f'{E4} ; avant correction : 9 enregistrés (FAIL)', 'ANO-007', 'Corrigé (index unique partiel) ; retesté : 1')
 
+E5 = 'apps/web/e2e/audit/05-sessions.spec.ts'
+t('SES-001', 'Web', 'Cookies', 'Attributs des cookies', 'Cookies de session après connexion (mode production)', 'Client connecté',
+  'Lire les cookies du navigateur', 'HttpOnly, SameSite=Lax, Secure, Path=/', 'High', 'ASVS V7.1 / OWASP A07:2025', 'PASS',
+  f'{E5} ; durée 400 jours, encadrée par l’inactivité (60 min, 30 min équipe) et la durée maximale (30 j) côté serveur')
+t('SES-002', 'Web', 'Jetons', 'Stockage navigateur', 'Jetons dans document.cookie, localStorage, sessionStorage, IndexedDB, URL', 'Client connecté',
+  'Inspecter la page', 'Aucun jeton lisible', 'High', 'ASVS V7.1 / MASVS-STORAGE', 'PASS', f'{E5} ; aucune base IndexedDB')
+t('SES-003', 'Web', 'Sessions', 'Logout', 'Jeton de renouvellement après déconnexion', 'Client connecté', 'Se déconnecter puis renouveler avec l’ancien jeton', 'Refusé', 'High', 'ASVS V7.4', 'PASS', E5)
+t('SES-004', 'API', 'Jetons', 'Token révoqué', 'Jeton d’accès après déconnexion (table et fonction)', 'Client connecté', 'Se déconnecter puis appeler l’API avec l’ancien jeton', '401',
+  'High', 'ASVS V7.4 / Go-No-Go', 'PASS', f'{E5} ; avant correction : 200 pendant 60 min (FAIL)', 'ANO-011', 'Corrigé (vérification de session avant chaque requête) ; retesté : 401')
+t('SES-005', 'API', 'Jetons', 'Rotation', 'Jeton de renouvellement volé, rejoué après deux rotations', 'Compte jetable', 'A→B→C puis A', 'A refusé (refresh_token_already_used)',
+  'Medium', 'ASVS V7.4', 'PASS', f'{E5} ; parent rejoué juste après une rotation → session active rendue (conçu par GoTrue) ; pas de révocation de la lignée', 'ANO-012')
+t('SES-006', 'Web', 'Mot de passe', 'Changement de mot de passe', 'Les autres appareils perdent leur session', 'Compte jetable, deux sessions', 'Changer le mot de passe sur le site', 'Session de l’autre appareil révoquée', 'High', 'ASVS V7.4', 'PASS', E5)
+t('SES-007', 'API', 'Comptes', 'Compte bloqué', 'Renouvellement, connexion et jeton d’accès après blocage', 'Compte à bloquer', 'Bloquer par admin-actions puis réutiliser', 'Tout refusé',
+  'High', 'ASVS V7.4', 'PASS', f'{E5} ; avant correction : jeton d’accès accepté jusqu’à 60 min (FAIL)', 'ANO-011', 'Corrigé ; retesté : 401')
+t('SES-008', 'API', 'Mot de passe', 'Politique de mot de passe', 'Inscription directe avec « password »', 'Aucune', 'signUp par l’API', 'Refus weak_password', 'Medium', 'ASVS V6.2', 'PASS', E5)
+t('SES-009', 'API', 'Mot de passe', 'Reset password', 'Réponse pour une adresse connue et inconnue', 'Aucune', 'resetPasswordForEmail ×2', 'Même réponse', 'Medium', 'ASVS V6.3', 'PASS', E5)
+t('SES-010', 'Web', 'Sessions', 'Expiration', 'Durée maximale de 30 jours dépassée', 'Prestataire connecté', 'Reculer presta-ouverture de 31 jours', '/connexion?raison=duree', 'Medium', 'ASVS V7.3', 'PASS', E5)
+t('SES-011', 'Web', 'Sessions', 'Expiration', 'Inactivité de 40 min : équipe et client', 'Super Admin puis client', 'Reculer presta-activite', '/admin fermé ; /compte ouvert', 'Medium', 'ASVS V7.3', 'PASS', E5)
+t('SES-012', 'API', 'Sessions', 'Multi-appareils', 'Fermer la session d’un autre appareil', 'Compte jetable, deux sessions', 'fermer_une_session', 'Session fermée non renouvelable', 'Medium', 'ASVS V7.5', 'PASS', E5)
+t('SES-013', 'API', 'Authentification', 'MFA', 'Double authentification de l’équipe', 'Super Admin', 'listFactors ; appel admin', 'Second facteur exigé pour l’administration',
+  'High', 'ASVS V6.3 (niveau 2) / OWASP A07:2025', 'FAIL', f'{E5} ; 0 facteur, niveau aal1, administration accessible', 'ANO-010')
+t('SES-014', 'API', 'Sessions', 'Token révoqué (équipe)', 'Session d’un administrateur fermée', 'Admin connecté', 'admin_moi et pièce d’identité avec l’ancien jeton', '401 et refus',
+  'Critical', 'ASVS V7.4 / Go-No-Go', 'PASS', f'{E5} ; avant correction : accès possible pendant 60 min', 'ANO-011', 'Corrigé ; retesté')
+t('SES-099', 'API', 'Authentification', 'Brute force', '35 mauvais mots de passe depuis une même adresse IP', 'Aucune', 'signInWithPassword ×35', 'Limitation (429)',
+  'Medium', 'ASVS V6.3 / OWASP A07:2025', 'BLOCKED', f'{E5} ; en local, GoTrue n’applique pas de limite de connexion : à vérifier dans le tableau de bord (production)', 'ANO-013')
+
+E6 = 'apps/web/e2e/audit/06-autorisations.spec.ts'
+BOLA = 'OWASP A01:2025 / API1 (BOLA)'
+t('AUTHZ-001', 'API', 'Réservations', 'Données de B', 'Lire, modifier, supprimer la réservation d’un autre client (et d’un autre prestataire)', 'Client B, prestataire B', 'GET/PATCH/DELETE ciblés', 'Rien lu, rien modifié', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-002', 'API', 'Messagerie', 'Messages de B', 'Lire et écrire dans la conversation d’autrui, usurper l’auteur, viser la réservation', 'Client B', 'GET et 3 POST', 'Aucun message lu ni créé', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-003', 'API', 'Comptes', 'Données de B', 'Notifications, téléphone, favoris, appareils, blocages d’autrui', 'Client B', 'GET, PATCH, 3 POST au nom de A', 'Rien lu ni écrit', 'High', BOLA, 'PASS', E6)
+t('AUTHZ-004', 'API', 'Devis, litiges', 'Paiements/engagements de B', 'Lire et accepter le devis d’autrui ; lire et répondre au litige d’autrui', 'Client B', 'GET, repondre_devis, mon_litige, repondre_litige', 'Refusé, devis inchangé', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-005', 'API', 'Avis', 'Données de B', 'Modifier ou supprimer l’avis d’autrui (client B, prestataire visé)', 'Client B, prestataire B', 'PATCH, DELETE', 'Avis inchangé', 'High', BOLA, 'PASS', E6)
+t('AUTHZ-006', 'API', 'Espace prestataire', 'Données de B', 'Modifier ou supprimer la fiche d’un autre, ajouter une prestation, vider son planning, fermer un jour', 'Prestataire B', 'PATCH, DELETE, POST', 'Rien modifié', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-007', 'API', 'Vérification', 'Documents de B', 'Pièces, statut et fichiers du dossier d’un autre prestataire ; dépôt dans son dossier', 'Prestataire A', 'GET, download, upload', 'Refusé', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-008', 'API', 'Storage', 'Fichiers de B', 'Pièce jointe d’une conversation d’autrui : lecture, liste, lien signé, dépôt', 'Client B', 'download, list, createSignedUrl, upload', 'Refusé', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-009', 'API', 'Temps réel', 'Messages de B', 'Abonnement aux messages et notifications de toute la base', 'Client B', 'postgres_changes, message posté chez A', 'Aucun événement d’autrui', 'Critical', BOLA, 'PASS', E6)
+t('AUTHZ-010', 'API', 'Administration', 'Client → Admin, Prestataire → Admin', '53 fonctions d’administration appelées par un client et un prestataire', 'Client A, prestataire A', '106 appels RPC avec des paramètres plausibles', 'Toutes refusées (admin_moi : null)', 'Critical', 'API5 (BFLA)', 'PASS', E6)
+t('AUTHZ-011', 'API', 'Administration', 'Rôle d’équipe sans permission', '11 actions hors permission (Finance, Modération, Support, Opérations, Admin → Super Admin)', '6 rôles d’équipe', 'Appels RPC', 'Toutes refusées, rien modifié', 'Critical', 'API5 (BFLA)', 'PASS', E6)
+t('AUTHZ-012', 'API', 'Administration', 'Admin sur lui-même', 'Suspendre son propre compte', 'Super Admin', 'admin_changer_statut_compte(soi)', 'Refusé', 'Medium', 'OWASP A01:2025', 'PASS', E6)
+t('AUTHZ-013', 'API', 'Profils', 'Escalade (rôle, statut)', 'Se donner le rôle prestataire ou admin, se réactiver, changer la version des conditions, s’ajouter à l’équipe', 'Client A, compte suspendu', 'PATCH, POST', 'Rien modifié', 'Critical', 'API3 / OWASP A01:2025', 'PASS', E6)
+t('AUTHZ-014', 'API', 'Fiche', 'Escalade (verifie)', 'Se vérifier soi-même ; créer une fiche déjà vérifiée', 'Prestataire N, client B', 'PATCH, POST', 'Rien modifié', 'Critical', 'API3', 'PASS', E6)
+t('AUTHZ-015', 'API', 'Réservations', 'Paramètres falsifiés (status, price, amount, ids)', 'Confirmer soi-même, fixer le prix, déclarer l’acompte payé, changer de partie ou de date ; créer confirmée, payée, au nom d’autrui, chez une fiche non vérifiée', 'Client A, prestataire B', '4 PATCH, 4 POST', 'Champs serveur intacts, créations refusées', 'Critical', 'API3 / fraude', 'PASS', E6)
+t('AUTHZ-016', 'API', 'Messagerie', 'Paramètres falsifiés (type, auteur)', 'Faux messages « demande » et « devis », réécriture, changement d’auteur, se marquer lu', 'Client A', 'POST, 3 PATCH', 'Rien créé ni modifié', 'High', 'API3', 'PASS', E6)
+t('AUTHZ-017', 'API', 'Avis', 'Paramètres falsifiés', 'Changer la cible et la réservation, note hors bornes, se démasquer ; avis sans prestation ou sur la réservation d’autrui', 'Client A', 'PATCH, POST', 'Rien modifié ni créé', 'High', 'API3 / fraude', 'PASS', E6)
+t('AUTHZ-018', 'API', 'Devis, notifications', 'Écriture directe', 'Modifier un devis (montant, statut) ; créer une notification pour autrui (hameçonnage)', 'Prestataire A, client A', 'PATCH, POST', 'Refusé', 'High', 'API3', 'PASS', E6)
+t('AUTHZ-019', 'API', 'Comptes', 'Compte suspendu', 'Nouvelle demande, nouvelle conversation ; message dans une conversation existante', 'Compte suspendu', 'POST, rpc', 'Nouvelles demande et conversation refusées', 'High', 'OWASP A01:2025', 'PASS',
+  f'{E6} ; écrire dans une conversation existante reste possible, comme l’annonce l’administration (réservations en cours) ; le blocage coupe tout')
+t('AUTHZ-020', 'API', 'Comptes', 'Compte supprimé', 'Ancien jeton et ancien jeton de renouvellement après suppression', 'Compte jetable', 'supprimer-compte puis lecture, écriture, renouvellement', 'Rien lu, rien écrit, plus de session', 'High', 'OWASP A01:2025', 'PASS', E6)
+t('AUTHZ-021', 'API', 'Fiche', 'Suppression destructrice', 'Le prestataire supprime directement sa fiche liée à des réservations et des avis', 'Prestataire B', 'DELETE /prestataires', 'Refus, historique conservé', 'High', 'Intégrité', 'PASS', f'{E6} ; 409 (clés étrangères)')
+
 # ─── iPad (validation demandée avant l'audit, rattachée à la phase 10) ────
 EI = 'Simulateur iPad Air 11 pouces, iPadOS 27, build Release, base locale ; captures dans la conversation'
 t('IOS-001', 'iOS (iPad)', 'Compatibilité', 'Appli iPhone sur iPad', "Bouton Retour sous les commandes de fenêtre d'iPadOS", 'Appli ouverte en fenêtre',
@@ -198,6 +249,29 @@ a('ANO-009', 'Aucune limite de débit sur les messages', 'Low', 'API',
   '60 POST simultanés (API-017).', 'Pas de limite par auteur côté base ; Supabase ne limite pas l’API REST.',
   'Harcèlement par rafale de messages et de notifications ; atténué par le blocage, la limite de 3 demandes en attente et de conversations ouvertes par jour.',
   'Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».', 'Ouverte (recommandation)', '', 'API4:2023', 'API-017')
+
+a('ANO-010', 'Pas de double authentification pour l’équipe', 'High', 'Web (administration)',
+  "Les comptes de l'équipe (dont le Super Admin) se connectent avec un mot de passe seul ; l'administration donne accès aux pièces d'identité, aux comptes et aux décisions.",
+  'listFactors du Super Admin : 0 facteur, niveau aal1 ; admin_utilisateurs accepté (SES-013).', 'Fonction non mise en place.',
+  "Un mot de passe d'équipe volé ou deviné suffit pour consulter les pièces d'identité et agir sur les comptes.",
+  "Activer le second facteur TOTP de Supabase pour l'équipe et l'exiger (aal2) dans a_la_permission et sur /admin ; écran d'inscription du facteur.",
+  'Ouverte', '', 'ASVS V6.3 (niveau 2), OWASP A07:2025', 'SES-013')
+a('ANO-011', 'Jeton d’accès encore valable après déconnexion, révocation ou blocage', 'High', 'API',
+  "Les jetons d'accès de Supabase valent une heure : après une déconnexion, une révocation par l'équipe, un changement de mot de passe ou le blocage du compte, un jeton volé gardait tout l'accès à l'API, administration comprise.",
+  'Se déconnecter puis appeler l’API avec l’ancien jeton : 200 (SES-004, SES-007, SES-014).', 'Jetons autoportés, sans vérification de la session côté base.',
+  "Critère bloquant de la mission (« jeton réutilisable après révocation ») ; l'équipe ne pouvait pas couper une session compromise.",
+  "Migration 20261007160000 : `verifier_session` exécutée par PostgREST avant chaque requête (session existante, compte non bloqué), politiques restrictives sur le stockage et les tables du temps réel, `a_la_permission` exigeant la session.",
+  'Corrigée — migration 20261007160000 à pousser', 'SES-004, SES-007, SES-014 : 401 ; pgTAP 11 ; 30 tests historiques et phases 3 à 6 sans régression.',
+  'ASVS V7.4, OWASP A07:2025', 'SES-004, SES-007, SES-014')
+a('ANO-012', 'Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée', 'Informational', 'API (GoTrue)',
+  "Rejouer un ancien jeton de renouvellement est refusé, mais ne révoque pas la session légitime ; juste après une rotation, le parent rend la session active (choix de GoTrue).",
+  'SES-005.', 'Comportement de GoTrue.', 'Une tentative de vol détectée ne coupe pas la session ; fenêtre courte.',
+  'Rien à changer côté application ; à suivre dans les versions de Supabase Auth.', 'Constat', '', 'RFC 9700 §4.14', 'SES-005')
+a('ANO-013', 'Force brute et bourrage d’identifiants : protections à vérifier en production', 'Medium', 'API (GoTrue)',
+  "En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.",
+  'SES-099.', 'Pas de captcha ; limite par IP seulement.', "Attaque distribuée sur les mots de passe ; création de comptes en masse.",
+  'Vérifier les limites dans le tableau de bord (Auth → Rate Limits) ; activer hCaptcha ou Turnstile sur l’inscription, la connexion et la réinitialisation (SCRUM-89).',
+  'Ouverte (côté tableau de bord)', '', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

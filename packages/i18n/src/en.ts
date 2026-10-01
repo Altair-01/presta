@@ -1817,4 +1817,5 @@ export const en: Record<string, string> = {
   "Vérifiez votre connexion, puis réessayez. Si le problème continue, écrivez-nous.": "Check your connection, then try again. If the problem continues, write to us.",
   "Cette page n’existe pas.": "This page doesn’t exist.",
   "Le lien est peut-être ancien, ou la fiche n’est plus publiée.": "The link may be old, or the profile is no longer published.",
+  "En plus de la suspension, la connexion est refusée et les sessions déjà ouvertes sont coupées aussitôt.": "On top of the suspension, sign-in is refused and any open sessions are cut off immediately.",
 };

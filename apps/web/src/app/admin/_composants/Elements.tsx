@@ -133,7 +133,7 @@ export function ActionsCompte({
     reactiver: { titre: t('Réactiver ce compte ?'), texte: t('Le compte retrouve un usage normal.'), bouton: t('Réactiver'), danger: false, raison: 'facultative' },
     bloquer: {
       titre: t('Bloquer ce compte ?'),
-      texte: t('En plus de la suspension, la connexion est refusée. Une session déjà ouverte reste valable au plus une heure.'),
+      texte: t('En plus de la suspension, la connexion est refusée et les sessions déjà ouvertes sont coupées aussitôt.'),
       bouton: t('Bloquer'),
       danger: true,
       raison: 'obligatoire',

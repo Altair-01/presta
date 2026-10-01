@@ -15,6 +15,31 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : OWASP A10:2025 (transactions interrompues)
 - **Tests** : WEB-021, WEB-022
 
+## ANO-010 — Pas de double authentification pour l’équipe
+
+**Gravité** : High · **Plateforme** : Web (administration) · **Statut** : Ouverte
+
+- **Constat** : Les comptes de l'équipe (dont le Super Admin) se connectent avec un mot de passe seul ; l'administration donne accès aux pièces d'identité, aux comptes et aux décisions.
+- **Reproduction** : listFactors du Super Admin : 0 facteur, niveau aal1 ; admin_utilisateurs accepté (SES-013).
+- **Cause** : Fonction non mise en place.
+- **Impact** : Un mot de passe d'équipe volé ou deviné suffit pour consulter les pièces d'identité et agir sur les comptes.
+- **Correctif** : Activer le second facteur TOTP de Supabase pour l'équipe et l'exiger (aal2) dans a_la_permission et sur /admin ; écran d'inscription du facteur.
+- **Références** : ASVS V6.3 (niveau 2), OWASP A07:2025
+- **Tests** : SES-013
+
+## ANO-011 — Jeton d’accès encore valable après déconnexion, révocation ou blocage
+
+**Gravité** : High · **Plateforme** : API · **Statut** : Corrigée — migration 20261007160000 à pousser
+
+- **Constat** : Les jetons d'accès de Supabase valent une heure : après une déconnexion, une révocation par l'équipe, un changement de mot de passe ou le blocage du compte, un jeton volé gardait tout l'accès à l'API, administration comprise.
+- **Reproduction** : Se déconnecter puis appeler l’API avec l’ancien jeton : 200 (SES-004, SES-007, SES-014).
+- **Cause** : Jetons autoportés, sans vérification de la session côté base.
+- **Impact** : Critère bloquant de la mission (« jeton réutilisable après révocation ») ; l'équipe ne pouvait pas couper une session compromise.
+- **Correctif** : Migration 20261007160000 : `verifier_session` exécutée par PostgREST avant chaque requête (session existante, compte non bloqué), politiques restrictives sur le stockage et les tables du temps réel, `a_la_permission` exigeant la session.
+- **Retest** : SES-004, SES-007, SES-014 : 401 ; pgTAP 11 ; 30 tests historiques et phases 3 à 6 sans régression.
+- **Références** : ASVS V7.4, OWASP A07:2025
+- **Tests** : SES-004, SES-007, SES-014
+
 ## ANO-001 — iPad : les commandes de fenêtre masquent le bouton Retour
 
 **Gravité** : Medium · **Plateforme** : iOS (iPad) · **Statut** : Corrigée (commit a406bbe) — à livrer dans la build 13
@@ -53,6 +78,18 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Retest** : API-016 : 0 fichier ; pgTAP 10 ; pages publiques retestées (phase 3).
 - **Références** : OWASP A01:2025
 - **Tests** : API-016
+
+## ANO-013 — Force brute et bourrage d’identifiants : protections à vérifier en production
+
+**Gravité** : Medium · **Plateforme** : API (GoTrue) · **Statut** : Ouverte (côté tableau de bord)
+
+- **Constat** : En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.
+- **Reproduction** : SES-099.
+- **Cause** : Pas de captcha ; limite par IP seulement.
+- **Impact** : Attaque distribuée sur les mots de passe ; création de comptes en masse.
+- **Correctif** : Vérifier les limites dans le tableau de bord (Auth → Rate Limits) ; activer hCaptcha ou Turnstile sur l’inscription, la connexion et la réinitialisation (SCRUM-89).
+- **Références** : ASVS V6.3, OWASP A07:2025
+- **Tests** : SES-099
 
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
@@ -117,3 +154,15 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Correctif** : Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».
 - **Références** : API4:2023
 - **Tests** : API-017
+
+## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
+
+**Gravité** : Informational · **Plateforme** : API (GoTrue) · **Statut** : Constat
+
+- **Constat** : Rejouer un ancien jeton de renouvellement est refusé, mais ne révoque pas la session légitime ; juste après une rotation, le parent rend la session active (choix de GoTrue).
+- **Reproduction** : SES-005.
+- **Cause** : Comportement de GoTrue.
+- **Impact** : Une tentative de vol détectée ne coupe pas la session ; fenêtre courte.
+- **Correctif** : Rien à changer côté application ; à suivre dans les versions de Supabase Auth.
+- **Références** : RFC 9700 §4.14
+- **Tests** : SES-005
