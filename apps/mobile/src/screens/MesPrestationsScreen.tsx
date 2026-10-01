@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { View, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Button, EnTete, Chargement, Etat, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, Chargement, Etat, EtatEchec, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { usePrestations, prixAffiche, dureeAffichee, LIBELLES_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
@@ -18,11 +18,19 @@ type Props = NativeStackScreenProps<RootStackParamList, 'MesPrestations'>;
 export function MesPrestationsScreen({ navigation }: Props) {
   const { c } = useTheme();
   const { fiche } = useMaFiche();
-  const { prestations, recharger } = usePrestations(fiche?.id);
+  const { prestations, echec, recharger } = usePrestations(fiche?.id);
 
   // Au retour de l'édition, la liste doit refléter ce qui vient d'être enregistré.
   useFocusEffect(useCallback(() => recharger(), [recharger]));
 
+  if (echec) {
+    return (
+      <Screen>
+        <EnTete titre={t('Mes prestations')} />
+        <EtatEchec onReessayer={recharger} />
+      </Screen>
+    );
+  }
   if (fiche === undefined || (fiche && prestations === undefined)) {
     return (
       <Screen>

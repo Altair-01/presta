@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { PieceVerification, TypePiece, Verification } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { normaliserImage, verifierPdf, TYPE_PDF } from '@/lib/client/medias';
 import { Connecte } from '@/components/Connecte';
 import { Vignette } from '@/components/Vignette';
@@ -33,14 +34,18 @@ function Dossier({ moi }: { moi: User }) {
     { type: 'realisation', titre: t('Réalisations'), aide: t('Quelques photos de votre travail : elles aident l’équipe à valider votre métier.'), requise: false, multiple: true },
   ];
 
+  const [echec, setEchec] = useState(false);
   const charger = useCallback(async () => {
-    const { data: f } = await supabase.from('prestataires').select('id, verifie').eq('profil_id', moi.id).maybeSingle();
+    setEchec(false);
+    const { data: f, error: eFiche } = await supabase.from('prestataires').select('id, verifie').eq('profil_id', moi.id).maybeSingle();
+    if (eFiche) return setEchec(true);
     setFiche(f ?? null);
     if (!f) return;
     const [v, p] = await Promise.all([
       supabase.from('verifications').select('*').eq('prestataire_id', f.id).maybeSingle(),
       supabase.from('pieces_verification').select('*').eq('prestataire_id', f.id).order('created_at'),
     ]);
+    if (v.error || p.error) return setEchec(true);
     setVerification((v.data as Verification | null) ?? null);
     setPieces((p.data ?? []) as PieceVerification[]);
   }, [supabase, moi.id]);
@@ -48,6 +53,13 @@ function Dossier({ moi }: { moi: User }) {
     charger();
   }, [charger]);
 
+  if (echec) {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={charger} />
+      </div>
+    );
+  }
   if (fiche === undefined) return <div className="page" aria-busy="true" />;
   if (!fiche) {
     return (

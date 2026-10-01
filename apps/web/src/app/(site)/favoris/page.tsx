@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { useOutils } from '@/components/Langue';
@@ -23,15 +24,19 @@ type Brut = {
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const [fiches, setFiches] = useState<FicheListee[] | null>(null);
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   useEffect(() => {
     const supabase = supabaseNavigateur();
+    setEchec(false);
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('favoris')
         .select('prestataire:prestataires(id, nom_entreprise, quartier, ville, a_partir_de_fcfa, photos, verifie, categories(label))')
         .eq('profil_id', moi.id)
         .order('created_at', { ascending: false })
         .limit(200);
+      if (error) return setEchec(true);
       const liste = ((data ?? []) as unknown as Brut[]).map((f) => f.prestataire).filter((p): p is NonNullable<Brut['prestataire']> => !!p && p.verifie);
       const { data: notes } = liste.length
         ? await supabase.from('prestataires_notes').select('*').in('prestataire_id', liste.map((p) => p.id))
@@ -51,12 +56,14 @@ function Liste({ moi }: { moi: User }) {
         })),
       );
     })();
-  }, [moi.id]);
+  }, [moi.id, essai]);
 
   return (
     <div className="page">
       <h1>{o.t('Mes favoris')}</h1>
-      {fiches === null ? null : fiches.length === 0 ? (
+      {echec ? (
+        <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
+      ) : fiches === null ? null : fiches.length === 0 ? (
         <div className="vide">
           <h2>{o.t('Aucun favori')}</h2>
           <p>{o.t('Touchez le cœur sur la fiche d’un prestataire pour le retrouver ici.')}</p>

@@ -2074,6 +2074,10 @@ export type Database = {
         Args: { frequence: string; jour: string; rang: number }
         Returns: string
       }
+      definir_exception: {
+        Args: { disponible?: boolean; jour: string }
+        Returns: undefined
+      }
       definir_langue: { Args: { langue: string }; Returns: undefined }
       details_reservation: {
         Args: {
@@ -2117,6 +2121,10 @@ export type Database = {
           titre: string
         }
         Returns: string
+      }
+      enregistrer_semaine: {
+        Args: { capacite?: number; plages: Json }
+        Returns: undefined
       }
       envoyer_email: {
         Args: {

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { Message, Proposition } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { envoyerPieceJointe, useUrlSignee } from '@/lib/client/medias';
 import {
   libelleSerie,
@@ -184,6 +185,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const supabase = supabaseNavigateur();
   const [conversation, setConversation] = useState<Conversation | null | undefined>(undefined);
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [echecFil, setEchecFil] = useState(false);
   const [toutCharge, setToutCharge] = useState(false);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
   const [propositions, setPropositions] = useState<Proposition[]>([]);
@@ -254,7 +256,8 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
       .eq('conversation_id', id)
       .order('created_at', { ascending: false })
       .limit(PAGE_MESSAGES)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return setEchecFil(true);
         const recus = (data ?? []) as Message[];
         setMessages(recus.reverse());
         setToutCharge(recus.length < PAGE_MESSAGES);
@@ -310,6 +313,13 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
     setToutCharge(precedents.length < PAGE_MESSAGES);
   }
 
+  if (echecFil) {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={() => window.location.reload()} />
+      </div>
+    );
+  }
   if (conversation === undefined || messages === null) return <div className="page" aria-busy="true" />;
   if (conversation === null) {
     return (

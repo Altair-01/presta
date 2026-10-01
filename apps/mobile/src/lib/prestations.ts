@@ -17,6 +17,7 @@ import { dureeLue, t, tm } from './langue';
  * charge ; le prestataire, lui, voit aussi ce qu'il a mis de côté.
  */
 export function usePrestations(prestataireId: string | null | undefined) {
+  const [echec, setEchec] = useState(false);
   const [prestations, setPrestations] = useState<PrestationAvecOptions[] | undefined>(undefined);
 
   const charger = useCallback(() => {
@@ -30,7 +31,9 @@ export function usePrestations(prestataireId: string | null | undefined) {
       .eq('prestataire_id', prestataireId)
       .order('ordre')
       .order('created_at')
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return setEchec(true);
+        setEchec(false);
         const liste = ((data ?? []) as unknown as PrestationAvecOptions[]).map((p) => ({
           ...p,
           prestation_options: [...p.prestation_options].sort((a, b) => a.ordre - b.ordre),
@@ -40,7 +43,7 @@ export function usePrestations(prestataireId: string | null | undefined) {
   }, [prestataireId]);
 
   useEffect(charger, [charger]);
-  return { prestations, recharger: charger };
+  return { prestations, echec, recharger: charger };
 }
 
 /** Le prix tel que le client doit le lire, selon la règle de la prestation. */

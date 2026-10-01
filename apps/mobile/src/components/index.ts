@@ -6,7 +6,7 @@ export { Champ } from './Champ';
 export { ChoixJour, libelleJour, aujourdhui } from './ChoixJour';
 export { ChoixRegion } from './ChoixRegion';
 export { EnTete, BoutonIcone } from './EnTete';
-export { Etat, Chargement } from './Etat';
+export { Etat, EtatEchec, Chargement } from './Etat';
 export { Etoiles } from './Etoiles';
 export { Filtres, nbFiltres } from './Filtres';
 export { Icone } from './Icone';

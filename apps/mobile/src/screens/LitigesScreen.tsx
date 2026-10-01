@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Screen, Typo, EnTete, Etat, Chargement, Rangee } from '../components';
+import { Screen, Typo, EnTete, Etat, EtatEchec, Chargement, Rangee } from '../components';
 import { spacing } from '../theme';
 import { useNav } from '../navigation/hooks';
 import { mesLitiges, libelleMotifLitige, libelleStatutLitige, type LitigeListe } from '../lib/litiges';
@@ -12,11 +12,12 @@ import { t } from '../lib/langue';
 export function LitigesScreen() {
   const navigation = useNav();
   const [litiges, setLitiges] = useState<LitigeListe[] | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      mesLitiges().then(setLitiges);
-    }, []),
-  );
+  const [echec, setEchec] = useState(false);
+  const charger = useCallback(() => {
+    setEchec(false);
+    mesLitiges().then((liste) => (liste ? setLitiges(liste) : setEchec(true)));
+  }, []);
+  useFocusEffect(charger);
   return (
     <Screen padded={false}>
       <FlatList
@@ -26,7 +27,9 @@ export function LitigesScreen() {
         ItemSeparatorComponent={() => <View style={{ height: spacing.xs }} />}
         ListHeaderComponent={<EnTete titre={t('Mes litiges')} />}
         ListEmptyComponent={
-          litiges === null ? (
+          echec ? (
+            <EtatEchec onReessayer={charger} />
+          ) : litiges === null ? (
             <Chargement />
           ) : (
             <Etat

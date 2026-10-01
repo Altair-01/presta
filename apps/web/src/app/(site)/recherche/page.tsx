@@ -30,6 +30,8 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
       limite: 50,
     }),
   ]);
+  // Un critère mal formé (date, nombre) ne trouve rien ; une vraie panne s'affiche comme telle.
+  if (error && !error.code?.startsWith('22')) throw new Error('Recherche impossible');
   const resultats = (data ?? []) as FicheListee[];
   const criteres = Boolean(p.q || p.zone || p.region || p.jour || p.urgence || p.budget || p.note);
 

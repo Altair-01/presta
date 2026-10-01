@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { libelleMotifLitige, libelleStatutLitige } from '@/lib/litiges';
@@ -12,18 +13,23 @@ function Liste() {
   const o = useOutils();
   const { t } = o;
   const [litiges, setLitiges] = useState<Litige[] | null>(null);
-  useEffect(() => {
+  const [echec, setEchec] = useState(false);
+  const charger = useCallback(() => {
+    setEchec(false);
     supabaseNavigateur()
       .rpc('mes_litiges')
-      .then(({ data }) => setLitiges((data ?? []) as Litige[]));
+      .then(({ data, error }) => (error ? setEchec(true) : setLitiges((data ?? []) as Litige[])));
   }, []);
+  useEffect(charger, [charger]);
   return (
     <div className="page etroite">
       <div className="pile">
         <h1>{t('Mes litiges')}</h1>
         <p className="secondaire">{t('Un problème avec une réservation ? L’équipe Presta Konnect examine chaque litige avec les deux parties.')}</p>
       </div>
-      {litiges === null ? null : litiges.length === 0 ? (
+      {echec ? (
+        <ErreurChargement onReessayer={charger} />
+      ) : litiges === null ? null : litiges.length === 0 ? (
         <div className="vide">
           <h2>{t('Aucun litige')}</h2>
           <p>{t('Pour signaler un problème, ouvrez la réservation concernée dans « Réservations ».')}</p>

@@ -47,9 +47,10 @@ export type LitigeDetail = {
   messages: { id: string; le: string; role: string; de_moi: boolean; contenu: string; piece: string | null }[];
 };
 
-export async function mesLitiges(): Promise<LitigeListe[]> {
-  const { data } = await supabase.rpc('mes_litiges');
-  return (data ?? []) as LitigeListe[];
+/** `null` : chargement raté (on ne fait pas croire qu'il n'y a aucun litige). */
+export async function mesLitiges(): Promise<LitigeListe[] | null> {
+  const { data, error } = await supabase.rpc('mes_litiges');
+  return error ? null : ((data ?? []) as LitigeListe[]);
 }
 
 export async function chargerLitige(id: string): Promise<LitigeDetail | null> {

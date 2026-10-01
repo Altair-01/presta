@@ -13,7 +13,8 @@ export default async function Categories() {
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
-  const { data } = await supabase.from('categories').select('id, key, label, parent_id, prestataires(count)').order('sort_order');
+  const { data, error } = await supabase.from('categories').select('id, key, label, parent_id, prestataires(count)').order('sort_order');
+  if (error) throw new Error('Catalogue impossible à charger');
   const lignes = (data ?? []) as { id: string; key: string; label: string; parent_id: string | null; prestataires: { count: number }[] }[];
   const familles = lignes.filter((l) => l.parent_id === null);
 

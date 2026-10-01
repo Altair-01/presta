@@ -64,6 +64,9 @@ export function MesDisponibilitesScreen(_: Props) {
   const [jourChoisi, setJourChoisi] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ton: 'succes' | 'erreur'; texte: string } | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  // Chargement raté : on le dit, et rien ne s'enregistre par-dessus le vrai
+  // planning, qu'on n'a pas pu lire.
+  const [echec, setEchec] = useState(false);
   // Clients servis en même temps : un salon à trois fauteuils en prend trois à 10 h.
   const [capacite, setCapacite] = useState(1);
   useEffect(() => {
@@ -73,7 +76,8 @@ export function MesDisponibilitesScreen(_: Props) {
 
   const charger = useCallback(async () => {
     if (!fiche) return;
-    const [{ data: hebdo }, { data: except }] = await Promise.all([
+    setEchec(false);
+    const [{ data: hebdo, error: eHebdo }, { data: except, error: eExcept }] = await Promise.all([
       supabase.from('disponibilites_hebdo').select('*').eq('prestataire_id', fiche.id),
       supabase
         .from('disponibilites')
@@ -82,6 +86,7 @@ export function MesDisponibilitesScreen(_: Props) {
         .gte('date', iso(new Date()))
         .order('date'),
     ]);
+    if (eHebdo || eExcept) return setEchec(true);
     const plan = JOURS.map(() => ({ ...PAR_DEFAUT }));
     for (const p of hebdo ?? []) {
       plan[p.jour_semaine - 1] = { ouvert: true, debut: minutes(p.heure_debut), fin: minutes(p.heure_fin) };
@@ -113,18 +118,11 @@ export function MesDisponibilitesScreen(_: Props) {
       }
     }
     setEnvoi(true);
-    // Remplacement complet du planning hebdomadaire.
-    const suppression = await supabase.from('disponibilites_hebdo').delete().eq('prestataire_id', fiche.id);
-    const insertion = plages.length
-      ? await supabase.from('disponibilites_hebdo').insert(plages.map((p) => ({ ...p, prestataire_id: fiche.id })))
-      : { error: null };
-    const enMemeTemps =
-      capacite === fiche.capacite
-        ? { error: null }
-        : await supabase.from('prestataires').update({ capacite }).eq('id', fiche.id);
+    // Une seule transaction côté serveur : le planning est remplacé en entier, ou pas du tout.
+    const { error } = await supabase.rpc('enregistrer_semaine', { plages, ...(capacite !== fiche.capacite ? { capacite } : {}) });
     setEnvoi(false);
     setMessage(
-      suppression.error || insertion.error || enMemeTemps.error
+      error
         ? { ton: 'erreur', texte: t('Planning non enregistré. Vérifiez votre connexion.') }
         : { ton: 'succes', texte: t('Planning enregistré.') },
     );
@@ -133,14 +131,25 @@ export function MesDisponibilitesScreen(_: Props) {
 
   async function exception(disponible: boolean | null) {
     if (!fiche || !jourChoisi) return;
-    await supabase.from('disponibilites').delete().eq('prestataire_id', fiche.id).eq('date', jourChoisi);
-    if (disponible !== null) {
-      await supabase.from('disponibilites').insert({ prestataire_id: fiche.id, date: jourChoisi, disponible });
-    }
+    const { error } = await supabase.rpc('definir_exception', { jour: jourChoisi, ...(disponible !== null ? { disponible } : {}) });
+    if (error) return setMessage({ ton: 'erreur', texte: t('Jour non modifié. Vérifiez votre connexion.') });
     setJourChoisi(null);
     charger();
   }
 
+  if (echec) {
+    return (
+      <Screen>
+        <EnTete titre={t('Mes disponibilités')} />
+        <Etat
+          icone="cloud-offline-outline"
+          titre={t('Impossible de charger votre planning.')}
+          explication={t('Rien n’a été modifié. Vérifiez votre connexion, puis réessayez.')}
+          action={{ label: t('Réessayer'), onPress: charger }}
+        />
+      </Screen>
+    );
+  }
   if (fiche === undefined || (fiche && semaine === null)) {
     return (
       <Screen>

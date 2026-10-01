@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, useWindowDi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PieceVerification, TypePiece } from '@presta/types';
-import { Screen, Typo, Button, EnTete, Chargement, Etat, Icone, PhotoEntiere, Visionneuse } from '../components';
+import { Screen, Typo, Button, EnTete, Chargement, Etat, EtatEchec, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { useUrlSignee } from '../lib/pieceJointe';
@@ -107,10 +107,18 @@ export function VerificationScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { fiche } = useMaFiche();
-  const { verification, pieces, recharger } = useMaVerification(fiche?.id);
+  const { verification, pieces, echec, recharger } = useMaVerification(fiche?.id);
   const [enCours, setEnCours] = useState<TypePiece | 'envoi' | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
+  if (echec) {
+    return (
+      <Screen>
+        <EnTete titre={t('Vérification')} />
+        <EtatEchec onReessayer={recharger} />
+      </Screen>
+    );
+  }
   if (fiche === undefined || (fiche && verification === undefined)) {
     return (
       <Screen>

@@ -1809,4 +1809,12 @@ export const en: Record<string, string> = {
   "Vous avez bloqué {nom} : plus de message ni de demande entre vous.": "You blocked {nom}: no more messages or requests between you.",
   "Action non enregistrée. Vérifiez votre connexion, puis réessayez.": "Action not saved. Check your connection, then try again.",
   "Vous ne recevrez plus ses messages ni ses demandes, et vous ne pourrez plus lui écrire. Vous pourrez le débloquer depuis Mon compte, « Personnes bloquées ».": "You will no longer receive their messages or requests, and you will not be able to write to them. You can unblock them from My account, “Blocked people”.",
+  "Impossible de charger votre planning.": "Your schedule couldn’t be loaded.",
+  "Rien n’a été modifié. Vérifiez votre connexion, puis réessayez.": "Nothing was changed. Check your connection, then try again.",
+  "Jour non modifié. Vérifiez votre connexion.": "Day not changed. Check your connection.",
+  "Impossible de charger ces informations.": "This information couldn’t be loaded.",
+  "Cette page n’a pas pu s’afficher.": "This page couldn’t be displayed.",
+  "Vérifiez votre connexion, puis réessayez. Si le problème continue, écrivez-nous.": "Check your connection, then try again. If the problem continues, write to us.",
+  "Cette page n’existe pas.": "This page doesn’t exist.",
+  "Le lien est peut-être ancien, ou la fiche n’est plus publiée.": "The link may be old, or the profile is no longer published.",
 };

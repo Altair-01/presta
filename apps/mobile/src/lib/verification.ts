@@ -54,15 +54,18 @@ export const LIBELLES_STATUT_VERIFICATION: Record<Verification['statut'], string
 
 /** Le dossier du prestataire connecté et ses pièces. */
 export function useMaVerification(prestataireId: string | undefined) {
+  const [echec, setEchec] = useState(false);
   const [verification, setVerification] = useState<Verification | null | undefined>(undefined);
   const [pieces, setPieces] = useState<PieceVerification[]>([]);
 
   const charger = useCallback(async () => {
     if (!prestataireId) return;
+    setEchec(false);
     const [dossier, liste] = await Promise.all([
       supabase.from('verifications').select('*').eq('prestataire_id', prestataireId).maybeSingle(),
       supabase.from('pieces_verification').select('*').eq('prestataire_id', prestataireId).order('created_at'),
     ]);
+    if (dossier.error || liste.error) return setEchec(true);
     setVerification((dossier.data as Verification | null) ?? null);
     setPieces((liste.data ?? []) as PieceVerification[]);
   }, [prestataireId]);
@@ -71,7 +74,7 @@ export function useMaVerification(prestataireId: string | undefined) {
     charger();
   }, [charger]);
 
-  return { verification, pieces, recharger: charger };
+  return { verification, pieces, echec, recharger: charger };
 }
 
 /** Le dossier est entre les mains du prestataire tant qu'il n'est ni soumis ni validé. */

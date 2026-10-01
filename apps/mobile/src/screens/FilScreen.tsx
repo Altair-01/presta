@@ -13,7 +13,7 @@ import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, PhotoEntiere, Visionneuse, useSignalement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement } from '../components';
 import { useBloqueParMoi } from '../lib/blocages';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
@@ -335,7 +335,7 @@ export function FilScreen({ route, navigation }: Props) {
   );
   const [conversation, setConversation] = useState<ConversationListee | null>(null);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
-  const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens } = useFil(conversationId);
+  const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens, echec, recharger: rechargerFil } = useFil(conversationId);
   // Des messages précédents ajoutés en haut : la vue reste où elle est.
   const garderPosition = useRef(false);
   const [saisie, setSaisie] = useState('');
@@ -502,7 +502,9 @@ export function FilScreen({ route, navigation }: Props) {
           {courante ? <PastilleStatut statut={courante.statut} /> : null}
         </View>
 
-        {messages === null ? (
+        {echec ? (
+          <EtatEchec onReessayer={rechargerFil} />
+        ) : messages === null ? (
           <Chargement />
         ) : (
           <FlatList

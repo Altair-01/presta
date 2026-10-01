@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { PrestationAvecOptions } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
@@ -12,16 +13,29 @@ function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
   const [etat, setEtat] = useState<{ fiche: string | null; prestations: PrestationAvecOptions[] } | null>(null);
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   useEffect(() => {
     const supabase = supabaseNavigateur();
+    setEchec(false);
     (async () => {
-      const { data: fiche } = await supabase.from('prestataires').select('id').eq('profil_id', moi.id).maybeSingle();
+      const { data: fiche, error: eFiche } = await supabase.from('prestataires').select('id').eq('profil_id', moi.id).maybeSingle();
+      if (eFiche) return setEchec(true);
       if (!fiche) return setEtat({ fiche: null, prestations: [] });
-      const { data } = await supabase.from('prestations').select('*, prestation_options(*)').eq('prestataire_id', fiche.id).order('created_at');
+      const { data, error } = await supabase.from('prestations').select('*, prestation_options(*)').eq('prestataire_id', fiche.id).order('created_at');
+      if (error) return setEchec(true);
       setEtat({ fiche: fiche.id, prestations: (data ?? []) as unknown as PrestationAvecOptions[] });
     })();
-  }, [moi.id]);
+  }, [moi.id, essai]);
 
+  if (echec) {
+    return (
+      <div className="page etroite">
+        <h1>{t('Mes prestations')}</h1>
+        <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
+      </div>
+    );
+  }
   if (!etat) return <div className="page" aria-busy="true" />;
   if (!etat.fiche) {
     return (

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { Notification } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 
@@ -86,14 +87,17 @@ function Liste({ moi }: { moi: User }) {
   // Ouvrir la page vaut lecture : tout passe en « lu » aussitôt, mais ce qui
   // était nouveau reste signalé pendant la visite.
   const [nouvelles, setNouvelles] = useState<Set<string>>(() => new Set());
+  const [echec, setEchec] = useState(false);
   const supabase = supabaseNavigateur();
   const charger = useCallback(() => {
+    setEchec(false);
     supabase
       .from('notifications')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(100)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return setEchec(true);
         const liste = (data ?? []) as Notification[];
         setNotifications(liste);
         const nonLues = liste.filter((n) => !n.lue_le).map((n) => n.id);
@@ -114,7 +118,9 @@ function Liste({ moi }: { moi: User }) {
     <div className="page etroite">
       <h1>{t('Notifications')}</h1>
       <ReglagesTelephone moi={moi} />
-      {notifications === null ? null : notifications.length === 0 ? (
+      {echec ? (
+        <ErreurChargement onReessayer={charger} />
+      ) : notifications === null ? null : notifications.length === 0 ? (
         <div className="vide">
           <h2>{t('Rien de nouveau')}</h2>
           <p>{t('Confirmations, refus et relances de vos réservations apparaîtront ici.')}</p>

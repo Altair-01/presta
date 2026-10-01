@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import { supabaseNavigateur } from '@/lib/supabase/client';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { libelleStatut, resumeCreneau, SELECTION_RESERVATION, type ReservationListee } from '@/lib/reservations';
 import type { Outils } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
@@ -53,28 +54,43 @@ function Liste({ moi }: { moi: User }) {
   const { t } = o;
   const [reservations, setReservations] = useState<ReservationListee[] | null>(null);
   const [toutCharge, setToutCharge] = useState(false);
+  const [echec, setEchec] = useState(false);
   // Par pages de 50, dans l'ordre d'un index (date, puis identifiant).
   const page = useCallback(async (apres: ReservationListee | null) => {
-    const { data } = await supabaseNavigateur()
+    const { data, error } = await supabaseNavigateur()
       .rpc('mes_reservations', { limite: PAGE, ...(apres ? { avant_date: apres.date_evenement, avant_id: apres.id } : {}) })
       .select(SELECTION_RESERVATION);
+    if (error) throw error;
     return (data ?? []) as unknown as ReservationListee[];
   }, []);
   const charger = useCallback(() => {
-    page(null).then((liste) => {
-      setReservations(liste);
-      setToutCharge(liste.length < PAGE);
-    });
+    setEchec(false);
+    page(null).then(
+      (liste) => {
+        setReservations(liste);
+        setToutCharge(liste.length < PAGE);
+      },
+      () => setEchec(true),
+    );
   }, [page]);
   useEffect(charger, [charger]);
   async function plusAnciennes() {
     if (!reservations?.length) return;
-    const suite = await page(reservations[reservations.length - 1]);
+    const suite = await page(reservations[reservations.length - 1]).catch(() => null);
+    if (!suite) return setEchec(true);
     const deja = new Set(reservations.map((r) => r.id));
     setReservations([...reservations, ...suite.filter((r) => !deja.has(r.id))]);
     setToutCharge(suite.length < PAGE);
   }
 
+  if (echec) {
+    return (
+      <div className="page etroite">
+        <h1>{t('Réservations')}</h1>
+        <ErreurChargement onReessayer={charger} />
+      </div>
+    );
+  }
   if (reservations === null) return <div className="page" aria-busy="true" />;
   const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
   const aRepondre = (r: ReservationListee) => estPrestataire(r) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;

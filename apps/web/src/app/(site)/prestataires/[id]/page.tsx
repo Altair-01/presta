@@ -31,6 +31,10 @@ async function charger(id: string) {
       .limit(20),
     supabase.rpc('calendrier_prestataire', { presta: id, du: aujourdhui.toISOString().slice(0, 10), au: dernier.toISOString().slice(0, 10) }),
   ]);
+  // Identifiant mal formé (22P02) : la fiche n'existe pas. Autre erreur : une panne, pas une fiche vide.
+  if ([fiche, notes, prestations, avis, calendrier].some((r) => r.error && r.error.code !== '22P02')) {
+    throw new Error('Fiche impossible à charger');
+  }
   return {
     fiche: fiche.data,
     notes: notes.data,

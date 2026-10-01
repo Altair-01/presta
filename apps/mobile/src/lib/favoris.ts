@@ -61,6 +61,7 @@ type FavoriBrut = {
  * publiée disparaît de la liste sans être retirée des favoris.
  */
 export function useMesFavoris() {
+  const [echec, setEchec] = useState(false);
   const { session } = useSession();
   const uid = session?.user.id;
   const [favoris, setFavoris] = useState<ResultatRecherche[] | null>(null);
@@ -70,12 +71,14 @@ export function useMesFavoris() {
       setFavoris([]);
       return;
     }
-    const { data } = await supabase
+    setEchec(false);
+    const { data, error } = await supabase
       .from('favoris')
       .select('prestataire:prestataires(id, nom_entreprise, quartier, ville, a_partir_de_fcfa, photos, region, verifie, categories(label))')
       .eq('profil_id', uid)
       .order('created_at', { ascending: false })
       .limit(200);
+    if (error) return setEchec(true);
     const fiches = ((data ?? []) as unknown as FavoriBrut[])
       .map((f) => f.prestataire)
       .filter((p): p is NonNullable<FavoriBrut['prestataire']> => !!p && p.verifie);
@@ -110,5 +113,5 @@ export function useMesFavoris() {
     charger();
   }, [charger]);
 
-  return { favoris, recharger: charger };
+  return { favoris, echec, recharger: charger };
 }

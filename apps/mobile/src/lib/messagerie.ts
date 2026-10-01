@@ -266,6 +266,8 @@ export function useFil(conversationId: string | null) {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [toutCharge, setToutCharge] = useState(false);
   const [enCours, setEnCours] = useState(false);
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   const nomCanal = useNomCanal('fil');
 
   const marquerLus = useCallback(async () => {
@@ -282,13 +284,15 @@ export function useFil(conversationId: string | null) {
     if (!conversationId) return;
     setMessages(null);
     setToutCharge(false);
+    setEchec(false);
     supabase
       .from('messages')
       .select('*')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: false })
       .limit(PAGE_MESSAGES)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return setEchec(true);
         const recus = (data ?? []) as Message[];
         setMessages(recus.reverse());
         setToutCharge(recus.length < PAGE_MESSAGES);
@@ -319,7 +323,7 @@ export function useFil(conversationId: string | null) {
     return () => {
       supabase.removeChannel(canal);
     };
-  }, [conversationId, uid, marquerLus, nomCanal]);
+  }, [conversationId, uid, marquerLus, nomCanal, essai]);
 
   /** Ajoute les 50 messages précédant le plus ancien affiché. */
   const plusAnciens = useCallback(async () => {
@@ -364,5 +368,5 @@ export function useFil(conversationId: string | null) {
     [conversationId, uid],
   );
 
-  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours };
+  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours, echec, recharger: () => setEssai((n) => n + 1) };
 }

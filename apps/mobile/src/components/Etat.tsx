@@ -3,6 +3,7 @@ import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { Button } from './Button';
 import { spacing, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 interface EtatProps {
   icone: NomIcone;
@@ -70,3 +71,18 @@ const styles = StyleSheet.create({
   },
   action: { alignSelf: 'stretch', marginTop: spacing.md },
 });
+
+/**
+ * Chargement raté : on le dit, avec de quoi réessayer. Une liste vide à la
+ * place ferait croire que les données n'existent plus (audit, ANO-002).
+ */
+export function EtatEchec({ onReessayer }: { onReessayer: () => void }) {
+  return (
+    <Etat
+      icone="cloud-offline-outline"
+      titre={t('Impossible de charger ces informations.')}
+      explication={t('Rien n’a été modifié. Vérifiez votre connexion, puis réessayez.')}
+      action={{ label: t('Réessayer'), onPress: onReessayer }}
+    />
+  );
+}

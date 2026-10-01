@@ -28,10 +28,11 @@ export default async function Reserver({ params, searchParams }: Props) {
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
-  const [{ data: fiche }, { data }] = await Promise.all([
+  const [{ data: fiche, error: eFiche }, { data, error }] = await Promise.all([
     supabase.from('prestataires').select('id, nom_entreprise').eq('id', id).maybeSingle(),
     supabase.from('prestations').select('*, prestation_options(*)').eq('prestataire_id', id).eq('actif', true).order('created_at'),
   ]);
+  if ([eFiche, error].some((e) => e && e.code !== '22P02')) throw new Error('Demande impossible à préparer');
   if (!fiche) notFound();
   const prestations = (data ?? []) as unknown as PrestationAvecOptions[];
   const choisie = prestations.find((p) => p.id === prestation) ?? (prestations.length === 1 ? prestations[0] : null);
