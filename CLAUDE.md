@@ -168,11 +168,12 @@ donc par `npx eas-cli@latest credentials`, lancé par l'entreprise :
   service account key* (compte de service généré dans Firebase, projet
   `presta-konnect`). Firebase ne sert qu'à ça.
 Clé FCM V1 (compte de service `firebase-adminsdk`) déposée le 30/09/2026.
-**Clé APNs : pas encore obtenue.** Le compte Apple Developer (Team
-`8752P326JS`) est tenu par Khady : c'est elle qui crée la clé (Keys → « + » →
-*Apple Push Notifications service (APNs)*) et transmet le `.p8` par un canal
-chiffré, jamais par e-mail. Le bon fonctionnement se vérifie au premier envoi
-réel (build 10).
+**Clé APNs `2VY6KD44AV`**, créée par Khady le 01/10/2026 (le compte Apple
+Developer, Team `8752P326JS`, est tenu par elle), rangée dans
+`~/Developer/presta-cles/apple/`. Validée auprès d'Apple le jour même : un
+jeton signé avec elle, adressé à un appareil fictif, reçoit `BadDeviceToken`
+(clé acceptée) et non `InvalidProviderToken`. Le bon fonctionnement complet se
+vérifie au premier envoi réel (build 10).
 **Écueil** : la clé App Store Connect (envoi TestFlight, `APPLE_KEY_ID` dans
 `presta-cles/apple.env`, fichier dans `~/.appstoreconnect/private_keys/`) et la
 clé APNs se téléchargent toutes deux sous le nom `AuthKey_<ID>.p8`. L'e-mail
@@ -641,6 +642,20 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
   celle d'un lien « mot de passe oublié » — s'en passe. Site : `/nouveau-mot-de-passe`
   (`changerMotDePasse`, `envoyerCodeMotDePasse`) ; application : `NouveauMotDePasseScreen`. Test :
   `e2e/motdepasse.spec.ts` (session vieillie en base locale, code lu dans Mailpit).
+- **Redirections du site** (`e2e/redirections.spec.ts`) :
+  - sans adresse de retour, on arrive sur **l'accueil** (`destinationSure`, repli `/`) ; avec, sur la page
+    voulue, paramètres compris. Les pages réservées renvoient vers `/connexion?retour=…` : côté serveur
+    par `versConnexion()` (le proxy transmet l'adresse dans `x-chemin`), côté navigateur par `Connecte` ;
+  - déjà connecté, `/connexion` et `/inscription` mènent directement à la destination ;
+  - `/espace/*` : sans session, la connexion ; compte client, « Devenir prestataire » (layout serveur) ;
+  - mot de passe oublié : le retour suit tout le parcours (lien de connexion ou « Mot de passe » de Mon
+    compte → e-mail → `/nouveau-mot-de-passe?retour=…`) ; une fois changé, une confirmation, puis la
+    page d'origine (« Aller à l'accueil », « Retour à mon compte » ou « Continuer ») ;
+  - lien d'e-mail qui n'ouvre pas de session (`/auth/callback`) : mot de passe oublié →
+    `/mot-de-passe-oublie?erreur=lien` ; confirmation d'adresse → `/connexion?raison=confirmee` (code
+    reçu : l'adresse est confirmée, mais l'inscription faite dans le navigateur n'a pas gardé son
+    vérificateur PKCE) ou `raison=lien` (déjà servi, expiré).
+  En local, `config.toml` autorise les retours vers les sites de développement (3100) et de test (3300).
 - **Mobile en PKCE** (`flowType: 'pkce'`) : un lien e-mail ne s'échange que sur l'appareil demandeur.
 - **Suppression de compte** : fonction Supabase `supprimer-compte` (clé de service côté serveur). Sans
   réservation : suppression ; avec historique : anonymisation ; réservation en cours : refus (409).

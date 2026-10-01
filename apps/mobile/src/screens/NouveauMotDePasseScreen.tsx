@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { motDePasse } from '@presta/schemas';
 import { Screen, Typo, Button, Champ, EnTete } from '../components';
@@ -60,8 +61,10 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
       );
     }
     // Mot de passe changé : les autres appareils, peut-être ceux d'un intrus, sont déconnectés.
+    // On le dit, puis retour à l'accueil, comme sur le site.
     await supabase.auth.signOut({ scope: 'others' });
-    navigation.navigate('Onglets', { screen: 'Profil' });
+    Alert.alert(t('Mot de passe modifié'), t('Vous êtes connecté avec votre nouveau mot de passe. Vos autres appareils ont été déconnectés.'));
+    navigation.navigate('Onglets', { screen: 'Decouvrir' });
   }
 
   return (

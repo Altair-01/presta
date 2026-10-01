@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import './admin.css';
 import { supabaseServeur } from '@/lib/supabase/serveur';
+import { versConnexion } from '@/lib/connexion-serveur';
 import { tServeur } from '@/lib/langue-serveur';
 import { FournisseurAdmin, type MoiAdmin } from './_lib/contexte';
 import { Coque } from './_composants/Coque';
@@ -23,7 +23,7 @@ export default async function Admin({ children }: { children: React.ReactNode })
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect('/connexion?retour=/admin');
+  if (!user) return versConnexion('/admin');
 
   const { data } = await supabase.rpc('admin_moi');
   const moi = data as MoiAdmin | null;

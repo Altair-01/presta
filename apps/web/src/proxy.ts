@@ -102,6 +102,9 @@ export async function proxy(requete: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const csp = politique(nonce);
   requete.headers.set('x-nonce', nonce);
+  // L'adresse demandée, pour les pages qui renvoient vers la connexion : on y
+  // reviendra ensuite, paramètres compris.
+  requete.headers.set('x-chemin', requete.nextUrl.pathname + requete.nextUrl.search);
   requete.headers.set('Content-Security-Policy', csp);
   let reponse = NextResponse.next({ request: requete });
   const clientSession = createServerClient(

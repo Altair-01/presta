@@ -79,7 +79,9 @@ test('session de plus de 24 h : le changement de mot de passe demande un code', 
 
     await champ.fill(code);
     await page.getByRole('button', { name: 'Confirmer' }).click();
-    await expect(page).toHaveURL(/\/compte$/);
+    await expect(page.getByRole('heading', { name: 'Mot de passe modifié' })).toBeVisible();
+    await page.getByRole('button', { name: 'Aller à l’accueil' }).click();
+    await expect(page).toHaveURL(/\/$/);
     expect(await connexionAcceptee(compte.email, nouveau)).toBe(true);
     expect(await connexionAcceptee(compte.email, compte.motDePasse)).toBe(false);
   } finally {
@@ -93,7 +95,7 @@ test('session récente : le mot de passe change sans code', async ({ page }) => 
   try {
     await seConnecter(page, compte, '/compte');
     await saisirNouveau(page, nouveau);
-    await expect(page).toHaveURL(/\/compte$/);
+    await expect(page.getByRole('heading', { name: 'Mot de passe modifié' })).toBeVisible();
     await expect(page.getByLabel('Code reçu par e-mail')).toHaveCount(0);
     expect(await connexionAcceptee(compte.email, nouveau)).toBe(true);
   } finally {

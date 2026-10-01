@@ -36,7 +36,7 @@ export function SurveillanceSession() {
     const suivre = (connectee: boolean) => {
       // Déconnecté ailleurs alors qu'on regardait une page privée : on la quitte.
       if (avant && !connectee && PRIVEES.test(window.location.pathname)) {
-        router.replace(`/connexion?retour=${encodeURIComponent(window.location.pathname)}`);
+        router.replace(`/connexion?retour=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       }
       avant = connectee;
       setConnecte(connectee);

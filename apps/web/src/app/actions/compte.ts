@@ -2,6 +2,7 @@
 import { headers } from 'next/headers';
 import { connexion, motDePasse } from '@presta/schemas';
 import { supabaseServeur } from '@/lib/supabase/serveur';
+import { destinationSure } from '@/lib/destination';
 
 /**
  * Tout ce qui touche à la session passe par le serveur : c'est lui qui écrit
@@ -32,14 +33,16 @@ export async function fermerSession(portee: 'local' | 'global'): Promise<void> {
 
 /**
  * Lien de réinitialisation, en flux PKCE : le vérificateur reste dans un
- * cookie HttpOnly de ce navigateur, seul capable d'utiliser le lien.
+ * cookie HttpOnly de ce navigateur, seul capable d'utiliser le lien. `retour` :
+ * où aller une fois le mot de passe changé (la page d'où l'on venait).
  */
-export async function demanderReinitialisation(adresse: string): Promise<boolean> {
+export async function demanderReinitialisation(adresse: string, retour?: string): Promise<boolean> {
   const saisie = connexion.shape.email.safeParse(String(adresse ?? '').trim());
   if (!saisie.success) return false;
+  const suite = `/nouveau-mot-de-passe?retour=${encodeURIComponent(destinationSure(retour))}`;
   const supabase = await supabaseServeur();
   const { error } = await supabase.auth.resetPasswordForEmail(saisie.data, {
-    redirectTo: `${await origine()}/auth/callback?suite=/nouveau-mot-de-passe`,
+    redirectTo: `${await origine()}/auth/callback?suite=${encodeURIComponent(suite)}`,
   });
   // Trop de demandes : même réponse, pour ne rien dire de l'adresse.
   return !error || error.status === 429;

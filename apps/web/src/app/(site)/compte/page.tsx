@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { LANGUES } from '@presta/i18n';
 import { moiServeur } from '@/lib/session-serveur';
+import { versConnexion } from '@/lib/connexion-serveur';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { BoutonDeconnexion } from './BoutonDeconnexion';
 import { ChoixLangue } from './ChoixLangue';
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Compte() {
   const moi = await moiServeur();
-  if (!moi) redirect('/connexion?retour=/compte');
+  if (!moi) return versConnexion('/compte');
   const [t, langue] = await Promise.all([tServeur(), langueServeur()]);
   const role = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') }[moi.role];
 
@@ -50,7 +50,7 @@ export default async function Compte() {
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
         <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>
         <Link className="rangee" href="/notifications">{t('Notifications')}</Link>
-        <Link className="rangee" href="/mot-de-passe-oublie">{t('Mot de passe')}</Link>
+        <Link className="rangee" href="/mot-de-passe-oublie?retour=%2Fcompte">{t('Mot de passe')}</Link>
       </section>
 
       <section className="pile">

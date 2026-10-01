@@ -24,14 +24,19 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
   const [info, setInfo] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const estInscription = mode === 'inscription';
-  // Session fermée par le site (inactivité, durée maximale) : on le dit.
+  // Pourquoi on arrive ici : session fermée par le site (inactivité, durée
+  // maximale), ou lien d'e-mail qui n'a pas pu ouvrir de session.
   const raison = parametres.get('raison');
   const sessionFermee =
     raison === 'inactivite'
       ? t('Session fermée après une période d’inactivité. Reconnectez-vous pour reprendre là où vous en étiez.')
       : raison === 'duree'
         ? t('Votre session a atteint sa durée maximale. Reconnectez-vous pour continuer.')
-        : null;
+        : raison === 'confirmee'
+          ? t('Votre adresse est confirmée. Connectez-vous pour continuer.')
+          : raison === 'lien'
+            ? t('Ce lien ne fonctionne plus : il a déjà servi ou il a expiré. Connectez-vous ; si votre adresse n’est pas encore confirmée, inscrivez-vous de nouveau pour recevoir un autre lien.')
+            : null;
 
   async function soumettre(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -175,7 +180,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
             <Link className="lien" href={`/inscription?retour=${encodeURIComponent(retour)}`}>
               {t('Pas encore de compte ? S’inscrire')}
             </Link>
-            <Link className="lien" href="/mot-de-passe-oublie">
+            <Link className="lien" href={`/mot-de-passe-oublie?retour=${encodeURIComponent(retour)}`}>
               {t('Mot de passe oublié')}
             </Link>
           </>
