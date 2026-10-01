@@ -91,6 +91,18 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : ASVS V6.3, OWASP A07:2025
 - **Tests** : SES-099
 
+## ANO-014 — Pas de supervision des erreurs ni d’alertes de sécurité
+
+**Gravité** : Medium · **Plateforme** : Exploitation · **Statut** : Ouverte
+
+- **Constat** : Aucune collecte des erreurs du site ni de l'appli (pas de Sentry ou équivalent), aucune alerte sur les échecs de connexion, les actions de l'équipe ou les pannes.
+- **Reproduction** : Revue de la configuration et du code (SEC-013).
+- **Cause** : Non mis en place.
+- **Impact** : Une panne, une régression ou une attaque en production passerait inaperçue jusqu'au signalement d'un utilisateur.
+- **Correctif** : Sentry (ou équivalent) pour le site et l'appli ; alertes Supabase (journaux d'authentification, erreurs) ; revue hebdomadaire du journal de l'équipe.
+- **Références** : OWASP A09:2025
+- **Tests** : SEC-013
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -166,3 +178,15 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Correctif** : Rien à changer côté application ; à suivre dans les versions de Supabase Auth.
 - **Références** : RFC 9700 §4.14
 - **Tests** : SES-005
+
+## ANO-015 — Dépendance de build : uuid 7.0.3 (avis modéré)
+
+**Gravité** : Informational · **Plateforme** : Outillage · **Statut** : Constat
+
+- **Constat** : uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo pour modifier le projet Xcode.
+- **Reproduction** : pnpm audit --prod (SEC-008).
+- **Cause** : Dépendance transitive des outils Expo.
+- **Impact** : Aucun : outil de build, absent de l'appli et du site, jamais appelé avec un tampon.
+- **Correctif** : Suivre les mises à jour d’Expo.
+- **Références** : OWASP A03:2025
+- **Tests** : SEC-008

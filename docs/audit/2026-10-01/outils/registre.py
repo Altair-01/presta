@@ -171,6 +171,35 @@ t('AUTHZ-019', 'API', 'Comptes', 'Compte suspendu', 'Nouvelle demande, nouvelle 
 t('AUTHZ-020', 'API', 'Comptes', 'Compte supprimé', 'Ancien jeton et ancien jeton de renouvellement après suppression', 'Compte jetable', 'supprimer-compte puis lecture, écriture, renouvellement', 'Rien lu, rien écrit, plus de session', 'High', 'OWASP A01:2025', 'PASS', E6)
 t('AUTHZ-021', 'API', 'Fiche', 'Suppression destructrice', 'Le prestataire supprime directement sa fiche liée à des réservations et des avis', 'Prestataire B', 'DELETE /prestataires', 'Refus, historique conservé', 'High', 'Intégrité', 'PASS', f'{E6} ; 409 (clés étrangères)')
 
+E7 = 'apps/web/e2e/audit/07-securite.spec.ts'
+t('SEC-001', 'Web', 'En-têtes', 'Security Misconfiguration', 'CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, X-Powered-By sur 5 pages', 'Aucune',
+  'GET et lecture des en-têtes', 'CSP à nonce + strict-dynamic, sans unsafe-inline/eval ; frame-ancestors none ; HSTS 2 ans', 'High', 'OWASP A02:2025 / ASVS V3.4', 'PASS', E7)
+t('SEC-002', 'Web', 'Injection', 'XSS stockée', 'Charges XSS dans fiche, avis, message, affichées sur 9 pages publiques et d’administration', 'Super Admin, client A',
+  'Injecter puis afficher ; guetter un script exécuté ou une boîte de dialogue', 'Texte affiché, rien d’exécuté', 'Critical', 'OWASP A05:2025', 'PASS',
+  f'{E7} ; aucun dangerouslySetInnerHTML ni innerHTML dans le code')
+t('SEC-003', 'Web', 'Redirections', 'Open redirect', '6 variantes (URL absolue, //, /\\, tabulation, javascript:, encodée) + lien d’e-mail', 'Client B',
+  'Se connecter avec retour= ; /auth/callback?suite=', 'Toujours sur le site', 'Medium', 'OWASP A01:2025 / ASVS V5.1', 'PASS', E7)
+t('SEC-004', 'Web', 'Secrets', 'Secrets exposés', 'Clé de service, secret des jetons, clés privées, Resend, Vercel, Google dans les 65 fichiers servis', 'Build de production',
+  'Analyse des fichiers .next/static', 'Aucun secret ; seuls des jetons « anon »', 'Critical', 'OWASP A02:2025', 'PASS', f'{E7} ; une fausse alerte (préfixe dans le code de supabase-js) écartée')
+t('SEC-005', 'Web', 'Méthodes HTTP', 'Méthodes inattendues', 'PUT, DELETE, PATCH, OPTIONS sur les pages et routes', 'Aucune', '16 requêtes', 'Jamais de 5xx', 'Low', 'OWASP A02:2025', 'PASS', E7)
+t('SEC-006', 'API', 'Injection', 'SQL Injection', 'Charges SQL dans le terme de recherche (dont pg_sleep)', 'Client A', 'rpc rechercher_prestataires', 'Pas d’erreur, pas de délai, que des fiches vérifiées',
+  'Critical', 'OWASP A05:2025', 'PASS', f'{E7} ; aucune fonction de l’API n’exécute de SQL dynamique')
+t('SEC-007', 'API', 'Journalisation', 'Logging (A09)', 'Journal d’équipe : effacer, réécrire (équipe et clé de service) ; consultation d’une pièce inscrite', 'Super Admin',
+  'DELETE, PATCH, admin_consulter_piece', 'Inaltérable ; consultation tracée', 'High', 'OWASP A09:2025', 'PASS', E7)
+t('SEC-008', 'Dépendances', 'Supply chain', 'Packages vulnérables', 'pnpm audit des dépendances de production', 'Lockfile', 'pnpm audit --prod', 'Aucune vulnérabilité exploitable',
+  'Medium', 'OWASP A03:2025', 'PASS', '579 dépendances : 1 modérée (uuid 7.0.3, via xcode@3.0.1 d’Expo, outil de build seulement, absent de l’appli)', 'ANO-015')
+t('SEC-009', 'Dépôt', 'Secrets', 'Secrets dans Git', 'Historique complet : fichiers sensibles et motifs de secrets', 'Dépôt', 'git log -p sur 118 commits', 'Aucun', 'Critical', 'OWASP A02:2025', 'PASS',
+  'Aucun fichier .p8/.p12/.jks/.env/…, aucune clé ni jeton ; une référence Git parasite « main 2 » fait échouer git log --all')
+t('SEC-010', 'Web (production)', 'TLS', 'TLS / HTTPS', 'En-têtes, redirection HTTP, versions TLS, certificat (observation passive)', 'Aucune',
+  '1 GET https, 1 GET http, 4 poignées de main TLS', 'HTTPS imposé, TLS 1.2/1.3 seulement, en-têtes identiques au local', 'High', 'ASVS V12.1', 'PASS',
+  '308 vers HTTPS ; TLS 1.0/1.1 refusés ; certificat Let’s Encrypt jusqu’au 27/12/2026')
+t('SEC-011', 'iOS', 'Secrets', 'Secrets dans l’appli', 'Code Hermes et configuration embarquée de la build 12', 'IPA build 12',
+  'strings + configuration EXConstants', 'Seule la clé anonyme', 'Critical', 'MASVS-CODE / MASVS-STORAGE', 'PASS', 'Clé « anon » du projet de production ; fausse alerte (préfixe de bibliothèque) écartée')
+t('SEC-012', 'Code', 'Journalisation', 'Secrets dans les logs', 'console.* dans le code du site, de l’appli, des paquets et des fonctions', 'Code source', 'grep', 'Aucun jeton ni donnée personnelle journalisés',
+  'Medium', 'OWASP A09:2025', 'PASS', 'Aucun appel console.* dans le code')
+t('SEC-013', 'Exploitation', 'Supervision', 'Alerting (A09)', 'Remontée des erreurs et alertes de sécurité', 'Production', 'Revue de la configuration', 'Erreurs collectées, alertes sur les événements sensibles',
+  'Medium', 'OWASP A09:2025', 'FAIL', 'Ni Sentry ni équivalent ; pas d’alerte sur les échecs de connexion ni les actions d’équipe', 'ANO-014')
+
 # ─── iPad (validation demandée avant l'audit, rattachée à la phase 10) ────
 EI = 'Simulateur iPad Air 11 pouces, iPadOS 27, build Release, base locale ; captures dans la conversation'
 t('IOS-001', 'iOS (iPad)', 'Compatibilité', 'Appli iPhone sur iPad', "Bouton Retour sous les commandes de fenêtre d'iPadOS", 'Appli ouverte en fenêtre',
@@ -272,6 +301,17 @@ a('ANO-013', 'Force brute et bourrage d’identifiants : protections à vérifie
   'SES-099.', 'Pas de captcha ; limite par IP seulement.', "Attaque distribuée sur les mots de passe ; création de comptes en masse.",
   'Vérifier les limites dans le tableau de bord (Auth → Rate Limits) ; activer hCaptcha ou Turnstile sur l’inscription, la connexion et la réinitialisation (SCRUM-89).',
   'Ouverte (côté tableau de bord)', '', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
+
+a('ANO-014', 'Pas de supervision des erreurs ni d’alertes de sécurité', 'Medium', 'Exploitation',
+  "Aucune collecte des erreurs du site ni de l'appli (pas de Sentry ou équivalent), aucune alerte sur les échecs de connexion, les actions de l'équipe ou les pannes.",
+  'Revue de la configuration et du code (SEC-013).', 'Non mis en place.',
+  "Une panne, une régression ou une attaque en production passerait inaperçue jusqu'au signalement d'un utilisateur.",
+  "Sentry (ou équivalent) pour le site et l'appli ; alertes Supabase (journaux d'authentification, erreurs) ; revue hebdomadaire du journal de l'équipe.",
+  'Ouverte', '', 'OWASP A09:2025', 'SEC-013')
+a('ANO-015', 'Dépendance de build : uuid 7.0.3 (avis modéré)', 'Informational', 'Outillage',
+  "uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo pour modifier le projet Xcode.",
+  'pnpm audit --prod (SEC-008).', 'Dépendance transitive des outils Expo.', "Aucun : outil de build, absent de l'appli et du site, jamais appelé avec un tampon.",
+  'Suivre les mises à jour d’Expo.', 'Constat', '', 'OWASP A03:2025', 'SEC-008')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:
