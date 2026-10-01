@@ -84,6 +84,42 @@ t('WEB-022', 'Web', 'Espace prestataire', 'Chargement raté', 'Enregistrer aprè
   'Forcer 500 au chargement, ouvrir un jour, enregistrer', 'Erreur affichée, rien d’enregistré', 'High', 'OWASP A10:2025', 'PASS',
   f'{EP} ; avant correction : 7 jours remplacés par 1 (FAIL)', 'ANO-003', 'Corrigé (état d’erreur, pas de formulaire) ; retesté')
 
+E4 = 'apps/web/e2e/audit/04-api.spec.ts'
+API_REF = 'OWASP API Security Top 10 (2023)'
+t('API-001', 'API', 'PostgREST', 'Sans authentification', '22 tables privées interrogées sans session', 'Clé anonyme seule',
+  'GET /rest/v1/<table>?select=*', 'Aucune ligne', 'Critical', 'OWASP A01:2025 / API1', 'PASS', E4)
+t('API-002', 'API', 'Jetons', 'Mauvais jeton', 'Jeton illisible, signé avec un autre secret, algorithme « none »', 'Aucune',
+  'GET /rest/v1/reservations avec chaque jeton', '401', 'Critical', 'ASVS V9.1 / API2', 'PASS', E4)
+t('API-003', 'API', 'Jetons', 'Jeton expiré', 'Jeton valide mais expiré', 'Aucune', 'GET avec exp passé', '401 « JWT expired »', 'High', 'ASVS V9.2', 'PASS', E4)
+t('API-004', 'API', 'Jetons', 'Jeton modifié', 'Rôle « service_role » glissé dans un vrai jeton sans le resigner', 'Jeton client',
+  'GET /rest/v1/journal_admin', '401', 'Critical', 'ASVS V9.1', 'PASS', E4)
+t('API-005', 'API', 'Fonctions', 'ID inexistant / mal formé', 'Litige inexistant, réservation inexistante, identifiant non UUID', 'Client connecté',
+  'rpc mon_litige(uuid nul) ; GET reservations?id=eq.pas-un-uuid', '404 « introuvable », 200 [] , 400', 'Low', 'OWASP A10:2025', 'PASS',
+  f'{E4} ; avant correction : 500 (FAIL)', 'ANO-005', 'Corrigé (PT404 au lieu de P0002) ; retesté : 404')
+t('API-006', 'API', 'PostgREST', 'Payload incomplet / malformé', 'Sans date, date invalide, type faux, JSON cassé', 'Client connecté',
+  'POST /rest/v1/reservations', '4xx propre, jamais 5xx', 'Medium', API_REF, 'PASS', E4)
+t('API-007', 'API', 'PostgREST', 'Payload supplémentaire', 'Colonne inconnue dans la charge', 'Client connecté', 'POST avec champ_inconnu', '400, rien de créé', 'Medium', 'API3 (mass assignment)', 'PASS', E4)
+t('API-008', 'API', 'Messagerie', 'Données extrêmes', 'Message de 100 000 caractères', 'Participant', 'POST /rest/v1/messages', '4xx (contrainte de longueur)', 'Medium', API_REF, 'PASS', E4)
+t('API-009', 'API', 'PostgREST', 'Paramètres extrêmes', 'limit 10⁶, offset énorme, tri hostile, filtre injecté, embarquement de profils et réservations', 'Aucune',
+  'GET /rest/v1/prestataires?…', 'Jamais de 5xx ; aucune donnée liée privée', 'High', 'OWASP A05:2025', 'PASS', E4)
+t('API-010', 'API', 'PostgREST', 'Documentation exposée', 'Description OpenAPI sans session', 'Aucune', 'GET /rest/v1/', 'Limitée aux objets publics', 'Low', 'OWASP A02:2025', 'PARTIAL',
+  f'{E4} ; 134 Ko avant, 76 Ko après (tables privées retirées)', 'ANO-008', 'Droits des visiteurs retirés sur 11 tables privées ; reste la description des objets publics')
+t('API-011', 'API', 'GraphQL', 'Documentation exposée', 'Introspection GraphQL sans session', 'Aucune', 'POST /graphql/v1', 'Aucun schéma',
+  'Low', 'OWASP A02:2025', 'PASS', f'{E4} ; extension pg_graphql absente en local et en production (catalogue lu)')
+t('API-012', 'Web', 'Routes Next', 'Origine croisée', '/api/session et /api/activite depuis un autre site ; GET sur /api/activite', 'Aucune',
+  'Sec-Fetch-Site: cross-site', '403 ; jamais de jeton de renouvellement ; no-store ; 405', 'High', 'ASVS V13.2', 'PASS', E4)
+t('API-013', 'Web', 'Actions serveur', 'CSRF', 'Action serveur appelée avec une autre origine', 'Aucune', 'POST /connexion, Origin étranger', 'Refusée', 'High', 'OWASP A01:2025', 'PASS', E4)
+t('API-014', 'API', 'Edge Functions', 'Méthode, jeton, rôle, corps', 'supprimer-compte et admin-actions : GET, sans jeton, clé anonyme, client, Finance, action inconnue, UUID invalide, JSON cassé', 'Client et Finance connectés',
+  'Appels directs', '405, 401, 403, 400 ; aucun compte bloqué', 'Critical', 'API5 (BFLA)', 'PASS', E4)
+t('API-015', 'API', 'Storage', 'Fichiers privés', 'Pièce jointe de message et pièce d’identité sans session, liste, URL publique forgée', 'Aucune',
+  'download / list / object/public', 'Refusé', 'Critical', 'OWASP A01:2025', 'PASS', E4)
+t('API-016', 'API', 'Storage', 'Énumération', 'Lister le compartiment public `fiches`', 'Aucune', 'list(<dossier d’une fiche non publiée>)', 'Aucun fichier listé',
+  'Medium', 'OWASP A01:2025', 'PASS', f'{E4} ; avant correction : 1 fichier listé (FAIL)', 'ANO-006', 'Corrigé (lecture réservée au propriétaire) ; retesté : 0')
+t('API-017', 'API', 'Messagerie', 'Répétition massive', '60 messages en rafale', 'Participant', '60 POST simultanés', 'Limite de débit', 'Low', 'API4 (ressources)', 'PARTIAL',
+  f'{E4} ; 60/60 acceptés en 147 ms (diagnostic hors banc) — atténué par le blocage, la limite de 3 demandes et de conversations par jour', 'ANO-009')
+t('API-018', 'API', 'Signalements', 'Répétition / concurrence', '10 signalements simultanés de la même cible', 'Client connecté', '10 rpc signaler en parallèle', 'Un seul signalement',
+  'Low', 'OWASP A10:2025', 'PASS', f'{E4} ; avant correction : 9 enregistrés (FAIL)', 'ANO-007', 'Corrigé (index unique partiel) ; retesté : 1')
+
 # ─── iPad (validation demandée avant l'audit, rattachée à la phase 10) ────
 EI = 'Simulateur iPad Air 11 pouces, iPadOS 27, build Release, base locale ; captures dans la conversation'
 t('IOS-001', 'iOS (iPad)', 'Compatibilité', 'Appli iPhone sur iPad', "Bouton Retour sous les commandes de fenêtre d'iPadOS", 'Appli ouverte en fenêtre',
@@ -134,6 +170,34 @@ a('ANO-004', 'Pages 404 et 500 par défaut de Next.js', 'Low', 'Web',
   "Ajouter app/not-found.tsx et app/error.tsx, bilingues, avec l'en-tête du site.", 'Corrigée',
   "Pages 404 et d'erreur du site (et de l'administration), bilingues ; WEB-001 et WEB-002 retestés.", references='ASVS V16.5', tests='WEB-001, WEB-002')
 
+
+a('ANO-005', '« Introuvable » répondu en erreur 500', 'Low', 'API',
+  "28 fonctions levaient « Introuvable » avec le code P0002, que PostgREST traduit en 500 : un objet absent passait pour une panne.",
+  'rpc mon_litige avec un identifiant inexistant (API-005).', 'Code SQL P0002 au lieu de PT404.',
+  'Surveillance faussée (des 500 qui n’en sont pas), clients trompés sur la nature de l’erreur ; aucune fuite.',
+  'Migration 20261007140000 : PT404 (→ 404) partout ; l’indice « introuvable » ne change pas.', 'Corrigée — migration à pousser',
+  'API-005 : 404 + indice ; 110 tests pgTAP passent.', 'OWASP A10:2025', 'API-005')
+a('ANO-006', 'Le compartiment public `fiches` se listait', 'Medium', 'API (Storage)',
+  "Un visiteur listait les fichiers de chaque dossier : photos d'une fiche pas encore publiée, et identifiants des comptes (noms des dossiers).",
+  'anon.storage.from("fiches").list(<identifiant>) (API-016).', "Politique de lecture `fiches_lecture_publique` ouverte à tous, alors que l'affichage passe par l'adresse publique.",
+  'Fuite de photos non publiées et énumération des identifiants de compte.', 'Lecture des objets réservée au propriétaire du dossier ; les adresses publiques restent servies.',
+  'Corrigée — migration 20261007150000 à pousser', 'API-016 : 0 fichier ; pgTAP 10 ; pages publiques retestées (phase 3).', 'OWASP A01:2025', 'API-016')
+a('ANO-007', 'Signalements en double sous concurrence', 'Low', 'API',
+  "signaler() réutilisait le signalement ouvert, mais 10 appels simultanés en ont créé 9.",
+  '10 rpc signaler en parallèle (API-018).', 'Contrôle puis insertion sans contrainte d’unicité (course).',
+  'File de modération polluée ; contourne en partie la limite de 20 par jour.', 'Index unique partiel + reprise du signalement existant en cas de conflit.',
+  'Corrigée — migration 20261007150000 à pousser', 'API-018 : 1 signalement ; pgTAP 10.', 'OWASP A10:2025', 'API-018')
+a('ANO-008', 'Droits des visiteurs sur les tables privées et description de l’API', 'Low', 'API',
+  "Les visiteurs avaient les droits SQL sur 11 tables privées (la RLS ne leur rendait aucune ligne) ; la description publique de l'API les détaillait.",
+  'GET /rest/v1/ sans session (API-010).', 'Droits par défaut de Supabase conservés.',
+  'Aucune donnée lisible ; carte du schéma offerte, et une politique future trop large exposerait les données.',
+  'Retirer tous les droits des visiteurs sur ces tables.', 'Corrigée — migration 20261007150000 à pousser',
+  'Description passée de 134 à 76 Ko ; pgTAP 02 et 10 ; pages publiques retestées.', 'OWASP A02:2025', 'API-010')
+a('ANO-009', 'Aucune limite de débit sur les messages', 'Low', 'API',
+  "Un compte peut envoyer des dizaines de messages par seconde (60 en 147 ms), chacun déclenchant une notification.",
+  '60 POST simultanés (API-017).', 'Pas de limite par auteur côté base ; Supabase ne limite pas l’API REST.',
+  'Harcèlement par rafale de messages et de notifications ; atténué par le blocage, la limite de 3 demandes en attente et de conversations ouvertes par jour.',
+  'Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».', 'Ouverte (recommandation)', '', 'API4:2023', 'API-017')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

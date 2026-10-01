@@ -5,8 +5,6 @@ import { anonyme, base, connecte, jeton, lire, rest, rpc, service } from './outi
 // directement, sans l'interface : sans session, avec un faux jeton, un jeton
 // expiré, des charges incomplètes, en trop, mal formées ou extrêmes.
 
-test.describe.configure({ mode: 'serial' });
-
 let jetonA = '';
 let jetonPrestaA = '';
 let jetonFinance = '';
@@ -64,7 +62,8 @@ test('API-005 identifiants inexistants : réponse propre, sans erreur serveur', 
   expect(r1.statut).toBe(200);
   expect(r1.json).toEqual([]);
   const r2 = await rpc('mon_litige', { litige: inconnu }, jetonA);
-  expect(r2.statut).toBeLessThan(500);
+  expect(r2.statut, r2.texte).toBe(404);
+  expect((r2.json as { hint?: string }).hint).toBe('introuvable');
   const r3 = await rest('reservations?id=eq.pas-un-uuid', { jeton: jetonA });
   expect(r3.statut).toBe(400);
 });

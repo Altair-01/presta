@@ -36,7 +36,7 @@ reset role;
 -- Une cliente n'a pas de fiche : rien à enregistrer, rien à effacer.
 select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
 set local role authenticated;
-select throws_ok($$ select public.enregistrer_semaine('[]') $$, 'P0002', null, 'sans fiche, refusé');
+select throws_ok($$ select public.enregistrer_semaine('[]') $$, 'PT404', null, 'sans fiche, refusé');
 reset role;
 
 set local role anon;

@@ -117,8 +117,10 @@ select throws_ok(
   '42501', null,
   'un visiteur n''écrit rien'
 );
-select is_empty(
+-- Depuis l'audit (ANO-008), un visiteur n'a même plus le droit de lire la table.
+select throws_ok(
   $$ select id from public.profils $$,
+  '42501', null,
   'un visiteur ne lit aucun profil'
 );
 

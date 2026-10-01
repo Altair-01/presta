@@ -41,6 +41,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : OWASP A10:2025
 - **Tests** : WEB-016, WEB-022
 
+## ANO-006 — Le compartiment public `fiches` se listait
+
+**Gravité** : Medium · **Plateforme** : API (Storage) · **Statut** : Corrigée — migration 20261007150000 à pousser
+
+- **Constat** : Un visiteur listait les fichiers de chaque dossier : photos d'une fiche pas encore publiée, et identifiants des comptes (noms des dossiers).
+- **Reproduction** : anon.storage.from("fiches").list(<identifiant>) (API-016).
+- **Cause** : Politique de lecture `fiches_lecture_publique` ouverte à tous, alors que l'affichage passe par l'adresse publique.
+- **Impact** : Fuite de photos non publiées et énumération des identifiants de compte.
+- **Correctif** : Lecture des objets réservée au propriétaire du dossier ; les adresses publiques restent servies.
+- **Retest** : API-016 : 0 fichier ; pgTAP 10 ; pages publiques retestées (phase 3).
+- **Références** : OWASP A01:2025
+- **Tests** : API-016
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -53,3 +66,54 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Retest** : Pages 404 et d'erreur du site (et de l'administration), bilingues ; WEB-001 et WEB-002 retestés.
 - **Références** : ASVS V16.5
 - **Tests** : WEB-001, WEB-002
+
+## ANO-005 — « Introuvable » répondu en erreur 500
+
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration à pousser
+
+- **Constat** : 28 fonctions levaient « Introuvable » avec le code P0002, que PostgREST traduit en 500 : un objet absent passait pour une panne.
+- **Reproduction** : rpc mon_litige avec un identifiant inexistant (API-005).
+- **Cause** : Code SQL P0002 au lieu de PT404.
+- **Impact** : Surveillance faussée (des 500 qui n’en sont pas), clients trompés sur la nature de l’erreur ; aucune fuite.
+- **Correctif** : Migration 20261007140000 : PT404 (→ 404) partout ; l’indice « introuvable » ne change pas.
+- **Retest** : API-005 : 404 + indice ; 110 tests pgTAP passent.
+- **Références** : OWASP A10:2025
+- **Tests** : API-005
+
+## ANO-007 — Signalements en double sous concurrence
+
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007150000 à pousser
+
+- **Constat** : signaler() réutilisait le signalement ouvert, mais 10 appels simultanés en ont créé 9.
+- **Reproduction** : 10 rpc signaler en parallèle (API-018).
+- **Cause** : Contrôle puis insertion sans contrainte d’unicité (course).
+- **Impact** : File de modération polluée ; contourne en partie la limite de 20 par jour.
+- **Correctif** : Index unique partiel + reprise du signalement existant en cas de conflit.
+- **Retest** : API-018 : 1 signalement ; pgTAP 10.
+- **Références** : OWASP A10:2025
+- **Tests** : API-018
+
+## ANO-008 — Droits des visiteurs sur les tables privées et description de l’API
+
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007150000 à pousser
+
+- **Constat** : Les visiteurs avaient les droits SQL sur 11 tables privées (la RLS ne leur rendait aucune ligne) ; la description publique de l'API les détaillait.
+- **Reproduction** : GET /rest/v1/ sans session (API-010).
+- **Cause** : Droits par défaut de Supabase conservés.
+- **Impact** : Aucune donnée lisible ; carte du schéma offerte, et une politique future trop large exposerait les données.
+- **Correctif** : Retirer tous les droits des visiteurs sur ces tables.
+- **Retest** : Description passée de 134 à 76 Ko ; pgTAP 02 et 10 ; pages publiques retestées.
+- **Références** : OWASP A02:2025
+- **Tests** : API-010
+
+## ANO-009 — Aucune limite de débit sur les messages
+
+**Gravité** : Low · **Plateforme** : API · **Statut** : Ouverte (recommandation)
+
+- **Constat** : Un compte peut envoyer des dizaines de messages par seconde (60 en 147 ms), chacun déclenchant une notification.
+- **Reproduction** : 60 POST simultanés (API-017).
+- **Cause** : Pas de limite par auteur côté base ; Supabase ne limite pas l’API REST.
+- **Impact** : Harcèlement par rafale de messages et de notifications ; atténué par le blocage, la limite de 3 demandes en attente et de conversations ouvertes par jour.
+- **Correctif** : Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».
+- **Références** : API4:2023
+- **Tests** : API-017

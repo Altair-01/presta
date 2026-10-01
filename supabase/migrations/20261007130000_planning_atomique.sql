@@ -20,7 +20,7 @@ declare
 begin
   select id into fiche from public.prestataires where profil_id = auth.uid();
   if fiche is null then
-    raise exception 'Fiche introuvable' using errcode = 'P0002', hint = 'fiche_introuvable';
+    raise exception 'Fiche introuvable' using errcode = 'PT404', hint = 'fiche_introuvable';
   end if;
   if plages is null or jsonb_typeof(plages) <> 'array' or jsonb_array_length(plages) > 7 then
     raise exception 'Planning invalide' using errcode = '22023', hint = 'planning_invalide';
@@ -51,7 +51,7 @@ declare
 begin
   select id into fiche from public.prestataires where profil_id = auth.uid();
   if fiche is null then
-    raise exception 'Fiche introuvable' using errcode = 'P0002', hint = 'fiche_introuvable';
+    raise exception 'Fiche introuvable' using errcode = 'PT404', hint = 'fiche_introuvable';
   end if;
   delete from public.disponibilites where prestataire_id = fiche and date = jour;
   if definir_exception.disponible is not null then

@@ -11,7 +11,7 @@ export type ErreurRpc = { code?: string; hint?: string; message?: string } | nul
 export function probleme(erreur: ErreurRpc): Probleme {
   if (!erreur) return 'erreur';
   if (erreur.code === '42501' || erreur.hint === 'permission_refusee') return 'refuse';
-  if (erreur.code === 'P0002' || erreur.hint === 'introuvable') return 'introuvable';
+  if (erreur.code === 'PT404' || erreur.code === 'P0002' || erreur.hint === 'introuvable') return 'introuvable';
   if (!erreur.code && /fetch|network|réseau/i.test(erreur.message ?? '')) return 'reseau';
   return 'erreur';
 }
