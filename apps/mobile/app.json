@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
-      "buildNumber": "10",
+      "buildNumber": "11",
       "infoPlist": {
         "CFBundleDisplayName": "Presta Konnect",
         "NSPhotoLibraryUsageDescription": "Presta Konnect accède aux photos que vous choisissez pour illustrer votre fiche, les joindre à une conversation ou un litige, ou déposer une pièce de vérification.",
@@ -29,7 +29,7 @@
     },
     "android": {
       "package": "sn.presta.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "backgroundColor": "#0D1133",
         "foregroundImage": "./assets/android-icon-foreground.png",
