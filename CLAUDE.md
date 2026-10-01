@@ -172,8 +172,11 @@ Clé FCM V1 (compte de service `firebase-adminsdk`) déposée le 30/09/2026.
 Developer, Team `8752P326JS`, est tenu par elle), rangée dans
 `~/Developer/presta-cles/apple/`. Validée auprès d'Apple le jour même : un
 jeton signé avec elle, adressé à un appareil fictif, reçoit `BadDeviceToken`
-(clé acceptée) et non `InvalidProviderToken`. Le bon fonctionnement complet se
-vérifie au premier envoi réel (build 10).
+(clé acceptée) et non `InvalidProviderToken`. Déposée chez Expo le 01/10/2026
+(`eas credentials`, Developer Portal ID `2VY6KD44AV`, assignée à
+`sn.presta.app`) ; l'ancienne clé déposée par erreur a été retirée. Le bon
+fonctionnement complet se vérifie au premier envoi réel (build 10) : simulateur
+et émulateur n'ont pas de jeton (`Device.isDevice`).
 **Écueil** : la clé App Store Connect (envoi TestFlight, `APPLE_KEY_ID` dans
 `presta-cles/apple.env`, fichier dans `~/.appstoreconnect/private_keys/`) et la
 clé APNs se téléchargent toutes deux sous le nom `AuthKey_<ID>.p8`. L'e-mail
