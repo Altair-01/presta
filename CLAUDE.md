@@ -171,7 +171,7 @@ projet en ligne.
 identifier », « New application identifier ») exigent le certificat de
 distribution, le profil et la clé de signature Android, faits pour compiler
 chez Expo. On ne les confie pas : on signe nous-mêmes. Les clés push passent
-donc par `npx eas-cli@latest credentials`, lancé par l'entreprise :
+donc par `npx eas credentials`, lancé par l'entreprise :
 - iOS : profil `production` → *Push Notifications* → *Set up your project to
   use Push Notifications*, clé `.p8` créée dans Apple Developer (Team
   `8752P326JS`), sans connexion Apple ;

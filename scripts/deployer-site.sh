@@ -25,7 +25,14 @@ remettre() { if [ -f "$DE_COTE" ]; then mv "$DE_COTE" "$DEV"; fi; }
 trap remettre EXIT
 if [ -f "$DEV" ]; then mv "$DEV" "$DE_COTE"; fi
 
+# Pas de proposition de mise à jour de l'outil Vercel : elle attend une
+# réponse au clavier et bloque le script.
+export NO_UPDATE_NOTIFIER=1
+
 npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+# Les fichiers produits par la build précédente : Vercel les signale
+# (« You should not upload the .next directory »). Le cache, lui, reste.
+rm -rf apps/web/.next/static
 npx vercel build --prod --yes --token "$VERCEL_TOKEN"
 
 # Sur une connexion instable, l'envoi échoue parfois (« fetch failed ») alors
