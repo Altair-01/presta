@@ -83,6 +83,9 @@ function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  // Ouvrir la page vaut lecture : tout passe en « lu » aussitôt, mais ce qui
+  // était nouveau reste signalé pendant la visite.
+  const [nouvelles, setNouvelles] = useState<Set<string>>(() => new Set());
   const supabase = supabaseNavigateur();
   const charger = useCallback(() => {
     supabase
@@ -90,25 +93,26 @@ function Liste({ moi }: { moi: User }) {
       .select('*')
       .order('created_at', { ascending: false })
       .limit(100)
-      .then(({ data }) => setNotifications((data ?? []) as Notification[]));
+      .then(({ data }) => {
+        const liste = (data ?? []) as Notification[];
+        setNotifications(liste);
+        const nonLues = liste.filter((n) => !n.lue_le).map((n) => n.id);
+        if (nonLues.length) {
+          setNouvelles((avant) => new Set([...avant, ...nonLues]));
+          // Une requête Supabase ne part qu'une fois attendue : `then` l'envoie.
+          supabase
+            .from('notifications')
+            .update({ lue_le: new Date().toISOString() })
+            .in('id', nonLues)
+            .then(() => undefined);
+        }
+      });
   }, [supabase]);
   useEffect(charger, [charger]);
 
-  async function toutLire() {
-    await supabase.from('notifications').update({ lue_le: new Date().toISOString() }).is('lue_le', null);
-    charger();
-  }
-
   return (
     <div className="page etroite">
-      <div className="ligne entre">
-        <h1>{t('Notifications')}</h1>
-        {notifications?.some((n) => !n.lue_le) ? (
-          <button className="bouton discret" onClick={toutLire}>
-            {t('Tout marquer comme lu')}
-          </button>
-        ) : null}
-      </div>
+      <h1>{t('Notifications')}</h1>
       <ReglagesTelephone moi={moi} />
       {notifications === null ? null : notifications.length === 0 ? (
         <div className="vide">
@@ -118,12 +122,13 @@ function Liste({ moi }: { moi: User }) {
       ) : (
         <div className="pile">
           {notifications.map((n) => {
-            const cible = !n.reservation_id ? null : n.type === 'prestation_terminee' ? `/avis/${n.reservation_id}` : `/reservations`;
+            const cible = n.type === 'litige' ? '/litiges' : !n.reservation_id ? null : n.type === 'prestation_terminee' ? `/avis/${n.reservation_id}` : `/reservations`;
+            const nouvelle = !n.lue_le || nouvelles.has(n.id);
             const contenu = (
               <>
                 <span className="plein">
                   <strong style={{ display: 'block' }}>
-                    {!n.lue_le ? <span className="visuellement-cache">{t('Nouveau. ')}</span> : null}
+                    {nouvelle ? <span className="visuellement-cache">{t('Nouveau. ')}</span> : null}
                     {t(n.titre)}
                   </strong>
                   <span className="secondaire petit">{n.corps}</span>
@@ -132,11 +137,11 @@ function Liste({ moi }: { moi: User }) {
               </>
             );
             return cible ? (
-              <Link key={n.id} href={cible} className="rangee" style={{ opacity: n.lue_le ? 0.7 : 1 }}>
+              <Link key={n.id} href={cible} className="rangee" style={{ opacity: nouvelle ? 1 : 0.7 }}>
                 {contenu}
               </Link>
             ) : (
-              <div key={n.id} className="rangee" style={{ opacity: n.lue_le ? 0.7 : 1 }}>
+              <div key={n.id} className="rangee" style={{ opacity: nouvelle ? 1 : 0.7 }}>
                 {contenu}
               </div>
             );

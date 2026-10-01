@@ -116,3 +116,25 @@ test('prestataire : l’espace s’ouvre', async ({ page }) => {
   await seConnecter(page, d.comptes.presta, '/espace/fiche');
   await expect(page).toHaveURL(/\/espace\/fiche$/);
 });
+
+test('notifications : ouvrir la page vaut lecture, ce qui était nouveau reste signalé', async ({ page }) => {
+  const d = lire();
+  const s = service();
+  const titres = [`Test lecture A ${Date.now()}`, `Test lecture B ${Date.now()}`];
+  const { data: creees, error } = await s
+    .from('notifications')
+    .insert(titres.map((titre) => ({ destinataire_id: d.comptes.client.id, type: 'reservation_annulee', titre, corps: 'Client #ABCD a annulé sa demande.' })))
+    .select('id');
+  if (error) throw error;
+  const ids = creees!.map((n) => n.id);
+  try {
+    await seConnecter(page, d.comptes.client, '/notifications');
+    for (const titre of titres) await expect(page.getByText(titre)).toBeVisible();
+    await expect(page.getByText('Nouveau.', { exact: false }).first()).toBeAttached();
+    await expect
+      .poll(async () => (await s.from('notifications').select('id').in('id', ids).is('lue_le', null)).data?.length)
+      .toBe(0);
+  } finally {
+    await s.from('notifications').delete().in('id', ids);
+  }
+});

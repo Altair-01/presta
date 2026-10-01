@@ -53,7 +53,8 @@ export function AccueilScreen() {
   const navigation = useNav();
   const { c } = useTheme();
   const { session } = useSession();
-  const { nonLues } = useNotifications();
+  const { nonLues, recharger: rechargerNotifications } = useNotifications();
+  useFocusEffect(useCallback(() => rechargerNotifications(), [rechargerNotifications]));
   const { familles } = useCatalogue();
   const regions = useRegions();
   const { region, choisir } = useRegionChoisie();

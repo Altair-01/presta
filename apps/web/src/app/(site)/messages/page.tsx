@@ -1,4 +1,5 @@
 'use client';
+import { nomClient } from '@presta/schemas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -116,7 +117,7 @@ function Liste({ moi }: { moi: User }) {
         <div className="pile">
           {fils.map((f) => {
             const jeSuisPrestataire = f.conversation.prestataire?.profil_id === moi.id;
-            const nom = jeSuisPrestataire ? f.conversation.client?.nom_complet ?? t('Client') : f.conversation.prestataire?.nom_entreprise ?? t('Prestataire');
+            const nom = jeSuisPrestataire ? nomClient(f.conversation.client?.nom_complet, f.conversation.client_id, t('Client')) : f.conversation.prestataire?.nom_entreprise ?? t('Prestataire');
             const prefixe = f.dernier.auteur_id === moi.id ? t('Vous : ') : '';
             const extrait =
               f.dernier.type === 'demande' && f.reservation

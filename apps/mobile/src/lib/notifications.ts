@@ -72,5 +72,5 @@ export function useNotifications() {
     charger();
   }, [uid, charger]);
 
-  return { notifications, nonLues, toutMarquerLu };
+  return { notifications, nonLues, toutMarquerLu, recharger: charger };
 }

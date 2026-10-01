@@ -1,4 +1,5 @@
 'use client';
+import { nomClient } from '@presta/schemas';
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Proposition } from '@presta/types';
@@ -75,7 +76,7 @@ function Formulaire({ reservationId }: { reservationId: string }) {
     <div className="page etroite">
       <div className="pile">
         <h1>{remplace ? t('Modifier le devis') : t('Envoyer un devis')}</h1>
-        {reservation ? <p className="secondaire">{[reservation.client?.nom_complet, momentDemande(o, reservation)].filter(Boolean).join(' · ')}</p> : null}
+        {reservation ? <p className="secondaire">{[nomClient(reservation.client?.nom_complet, reservation.client_id, t('Client')), momentDemande(o, reservation)].filter(Boolean).join(' · ')}</p> : null}
         {remplace ? <p className="secondaire petit">{t('Le devis déjà envoyé sera remplacé par celui-ci.')}</p> : null}
       </div>
       <section className="pile">

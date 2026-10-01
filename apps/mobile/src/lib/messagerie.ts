@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Message } from '@presta/types';
-import { nouveauMessage } from '@presta/schemas';
+import { nomClient, nouveauMessage } from '@presta/schemas';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { useNomCanal } from './canal';
@@ -89,11 +89,11 @@ export async function conversationDeReservation(reservationId: string): Promise<
  * prestataire.
  */
 export function interlocuteur(
-  r: Pick<ReservationListee, 'prestataire' | 'client'> | Pick<ConversationListee, 'prestataire' | 'client'>,
+  r: Pick<ReservationListee, 'prestataire' | 'client' | 'client_id'> | Pick<ConversationListee, 'prestataire' | 'client' | 'client_id'>,
   uid: string | undefined,
 ) {
   const jeSuisPrestataire = r.prestataire?.profil_id === uid;
-  return jeSuisPrestataire ? r.client?.nom_complet ?? t('Client') : r.prestataire?.nom_entreprise ?? t('Prestataire');
+  return jeSuisPrestataire ? nomClient(r.client?.nom_complet, r.client_id, t('Client')) : r.prestataire?.nom_entreprise ?? t('Prestataire');
 }
 
 /**

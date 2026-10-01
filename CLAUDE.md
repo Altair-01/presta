@@ -150,6 +150,18 @@ visible dans l'écran. Réglage : Réglages → Notifications dans l'application
 (`ReglagesNotificationsScreen`, avec l'état de l'autorisation du téléphone), et
 « Ce que je reçois sur mon téléphone » en tête de /notifications sur le site.
 
+**Lecture** : ouvrir l'écran (application) ou la page (site) Notifications vaut
+lecture — tout passe en `lue_le` aussitôt, la cloche de l'accueil s'éteint, et
+ce qui était nouveau reste signalé pendant la visite. Les types `reservation_annulee`
+et `litige` existent côté serveur : l'écran de l'application a une couleur de
+repli pour tout type inconnu (un type nouveau ne doit jamais le faire tomber).
+
+**Le client nommé** : partout son nom, sinon « Client #XXXX » (début de son
+identifiant) — `nom_client()` côté serveur (notification de demande,
+d'annulation, titre du push d'un message), `nomClient()` dans les applications
+(conversations, réservations, devis). Avant, un client sans nom apparaissait
+comme « Un client ».
+
 **Projet Expo** (30/09/2026) : organisation `presta-konnect` (au nom de
 l'entreprise), projet `presta-konnect`, relié dans `app.json` (`owner`, `slug`,
 `extra.eas.projectId`). EAS refuse le lien si `owner` ou `slug` diffèrent du

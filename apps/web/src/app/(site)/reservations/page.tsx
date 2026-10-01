@@ -1,4 +1,5 @@
 'use client';
+import { nomClient } from '@presta/schemas';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -103,7 +104,7 @@ function Liste({ moi }: { moi: User }) {
             return (
               <article key={r.id} className="carte">
                 <div className="ligne entre">
-                  <strong>{pro ? r.client?.nom_complet ?? t('Client') : r.prestataire?.nom_entreprise ?? t('Prestataire')}</strong>
+                  <strong>{pro ? nomClient(r.client?.nom_complet, r.client_id, t('Client')) : r.prestataire?.nom_entreprise ?? t('Prestataire')}</strong>
                   <span className={`statut ${r.statut}`}>{libelleStatut(o, r.statut)}</span>
                 </div>
                 <span className="secondaire">

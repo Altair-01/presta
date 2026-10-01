@@ -1,4 +1,5 @@
 'use client';
+import { nomClient } from '@presta/schemas';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -294,7 +295,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   }
 
   const jeSuisClient = conversation.client_id === moi.id;
-  const nom = jeSuisClient ? conversation.prestataire?.nom_entreprise ?? t('Prestataire') : conversation.client?.nom_complet ?? t('Client');
+  const nom = jeSuisClient ? conversation.prestataire?.nom_entreprise ?? t('Prestataire') : nomClient(conversation.client?.nom_complet, conversation.client_id, t('Client'));
   const parId = new Map(reservations.map((r) => [r.id, r]));
   const parDevis = new Map(propositions.map((p) => [p.id, p]));
   const enCours =

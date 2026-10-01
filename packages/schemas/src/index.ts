@@ -377,3 +377,14 @@ export const ADRESSE_SITE_PUBLIC = 'https://prestakonnect.com';
  * l'acceptation. Suit docs/legal (scripts/juridique.mjs le vérifie).
  */
 export const VERSION_CONDITIONS = '0.2';
+
+/**
+ * Nom d'un client tel que le voit un prestataire : son nom, sinon « Client
+ * #XXXX » (début de son identifiant). Même règle que les notifications du
+ * serveur (`nom_client`) : la notification et la conversation se répondent.
+ */
+export function nomClient(nom: string | null | undefined, id: string | null | undefined, libelle = 'Client'): string {
+  const propre = nom?.trim();
+  if (propre) return propre;
+  return id ? `${libelle} #${id.slice(0, 4).toUpperCase()}` : libelle;
+}
