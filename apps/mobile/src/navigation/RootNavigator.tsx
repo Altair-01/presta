@@ -39,6 +39,7 @@ import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ReglagesNotificationsScreen } from '../screens/ReglagesNotificationsScreen';
 import { AppareilsScreen } from '../screens/AppareilsScreen';
+import { BlocagesScreen } from '../screens/BlocagesScreen';
 import { ProfilScreen } from '../screens/ProfilScreen';
 import { FicheScreen } from '../screens/FicheScreen';
 import { DemandeScreen } from '../screens/DemandeScreen';
@@ -160,6 +161,7 @@ export function RootNavigator() {
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="ReglagesNotifications" component={ReglagesNotificationsScreen} />
         <Stack.Screen name="Appareils" component={AppareilsScreen} />
+        <Stack.Screen name="Blocages" component={BlocagesScreen} />
         {/* 'modal' : feuille de page sur iOS. 'formSheet' laissait le
             contenu vide (react-native-screens, nouvelle architecture). */}
         <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: 'modal' }} />

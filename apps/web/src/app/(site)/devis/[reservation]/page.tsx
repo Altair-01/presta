@@ -66,7 +66,9 @@ function Formulaire({ reservationId }: { reservationId: string }) {
           ? t('Cette demande n’attend plus de réponse.')
           : error.hint === 'lignes_invalides'
             ? t('Chaque ligne a besoin d’un libellé et d’un montant.')
-            : t('Devis non envoyé. Vérifiez votre connexion, puis réessayez.'),
+            : error.hint === 'bloque'
+              ? t('Vous ne pouvez plus écrire dans cette conversation.')
+              : t('Devis non envoyé. Vérifiez votre connexion, puis réessayez.'),
       );
     }
     router.push(reservation?.conversation_id ? `/messages/${reservation.conversation_id}` : '/messages');

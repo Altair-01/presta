@@ -75,6 +75,7 @@ export async function proposerDevis(
   if (error.hint === 'demande_close') return t('Cette demande n’attend plus de réponse.');
   if (error.hint === 'lignes_invalides') return t('Chaque ligne a besoin d’un libellé et d’un montant.');
   if (error.hint === 'total_invalide') return t('Le total du devis doit être supérieur à zéro.');
+  if (error.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
   return t('Devis non envoyé. Vérifiez votre connexion, puis réessayez.');
 }
 
@@ -86,5 +87,6 @@ export async function repondreDevis(propositionId: string, accepter: boolean): P
   if (error.hint === 'devis_clos') return t('Ce devis a déjà reçu une réponse.');
   if (error.hint === 'demande_close') return t('Cette demande est close.');
   if (error.hint === 'creneau_indisponible') return t('Ce créneau vient d’être pris. Écrivez au prestataire.');
+  if (error.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
   return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
 }

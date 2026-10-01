@@ -35,6 +35,7 @@ const ERREURS: Record<string, string> = {
   option_invalide: t('Une option n’est plus proposée. Retirez-la, puis réessayez.'),
   urgence_non_proposee: t('Ce prestataire n’intervient pas en urgence pour cette prestation.'),
   serie_non_proposee: t('Cette prestation ne se réserve pas en série.'),
+  bloque: t('Ce prestataire n’est pas joignable.'),
 };
 
 /** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */

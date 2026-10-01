@@ -128,6 +128,8 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
       if (error.hint === 'creneau_indisponible') {
         setErreur(t('Ce créneau vient d’être pris. Choisissez-en un autre.'));
         recharger();
+      } else if (error.hint === 'bloque') {
+        setErreur(t('Ce prestataire n’est pas joignable.'));
       } else if (error.hint === 'trop_de_demandes') {
         setErreur(
           t('Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.'),

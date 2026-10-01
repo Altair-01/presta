@@ -78,6 +78,7 @@ export function ReglagesScreen() {
           />
           <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('ReglagesNotifications')} />
           <Rangee titre={t('Appareils connectés')} onPress={() => navigation.navigate('Appareils')} />
+          <Rangee titre={t('Personnes bloquées')} onPress={() => navigation.navigate('Blocages')} />
           <Rangee titre={t('Déconnecter tous les appareils')} onPress={proposerDeconnexionGlobale} />
         </View>
       </View>

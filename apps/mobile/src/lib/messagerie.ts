@@ -74,7 +74,7 @@ export async function ouvrirConversation(prestataireId: string): Promise<{ id: s
   if (error?.hint === 'trop_de_conversations') {
     return { erreur: t('Vous avez ouvert beaucoup de conversations aujourd’hui. Réessayez demain.') };
   }
-  if (error?.hint === 'prestataire_indisponible') return { erreur: t('Ce prestataire n’est pas joignable.') };
+  if (error?.hint === 'prestataire_indisponible' || error?.hint === 'bloque') return { erreur: t('Ce prestataire n’est pas joignable.') };
   return { erreur: t('Conversation indisponible. Vérifiez votre connexion.') };
 }
 
@@ -353,6 +353,7 @@ export function useFil(conversationId: string | null) {
         .insert({ ...saisie.data, auteur_id: uid })
         .select()
         .single();
+      if (error?.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
       if (error) return t('Message non envoyé. Vérifiez votre connexion.');
       // Ajout immédiat, sans attendre l'écho du temps réel (dédoublonné par id).
       setMessages((courants) =>

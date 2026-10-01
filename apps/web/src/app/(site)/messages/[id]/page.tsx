@@ -100,6 +100,7 @@ function CarteDevis({ p, horodatage, pourLeClient, o, onRepondu }: { p: Proposit
         devis_clos: t('Ce devis a déjà reçu une réponse.'),
         demande_close: t('Cette demande est close.'),
         creneau_indisponible: t('Ce créneau vient d’être pris. Écrivez au prestataire.'),
+        bloque: t('Vous ne pouvez plus écrire dans cette conversation.'),
       };
       return setErreur((error.hint && messages[error.hint]) || t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'));
     }
@@ -190,6 +191,30 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [action, setAction] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
+  // Blocage de l'autre personne (Apple l'exige des messageries) : seul son auteur le voit.
+  const [bloqueParMoi, setBloqueParMoi] = useState(false);
+  const [confirmerBlocage, setConfirmerBlocage] = useState(false);
+  const autre = conversation ? (conversation.client_id === moi.id ? conversation.prestataire?.profil_id : conversation.client_id) : null;
+  useEffect(() => {
+    if (!autre) return;
+    supabase
+      .from('blocages')
+      .select('bloque_id')
+      .eq('bloqueur_id', moi.id)
+      .eq('bloque_id', autre)
+      .maybeSingle()
+      .then(({ data }) => setBloqueParMoi(!!data));
+  }, [supabase, moi.id, autre]);
+  async function changerBlocage(bloquer: boolean) {
+    if (!autre) return;
+    const { error } = bloquer
+      ? await supabase.from('blocages').insert({ bloqueur_id: moi.id, bloque_id: autre })
+      : await supabase.from('blocages').delete().eq('bloqueur_id', moi.id).eq('bloque_id', autre);
+    setConfirmerBlocage(false);
+    if (error && error.code !== '23505') return setErreur(t('Action non enregistrée. Vérifiez votre connexion, puis réessayez.'));
+    setErreur(null);
+    setBloqueParMoi(bloquer);
+  }
   const bas = useRef<HTMLDivElement>(null);
   const fichier = useRef<HTMLInputElement>(null);
 
@@ -333,7 +358,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
     setEnvoi(true);
     const { data, error } = await supabase.from('messages').insert({ conversation_id: id, auteur_id: moi.id, contenu }).select().single();
     setEnvoi(false);
-    if (error) return setErreur(t('Message non envoyé. Vérifiez votre connexion.'));
+    if (error) return setErreur(error.hint === 'bloque' ? t('Vous ne pouvez plus écrire dans cette conversation.') : t('Message non envoyé. Vérifiez votre connexion.'));
     // Affiché tout de suite, sans attendre l'écho du temps réel (dédoublonné par id).
     setMessages((l) => (l?.some((m) => m.id === data.id) ? l : [...(l ?? []), data as Message]));
     setErreur(null);
@@ -354,7 +379,9 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
             ? t('Ce fichier n’est pas un PDF lisible.')
             : probleme === 'taille'
               ? t('Fichier trop lourd : 25 Mo au maximum.')
-              : probleme
+              : probleme === 'bloque'
+                ? t('Vous ne pouvez plus écrire dans cette conversation.')
+                : probleme
                 ? t('Pièce jointe non envoyée. Réessayez.')
                 : null,
     );
@@ -375,13 +402,34 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         </div>
         <div className="ligne">
           {courante ? <span className={`statut ${courante.statut}`}>{libelleStatut(o, courante.statut)}</span> : null}
-          {jeSuisClient && !enCours ? (
+          {jeSuisClient && !enCours && !bloqueParMoi ? (
             <Link className="bouton vide petit" href={`/prestataires/${conversation.prestataire_id}/reserver`}>
               {t('Réserver')}
             </Link>
           ) : null}
+          {bloqueParMoi ? null : (
+            <button type="button" className="bouton discret petit" onClick={() => setConfirmerBlocage(true)}>
+              {t('Bloquer')}
+            </button>
+          )}
         </div>
       </div>
+      {confirmerBlocage ? (
+        <div className="carte pile" role="alertdialog" aria-labelledby="titre-blocage">
+          <strong id="titre-blocage">{t('Bloquer {nom} ?', { nom })}</strong>
+          <p className="secondaire petit">
+            {t('Vous ne recevrez plus ses messages ni ses demandes, et vous ne pourrez plus lui écrire. Vous pourrez le débloquer depuis Mon compte, « Personnes bloquées ».')}
+          </p>
+          <div className="ligne">
+            <button type="button" className="bouton plein petit" onClick={() => changerBlocage(true)}>
+              {t('Bloquer')}
+            </button>
+            <button type="button" className="bouton discret petit" onClick={() => setConfirmerBlocage(false)}>
+              {t('Annuler')}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <div className="fil">
         {toutCharge ? null : (
@@ -460,6 +508,14 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         ) : null}
 
         {erreur ? <p className="erreur">{erreur}</p> : null}
+        {bloqueParMoi ? (
+          <div className="carte ligne entre" role="status">
+            <span className="secondaire petit">{t('Vous avez bloqué {nom} : plus de message ni de demande entre vous.', { nom })}</span>
+            <button type="button" className="bouton vide petit" onClick={() => changerBlocage(false)}>
+              {t('Débloquer')}
+            </button>
+          </div>
+        ) : (
         <form className="ligne" onSubmit={envoyerTexte} style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
           <input ref={fichier} type="file" accept="image/*,video/mp4,video/quicktime,application/pdf" hidden onChange={(e) => joindre(e.target.files?.[0])} />
           <button type="button" className="bouton vide" aria-label={t('Joindre une photo, une vidéo ou un document')} title={t('Joindre une photo, une vidéo ou un document')} disabled={envoi} onClick={() => fichier.current?.click()}>
@@ -485,6 +541,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
             {t('Envoyer')}
           </button>
         </form>
+        )}
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { ChoixLangue } from './ChoixLangue';
 import { SuppressionCompte } from './SuppressionCompte';
 import { NomCompte } from './NomCompte';
 import { Appareils } from './Appareils';
+import { Blocages } from './Blocages';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -59,6 +60,8 @@ export default async function Compte() {
       </section>
 
       <Appareils />
+
+      <Blocages moi={moi} />
 
       <section className="carte pile">
         <strong>{t('Supprimer mon compte')}</strong>

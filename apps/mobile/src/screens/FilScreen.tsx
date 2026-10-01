@@ -13,7 +13,8 @@ import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, Button, EnTete, PastilleStatut, Chargement, PhotoEntiere, Visionneuse, useSignalement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, PhotoEntiere, Visionneuse, useSignalement } from '../components';
+import { useBloqueParMoi } from '../lib/blocages';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
 import {
@@ -399,6 +400,33 @@ export function FilScreen({ route, navigation }: Props) {
         r.date_evenement.slice(0, 10) <= new Date().toISOString().slice(0, 10),
     ) ?? null;
   const jeSuisClient = !!conversation && conversation.client_id === uid;
+  // L'autre personne de la conversation, que l'on peut bloquer.
+  const autre = conversation ? (jeSuisClient ? conversation.prestataire?.profil_id : conversation.client_id) : null;
+  const blocage = useBloqueParMoi(autre);
+  const nomAutre = conversation ? interlocuteur(conversation, uid) : '';
+  const changerBlocage = (bloquer: boolean) =>
+    blocage.changer(bloquer).then((ok) => {
+      if (!ok) Alert.alert(t('Action non enregistrée'), t('Vérifiez votre connexion, puis réessayez.'));
+    });
+  const options = () =>
+    Alert.alert(nomAutre, undefined, [
+      blocage.bloque
+        ? { text: t('Débloquer'), onPress: () => void changerBlocage(false) }
+        : {
+            text: t('Bloquer'),
+            style: 'destructive',
+            onPress: () =>
+              Alert.alert(
+                t('Bloquer {nom} ?', { nom: nomAutre }),
+                t('Vous ne recevrez plus ses messages ni ses demandes, et vous ne pourrez plus lui écrire. Vous pourrez le débloquer depuis Réglages, « Personnes bloquées ».'),
+                [
+                  { text: t('Annuler'), style: 'cancel' },
+                  { text: t('Bloquer'), style: 'destructive', onPress: () => void changerBlocage(true) },
+                ],
+              ),
+          },
+      { text: t('Annuler'), style: 'cancel' },
+    ]);
 
   async function repondre(statut: 'confirmee' | 'refusee') {
     if (!aRepondre) return;
@@ -455,14 +483,19 @@ export function FilScreen({ route, navigation }: Props) {
                 : undefined
             }
             droite={
-              // Rien en cours : le client réserve sans quitter la conversation.
-              jeSuisClient && conversation && !enCours ? (
-                <Button
-                  compact
-                  variante="secondaire"
-                  label={t('Réserver')}
-                  onPress={() => navigation.navigate('Demande', { prestataireId: conversation.prestataire_id })}
-                />
+              conversation ? (
+                <View style={styles.actionsEntete}>
+                  {/* Rien en cours : le client réserve sans quitter la conversation. */}
+                  {jeSuisClient && !enCours && !blocage.bloque ? (
+                    <Button
+                      compact
+                      variante="secondaire"
+                      label={t('Réserver')}
+                      onPress={() => navigation.navigate('Demande', { prestataireId: conversation.prestataire_id })}
+                    />
+                  ) : null}
+                  <BoutonIcone icone="ellipsis-horizontal" libelle={t('Options de la conversation')} onPress={options} />
+                </View>
               ) : undefined
             }
           />
@@ -628,6 +661,14 @@ export function FilScreen({ route, navigation }: Props) {
           </View>
         ) : null}
 
+        {blocage.bloque ? (
+          <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond, paddingBottom: insets.bottom + spacing.xs }]}>
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Vous avez bloqué {nom} : plus de message ni de demande entre vous.', { nom: nomAutre })}
+            </Typo>
+            <Button variante="secondaire" label={t('Débloquer')} onPress={() => void changerBlocage(false)} />
+          </View>
+        ) : (
         <View
           style={[
             styles.composeur,
@@ -687,6 +728,7 @@ export function FilScreen({ route, navigation }: Props) {
             </Pressable>
           </View>
         </View>
+        )}
       </KeyboardAvoidingView>
       {signalement.feuille}
     </Screen>
@@ -694,6 +736,7 @@ export function FilScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  actionsEntete: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   reponse: {
     paddingHorizontal: spacing.ecran,
     paddingTop: spacing.sm,

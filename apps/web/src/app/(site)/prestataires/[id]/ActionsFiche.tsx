@@ -65,7 +65,9 @@ export function ActionsFiche({
       setErreur(
         error?.hint === 'trop_de_conversations'
           ? t('Vous avez ouvert beaucoup de conversations aujourd’hui. Réessayez demain.')
-          : t('Conversation indisponible. Vérifiez votre connexion.'),
+          : error?.hint === 'bloque' || error?.hint === 'prestataire_indisponible'
+            ? t('Ce prestataire n’est pas joignable.')
+            : t('Conversation indisponible. Vérifiez votre connexion.'),
       );
       return;
     }

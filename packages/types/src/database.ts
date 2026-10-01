@@ -249,11 +249,44 @@ export type Database = {
           },
         ]
       }
+      blocages: {
+        Row: {
+          bloque_id: string
+          bloqueur_id: string
+          created_at: string
+        }
+        Insert: {
+          bloque_id: string
+          bloqueur_id: string
+          created_at?: string
+        }
+        Update: {
+          bloque_id?: string
+          bloqueur_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocages_bloque_id_fkey"
+            columns: ["bloque_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocages_bloqueur_id_fkey"
+            columns: ["bloqueur_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           actif: boolean
           created_at: string
-          gabarit: Json
+          gabarit: NonNullable<Json>
           hint: string | null
           id: string
           key: string
@@ -264,7 +297,7 @@ export type Database = {
         Insert: {
           actif?: boolean
           created_at?: string
-          gabarit?: Json
+          gabarit?: NonNullable<Json>
           hint?: string | null
           id?: string
           key: string
@@ -275,7 +308,7 @@ export type Database = {
         Update: {
           actif?: boolean
           created_at?: string
-          gabarit?: Json
+          gabarit?: NonNullable<Json>
           hint?: string | null
           id?: string
           key?: string
@@ -491,6 +524,48 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "prestataires_notes"
             referencedColumns: ["prestataire_id"]
+          },
+        ]
+      }
+      envois_email: {
+        Row: {
+          created_at: string
+          destinataire_id: string | null
+          id: number
+          requete_id: number | null
+          reservation_id: string | null
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          destinataire_id?: string | null
+          id?: never
+          requete_id?: number | null
+          reservation_id?: string | null
+          type: string
+        }
+        Update: {
+          created_at?: string
+          destinataire_id?: string | null
+          id?: never
+          requete_id?: number | null
+          reservation_id?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "envois_email_destinataire_id_fkey"
+            columns: ["destinataire_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "envois_email_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -903,7 +978,7 @@ export type Database = {
           maximum: number | null
           minimum: number | null
           section: string
-          valeur: Json
+          valeur: NonNullable<Json>
         }
         Insert: {
           cle: string
@@ -913,7 +988,7 @@ export type Database = {
           maximum?: number | null
           minimum?: number | null
           section: string
-          valeur: Json
+          valeur: NonNullable<Json>
         }
         Update: {
           cle?: string
@@ -923,7 +998,7 @@ export type Database = {
           maximum?: number | null
           minimum?: number | null
           section?: string
-          valeur?: Json
+          valeur?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1171,7 +1246,7 @@ export type Database = {
           accepte_recurrence: boolean
           accepte_urgence: boolean
           actif: boolean
-          champs: Json
+          champs: NonNullable<Json>
           created_at: string
           description: string | null
           duree_minutes: number | null
@@ -1191,7 +1266,7 @@ export type Database = {
           accepte_recurrence?: boolean
           accepte_urgence?: boolean
           actif?: boolean
-          champs?: Json
+          champs?: NonNullable<Json>
           created_at?: string
           description?: string | null
           duree_minutes?: number | null
@@ -1211,7 +1286,7 @@ export type Database = {
           accepte_recurrence?: boolean
           accepte_urgence?: boolean
           actif?: boolean
-          champs?: Json
+          champs?: NonNullable<Json>
           created_at?: string
           description?: string | null
           duree_minutes?: number | null
@@ -1316,7 +1391,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          lignes: Json
+          lignes: NonNullable<Json>
           message: string | null
           repondue_le: string | null
           reservation_id: string
@@ -1327,7 +1402,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
-          lignes: Json
+          lignes: NonNullable<Json>
           message?: string | null
           repondue_le?: string | null
           reservation_id: string
@@ -1338,7 +1413,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          lignes?: Json
+          lignes?: NonNullable<Json>
           message?: string | null
           repondue_le?: string | null
           reservation_id?: string
@@ -1394,16 +1469,17 @@ export type Database = {
           lieu: string | null
           message: string | null
           nb_personnes: number | null
-          options_choisies: Json
+          options_choisies: NonNullable<Json>
           prestataire_id: string
           prestation_id: string | null
           prestation_mecanique: string | null
           prestation_titre: string | null
           prix_convenu_fcfa: number | null
           quantite: number | null
+          rappel_envoye_le: string | null
           reponse_attendue_avant: string
-          reponses: Json
-          reponses_libellees: Json
+          reponses: NonNullable<Json>
+          reponses_libellees: NonNullable<Json>
           serie_frequence: string | null
           serie_id: string | null
           serie_occurrences: number | null
@@ -1415,6 +1491,10 @@ export type Database = {
           updated_at: string
           urgence: boolean
           vue_le: string | null
+          fin_creneau: string | null
+          montant_reservation: number | null
+          objet_reservation: string | null
+          resume_creneau: string | null
         }
         Insert: {
           acompte_statut?: string
@@ -1432,16 +1512,17 @@ export type Database = {
           lieu?: string | null
           message?: string | null
           nb_personnes?: number | null
-          options_choisies?: Json
+          options_choisies?: NonNullable<Json>
           prestataire_id: string
           prestation_id?: string | null
           prestation_mecanique?: string | null
           prestation_titre?: string | null
           prix_convenu_fcfa?: number | null
           quantite?: number | null
+          rappel_envoye_le?: string | null
           reponse_attendue_avant?: string
-          reponses?: Json
-          reponses_libellees?: Json
+          reponses?: NonNullable<Json>
+          reponses_libellees?: NonNullable<Json>
           serie_frequence?: string | null
           serie_id?: string | null
           serie_occurrences?: number | null
@@ -1470,16 +1551,17 @@ export type Database = {
           lieu?: string | null
           message?: string | null
           nb_personnes?: number | null
-          options_choisies?: Json
+          options_choisies?: NonNullable<Json>
           prestataire_id?: string
           prestation_id?: string | null
           prestation_mecanique?: string | null
           prestation_titre?: string | null
           prix_convenu_fcfa?: number | null
           quantite?: number | null
+          rappel_envoye_le?: string | null
           reponse_attendue_avant?: string
-          reponses?: Json
-          reponses_libellees?: Json
+          reponses?: NonNullable<Json>
+          reponses_libellees?: NonNullable<Json>
           serie_frequence?: string | null
           serie_id?: string | null
           serie_occurrences?: number | null
@@ -1688,7 +1770,10 @@ export type Database = {
     }
     Functions: {
       a_la_permission: { Args: { permission: string }; Returns: boolean }
-      admin_actions_requises: { Args: never; Returns: Json }
+      admin_actions_requises: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_activer_categorie: {
         Args: { actif: boolean; categorie: string; raison: string }
         Returns: undefined
@@ -1732,7 +1817,7 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_catalogue: { Args: never; Returns: Json }
+      admin_catalogue: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_changer_role: {
         Args: { personne: string; role: string }
         Returns: undefined
@@ -1794,7 +1879,7 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_equipe: { Args: never; Returns: Json }
+      admin_equipe: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_exporter: {
         Args: { au?: string; du?: string; type: string }
         Returns: Json
@@ -1836,7 +1921,7 @@ export type Database = {
         Args: { cle: string; raison: string; valeur: number }
         Returns: undefined
       }
-      admin_moi: { Args: never; Returns: Json }
+      admin_moi: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_notifications: {
         Args: {
           au?: string
@@ -1849,7 +1934,7 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_parametres: { Args: never; Returns: Json }
+      admin_parametres: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_prestataire: { Args: { fiche: string }; Returns: Json }
       admin_prestataires: {
         Args: {
@@ -1901,7 +1986,10 @@ export type Database = {
         Args: { personne: string; raison?: string; session?: string }
         Returns: number
       }
-      admin_roles_permissions: { Args: never; Returns: Json }
+      admin_roles_permissions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_securite: { Args: { au: string; du: string }; Returns: Json }
       admin_sessions: { Args: { personne: string }; Returns: Json }
       admin_signalement: { Args: { signalement: string }; Returns: Json }
@@ -1943,8 +2031,10 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_zones: { Args: never; Returns: Json }
+      admin_zones: { Args: Record<PropertyKey, never>; Returns: Json }
+      adresse_site: { Args: Record<PropertyKey, never>; Returns: string }
       anonymiser_compte: { Args: { personne: string }; Returns: undefined }
+      bloque_entre: { Args: { a: string; b: string }; Returns: boolean }
       calendrier_prestataire: {
         Args: { au: string; du: string; presta: string }
         Returns: {
@@ -1955,7 +2045,10 @@ export type Database = {
         }[]
       }
       categorie_notification: { Args: { type: string }; Returns: string }
-      cloturer_prestations: { Args: never; Returns: number }
+      cloturer_prestations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       compte_actif: { Args: { personne: string }; Returns: boolean }
       consigner_suppression_compte: {
         Args: { mode: string }
@@ -1982,10 +2075,17 @@ export type Database = {
         Returns: string
       }
       definir_langue: { Args: { langue: string }; Returns: undefined }
+      details_reservation: {
+        Args: {
+          langue: string
+          r: Database["public"]["Tables"]["reservations"]["Row"]
+        }
+        Returns: string[]
+      }
       dossier_modifiable: { Args: { prestataire: string }; Returns: boolean }
       dossier_uuid: { Args: { chemin: string }; Returns: string }
       dossiers_a_examiner: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           categorie: string
           nb_pieces: number
@@ -1994,6 +2094,40 @@ export type Database = {
           soumise_le: string
           ville: string
         }[]
+      }
+      email_envoyable: { Args: { adresse: string }; Returns: boolean }
+      email_html: {
+        Args: {
+          bouton: string
+          details: string[]
+          intro: string
+          langue: string
+          lien: string
+          note: string
+          titre: string
+        }
+        Returns: string
+      }
+      email_texte: {
+        Args: {
+          details: string[]
+          intro: string
+          lien: string
+          note: string
+          titre: string
+        }
+        Returns: string
+      }
+      envoyer_email: {
+        Args: {
+          destinataire: string
+          html: string
+          reservation: string
+          sujet: string
+          texte: string
+          type: string
+        }
+        Returns: undefined
       }
       envoyer_expo: {
         Args: {
@@ -2004,6 +2138,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      envoyer_rappels: { Args: Record<PropertyKey, never>; Returns: number }
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       est_participant_du_chemin: { Args: { chemin: string }; Returns: boolean }
@@ -2024,7 +2159,8 @@ export type Database = {
       heure_courte:
         | { Args: { h: string }; Returns: string }
         | { Args: { h: string; langue: string }; Returns: string }
-      is_admin: { Args: never; Returns: boolean }
+      html_echappe: { Args: { t: string }; Returns: string }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       jour_court:
         | { Args: { d: string }; Returns: string }
         | { Args: { d: string; langue: string }; Returns: string }
@@ -2054,8 +2190,16 @@ export type Database = {
             Args: { frequence: string; langue: string; occurrences: number }
             Returns: string
           }
-      limites_session: { Args: never; Returns: Json }
-      ma_fiche: { Args: never; Returns: string }
+      limites_session: { Args: Record<PropertyKey, never>; Returns: Json }
+      ma_fiche: { Args: Record<PropertyKey, never>; Returns: string }
+      mes_blocages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bloque_le: string
+          nom: string
+          personne: string
+        }[]
+      }
       mes_conversations: {
         Args: { avant?: string; limite?: number }
         Returns: {
@@ -2072,7 +2216,7 @@ export type Database = {
           prestataire_profil_id: string
         }[]
       }
-      mes_litiges: { Args: never; Returns: Json }
+      mes_litiges: { Args: Record<PropertyKey, never>; Returns: Json }
       mes_reservations: {
         Args: { avant_date?: string; avant_id?: string; limite?: number }
         Returns: {
@@ -2091,16 +2235,17 @@ export type Database = {
           lieu: string | null
           message: string | null
           nb_personnes: number | null
-          options_choisies: Json
+          options_choisies: NonNullable<Json>
           prestataire_id: string
           prestation_id: string | null
           prestation_mecanique: string | null
           prestation_titre: string | null
           prix_convenu_fcfa: number | null
           quantite: number | null
+          rappel_envoye_le: string | null
           reponse_attendue_avant: string
-          reponses: Json
-          reponses_libellees: Json
+          reponses: NonNullable<Json>
+          reponses_libellees: NonNullable<Json>
           serie_frequence: string | null
           serie_id: string | null
           serie_occurrences: number | null
@@ -2121,7 +2266,7 @@ export type Database = {
         }
       }
       mes_sessions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_le: string
           adresse: string
@@ -2144,7 +2289,8 @@ export type Database = {
         Returns: number
       }
       motif_contient: { Args: { saisie: string }; Returns: string }
-      nombre_non_lus: { Args: never; Returns: number }
+      nom_client: { Args: { profil: string }; Returns: string }
+      nombre_non_lus: { Args: Record<PropertyKey, never>; Returns: number }
       notifier_litige: {
         Args: {
           corps: string
@@ -2155,6 +2301,10 @@ export type Database = {
           titre_en: string
         }
         Returns: undefined
+      }
+      objet_reservation: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: string
       }
       occupations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
@@ -2216,7 +2366,10 @@ export type Database = {
         }
         Returns: string
       }
-      purger_appareils_invalides: { Args: never; Returns: number }
+      purger_appareils_invalides: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       push_souhaite: {
         Args: { categorie: string; personne: string }
         Returns: boolean
@@ -2288,7 +2441,10 @@ export type Database = {
         }
         Returns: string
       }
-      signaler_demandes_sans_reponse: { Args: never; Returns: number }
+      signaler_demandes_sans_reponse: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       signature_avis: {
         Args: { avis: string }
         Returns: {
@@ -2296,8 +2452,11 @@ export type Database = {
           prenom: string
         }[]
       }
-      soumettre_verification: { Args: never; Returns: undefined }
-      suivre_envois_push: { Args: never; Returns: number }
+      soumettre_verification: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      suivre_envois_push: { Args: Record<PropertyKey, never>; Returns: number }
       textes_bornes: {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean
@@ -2347,8 +2506,7 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -2372,8 +2530,7 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -2397,8 +2554,7 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -2437,4 +2593,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

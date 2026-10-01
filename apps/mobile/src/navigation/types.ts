@@ -51,6 +51,7 @@ export type RootStackParamList = {
   Notifications: undefined;
   ReglagesNotifications: undefined;
   Appareils: undefined;
+  Blocages: undefined;
   Reglages: undefined;
   MotDePasseOublie: undefined;
   NouveauMotDePasse: undefined;
