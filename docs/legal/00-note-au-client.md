@@ -1,7 +1,7 @@
 # Note d'accompagnement — documents juridiques Presta Konnect
 
 **À l'attention de** : Khady Drame, fondatrice
-**Date** : 29 septembre 2026 (version 0.2, qui remplace celle du 23 septembre)
+**Date** : 1er octobre 2026 (version 0.3 : Presta Konnect est une entreprise individuelle ; remplace la 0.2 du 29 septembre)
 **Objet** : quatre documents à valider, les informations à fournir et les décisions à prendre
 
 ---
@@ -37,13 +37,23 @@ textes et le régime CDP applicable sont à confirmer.
 
 ## 1. Informations que vous seule pouvez fournir
 
-- **Forme juridique et dénomination sociale** exactes, **capital**.
-- **NINEA** et **numéro RCCM**.
-- **Siège social** : adresse complète.
-- **Votre qualité** de directrice de la publication (gérante, présidente…).
+- **Votre statut d'entreprise individuelle** : commerçante immatriculée au RCCM, ou
+  entreprenant (simple déclaration d'activité). Les textes prévoient les deux ; on gardera le
+  bon.
+- **Nom commercial** exact (« Presta Konnect » ?).
+- **NINEA** et **numéro RCCM** (ou de déclaration d'entreprenant).
+- **Adresse de l'établissement** : adresse complète.
 - **Téléphone** de contact.
 - **Adresse dédiée aux données personnelles** : nous proposons `donnees@prestakonnect.com`
   (à créer chez IONOS, comme contact@).
+
+> **Entreprise individuelle (1er octobre 2026).** Vous exploitez Presta Konnect en votre nom : les
+> textes vous désignent comme éditrice, directrice de la publication et responsable des
+> données. Une entreprise individuelle n'a pas de personnalité distincte de la vôtre — vous
+> répondez personnellement des engagements de la plateforme. À évoquer avec l'avocat
+> (assurance responsabilité civile professionnelle, passage éventuel en société plus tard).
+> Sur l'App Store, votre compte Apple « Individuel » affichera votre nom comme vendeur : c'est
+> le type de compte qui convient à une entreprise individuelle.
 
 ## 2. Décisions à prendre
 

@@ -1,7 +1,7 @@
 # Conditions générales d'utilisation
 
 > **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat inscrit
-> au barreau du Sénégal indispensable avant publication. Version 0.2 — 29 septembre 2026.
+> au barreau du Sénégal indispensable avant publication. Version 0.3 — 1er octobre 2026.
 
 **Dernière mise à jour** : [DATE DE PUBLICATION]
 
@@ -9,7 +9,9 @@
 
 Les présentes conditions générales d'utilisation (les « CGU ») régissent l'accès et
 l'utilisation du site **prestakonnect.com** et des applications mobiles **Presta Konnect**
-(ensemble, les « Services »), édités par [RAISON SOCIALE] (la « Plateforme »).
+(ensemble, les « Services »), édités par Khady Drame, entrepreneure individuelle exerçant sous
+le nom commercial « Presta Konnect » (la « Plateforme »). Ses coordonnées complètes figurent dans
+les mentions légales.
 
 Les Services mettent en relation :
 
@@ -89,6 +91,13 @@ Les Utilisateurs s'engagent à n'y échanger que ce qui est utile à la prestati
 injurieux, discriminatoires ou menaçants, ni sollicitation étrangère à l'objet des Services.
 Un message peut être signalé à l'équipe (article 9) : seul le message signalé lui est alors
 transmis.
+
+Chaque Utilisateur peut **bloquer** un autre Utilisateur depuis leur conversation. Plus aucun
+message, photo, document ni devis ne peut alors être échangé entre eux, dans un sens comme
+dans l'autre, et aucune nouvelle demande ne peut être adressée ; l'historique reste
+consultable et les réservations en cours peuvent toujours être refusées ou annulées. La
+personne bloquée n'en est pas avertie. Le blocage se lève à tout moment depuis le compte,
+rubrique « Personnes bloquées ».
 
 ## Article 7 — Demandes, devis et réservations
 

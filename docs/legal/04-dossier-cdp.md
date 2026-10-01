@@ -4,7 +4,7 @@
 > personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires
 > officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur
 > ce document. Le régime applicable à chaque traitement est à **confirmer avec la CDP et
-> l'avocat**. Version 0.2 — 29 septembre 2026.
+> l'avocat**. Version 0.3 — 1er octobre 2026.
 
 ## 1. Pourquoi, et quand
 
@@ -30,7 +30,7 @@ l'entreprise sont réunies** (section 6).
 
 ## 3. Registre des traitements
 
-Responsable pour tous : [RAISON SOCIALE], NINEA [NUMÉRO]. Service chargé de l'exercice des
+Responsable pour tous : Khady Drame, entreprise individuelle « Presta Konnect », NINEA [NUMÉRO]. Service chargé de l'exercice des
 droits : [donnees@prestakonnect.com]. Aucune donnée sensible au sens de la loi (santé,
 opinions, origine, vie sexuelle, infractions) n'est demandée ; un champ libre (message,
 présentation) peut en contenir si une personne l'y écrit d'elle-même.
@@ -90,10 +90,12 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 
 - **Finalité** : permettre aux parties d'échanger avant et pendant une prestation.
 - **Personnes** : clients, prestataires.
-- **Données** : messages, photos, vidéos, documents PDF, accusés de lecture.
+- **Données** : messages, photos, vidéos, documents PDF, accusés de lecture ; personnes
+  bloquées (auteur, personne bloquée, date).
 - **Destinataires** : les deux participants seulement. L'équipe voit le seul message qui lui
   est signalé ; l'export d'une personne pour sa propre demande d'accès comprend les messages
-  qu'elle a écrits. Stockage privé, liens signés d'une heure.
+  qu'elle a écrits. Stockage privé, liens signés d'une heure. Un blocage n'est visible que de
+  son auteur : la personne bloquée n'en est pas avertie.
 - **Durée proposée** : [3] ans après la dernière prestation entre les parties.
 - **Fondement** : exécution du contrat.
 
@@ -107,10 +109,15 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 
 ### T7 — Notifications
 
-- **Finalité** : prévenir les utilisateurs de ce qui concerne leurs réservations et messages.
+- **Finalité** : prévenir les utilisateurs de ce qui concerne leurs réservations et messages,
+  dans l'application, par notification et par e-mail (nouvelle demande, réservation
+  confirmée, rappel la veille).
 - **Données** : notifications (titre, texte), identifiants de notification des appareils et
-  plateforme, journal des envois sans le texte.
-- **Destinataires** : la personne ; Expo, Apple, Google pour l'acheminement (États-Unis).
+  plateforme, journal des envois sans le texte ; e-mails de réservation (nom de
+  l'interlocuteur, prestation, date, lieu, prix), journal des e-mails sans l'adresse ni le
+  texte.
+- **Destinataires** : la personne ; Expo, Apple, Google pour l'acheminement des
+  notifications (États-Unis) ; Resend pour les e-mails (Irlande).
 - **Durée proposée** : notifications [12] mois ; identifiants jusqu'à la déconnexion ou
   l'invalidité de l'appareil.
 - **Fondement** : exécution du contrat.
@@ -163,7 +170,7 @@ montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10
 |---|---|---|---|
 | Supabase Inc. | Base, authentification, fichiers | Allemagne (AWS Francfort) | Accord de traitement (DPA) Supabase |
 | Vercel Inc. | Hébergement du site | Allemagne (Francfort) | DPA Vercel |
-| Resend | E-mails de compte | Irlande | DPA Resend |
+| Resend | E-mails de compte et de réservation | Irlande | DPA Resend |
 | IONOS SE | Messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
 | Expo (650 Industries, Inc.) | Acheminement des notifications | États-Unis | Conditions et DPA Expo |
 | Apple Inc., Google LLC | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
@@ -188,8 +195,8 @@ de l'expéditeur et le début du message (140 caractères au plus).
 
 ## 6. Pièces et informations à réunir
 
-- [ ] Statuts, RCCM et NINEA de l'entreprise.
-- [ ] Pièce d'identité du représentant légal.
+- [ ] RCCM (ou déclaration d'entreprenant) et NINEA de l'entreprise individuelle.
+- [ ] Pièce d'identité de Khady Drame, qui exploite l'entreprise et répond des traitements.
 - [ ] Nom et coordonnées du service chargé des droits (adresse dédiée à créer :
       [donnees@prestakonnect.com]).
 - [ ] Désignation éventuelle d'un correspondant à la protection des données.

@@ -2,7 +2,7 @@
 
 > **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat
 > indispensable, et formalités auprès de la CDP à accomplir avant l'ouverture au public
-> (voir le dossier CDP). Version 0.2 — 29 septembre 2026.
+> (voir le dossier CDP). Version 0.3 — 1er octobre 2026.
 
 **Dernière mise à jour** : [DATE DE PUBLICATION]
 
@@ -15,8 +15,9 @@ décret d'application.
 
 ## 1. Responsable du traitement
 
-- **Responsable** : [RAISON SOCIALE], [FORME JURIDIQUE], NINEA [NUMÉRO], RCCM [NUMÉRO]
-- **Siège** : [ADRESSE], [VILLE], Sénégal
+- **Responsable** : Khady Drame, entrepreneure individuelle exerçant sous le nom commercial
+  « Presta Konnect », NINEA [NUMÉRO], RCCM [NUMÉRO] (ou numéro de déclaration d'entreprenant)
+- **Adresse** : [ADRESSE DE L'ÉTABLISSEMENT], [VILLE], Sénégal
 - **Contact pour vos données** : [donnees@prestakonnect.com]
 - **Correspondant à la protection des données** : [NOM, ou « non désigné à ce jour »]
 
@@ -49,6 +50,7 @@ dépannage, et de la préférence de langue décrite à l'article 11.
 | Messages, photos, vidéos et documents PDF échangés, devis | Tous | Conversations |
 | Note et commentaire d'un avis | Clients | Après une prestation |
 | Prestataires mis en favoris | Clients | Usage |
+| Personnes que vous avez bloquées | Tous | Usage |
 | Signalements que vous faites (motif, précisions) | Tous | Usage |
 | Litiges : motif, description, échanges, preuves jointes (photos, PDF) | Parties à une réservation | Usage |
 | Demandes d'exercice de vos droits et nos réponses | Tous | Sur demande |
@@ -85,8 +87,8 @@ nombre d'appareils, résultat) — sans le texte de la notification.
 | Publier les fiches et le catalogue, permettre la recherche | Exécution du contrat |
 | Vérifier l'identité et l'activité des prestataires avant publication | Exécution du contrat (condition de publication prévue par les CGU) |
 | Traiter les demandes, devis et réservations ; tenir les conversations | Exécution du contrat |
-| Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail pour le compte) | Exécution du contrat |
-| Publier et modérer les avis ; traiter les signalements | Exécution du contrat |
+| Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail) | Exécution du contrat |
+| Publier et modérer les avis ; traiter les signalements ; appliquer les blocages que vous décidez | Exécution du contrat |
 | Examiner les litiges | Exécution du contrat |
 | Sécuriser les Services, prévenir la fraude et les abus, tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
 | Répondre à vos demandes sur vos données | Obligation légale |
@@ -106,7 +108,9 @@ la prestation) et le contenu de votre conversation. Votre adresse électronique 
 téléphone ne lui sont pas communiqués par les Services.
 
 **Vous seul** : votre adresse électronique, votre téléphone, vos notifications, vos favoris,
-la liste de vos réservations. Pour un prestataire : son dossier de vérification.
+les personnes que vous avez bloquées, la liste de vos réservations. Pour un prestataire : son
+dossier de vérification. La personne que vous bloquez n'en est pas avertie : elle constate
+seulement qu'elle ne peut plus vous écrire ni vous adresser de demande.
 
 **L'équipe Presta Konnect**, selon le rôle de chacun et pour sa mission seulement :
 
@@ -130,7 +134,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 |---|---|---|
 | **Supabase Inc.** | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
 | **Vercel Inc.** | Hébergement du site | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial |
-| **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié) | Irlande |
+| **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
 | **Expo (650 Industries, Inc.)**, **Apple**, **Google** | Acheminement des notifications sur votre téléphone : nom de l'expéditeur et début du message | États-Unis |
 | **Apple**, **Google** | Distribution des applications | États-Unis |
@@ -210,10 +214,14 @@ preuve d'identité peut vous être demandée en cas de doute raisonnable.
 
 ## 10. Notifications et e-mails
 
-Les notifications sur votre téléphone (nouveau message, réponse à une demande, fin de
-prestation…) se désactivent dans les réglages du téléphone. Les e-mails de compte
-(confirmation d'adresse, mot de passe oublié) partent uniquement à votre demande ou lors
-de l'inscription. Aucune lettre d'information n'est envoyée sans votre accord.
+Les notifications sur votre téléphone (nouveau message, réponse à une demande, rappel la
+veille, fin de prestation…) se règlent dans les Réglages de l'application et se
+désactivent dans ceux du téléphone. Les e-mails de compte (confirmation d'adresse, mot de
+passe oublié, code de confirmation d'un changement de mot de passe) partent uniquement à
+votre demande ou lors de l'inscription. Les e-mails de réservation accompagnent le
+service : pour un prestataire, chaque nouvelle demande ; pour un client, sa réservation
+confirmée ; pour l'un et l'autre, un rappel la veille de la prestation. Ils ne contiennent
+aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 
 ## 11. Cookies et stockage sur votre appareil
 

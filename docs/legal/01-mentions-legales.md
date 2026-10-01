@@ -2,7 +2,7 @@
 
 > **Projet à valider.** Les champs entre crochets doivent être complétés par l'éditeur ;
 > le document doit être relu par un avocat inscrit au barreau du Sénégal avant publication.
-> Version 0.2 — 29 septembre 2026.
+> Version 0.3 — 1er octobre 2026.
 
 Les présentes mentions concernent le site **prestakonnect.com** et les applications mobiles
 **Presta Konnect** pour iPhone et Android (ensemble, les « Services »).
@@ -11,12 +11,13 @@ Les présentes mentions concernent le site **prestakonnect.com** et les applicat
 
 Les Services sont édités par :
 
-- **Dénomination sociale** : [RAISON SOCIALE]
-- **Forme juridique** : [SARL / SUARL / SAS / entreprise individuelle], au capital de [MONTANT] FCFA
-- **Siège social** : [ADRESSE COMPLÈTE], [VILLE], Sénégal
+- **Éditrice** : Khady Drame, entrepreneure individuelle (entreprise individuelle), exerçant
+  sous le nom commercial « Presta Konnect »
+- **Adresse de l'établissement** : [ADRESSE COMPLÈTE], [VILLE], Sénégal
 - **NINEA** : [NUMÉRO]
-- **Registre du commerce et du crédit mobilier (RCCM)** : [NUMÉRO], [GREFFE]
-- **Directrice de la publication** : Khady Drame, [QUALITÉ]
+- **Registre du commerce et du crédit mobilier (RCCM)** : [NUMÉRO], [GREFFE] — ou, pour un
+  entreprenant, numéro de déclaration d'activité : [NUMÉRO]
+- **Directrice de la publication** : Khady Drame
 - **Adresse électronique** : contact@prestakonnect.com
 - **Téléphone** : [+221 XX XXX XX XX]
 
