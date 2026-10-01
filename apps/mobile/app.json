@@ -16,7 +16,7 @@
       "image": "./assets/splash-icon.png"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "sn.presta.app",
       "buildNumber": "11",
       "infoPlist": {

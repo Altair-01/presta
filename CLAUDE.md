@@ -48,7 +48,9 @@ presta/
 - **Expo SDK 57** : les versions des modules natifs suivent le SDK, on les met à
   jour avec `npx expo install --check`, jamais à la main au-delà.
 - **Supabase CLI** (brew) + Docker pour la base locale. `pnpm --filter @presta/types gen`
-  régénère les types après une migration. Ne jamais lancer `supabase config push`.
+  régénère les types après une migration. La CLI 2.119 ne met plus le fichier en
+  forme : le passer à `prettier --no-semi` avant de committer, sinon le diff
+  réécrit les 4 000 lignes. Ne jamais lancer `supabase config push`.
 - Lancer l'app : `cd apps/mobile && npx expo start --clear --port 8081`, puis
   `exp://127.0.0.1:8081` dans le simulateur. `apps/mobile/.env` pointe vers le
   projet distant ; les comptes `@demo.sn` n'existent qu'en local.
@@ -354,6 +356,12 @@ des trois textes **et** `VERSION_CONDITIONS` (le script refuse un écart).
 Ne jamais présenter ces textes comme « conformes » : ils sont établis *au regard*
 du droit sénégalais, la validation revient à l'avocat et à la CDP.
 
+Depuis la v0.3 (01/10/2026), l'éditrice est une **entreprise individuelle** —
+Khady Drame, nom commercial « Presta Konnect » —, pas une société : pas de
+capital, de gérant ni de siège social dans les textes, et c'est elle, en
+personne, la responsable du traitement. Sur l'App Store (compte Individual), le
+vendeur affiché est son nom.
+
 ## Le projet ne vit pas dans un dossier synchronisé
 Il a d'abord été posé dans `~/Desktop`, avec la synchronisation iCloud « Bureau
 et Documents » active. Deux pannes en ont découlé, sans rapport apparent entre
@@ -462,6 +470,10 @@ Le `.env` n'étant pas versionné, une build dans le nuage ne le voit pas. Les
 variables se poussent chez EAS par profil :
 `eas env:push production --path apps/mobile/.env`.
 
+L'appli est **iPhone seul** (`supportsTablet: false`) : sur iPad, elle s'ouvre
+en mode iPhone. Déclarer l'iPad obligerait à fournir des captures iPad et à
+passer la revue d'Apple sur iPad.
+
 Le compte Expo, comme les comptes Apple et Google, doit appartenir à
 l'entreprise et non au développeur — sinon l'identifiant du projet, dont
 dépendent les notifications push, reste attaché à une personne.
@@ -520,6 +532,26 @@ produit du HEIC, illisible ailleurs et inutilement lourd sur une connexion
 mobile. Les **documents PDF** sont admis (`media_type = 'document'`) ; le nom du
 fichier voyage dans `contenu`, et le push les annonce « Document ». Plusieurs
 photos ou vidéos choisies ensemble partent en autant de messages.
+
+## Bloquer un utilisateur — exigence d'Apple (règle 1.2)
+Une appli où les gens s'écrivent doit permettre de **signaler** un contenu et de
+**bloquer** quelqu'un. Table `blocages`, pour tous et dans les deux sens : plus de
+message, de pièce jointe, de devis ni de nouvelle demande entre les deux ;
+l'historique reste lisible, et refuser ou annuler une réservation en cours reste
+possible. Les contrôles sont des déclencheurs du serveur (messages,
+réservations, conversations) qui lèvent `P0001` avec `hint = 'bloque'` : tout
+écran qui écrit (message, pièce jointe, devis, réponse à un devis, demande)
+traduit ce hint. Seul l'auteur voit ses blocages (`mes_blocages()`) ; la personne
+bloquée n'est pas prévenue, et `bloque_entre()` reste interne au serveur.
+Entrée : l'en-tête de la conversation (« ⋯ » sur mobile, « Bloquer » sur le
+site) ; levée : Réglages → Personnes bloquées (mobile), Mon compte (site).
+
+Écueil : les déclencheurs `before` d'une table passent par **ordre
+alphabétique**. `messages_rattacher`, qui déduit la conversation d'une
+réservation, passe après `messages_blocage` : un contrôle sur `messages` déduit
+donc la conversation lui-même (la réservation fait foi), sinon un message qui
+vise la réservation — un devis, par exemple — passe à côté.
+`supabase/tests/08_blocages.test.sql` le vérifie.
 
 ## Photos et documents : règles d'import
 - **Jamais de recadrage imposé** : aucun `allowsEditing` au choix d'une photo.
