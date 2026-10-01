@@ -46,7 +46,7 @@ export function ReglagesNotificationsScreen() {
     ...(profil?.role === 'prestataire'
       ? [{ cle: 'demandes' as const, titre: t('Demandes reçues'), detail: t('Une nouvelle demande de client, à traiter dans les délais.') }]
       : []),
-    { cle: 'reservations', titre: t('Réservations'), detail: t('Confirmation, refus, annulation, fin de prestation.') },
+    { cle: 'reservations', titre: t('Réservations'), detail: t('Confirmation, refus, annulation, rappel la veille, fin de prestation.') },
     { cle: 'litiges', titre: t('Litiges'), detail: t('Les échanges et les décisions de l’équipe.') },
   ];
 

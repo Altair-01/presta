@@ -39,7 +39,8 @@ export type TypeNotification =
   | 'demande_sans_reponse'
   | 'prestation_terminee'
   | 'reservation_annulee'
-  | 'litige';
+  | 'litige'
+  | 'rappel';
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */

@@ -162,6 +162,28 @@ d'annulation, titre du push d'un message), `nomClient()` dans les applications
 (conversations, réservations, devis). Avant, un client sans nom apparaissait
 comme « Un client ».
 
+**Rappel la veille et e-mails** (`20261007110000_rappels_et_emails.sql`) :
+- tâche `rappels-veille`, toutes les heures de 8 h à 20 h (Dakar = UTC) :
+  chaque réservation confirmée du lendemain (hors urgence) donne une
+  notification `rappel` au client et au prestataire (push selon « Réservations »)
+  et un e-mail ; `reservations.rappel_envoye_le` empêche le doublon ;
+- e-mails (`emails_reservation`, déclencheur) : nouvelle demande ou réservation
+  au prestataire, réservation confirmée au client (la réservation directe passe
+  par la même confirmation). La première date d'une série parle pour la série ;
+- envoi par la base (`envoyer_email`) : pg_net → API Resend, clé dans **Vault**
+  sous le nom `resend_api_key`, posée par l'entreprise dans l'éditeur SQL
+  (`select vault.create_secret('<clé>', 'resend_api_key');`), jamais dans le
+  dépôt ni dans une migration. Sans clé, rien ne part (base locale comprise) ;
+- jamais d'e-mail vers les adresses de démonstration ou de test
+  (`email_envoyable`) ; tout texte est échappé (`html_echappe`) ; chaque e-mail
+  est dans la langue de son destinataire ; journal `envois_email` sans adresse
+  ni contenu ;
+- tests : `supabase/tests/07_rappels_emails.test.sql` (lit la file de pg_net
+  dans une transaction annulée : rien ne part).
+**Attention** : une build de l'application antérieure à la 11 tombe sur un type
+de notification qu'elle ne connaît pas (`reservation_annulee`, `litige`,
+`rappel`) — distribuer la 11 avant de pousser cette migration en ligne.
+
 **Projet Expo** (30/09/2026) : organisation `presta-konnect` (au nom de
 l'entreprise), projet `presta-konnect`, relié dans `app.json` (`owner`, `slug`,
 `extra.eas.projectId`). EAS refuse le lien si `owner` ou `slug` diffèrent du

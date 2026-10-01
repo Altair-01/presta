@@ -1728,7 +1728,7 @@ export const en: Record<string, string> = {
   'Un nouveau message dans une conversation.': 'A new message in a conversation.',
   'Demandes reçues': 'Requests received',
   'Une nouvelle demande de client, à traiter dans les délais.': 'A new client request, to be handled in time.',
-  'Confirmation, refus, annulation, fin de prestation.': 'Confirmation, decline, cancellation, end of service.',
+  'Confirmation, refus, annulation, rappel la veille, fin de prestation.': 'Confirmation, decline, cancellation, reminder the day before, end of service.',
   'Les échanges et les décisions de l’équipe.': 'Exchanges and decisions from the team.',
   'Autorisées sur ce téléphone': 'Allowed on this phone',
   'Pour tout couper d’un coup, passez par les réglages du téléphone.': 'To turn everything off at once, use the phone settings.',
