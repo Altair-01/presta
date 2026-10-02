@@ -318,6 +318,37 @@ t('AND-012', 'Android', 'Confidentialité', 'Aperçu des applis récentes', 'FLA
 t('AND-013', 'Android', 'Résilience', 'Anti-falsification', 'Détection de root, épinglage de certificat', '—', 'Revue', 'Selon le niveau visé', 'Informational', 'MASVS-RESILIENCE (non visé)', 'N/A',
   'Ni détection de root ni épinglage : hors du niveau L1 visé')
 
+# ─── Phase 12 — permissions, liens profonds, notifications ─────────────────
+P12 = 'Simulateur iPhone 17 et émulateur presta-audit, builds Release du code actuel, base locale'
+t('PERM-001', 'iOS, Android', 'Permissions', 'Appareil photo', 'Autoriser, refuser, refuser définitivement, réglages, relance', 'Client connecté',
+  'Joindre → Prendre une photo, permission refusée définitivement', 'Refus expliqué, accès aux réglages, pas de blocage', 'Medium', 'Mission §16', 'PASS',
+  f'{P12} : Android, refus définitif → explication et « Ouvrir les réglages » (AND-010) ; iOS : même code, simulateur sans appareil photo')
+t('PERM-002', 'iOS, Android', 'Permissions', 'Photothèque', 'Refus de l’accès aux photos', 'Client connecté', 'Revue du code ; Android 13+ : sélecteur système sans permission',
+  'Refus expliqué', 'Medium', 'Mission §16', 'PARTIAL',
+  'Même traitement que l’appareil photo (permissionRefusee) ; essai dynamique non fait : Android 16 ne demande rien, iOS exige la saisie au simulateur (soumise à accord)')
+t('PERM-003', 'iOS, Android', 'Permissions', 'Notifications', 'Autoriser, refuser, réglages', 'Appareil réel', '—', 'L’appli fonctionne sans', 'Medium', 'Mission §16', 'BLOCKED',
+  'Simulateurs et émulateurs n’obtiennent pas de jeton (Device.isDevice) : la demande n’a lieu que sur un téléphone. Revue : refus → pas de jeton, notifications consultables dans l’appli. À tester sur TestFlight / APK')
+t('PERM-004', 'iOS, Android', 'Permissions', 'Autres', 'Micro, localisation, contacts, Bluetooth, fichiers', '—', 'Revue du code et des manifestes', 'Rien de demandé sans usage', 'Low', 'Mission §16', 'N/A',
+  'Non utilisés ; micro déclaré seulement sur iOS (exigence Apple), jamais demandé')
+t('DL-001', 'iOS, Android', 'Liens profonds', 'Schémas presta:// et sn.presta.app://', 'Lien de réinitialisation forgé ; lien vers l’objet d’autrui', 'Connecté et non connecté',
+  'simctl openurl ; am start -a VIEW', 'Ni action ni fuite', 'High', 'Mission §19, MASTG-TEST-0028', 'PASS',
+  f'{P12} : seul le lien de réinitialisation est traité, et un code forgé ou volé ne sert à rien sans le vérificateur PKCE de l’appareil ; aucune autre route ; pas de liens universels ni d’App Links (AASA absent)')
+t('DL-002', 'iOS, Android', 'Liens profonds', 'Ouverture depuis une notification', 'Identifiant d’autrui, objet supprimé ou inexistant', 'Client connecté', 'Revue ; règles d’accès',
+  'Le serveur refuse', 'High', 'Mission §19', 'PARTIAL',
+  'L’écran ouvert relit tout sous les règles d’accès (AUTHZ-001 à 021) : rien d’autrui ne s’affiche. Toucher une vraie notification : impossible sans téléphone (PERM-003)')
+t('NOTIF-001', 'Serveur', 'Notifications', 'Contenu des notifications push', 'Ce que montre une notification de message', '—', 'Revue de la fonction d’envoi',
+  'Rien d’inutile, surtout écran verrouillé', 'Low', 'Mission §20, RGPD art. 25', 'PARTIAL',
+  'Titre = expéditeur, texte = 140 premiers caractères du message, relayés par Expo, Apple et Google. Android : contenu désormais masqué sur écran verrouillé', 'ANO-032')
+t('NOTIF-002', 'Serveur', 'Notifications', 'E-mails', 'Contenu des e-mails de réservation et de rappel', '—', 'Revue', 'Rien d’inutile, rien d’injectable', 'Low', 'Mission §20', 'PASS',
+  'Moment, lieu, prix, aux deux parties seulement ; tout texte échappé (html_echappe). SMS : aucun')
+t('NOTIF-003', 'iOS, Android', 'Notifications', 'Déconnexion', 'Le téléphone cesse-t-il de recevoir les notifications du compte ?', 'Client connecté', 'Revue ; déconnexion avec et sans réseau',
+  'Jeton retiré', 'Low', 'Mission §20', 'PARTIAL', 'En ligne : jeton retiré avant la fin de session. Hors ligne : il reste inscrit (ANO-033)', 'ANO-033')
+t('NOTIF-004', 'Serveur', 'Notifications', 'Suppression du compte, changement d’appareil ou de compte', 'Jetons après suppression, réattribution, jeton périmé', '—', 'Revue SQL',
+  'Plus d’envoi au mauvais compte', 'Medium', 'Mission §20', 'PASS',
+  'Suppression : jetons effacés (cascade ou anonymiser_compte) ; même téléphone, autre compte : réattribution par déclencheur ; « DeviceNotRegistered » : jeton purgé (tickets d’envoi)')
+t('NOTIF-005', 'Serveur', 'Notifications', 'Envoi authentifié', 'Qui peut envoyer une notification à un téléphone ?', '—', 'Revue ; pgTAP 14', 'Seul Presta Konnect', 'Low', 'Mission §20',
+  'PARTIAL', 'Envoi à Expo sans jeton d’accès : quiconque connaît le jeton d’un téléphone peut lui écrire. Code prêt (jeton lu dans Vault) ; activation à faire', 'ANO-031')
+
 ANOMALIES: list[dict] = []
 
 
@@ -502,6 +533,22 @@ a('ANO-030', 'Android : croix de fermeture de la connexion sous la barre d’ét
   "Présentée en modale plein écran (bord à bord imposé depuis Android 15), la connexion n'appliquait pas la marge de la barre d'état : la croix se trouvait sous l'heure et la batterie.",
   'AND-011.', 'Marge haute absente (sur iOS, la feuille modale la donne).', 'Fermeture difficile.', "Marge de la barre d'état ajoutée sur Android.",
   'Corrigée — build 13', 'AND-011 : croix visible, fermeture fonctionnelle.', 'Mission §24', 'AND-011')
+a('ANO-031', 'Notifications : envoi à Expo sans jeton d’accès', 'Low', 'Serveur',
+  "Le service de notifications d'Expo accepte un envoi de quiconque connaît le jeton d'un téléphone : un tiers qui en obtiendrait un pourrait écrire au nom de Presta Konnect.",
+  'NOTIF-005 (revue).', "« Enhanced Security for Push Notifications » non activé ; la fonction d'envoi n'envoie pas de jeton.",
+  'Hameçonnage ciblé, à condition de connaître un jeton (protégé par les règles d’accès).',
+  "envoyer_expo envoie le jeton d'accès s'il est rangé dans Vault (« expo_access_token »). À faire : créer le jeton sur expo.dev, le ranger dans Vault, puis activer le réglage du projet.",
+  'Code prêt — migration 20261007200000 à pousser ; activation côté Expo', 'pgTAP 14 : en-tête présent seulement avec le jeton.', 'Mission §20', 'NOTIF-005')
+a('ANO-032', 'Extrait des messages sur l’écran verrouillé (Android)', 'Low', 'Android, serveur',
+  "Une notification de message montre l'expéditeur et les 140 premiers caractères. Android l'affichait en entier sur l'écran verrouillé ; le texte transite par Expo, Apple et Google.",
+  'NOTIF-001.', 'Canal de notifications créé sans visibilité restreinte.', "Lecture d'un message privé par quiconque voit le téléphone.",
+  "Canal Android en visibilité « privée » : contenu masqué sur écran verrouillé sécurisé (nouvelles installations). iOS le fait déjà par défaut (aperçus « si déverrouillé »). À déclarer : Expo, Apple, Google comme sous-traitants (phase 15).",
+  'Corrigée — build 13 (Android)', '', 'RGPD art. 25, Mission §20', 'NOTIF-001')
+a('ANO-033', 'Déconnexion hors ligne : le téléphone reste inscrit aux notifications', 'Low', 'iOS, Android',
+  "La déconnexion retire le jeton de notification avant de fermer la session ; sans réseau, ce retrait échoue et le téléphone continue de recevoir les notifications du compte.",
+  'NOTIF-003 (revue).', 'Retrait possible seulement avec la session ouverte.', 'Notifications du compte visibles par la personne suivante sur le téléphone.',
+  "Recommandé : retenir le jeton à libérer et le retirer à la reconnexion au réseau (fonction serveur dédiée), ou lier le jeton à la session et ne plus envoyer quand elle est fermée.",
+  'Ouverte', '', 'Mission §20', 'NOTIF-003')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

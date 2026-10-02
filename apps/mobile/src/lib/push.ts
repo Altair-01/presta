@@ -71,6 +71,10 @@ async function obtenirJeton(): Promise<string | null> {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Presta Konnect',
       importance: Notifications.AndroidImportance.DEFAULT,
+      // Téléphone verrouillé : la notification s'affiche, pas l'extrait du
+      // message (audit du 01/10/2026, ANO-032). Réglage pris à la création du
+      // canal : les installations existantes gardent le leur.
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     });
   }
 

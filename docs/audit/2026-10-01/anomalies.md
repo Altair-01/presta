@@ -323,6 +323,43 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Mission §24
 - **Tests** : AND-011
 
+## ANO-031 — Notifications : envoi à Expo sans jeton d’accès
+
+**Gravité** : Low · **Plateforme** : Serveur · **Statut** : Code prêt — migration 20261007200000 à pousser ; activation côté Expo
+
+- **Constat** : Le service de notifications d'Expo accepte un envoi de quiconque connaît le jeton d'un téléphone : un tiers qui en obtiendrait un pourrait écrire au nom de Presta Konnect.
+- **Reproduction** : NOTIF-005 (revue).
+- **Cause** : « Enhanced Security for Push Notifications » non activé ; la fonction d'envoi n'envoie pas de jeton.
+- **Impact** : Hameçonnage ciblé, à condition de connaître un jeton (protégé par les règles d’accès).
+- **Correctif** : envoyer_expo envoie le jeton d'accès s'il est rangé dans Vault (« expo_access_token »). À faire : créer le jeton sur expo.dev, le ranger dans Vault, puis activer le réglage du projet.
+- **Retest** : pgTAP 14 : en-tête présent seulement avec le jeton.
+- **Références** : Mission §20
+- **Tests** : NOTIF-005
+
+## ANO-032 — Extrait des messages sur l’écran verrouillé (Android)
+
+**Gravité** : Low · **Plateforme** : Android, serveur · **Statut** : Corrigée — build 13 (Android)
+
+- **Constat** : Une notification de message montre l'expéditeur et les 140 premiers caractères. Android l'affichait en entier sur l'écran verrouillé ; le texte transite par Expo, Apple et Google.
+- **Reproduction** : NOTIF-001.
+- **Cause** : Canal de notifications créé sans visibilité restreinte.
+- **Impact** : Lecture d'un message privé par quiconque voit le téléphone.
+- **Correctif** : Canal Android en visibilité « privée » : contenu masqué sur écran verrouillé sécurisé (nouvelles installations). iOS le fait déjà par défaut (aperçus « si déverrouillé »). À déclarer : Expo, Apple, Google comme sous-traitants (phase 15).
+- **Références** : RGPD art. 25, Mission §20
+- **Tests** : NOTIF-001
+
+## ANO-033 — Déconnexion hors ligne : le téléphone reste inscrit aux notifications
+
+**Gravité** : Low · **Plateforme** : iOS, Android · **Statut** : Ouverte
+
+- **Constat** : La déconnexion retire le jeton de notification avant de fermer la session ; sans réseau, ce retrait échoue et le téléphone continue de recevoir les notifications du compte.
+- **Reproduction** : NOTIF-003 (revue).
+- **Cause** : Retrait possible seulement avec la session ouverte.
+- **Impact** : Notifications du compte visibles par la personne suivante sur le téléphone.
+- **Correctif** : Recommandé : retenir le jeton à libérer et le retirer à la reconnexion au réseau (fonction serveur dédiée), ou lier le jeton à la session et ne plus envoyer quand elle est fermée.
+- **Références** : Mission §20
+- **Tests** : NOTIF-003
+
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 
 **Gravité** : Informational · **Plateforme** : API (GoTrue) · **Statut** : Constat
