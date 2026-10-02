@@ -56,7 +56,9 @@ presta/
   production, les variables sont imposées et la build est refusée si un fichier
   servi nomme le projet distant —, crée des comptes jetables pour chaque rôle et
   croise leurs données. Registre des tests et anomalies :
-  `docs/audit/2026-10-01/outils/registre.py`.
+  `docs/audit/2026-10-01/outils/registre.py`. Pour l'appli mobile à la main
+  (simulateur, émulateur) : `node e2e/audit/mobile.mjs preparer|nettoyer`
+  (comptes jetables locaux, identifiants dans `e2e/audit/.mobile.json`).
 - Lancer l'app : `cd apps/mobile && npx expo start --clear --port 8081`, puis
   `exp://127.0.0.1:8081` dans le simulateur. `apps/mobile/.env` pointe vers le
   projet distant ; les comptes `@demo.sn` n'existent qu'en local.
@@ -490,6 +492,14 @@ iOS 26) et `useCoinFenetre()` la rend : `EnTete`, l'accueil et la visionneuse
 s'en écartent. Toute nouvelle barre en haut à gauche doit faire de même.
 Absent d'Expo Go : les marges y restent nulles. Après l'ajout d'un module
 local, relancer `pod install` (le script de build le fait).
+
+Le module local `modules/sans-cache-http` coupe, au lancement, le cache HTTP que
+React Native donne à iOS (`URLCache`) et à Android (OkHttp), et efface celui des
+versions précédentes : il gardait sur le disque la connexion (mot de passe et
+jetons en clair) et les réponses de l'API (audit du 01/10/2026, ANO-023). Ne
+pas le retirer ; pas de cache disque pour les réponses de l'API. Côté serveur,
+`verifier_session()` ajoute `Cache-Control: no-store` à toute réponse REST.
+`pod install` exige `LANG=en_US.UTF-8` (podspecs accentués).
 
 Le compte Expo, comme les comptes Apple et Google, doit appartenir à
 l'entreprise et non au développeur — sinon l'identifiant du projet, dont

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
 /**
@@ -12,6 +13,12 @@ import * as SecureStore from 'expo-secure-store';
  * WHEN_UNLOCKED_THIS_DEVICE_ONLY : la session reste sur l'appareil où elle a
  * été ouverte — elle n'est pas reprise depuis une sauvegarde restaurée
  * ailleurs, et n'est lisible que téléphone déverrouillé.
+ *
+ * Le trousseau d'iOS survit à la désinstallation : réinstallée, l'appli
+ * rouvrait la session de la personne précédente (audit du 01/10/2026,
+ * ANO-024). AsyncStorage, lui, disparaît avec l'appli : sans sa marque, c'est
+ * une installation neuve, et la session héritée est effacée avant toute
+ * lecture.
  */
 const CHUNK_SIZE = 2000;
 const OPTIONS: SecureStore.SecureStoreOptions = {
@@ -27,8 +34,37 @@ async function readChunkCount(key: string): Promise<number> {
   return raw ? parseInt(raw, 10) : 0;
 }
 
+const MARQUE_INSTALLATION = 'presta.installation';
+let installation: Promise<boolean> | null = null;
+
+/** Vrai au premier lancement d'une installation (la marque est posée aussitôt). */
+function installationNeuve(): Promise<boolean> {
+  installation ??= AsyncStorage.getItem(MARQUE_INSTALLATION)
+    .then(async (marque) => {
+      if (marque) return false;
+      await AsyncStorage.setItem(MARQUE_INSTALLATION, '1');
+      return true;
+    })
+    .catch(() => false);
+  return installation;
+}
+
+/** Une fois par clé et par lancement : efface ce qu'une installation précédente a laissé. */
+const purges = new Map<string, Promise<void>>();
+function oublierInstallationPrecedente(key: string): Promise<void> {
+  let purge = purges.get(key);
+  if (!purge) {
+    purge = installationNeuve()
+      .then((neuve) => (neuve ? secureStorage.removeItem(key) : undefined))
+      .catch(() => {});
+    purges.set(key, purge);
+  }
+  return purge;
+}
+
 export const secureStorage = {
   async getItem(key: string): Promise<string | null> {
+    await oublierInstallationPrecedente(key);
     const count = await readChunkCount(key);
     if (count === 0) {
       // Valeur non fragmentée (petite) ou absente
@@ -44,6 +80,7 @@ export const secureStorage = {
   },
 
   async setItem(key: string, value: string): Promise<void> {
+    await oublierInstallationPrecedente(key);
     // Nettoie un éventuel ancien découpage
     await this.removeItem(key);
 

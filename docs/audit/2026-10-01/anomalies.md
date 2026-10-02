@@ -53,6 +53,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Go/No-Go, OWASP A10:2025
 - **Tests** : FRAUD-001, FRAUD-008
 
+## ANO-023 — Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli
+
+**Gravité** : High · **Plateforme** : iOS (Android : à vérifier en phase 11) · **Statut** : Corrigée — migration 20261007190000 à pousser, build 13
+
+- **Constat** : React Native passe par le cache d'URL partagé d'iOS, qui gardait sur le disque (Library/Caches/sn.presta.app/Cache.db) la requête de connexion — e-mail et mot de passe en clair — et sa réponse (access et refresh tokens), puis les réponses de l'API : profil, réservations, conversations, notifications. Le trousseau ne protégeait donc plus rien.
+- **Reproduction** : IOS-008 : connexion sur le simulateur, puis lecture de Cache.db (sqlite3) : entrée POST /auth/v1/token avec le corps de la requête.
+- **Cause** : Cache d'URL par défaut de React Native (NSURLSession) ; ni l'authentification ni l'API REST n'envoient Cache-Control: no-store. Android : React Native donne aussi un cache de 10 Mo à OkHttp (lectures).
+- **Impact** : Quiconque lit les fichiers de l'appli (appareil saisi ou débridé, outil d'extraction) obtient le mot de passe et une session valide ; les données restent après la déconnexion.
+- **Correctif** : Module natif sans-cache-http : au lancement, cache d'URL de capacité nulle et purge de celui des versions précédentes (iOS) ; client OkHttp sans cache et purge de cache/http-cache (Android). En plus, toute réponse de l'API REST porte Cache-Control: no-store (aussi pour les navigateurs du site).
+- **Retest** : IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11.
+- **Références** : MASVS-STORAGE-2, MASTG-TEST-0052, OWASP M9:2024
+- **Tests** : IOS-008
+
 ## ANO-001 — iPad : les commandes de fenêtre masquent le bouton Retour
 
 **Gravité** : Medium · **Plateforme** : iOS (iPad) · **Statut** : Corrigée (commit a406bbe) — à livrer dans la build 13
@@ -245,6 +258,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Mission §26
 - **Tests** : UPL-006
 
+## ANO-024 — La session survivait à la désinstallation de l’appli (iOS)
+
+**Gravité** : Low · **Plateforme** : iOS · **Statut** : Corrigée — build 13
+
+- **Constat** : Le trousseau d'iOS n'est pas effacé quand on supprime l'appli : réinstallée, elle rouvrait la session de la personne précédente.
+- **Reproduction** : IOS-012 : désinstaller, réinstaller, lancer : connecté.
+- **Cause** : Session gardée dans le trousseau, sans marque d’installation.
+- **Impact** : Une personne qui supprime l'appli pour se déconnecter ne l'est pas ; le suivant qui l'installe sur le téléphone retrouve son compte.
+- **Correctif** : Marque d'installation dans AsyncStorage (effacé avec l'appli) : sans elle, la session héritée est effacée avant toute lecture. Les testeurs actuels devront se reconnecter une fois.
+- **Retest** : IOS-012 : trousseau purgé, appli déconnectée ; redémarrage simple : session gardée.
+- **Références** : MASVS-STORAGE
+- **Tests** : IOS-012
+
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 
 **Gravité** : Informational · **Plateforme** : API (GoTrue) · **Statut** : Constat
@@ -281,3 +307,27 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Retest** : Production (passif) : photo publique servie en image/jpeg, sans nosniff.
 - **Références** : Mission §13
 - **Tests** : UPL-004, UPL-005
+
+## ANO-025 — Manifeste de confidentialité : données collectées non déclarées
+
+**Gravité** : Informational · **Plateforme** : iOS · **Statut** : Ouverte — à faire avec la fiche App Store
+
+- **Constat** : PrivacyInfo.xcprivacy déclare les API à raison obligatoire, mais une liste vide de données collectées.
+- **Reproduction** : IOS-006.
+- **Cause** : Manifeste généré par Expo, non complété.
+- **Impact** : Rapport de confidentialité d'Xcode incomplet ; aucune incidence sur l'étiquette App Store, déclarée à part.
+- **Correctif** : Déclarer e-mail, nom, téléphone, photos, contenus, identifiant (liés à l'utilisateur, non utilisés pour le suivi), en cohérence avec l'étiquette App Store.
+- **Références** : Exigence Apple
+- **Tests** : IOS-006
+
+## ANO-026 — Capture du sélecteur d’applis : la dernière page est enregistrée
+
+**Gravité** : Informational · **Plateforme** : iOS · **Statut** : Ouverte — risque faible accepté
+
+- **Constat** : En passant en arrière-plan, iOS enregistre une image de l'écran (par exemple une conversation) dans le conteneur de l'appli, affichée dans le sélecteur d'applis.
+- **Reproduction** : IOS-014.
+- **Cause** : Comportement standard d’iOS.
+- **Impact** : Visible par qui tient le téléphone déverrouillé ; lisible sur un appareil extrait.
+- **Correctif** : Facultatif : masquer le contenu (voile ou écran neutre) au passage en arrière-plan, au moins sur la messagerie et les pièces.
+- **Références** : MASTG-TEST-0059
+- **Tests** : IOS-014

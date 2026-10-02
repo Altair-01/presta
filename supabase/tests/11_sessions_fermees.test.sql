@@ -2,7 +2,7 @@
 -- plus (ANO-011, ANO-013). Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn', '{"nom_complet": "Awa Test", "role": "client"}');
@@ -13,6 +13,7 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 select ok(public.session_ouverte(), 'session ouverte : accès');
 select lives_ok($$ select public.verifier_session() $$, 'PostgREST laisse passer la requête');
+select is(current_setting('response.headers', true), '[{"Cache-Control": "no-store"}]', 'et sa réponse ne sera gardée par aucun cache (ANO-023)');
 select lives_ok($$ select 1 from public.notifications $$, 'le temps réel et la lecture fonctionnent');
 reset role;
 

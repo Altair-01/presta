@@ -248,6 +248,41 @@ t('IOS-001', 'iOS (iPad)', 'Compatibilité', 'Appli iPhone sur iPad', "Bouton Re
 t('IOS-002', 'iOS (iPad)', 'Parcours', 'Visiteur sur iPad', 'Accueil, catégorie, recherche avec suggestions, résultats, demande', 'Aucune',
   'Parcours au doigt', 'Écrans complets, contrôle « type de séance » obligatoire', 'Low', 'App Review 2.1', 'PASS', EI)
 
+# ─── Phase 10 — iOS (MASVS / MASTG) ─────────────────────────────────────────
+AR = 'Archive de la build 12 envoyée à Apple (builds/Presta.xcarchive)'
+SIM = 'Build Release du code actuel, simulateur iPhone 17 (iOS 27), base locale, comptes jetables (e2e/audit/mobile.mjs)'
+t('IOS-003', 'iOS', 'Configuration', 'Info.plist', 'ATS, schémas d’URL, liens universels, permissions, modes d’arrière-plan, suivi', 'Build 12',
+  'plutil -p Info.plist ; AASA du domaine', 'HTTPS imposé ; permissions justifiées ; rien d’inutile', 'Medium', 'MASVS-PLATFORM, MASVS-NETWORK', 'PASS',
+  f'{AR} : NSAllowsArbitraryLoads=false (NSAllowsLocalNetworking=true, sans effet hors réseau local) ; schémas presta:// et sn.presta.app:// ; pas de liens universels (AASA 404) ; appareil photo, micro, photothèque justifiés ; aucun mode d’arrière-plan ; pas de suivi publicitaire')
+t('IOS-004', 'iOS', 'Signature', 'Configuration de publication', 'Signature, profil, débogage, mises à jour à distance', 'Build 12', 'codesign, profil, Expo.plist, frameworks',
+  'Distribution App Store, non débogable', 'High', 'MASVS-CODE, MASVS-RESILIENCE', 'PASS',
+  f'{AR} : Apple Distribution, profil App Store (expire le 25/09/2027), get-task-allow=false, aps-environment=production, bytecode Hermes, ni menu ni client de développement, mises à jour à distance désactivées')
+t('IOS-005', 'iOS', 'Binaire', 'Secrets embarqués', 'Clé de service, clé secrète, clés privées, Resend, compte Google', 'Build 12', 'Analyse du paquet JS et de la configuration embarquée',
+  'Seule la clé publique (rôle anon)', 'Critical', 'MASVS-STORAGE, Go/No-Go (exposition de secrets)', 'PASS', f'{AR} : un seul jeton, rôle anon ; adresse du serveur dans la configuration Expo ; aucun secret')
+t('IOS-006', 'iOS', 'Confidentialité', 'Manifeste de confidentialité', 'PrivacyInfo.xcprivacy', 'Build 12', 'plutil -p', 'API à raison déclarée ; données collectées décrites', 'Low', 'Exigence Apple', 'PARTIAL',
+  f'{AR} : API déclarées (horodatage de fichiers, UserDefaults, démarrage système) ; NSPrivacyCollectedDataTypes vide alors que l’appli collecte e-mail, nom, téléphone, photos, messages', 'ANO-025')
+t('IOS-007', 'iOS', 'Stockage', 'Session dans le trousseau', 'Classe de protection de la session', 'Client C connecté', 'Lecture du trousseau du simulateur (keychain-2-debug.db)',
+  'Trousseau, cet appareil seulement', 'High', 'MASVS-STORAGE-1, MASTG-TEST-0052', 'PASS', f'{SIM} : un élément, classe « aku » (appareil déverrouillé, cet appareil uniquement : ni sauvegarde, ni migration) ; rien dans UserDefaults ni AsyncStorage')
+t('IOS-008', 'iOS', 'Stockage', 'Données sensibles sur le disque', 'Fichiers, cache, UserDefaults, AsyncStorage du conteneur après connexion et navigation', 'Client C connecté',
+  'Recherche du mot de passe, des jetons, de l’e-mail et des messages dans tout le conteneur', 'Aucune donnée sensible en clair', 'High', 'MASVS-STORAGE-2, MASTG-TEST-0052', 'PASS',
+  f'{SIM} ; avant correction : Library/Caches/sn.presta.app/Cache.db contenait la connexion (e-mail et mot de passe en clair, access et refresh tokens) puis profil, réservations, conversations, notifications (FAIL)',
+  'ANO-023', 'Corrigé ; retesté : cache purgé à la mise à jour, rien d’écrit après connexion ni en ouvrant une conversation avec photo')
+t('IOS-009', 'iOS', 'Journaux', 'Journaux système', 'Traces de l’appli pendant connexion, navigation, déconnexion', 'Client C', 'log show, processus Presta (45 min)', 'Aucune donnée sensible',
+  'Medium', 'MASVS-STORAGE-2, MASTG-TEST-0053', 'PASS', f'{SIM} : ~20 000 lignes, aucun jeton, mot de passe, e-mail ni contenu de message ; aucun console.* dans le code de l’appli')
+t('IOS-010', 'iOS', 'Saisie', 'Presse-papiers et clavier', 'Copie de données ; champ mot de passe', 'Écran de connexion', 'Revue du code ; saisie', 'Rien de sensible copié ; mot de passe masqué',
+  'Low', 'MASTG-TEST-0055', 'PASS', f'{SIM} : aucun usage du presse-papiers ; mot de passe masqué, sans suggestions ; type de contenu déclaré (iOS propose le trousseau)')
+t('IOS-011', 'iOS', 'Stockage', 'Sauvegardes', 'Ce que contient une sauvegarde de l’appareil', 'Client C connecté', 'Revue des emplacements', 'Pas de session ni de donnée personnelle sauvegardée', 'Medium',
+  'MASTG-TEST-0058', 'PASS', f'{SIM} : session « cet appareil uniquement » (exclue), Library/Caches exclu ; AsyncStorage : seulement « onboarding vu »')
+t('IOS-012', 'iOS', 'Session', 'Désinstallation puis réinstallation', 'La session survit-elle à la suppression de l’appli ?', 'Client C connecté',
+  'Désinstaller, réinstaller, lancer', 'Appli déconnectée', 'Medium', 'MASVS-STORAGE', 'PASS',
+  f'{SIM} ; avant correction : session rouverte automatiquement (le trousseau iOS survit à la désinstallation) (FAIL)', 'ANO-024', 'Corrigé ; retesté : trousseau purgé, appli déconnectée ; simple redémarrage : session gardée')
+t('IOS-013', 'iOS', 'Session', 'Déconnexion, y compris hors ligne', 'Déconnexion avec et sans réseau', 'Client C connecté', 'Se déconnecter, API coupée', 'Plus de session sur l’appareil',
+  'High', 'MASVS-AUTH', 'PASS', f'{SIM} : hors ligne, la session locale est effacée (trousseau vide) ; la session serveur reste ouverte mais plus personne n’en détient le jeton')
+t('IOS-014', 'iOS', 'Confidentialité', 'Capture du sélecteur d’applis', 'Image enregistrée par iOS au passage en arrière-plan', 'Conversation ouverte', 'Bouton principal ; Library/SplashBoard',
+  'Pas de contenu privé enregistré', 'Low', 'MASTG-TEST-0059', 'PARTIAL', f'{SIM} : capture de la conversation écrite dans Library/SplashBoard (comportement standard d’iOS)', 'ANO-026')
+t('IOS-015', 'iOS', 'Résilience', 'Anti-falsification', 'Détection de jailbreak, anti-débogage, épinglage de certificat', '—', 'Revue', 'Selon le niveau visé', 'Informational',
+  'MASVS-RESILIENCE (niveau R, non visé)', 'N/A', 'Ni détection de jailbreak ni épinglage de certificat : hors du niveau L1 visé ; get-task-allow=false')
+
 ANOMALIES: list[dict] = []
 
 
@@ -389,6 +424,30 @@ a('ANO-022', 'Nom de fichier très long : erreur 500 du stockage', 'Low', 'API',
   "Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.", 'UPL-006.', 'Limite du service de stockage, atteinte avant tout contrôle.',
   'Aucune donnée touchée ; erreur serveur exploitable seulement pour du bruit.', 'Noms limités à 300 caractères dans la règle restrictive de dépôt (les clients en produisent moins de 80).',
   'Corrigée — migration 20261007180000 à pousser', 'UPL-006 : 400.', 'Mission §26', 'UPL-006')
+a('ANO-023', 'Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli', 'High', 'iOS (Android : à vérifier en phase 11)',
+  "React Native passe par le cache d'URL partagé d'iOS, qui gardait sur le disque (Library/Caches/sn.presta.app/Cache.db) la requête de connexion — e-mail et mot de passe en clair — et sa réponse (access et refresh tokens), puis les réponses de l'API : profil, réservations, conversations, notifications. Le trousseau ne protégeait donc plus rien.",
+  'IOS-008 : connexion sur le simulateur, puis lecture de Cache.db (sqlite3) : entrée POST /auth/v1/token avec le corps de la requête.',
+  "Cache d'URL par défaut de React Native (NSURLSession) ; ni l'authentification ni l'API REST n'envoient Cache-Control: no-store. Android : React Native donne aussi un cache de 10 Mo à OkHttp (lectures).",
+  "Quiconque lit les fichiers de l'appli (appareil saisi ou débridé, outil d'extraction) obtient le mot de passe et une session valide ; les données restent après la déconnexion.",
+  "Module natif sans-cache-http : au lancement, cache d'URL de capacité nulle et purge de celui des versions précédentes (iOS) ; client OkHttp sans cache et purge de cache/http-cache (Android). En plus, toute réponse de l'API REST porte Cache-Control: no-store (aussi pour les navigateurs du site).",
+  'Corrigée — migration 20261007190000 à pousser, build 13', "IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11.",
+  'MASVS-STORAGE-2, MASTG-TEST-0052, OWASP M9:2024', 'IOS-008')
+a('ANO-024', 'La session survivait à la désinstallation de l’appli (iOS)', 'Low', 'iOS',
+  "Le trousseau d'iOS n'est pas effacé quand on supprime l'appli : réinstallée, elle rouvrait la session de la personne précédente.",
+  'IOS-012 : désinstaller, réinstaller, lancer : connecté.', 'Session gardée dans le trousseau, sans marque d’installation.',
+  "Une personne qui supprime l'appli pour se déconnecter ne l'est pas ; le suivant qui l'installe sur le téléphone retrouve son compte.",
+  "Marque d'installation dans AsyncStorage (effacé avec l'appli) : sans elle, la session héritée est effacée avant toute lecture. Les testeurs actuels devront se reconnecter une fois.",
+  'Corrigée — build 13', 'IOS-012 : trousseau purgé, appli déconnectée ; redémarrage simple : session gardée.', 'MASVS-STORAGE', 'IOS-012')
+a('ANO-025', 'Manifeste de confidentialité : données collectées non déclarées', 'Informational', 'iOS',
+  "PrivacyInfo.xcprivacy déclare les API à raison obligatoire, mais une liste vide de données collectées.", 'IOS-006.', 'Manifeste généré par Expo, non complété.',
+  "Rapport de confidentialité d'Xcode incomplet ; aucune incidence sur l'étiquette App Store, déclarée à part.",
+  "Déclarer e-mail, nom, téléphone, photos, contenus, identifiant (liés à l'utilisateur, non utilisés pour le suivi), en cohérence avec l'étiquette App Store.",
+  'Ouverte — à faire avec la fiche App Store', '', 'Exigence Apple', 'IOS-006')
+a('ANO-026', 'Capture du sélecteur d’applis : la dernière page est enregistrée', 'Informational', 'iOS',
+  "En passant en arrière-plan, iOS enregistre une image de l'écran (par exemple une conversation) dans le conteneur de l'appli, affichée dans le sélecteur d'applis.",
+  'IOS-014.', 'Comportement standard d’iOS.', "Visible par qui tient le téléphone déverrouillé ; lisible sur un appareil extrait.",
+  "Facultatif : masquer le contenu (voile ou écran neutre) au passage en arrière-plan, au moins sur la messagerie et les pièces.",
+  'Ouverte — risque faible accepté', '', 'MASTG-TEST-0059', 'IOS-014')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:
