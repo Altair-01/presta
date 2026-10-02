@@ -30,6 +30,13 @@
     "android": {
       "package": "sn.presta.app",
       "versionCode": 12,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#0D1133",
         "foregroundImage": "./assets/android-icon-foreground.png",

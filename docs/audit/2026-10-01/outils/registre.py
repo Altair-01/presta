@@ -283,6 +283,41 @@ t('IOS-014', 'iOS', 'Confidentialité', 'Capture du sélecteur d’applis', 'Ima
 t('IOS-015', 'iOS', 'Résilience', 'Anti-falsification', 'Détection de jailbreak, anti-débogage, épinglage de certificat', '—', 'Revue', 'Selon le niveau visé', 'Informational',
   'MASVS-RESILIENCE (niveau R, non visé)', 'N/A', 'Ni détection de jailbreak ni épinglage de certificat : hors du niveau L1 visé ; get-task-allow=false')
 
+# ─── Phase 11 — Android (MASVS / MASTG) ─────────────────────────────────────
+AND = 'Build Release du code actuel (versionCode 12), émulateur dédié presta-audit (Android 16, image google_apis, accès root), base locale par adb reverse, comptes jetables'
+t('AND-001', 'Android', 'Manifeste', 'Permissions', 'Permissions déclarées dans le manifeste fusionné', 'Build Release', 'aapt2 dump badging ; revue du code',
+  'Seulement les permissions utiles', 'Low', 'MASVS-PLATFORM-1', 'PASS',
+  f'{AND} ; avant correction : SYSTEM_ALERT_WINDOW (superposition), RECORD_AUDIO, USE_BIOMETRIC, USE_FINGERPRINT déclarées sans usage (FAIL). Stockage (lecture/écriture) borné à Android 12 : nécessaire au choix de photos sur ces versions',
+  'ANO-028', 'Corrigé (blockedPermissions) ; retesté : absentes de l’APK')
+t('AND-002', 'Android', 'Stockage', 'Sauvegardes', 'Sauvegarde automatique et transfert d’appareil', 'Build Release', 'Manifeste ; bmgr backupnow', 'Pas de sauvegarde des données de l’appli',
+  'Low', 'MASVS-STORAGE-2, MASTG-TEST-0009', 'PASS', f'{AND} ; avant correction : allowBackup=true sans règles d’exclusion (FAIL) ; après : « Backup is not allowed »', 'ANO-029', 'Corrigé (allowBackup=false) ; retesté')
+t('AND-003', 'Android', 'Composants', 'Composants exportés', 'Activités, services, récepteurs, fournisseurs', 'Build Release', 'Manifeste fusionné',
+  'Rien d’exposé inutilement', 'High', 'MASVS-PLATFORM-1, MASTG-TEST-0029', 'PASS',
+  f'{AND} : seule MainActivity est exportée (lanceur, schéma presta://) ; récepteurs FCM et ProfileInstaller protégés par permission système ; fournisseurs de fichiers non exportés (grantUriPermissions)')
+t('AND-004', 'Android', 'Configuration', 'Débogage et réseau', 'debuggable, trafic en clair, autorités de certification', 'Build Release', 'aapt2 dump xmltree',
+  'Non débogable, HTTPS seulement', 'High', 'MASVS-NETWORK-1, MASVS-RESILIENCE', 'PASS',
+  f'{AND} : non débogable ; trafic en clair interdit par défaut (cible 36), autorisé seulement dans la build de test locale puis retiré ; pas de configuration réseau : autorités du système seules')
+t('AND-005', 'Android', 'Binaire', 'Secrets embarqués', 'Paquet JS et configuration de l’APK', 'Build Release', 'Analyse des ressources', 'Seule la clé publique', 'Critical', 'MASVS-STORAGE, Go/No-Go', 'PASS',
+  f'{AND} : un seul jeton, rôle anon ; « sb_secret_ » = faux positif (chaîne de supabase-js) ; signature de publication injectée par build-android.sh, clé hors dépôt')
+t('AND-006', 'Android', 'Stockage', 'Session', 'Où et comment la session est gardée', 'Client C connecté', 'Lecture de /data/data (root)', 'Chiffrée par une clé du Keystore', 'High',
+  'MASVS-STORAGE-1, MASTG-TEST-0001', 'PASS', f'{AND} : SecureStore.xml ne contient qu’un texte chiffré ; AsyncStorage : deux marques (installation, introduction vue)')
+t('AND-007', 'Android', 'Stockage', 'Données sensibles sur le disque', 'Préférences, SQLite, fichiers, caches après connexion et conversation avec photo', 'Client C connecté',
+  'Recherche du mot de passe, des jetons, de l’e-mail, des messages ; comparaison des images en cache', 'Rien de sensible en clair ; rien après déconnexion', 'High', 'MASVS-STORAGE-2, MASTG-TEST-0001', 'PASS',
+  f'{AND} : aucun jeton ni mot de passe ni message ; cache HTTP OkHttp absent (module sans-cache-http) ; avant correction : la photo privée de la conversation restait dans le cache d’images (Fresco) après déconnexion (FAIL)',
+  'ANO-027', 'Corrigé ; retesté : cache d’images vidé à la déconnexion (0 fichier), session effacée')
+t('AND-008', 'Android', 'Journaux', 'logcat', 'Journal pendant connexion et navigation', 'Client C', 'adb logcat', 'Aucune donnée sensible', 'Medium', 'MASTG-TEST-0003', 'PASS',
+  f'{AND} : aucun jeton, mot de passe, e-mail ni contenu de message')
+t('AND-009', 'Android', 'Liens profonds', 'Schéma presta://', 'Lien de réinitialisation forgé ; lien avec l’identifiant d’autrui', 'Client C connecté', 'am start -a VIEW -d …',
+  'Ni plantage ni action', 'Medium', 'MASVS-PLATFORM-1, MASTG-TEST-0028', 'PASS', f'{AND} : lien forgé ignoré (PKCE : le code ne sert sans le vérificateur de cet appareil) ; aucune route ouverte par lien')
+t('AND-010', 'Android', 'Permissions', 'Appareil photo refusé définitivement', 'Refus « ne plus demander », puis prise de photo', 'Client C, conversation', 'pm revoke + user-fixed ; Joindre → Prendre une photo',
+  'Explication et accès aux réglages', 'Medium', 'Mission §16', 'PASS', f'{AND} : « Accès à l’appareil photo refusé », bouton Ouvrir les réglages → fiche de l’appli ; retour dans l’appli')
+t('AND-011', 'Android', 'Compatibilité', 'Affichage bord à bord', 'Écran de connexion sous Android 16', 'Visiteur', 'Ouvrir la connexion', 'Rien sous la barre d’état', 'Low', 'Mission §24', 'PASS',
+  f'{AND} ; avant correction : la croix de fermeture sous la barre d’état (FAIL)', 'ANO-030', 'Corrigé ; retesté : croix sous la barre, fermeture fonctionnelle')
+t('AND-012', 'Android', 'Confidentialité', 'Aperçu des applis récentes', 'FLAG_SECURE', 'Conversation ouverte', 'Revue', 'Selon la sensibilité', 'Informational', 'MASTG-TEST-0010', 'PARTIAL',
+  'Pas de FLAG_SECURE : l’aperçu des applis récentes montre la dernière page, comme sur iOS', 'ANO-026')
+t('AND-013', 'Android', 'Résilience', 'Anti-falsification', 'Détection de root, épinglage de certificat', '—', 'Revue', 'Selon le niveau visé', 'Informational', 'MASVS-RESILIENCE (non visé)', 'N/A',
+  'Ni détection de root ni épinglage : hors du niveau L1 visé')
+
 ANOMALIES: list[dict] = []
 
 
@@ -424,14 +459,14 @@ a('ANO-022', 'Nom de fichier très long : erreur 500 du stockage', 'Low', 'API',
   "Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.", 'UPL-006.', 'Limite du service de stockage, atteinte avant tout contrôle.',
   'Aucune donnée touchée ; erreur serveur exploitable seulement pour du bruit.', 'Noms limités à 300 caractères dans la règle restrictive de dépôt (les clients en produisent moins de 80).',
   'Corrigée — migration 20261007180000 à pousser', 'UPL-006 : 400.', 'Mission §26', 'UPL-006')
-a('ANO-023', 'Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli', 'High', 'iOS (Android : à vérifier en phase 11)',
+a('ANO-023', 'Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli', 'High', 'iOS, Android',
   "React Native passe par le cache d'URL partagé d'iOS, qui gardait sur le disque (Library/Caches/sn.presta.app/Cache.db) la requête de connexion — e-mail et mot de passe en clair — et sa réponse (access et refresh tokens), puis les réponses de l'API : profil, réservations, conversations, notifications. Le trousseau ne protégeait donc plus rien.",
   'IOS-008 : connexion sur le simulateur, puis lecture de Cache.db (sqlite3) : entrée POST /auth/v1/token avec le corps de la requête.',
   "Cache d'URL par défaut de React Native (NSURLSession) ; ni l'authentification ni l'API REST n'envoient Cache-Control: no-store. Android : React Native donne aussi un cache de 10 Mo à OkHttp (lectures).",
   "Quiconque lit les fichiers de l'appli (appareil saisi ou débridé, outil d'extraction) obtient le mot de passe et une session valide ; les données restent après la déconnexion.",
   "Module natif sans-cache-http : au lancement, cache d'URL de capacité nulle et purge de celui des versions précédentes (iOS) ; client OkHttp sans cache et purge de cache/http-cache (Android). En plus, toute réponse de l'API REST porte Cache-Control: no-store (aussi pour les navigateurs du site).",
-  'Corrigée — migration 20261007190000 à pousser, build 13', "IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11.",
-  'MASVS-STORAGE-2, MASTG-TEST-0052, OWASP M9:2024', 'IOS-008')
+  'Corrigée — migration 20261007190000 à pousser, build 13', "IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11. AND-007 : pas de cache/http-cache sur Android.",
+  'MASVS-STORAGE-2, MASTG-TEST-0052, OWASP M9:2024', 'IOS-008, AND-007')
 a('ANO-024', 'La session survivait à la désinstallation de l’appli (iOS)', 'Low', 'iOS',
   "Le trousseau d'iOS n'est pas effacé quand on supprime l'appli : réinstallée, elle rouvrait la session de la personne précédente.",
   'IOS-012 : désinstaller, réinstaller, lancer : connecté.', 'Session gardée dans le trousseau, sans marque d’installation.',
@@ -443,11 +478,30 @@ a('ANO-025', 'Manifeste de confidentialité : données collectées non déclaré
   "Rapport de confidentialité d'Xcode incomplet ; aucune incidence sur l'étiquette App Store, déclarée à part.",
   "Déclarer e-mail, nom, téléphone, photos, contenus, identifiant (liés à l'utilisateur, non utilisés pour le suivi), en cohérence avec l'étiquette App Store.",
   'Ouverte — à faire avec la fiche App Store', '', 'Exigence Apple', 'IOS-006')
-a('ANO-026', 'Capture du sélecteur d’applis : la dernière page est enregistrée', 'Informational', 'iOS',
+a('ANO-026', 'Capture du sélecteur d’applis : la dernière page est enregistrée', 'Informational', 'iOS, Android',
   "En passant en arrière-plan, iOS enregistre une image de l'écran (par exemple une conversation) dans le conteneur de l'appli, affichée dans le sélecteur d'applis.",
   'IOS-014.', 'Comportement standard d’iOS.', "Visible par qui tient le téléphone déverrouillé ; lisible sur un appareil extrait.",
   "Facultatif : masquer le contenu (voile ou écran neutre) au passage en arrière-plan, au moins sur la messagerie et les pièces.",
-  'Ouverte — risque faible accepté', '', 'MASTG-TEST-0059', 'IOS-014')
+  'Ouverte — risque faible accepté', '', 'MASTG-TEST-0059, MASTG-TEST-0010', 'IOS-014, AND-012')
+a('ANO-027', 'Photos privées et pièces d’identité restaient dans le cache d’images après déconnexion (Android)', 'Low', 'Android',
+  "React Native affiche les images avec Fresco, qui les garde sur le disque (cache/image_cache) : photos des conversations, pièces de litige, pièces d'identité du dossier de vérification. Elles y restaient après la déconnexion.",
+  'AND-007 : photo privée retrouvée octet pour octet dans le cache après déconnexion.', 'Cache disque de Fresco jamais vidé.',
+  "Sur un téléphone partagé ou extrait, images privées lisibles après le départ de la personne.",
+  "Fonction native viderCacheImages() (module sans-cache-http), appelée à la déconnexion et à la suppression du compte.",
+  'Corrigée — build 13', 'AND-007 : 0 fichier dans le cache après déconnexion.', 'MASVS-STORAGE-2', 'AND-007')
+a('ANO-028', 'Permissions Android superflues', 'Low', 'Android',
+  "Le manifeste déclarait la superposition à d'autres applis (SYSTEM_ALERT_WINDOW), le micro et la biométrie, que l'appli n'utilise pas : la fiche Play Store les affiche.",
+  'AND-001.', 'Valeurs par défaut du gabarit Expo et des modules (sélecteur de photos, SecureStore).', 'Méfiance des utilisateurs, surface inutile.',
+  'android.blockedPermissions dans app.json. Le micro reste déclaré sur iOS : sans cette phrase, Apple refuse un binaire contenant du code de capture vidéo (jamais demandé à l’usage).',
+  'Corrigée — build 13', 'AND-001 : absentes de l’APK.', 'MASVS-PLATFORM-1', 'AND-001')
+a('ANO-029', 'Sauvegarde automatique Android sans règles', 'Low', 'Android',
+  "allowBackup=true sans règles d'exclusion : Google Drive et le transfert d'appareil emportaient les données de l'appli (préférences, AsyncStorage, texte chiffré de la session, inutilisable ailleurs).",
+  'AND-002.', 'Valeur par défaut d’Expo.', 'Restauration d’une session chiffrée illisible sur un autre appareil ; données recopiées sans besoin.',
+  'allowBackup=false (rien à sauvegarder : la session se rouvre en se connectant).', 'Corrigée — build 13', 'AND-002 : « Backup is not allowed ».', 'MASVS-STORAGE-2', 'AND-002')
+a('ANO-030', 'Android : croix de fermeture de la connexion sous la barre d’état', 'Low', 'Android',
+  "Présentée en modale plein écran (bord à bord imposé depuis Android 15), la connexion n'appliquait pas la marge de la barre d'état : la croix se trouvait sous l'heure et la batterie.",
+  'AND-011.', 'Marge haute absente (sur iOS, la feuille modale la donne).', 'Fermeture difficile.', "Marge de la barre d'état ajoutée sur Android.",
+  'Corrigée — build 13', 'AND-011 : croix visible, fermeture fonctionnelle.', 'Mission §24', 'AND-011')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

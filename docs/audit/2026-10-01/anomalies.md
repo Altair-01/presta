@@ -55,16 +55,16 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-023 — Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli
 
-**Gravité** : High · **Plateforme** : iOS (Android : à vérifier en phase 11) · **Statut** : Corrigée — migration 20261007190000 à pousser, build 13
+**Gravité** : High · **Plateforme** : iOS, Android · **Statut** : Corrigée — migration 20261007190000 à pousser, build 13
 
 - **Constat** : React Native passe par le cache d'URL partagé d'iOS, qui gardait sur le disque (Library/Caches/sn.presta.app/Cache.db) la requête de connexion — e-mail et mot de passe en clair — et sa réponse (access et refresh tokens), puis les réponses de l'API : profil, réservations, conversations, notifications. Le trousseau ne protégeait donc plus rien.
 - **Reproduction** : IOS-008 : connexion sur le simulateur, puis lecture de Cache.db (sqlite3) : entrée POST /auth/v1/token avec le corps de la requête.
 - **Cause** : Cache d'URL par défaut de React Native (NSURLSession) ; ni l'authentification ni l'API REST n'envoient Cache-Control: no-store. Android : React Native donne aussi un cache de 10 Mo à OkHttp (lectures).
 - **Impact** : Quiconque lit les fichiers de l'appli (appareil saisi ou débridé, outil d'extraction) obtient le mot de passe et une session valide ; les données restent après la déconnexion.
 - **Correctif** : Module natif sans-cache-http : au lancement, cache d'URL de capacité nulle et purge de celui des versions précédentes (iOS) ; client OkHttp sans cache et purge de cache/http-cache (Android). En plus, toute réponse de l'API REST porte Cache-Control: no-store (aussi pour les navigateurs du site).
-- **Retest** : IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11.
+- **Retest** : IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11. AND-007 : pas de cache/http-cache sur Android.
 - **Références** : MASVS-STORAGE-2, MASTG-TEST-0052, OWASP M9:2024
-- **Tests** : IOS-008
+- **Tests** : IOS-008, AND-007
 
 ## ANO-001 — iPad : les commandes de fenêtre masquent le bouton Retour
 
@@ -271,6 +271,58 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : MASVS-STORAGE
 - **Tests** : IOS-012
 
+## ANO-027 — Photos privées et pièces d’identité restaient dans le cache d’images après déconnexion (Android)
+
+**Gravité** : Low · **Plateforme** : Android · **Statut** : Corrigée — build 13
+
+- **Constat** : React Native affiche les images avec Fresco, qui les garde sur le disque (cache/image_cache) : photos des conversations, pièces de litige, pièces d'identité du dossier de vérification. Elles y restaient après la déconnexion.
+- **Reproduction** : AND-007 : photo privée retrouvée octet pour octet dans le cache après déconnexion.
+- **Cause** : Cache disque de Fresco jamais vidé.
+- **Impact** : Sur un téléphone partagé ou extrait, images privées lisibles après le départ de la personne.
+- **Correctif** : Fonction native viderCacheImages() (module sans-cache-http), appelée à la déconnexion et à la suppression du compte.
+- **Retest** : AND-007 : 0 fichier dans le cache après déconnexion.
+- **Références** : MASVS-STORAGE-2
+- **Tests** : AND-007
+
+## ANO-028 — Permissions Android superflues
+
+**Gravité** : Low · **Plateforme** : Android · **Statut** : Corrigée — build 13
+
+- **Constat** : Le manifeste déclarait la superposition à d'autres applis (SYSTEM_ALERT_WINDOW), le micro et la biométrie, que l'appli n'utilise pas : la fiche Play Store les affiche.
+- **Reproduction** : AND-001.
+- **Cause** : Valeurs par défaut du gabarit Expo et des modules (sélecteur de photos, SecureStore).
+- **Impact** : Méfiance des utilisateurs, surface inutile.
+- **Correctif** : android.blockedPermissions dans app.json. Le micro reste déclaré sur iOS : sans cette phrase, Apple refuse un binaire contenant du code de capture vidéo (jamais demandé à l’usage).
+- **Retest** : AND-001 : absentes de l’APK.
+- **Références** : MASVS-PLATFORM-1
+- **Tests** : AND-001
+
+## ANO-029 — Sauvegarde automatique Android sans règles
+
+**Gravité** : Low · **Plateforme** : Android · **Statut** : Corrigée — build 13
+
+- **Constat** : allowBackup=true sans règles d'exclusion : Google Drive et le transfert d'appareil emportaient les données de l'appli (préférences, AsyncStorage, texte chiffré de la session, inutilisable ailleurs).
+- **Reproduction** : AND-002.
+- **Cause** : Valeur par défaut d’Expo.
+- **Impact** : Restauration d’une session chiffrée illisible sur un autre appareil ; données recopiées sans besoin.
+- **Correctif** : allowBackup=false (rien à sauvegarder : la session se rouvre en se connectant).
+- **Retest** : AND-002 : « Backup is not allowed ».
+- **Références** : MASVS-STORAGE-2
+- **Tests** : AND-002
+
+## ANO-030 — Android : croix de fermeture de la connexion sous la barre d’état
+
+**Gravité** : Low · **Plateforme** : Android · **Statut** : Corrigée — build 13
+
+- **Constat** : Présentée en modale plein écran (bord à bord imposé depuis Android 15), la connexion n'appliquait pas la marge de la barre d'état : la croix se trouvait sous l'heure et la batterie.
+- **Reproduction** : AND-011.
+- **Cause** : Marge haute absente (sur iOS, la feuille modale la donne).
+- **Impact** : Fermeture difficile.
+- **Correctif** : Marge de la barre d'état ajoutée sur Android.
+- **Retest** : AND-011 : croix visible, fermeture fonctionnelle.
+- **Références** : Mission §24
+- **Tests** : AND-011
+
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 
 **Gravité** : Informational · **Plateforme** : API (GoTrue) · **Statut** : Constat
@@ -322,12 +374,12 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-026 — Capture du sélecteur d’applis : la dernière page est enregistrée
 
-**Gravité** : Informational · **Plateforme** : iOS · **Statut** : Ouverte — risque faible accepté
+**Gravité** : Informational · **Plateforme** : iOS, Android · **Statut** : Ouverte — risque faible accepté
 
 - **Constat** : En passant en arrière-plan, iOS enregistre une image de l'écran (par exemple une conversation) dans le conteneur de l'appli, affichée dans le sélecteur d'applis.
 - **Reproduction** : IOS-014.
 - **Cause** : Comportement standard d’iOS.
 - **Impact** : Visible par qui tient le téléphone déverrouillé ; lisible sur un appareil extrait.
 - **Correctif** : Facultatif : masquer le contenu (voile ou écran neutre) au passage en arrière-plan, au moins sur la messagerie et les pièces.
-- **Références** : MASTG-TEST-0059
-- **Tests** : IOS-014
+- **Références** : MASTG-TEST-0059, MASTG-TEST-0010
+- **Tests** : IOS-014, AND-012

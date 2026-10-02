@@ -499,6 +499,10 @@ versions précédentes : il gardait sur le disque la connexion (mot de passe et
 jetons en clair) et les réponses de l'API (audit du 01/10/2026, ANO-023). Ne
 pas le retirer ; pas de cache disque pour les réponses de l'API. Côté serveur,
 `verifier_session()` ajoute `Cache-Control: no-store` à toute réponse REST.
+Le même module expose `viderCacheImages()` (Android : cache disque de Fresco,
+où finissent photos privées et pièces d'identité), appelée à la déconnexion et
+à la suppression du compte (ANO-027). Android : `allowBackup` à false et
+permissions inutiles bloquées dans `app.json` (`blockedPermissions`).
 `pod install` exige `LANG=en_US.UTF-8` (podspecs accentués).
 
 Le compte Expo, comme les comptes Apple et Google, doit appartenir à

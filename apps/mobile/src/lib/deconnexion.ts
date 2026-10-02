@@ -1,6 +1,7 @@
 import { Alert, Linking } from 'react-native';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { viderCacheImages } from '../../modules/sans-cache-http';
 import { jetonAppareil } from './push';
 import { t } from './langue';
 
@@ -16,6 +17,8 @@ export async function seDeconnecter(portee: 'local' | 'global' = 'local') {
   const jeton = jetonAppareil();
   if (jeton) await supabase.from('appareils').delete().eq('jeton', jeton);
   await supabase.auth.signOut({ scope: portee });
+  // Photos des conversations, pièces de litige et d'identité : rien ne reste.
+  await viderCacheImages();
 }
 
 /** Confirmation avant de déconnecter tous les appareils. */
@@ -47,6 +50,7 @@ export async function supprimerCompte(): Promise<string | null> {
   }
   // La session n'existe plus côté serveur : on l'efface de ce téléphone.
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  await viderCacheImages();
   return null;
 }
 

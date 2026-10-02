@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connexion, inscription, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
 import { Typo, Button, Champ, Icone } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
@@ -23,6 +24,9 @@ const ROLES: { value: RoleInscription; label: string; hint: string }[] = [
  */
 export function AuthScreen({ navigation, route }: Props) {
   const { c } = useTheme();
+  // Modale en plein écran sur Android (bord à bord) : la croix passerait sous la barre d'état.
+  const insets = useSafeAreaInsets();
+  const haut = Platform.OS === 'android' ? insets.top : 0;
   const [mode, setMode] = useState(route.params?.mode ?? 'connexion');
   const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
@@ -106,7 +110,7 @@ export function AuthScreen({ navigation, route }: Props) {
       style={[styles.plein, { backgroundColor: c.fond }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.contenu, { paddingTop: haut }]} keyboardShouldPersistTaps="handled">
         <View style={styles.barre}>
           <Pressable
             onPress={() => navigation.goBack()}

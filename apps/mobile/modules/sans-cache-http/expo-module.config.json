@@ -1,7 +1,10 @@
 {
   "platforms": ["apple", "android"],
   "apple": {
+    "modules": ["SansCacheHttpModule"],
     "appDelegateSubscribers": ["SansCacheHttpAppDelegateSubscriber"]
   },
-  "android": {}
+  "android": {
+    "modules": ["expo.modules.sanscachehttp.SansCacheHttpModule"]
+  }
 }
