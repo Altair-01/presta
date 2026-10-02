@@ -450,6 +450,17 @@ t('CICD-002', 'CI/CD', 'Secrets', 'Secrets et variables d’environnement', 'Scr
 t('CICD-003', 'CI/CD', 'Migrations et retour arrière', 'Migrations, sauvegardes, rollback', 'Base, site, applis', '—', 'Revue', 'Retour arrière possible', 'Medium', 'Mission §29', 'PARTIAL',
   'Migrations à sens unique, poussées à la main ; site : retour à un déploiement précédent par Vercel ; base : restauration de sauvegarde (selon l’offre Supabase) ; applis : nouvelle build. Pas d’environnement de préproduction', 'ANO-045')
 
+# ─── Phase 17 — non-régression ──────────────────────────────────────────────
+t('REG-001', 'Base', 'Régression', 'Tests de la base', 'Toutes les règles d’accès, fonctions et déclencheurs testés', 'Base locale', 'supabase test db', 'Tout passe', 'High', 'Mission §17', 'PASS',
+  '14 fichiers, 134 tests pgTAP, tous réussis')
+t('REG-002', 'Web', 'Régression', 'Tests de bout en bout historiques', 'Parcours visiteur, client, prestataire, administration', 'Base locale', 'pnpm test:e2e', 'Tout passe', 'High', 'Mission §17', 'PASS', '30 tests réussis (1,3 min)')
+t('REG-003', 'Web, API', 'Régression', 'Campagne d’audit complète', 'Phases 3 à 15, Chromium, WebKit, iPhone 13', 'Base locale, site en mode production', 'pnpm test:audit', 'Tout passe', 'High', 'Mission §17', 'PASS',
+  '116 réussis, 2 ignorés à dessein (SES-099 : pas de limite en local ; WEB-020 : cookies Secure en HTTP sous WebKit) ; une première exécution a révélé ANO-046, corrigée, puis tout est passé',
+  'ANO-046', 'Corrigé ; campagne relancée : 116/116')
+t('REG-004', 'Code', 'Régression', 'Types et traductions', 'Site, appli, paquets', 'Dépôt', 'tsc --noEmit ; verifier.mjs', '0 erreur, 0 texte sans traduction', 'Medium', 'Mission §17', 'PASS', '0 erreur de type ; 1 680 textes, tous traduits')
+t('REG-005', 'iOS, Android', 'Régression', 'Applis après correctifs', 'Builds Release du code corrigé', 'Simulateur, émulateur', 'Parcours de connexion, conversation, déconnexion, réinstallation', 'Comportement inchangé, correctifs actifs', 'High', 'Mission §17', 'PASS',
+  'iOS : session, conversation, purge du cache, réinstallation ; Android : connexion, conversation, refus de l’appareil photo, déconnexion et purge des images')
+
 ANOMALIES: list[dict] = []
 
 
@@ -710,6 +721,11 @@ a('ANO-045', 'Ni préproduction ni procédure de retour arrière de la base', 'L
   'CICD-003.', 'Environnement unique de production.', 'Retour arrière lent en cas de migration fautive.',
   "Projet ou branche Supabase de préproduction ; sauvegarde (pg_dump) avant chaque supabase db push ; procédure écrite de retour arrière (Vercel, base, applis).",
   'Ouverte', '', 'Mission §29', 'CICD-003')
+a('ANO-046', 'Notifications lues affichées trop pâles', 'Medium', 'Web',
+  "Les notifications déjà lues étaient rendues à 70 % d'opacité : leur date tombait à 3,27:1 (#706d6d sur #131945), sous le seuil de 4,5:1. Révélé par la campagne complète, où le compte de test a des notifications lues.",
+  'REG-003 puis A11Y-002 : axe-core sur /notifications avec des notifications lues.', 'Transparence appliquée à toute la ligne pour distinguer lu et non lu.',
+  'Texte difficile à lire pour les malvoyants.', "Plus de transparence : une pastille dorée signale les nouvelles notifications (l'annonce « Nouveau » pour les lecteurs d'écran existait déjà).",
+  'Corrigée — site à déployer', 'REG-003 : campagne complète au vert, A11Y-002 sans violation.', 'WCAG 1.4.3', 'A11Y-002, REG-003')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

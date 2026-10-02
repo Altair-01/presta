@@ -134,6 +134,7 @@ function Liste({ moi }: { moi: User }) {
               <>
                 <span className="plein">
                   <strong style={{ display: 'block' }}>
+                    {nouvelle ? <span className="point-nouveau" aria-hidden="true" /> : null}
                     {nouvelle ? <span className="visuellement-cache">{t('Nouveau. ')}</span> : null}
                     {t(n.titre)}
                   </strong>
@@ -143,11 +144,11 @@ function Liste({ moi }: { moi: User }) {
               </>
             );
             return cible ? (
-              <Link key={n.id} href={cible} className="rangee" style={{ opacity: nouvelle ? 1 : 0.7 }}>
+              <Link key={n.id} href={cible} className="rangee">
                 {contenu}
               </Link>
             ) : (
-              <div key={n.id} className="rangee" style={{ opacity: nouvelle ? 1 : 0.7 }}>
+              <div key={n.id} className="rangee">
                 {contenu}
               </div>
             );

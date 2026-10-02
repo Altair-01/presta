@@ -231,6 +231,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Mission §29
 - **Tests** : CICD-001
 
+## ANO-046 — Notifications lues affichées trop pâles
+
+**Gravité** : Medium · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+
+- **Constat** : Les notifications déjà lues étaient rendues à 70 % d'opacité : leur date tombait à 3,27:1 (#706d6d sur #131945), sous le seuil de 4,5:1. Révélé par la campagne complète, où le compte de test a des notifications lues.
+- **Reproduction** : REG-003 puis A11Y-002 : axe-core sur /notifications avec des notifications lues.
+- **Cause** : Transparence appliquée à toute la ligne pour distinguer lu et non lu.
+- **Impact** : Texte difficile à lire pour les malvoyants.
+- **Correctif** : Plus de transparence : une pastille dorée signale les nouvelles notifications (l'annonce « Nouveau » pour les lecteurs d'écran existait déjà).
+- **Retest** : REG-003 : campagne complète au vert, A11Y-002 sans violation.
+- **Références** : WCAG 1.4.3
+- **Tests** : A11Y-002, REG-003
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée

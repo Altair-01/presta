@@ -7,13 +7,17 @@ import { lire, type Compte } from './outils';
 // L'analyse automatique ne voit qu'une partie des critères : le reste (lecteur
 // d'écran réel, pertinence des textes) relève d'un essai humain.
 
-type Violation = { id: string; impact: string | null; noeuds: number; exemple: string };
+type Violation = { id: string; impact: string | null; noeuds: number; exemple: string; detail: string };
 
 async function analyser(page: Page, chemin: string): Promise<Violation[]> {
   await page.goto(chemin, { waitUntil: 'load' });
   await page.waitForTimeout(800);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  return r.violations.map((v) => ({ id: v.id, impact: v.impact ?? null, noeuds: v.nodes.length, exemple: v.nodes[0]?.target.join(' ').slice(0, 80) ?? '' }));
+  return r.violations.map((v) => {
+    const donnees = v.nodes[0]?.any[0]?.data as { fgColor?: string; bgColor?: string; contrastRatio?: number } | undefined;
+    const detail = donnees?.contrastRatio ? ` (${donnees.fgColor} sur ${donnees.bgColor} : ${donnees.contrastRatio}:1)` : '';
+    return { id: v.id, impact: v.impact ?? null, noeuds: v.nodes.length, exemple: v.nodes[0]?.target.join(' ').slice(0, 80) ?? '', detail };
+  });
 }
 
 async function seConnecter(page: Page, compte: Compte, retour: string) {
@@ -32,7 +36,7 @@ async function campagne(page: Page, chemins: string[]) {
   for (const chemin of chemins) {
     const v = await analyser(page, chemin);
     constats.push(`${chemin} : ${v.length ? v.map((x) => `${x.id} (${x.impact}, ${x.noeuds})`).join(', ') : 'aucune violation'}`);
-    for (const x of v.filter((x) => x.impact === 'serious' || x.impact === 'critical')) graves.push(`${chemin} ${x.id} ×${x.noeuds} — ${x.exemple}`);
+    for (const x of v.filter((x) => x.impact === 'serious' || x.impact === 'critical')) graves.push(`${chemin} ${x.id} ×${x.noeuds} — ${x.exemple}${x.detail}`);
   }
   test.info().annotations.push({ type: 'constat', description: constats.join(' ; ') });
   expect(graves, 'violations graves ou critiques').toEqual([]);

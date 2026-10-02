@@ -1,0 +1,377 @@
+{
+ "tests": {
+  "total": 199,
+  "PASS": 168,
+  "FAIL": 3,
+  "BLOCKED": 6,
+  "PARTIAL": 15,
+  "N/A": 7
+ },
+ "anomalies": {
+  "total": 46,
+  "Critical": 0,
+  "High": 5,
+  "Medium": 14,
+  "Low": 22,
+  "Informational": 5
+ },
+ "etats_anomalies": {
+  "corrigée": 30,
+  "ouverte": 12,
+  "constat": 2,
+  "en partie": 2
+ },
+ "gravite_etat": {
+  "Critical": {},
+  "High": {
+   "corrigée": 4,
+   "ouverte": 1
+  },
+  "Medium": {
+   "corrigée": 10,
+   "ouverte": 3,
+   "en partie": 1
+  },
+  "Low": {
+   "corrigée": 16,
+   "ouverte": 5,
+   "en partie": 1
+  },
+  "Informational": {
+   "constat": 2,
+   "ouverte": 3
+  }
+ },
+ "domaines": {
+  "Web": {
+   "PASS": 28,
+   "FAIL": 0,
+   "BLOCKED": 2,
+   "PARTIAL": 0,
+   "N/A": 0,
+   "total": 30
+  },
+  "API": {
+   "PASS": 56,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "PARTIAL": 2,
+   "N/A": 3,
+   "total": 61
+  },
+  "iOS": {
+   "PASS": 21,
+   "FAIL": 0,
+   "BLOCKED": 3,
+   "PARTIAL": 5,
+   "N/A": 2,
+   "total": 31
+  },
+  "Android": {
+   "PASS": 20,
+   "FAIL": 0,
+   "BLOCKED": 3,
+   "PARTIAL": 4,
+   "N/A": 2,
+   "total": 29
+  },
+  "Admin": {
+   "PASS": 20,
+   "FAIL": 2,
+   "BLOCKED": 0,
+   "PARTIAL": 1,
+   "N/A": 0,
+   "total": 23
+  },
+  "E2E": {
+   "PASS": 119,
+   "FAIL": 1,
+   "BLOCKED": 1,
+   "PARTIAL": 4,
+   "N/A": 0,
+   "total": 125
+  },
+  "Security": {
+   "PASS": 65,
+   "FAIL": 2,
+   "BLOCKED": 1,
+   "PARTIAL": 0,
+   "N/A": 2,
+   "total": 70
+  },
+  "Performance": {
+   "PASS": 8,
+   "FAIL": 0,
+   "BLOCKED": 1,
+   "PARTIAL": 1,
+   "N/A": 0,
+   "total": 10
+  },
+  "Privacy": {
+   "PASS": 10,
+   "FAIL": 1,
+   "BLOCKED": 1,
+   "PARTIAL": 4,
+   "N/A": 1,
+   "total": 17
+  },
+  "Code / CI-CD": {
+   "PASS": 7,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "PARTIAL": 3,
+   "N/A": 0,
+   "total": 10
+  }
+ },
+ "ouvertes": [
+  {
+   "id": "ANO-009",
+   "titre": "Aucune limite de débit sur les messages",
+   "gravite": "Low",
+   "statut": "Ouverte (recommandation)"
+  },
+  {
+   "id": "ANO-010",
+   "titre": "Pas de double authentification pour l’équipe",
+   "gravite": "High",
+   "statut": "Ouverte"
+  },
+  {
+   "id": "ANO-013",
+   "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production",
+   "gravite": "Medium",
+   "statut": "Ouverte (côté tableau de bord)"
+  },
+  {
+   "id": "ANO-014",
+   "titre": "Pas de supervision des erreurs ni d’alertes de sécurité",
+   "gravite": "Medium",
+   "statut": "Ouverte"
+  },
+  {
+   "id": "ANO-021",
+   "titre": "Contenu des fichiers non vérifié par le serveur",
+   "gravite": "Informational",
+   "statut": "Ouverte — risque faible accepté"
+  },
+  {
+   "id": "ANO-025",
+   "titre": "Manifeste de confidentialité : données collectées non déclarées",
+   "gravite": "Informational",
+   "statut": "Ouverte — à faire avec la fiche App Store"
+  },
+  {
+   "id": "ANO-026",
+   "titre": "Capture du sélecteur d’applis : la dernière page est enregistrée",
+   "gravite": "Informational",
+   "statut": "Ouverte — risque faible accepté"
+  },
+  {
+   "id": "ANO-031",
+   "titre": "Notifications : envoi à Expo sans jeton d’accès",
+   "gravite": "Low",
+   "statut": "Code prêt — migration 20261007200000 à pousser ; activation côté Expo"
+  },
+  {
+   "id": "ANO-033",
+   "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications",
+   "gravite": "Low",
+   "statut": "Ouverte"
+  },
+  {
+   "id": "ANO-035",
+   "titre": "Photos des fiches : originaux en vignettes, sans cache",
+   "gravite": "Medium",
+   "statut": "Partiellement corrigée — build 13 et site"
+  },
+  {
+   "id": "ANO-041",
+   "titre": "Durées de conservation annoncées mais non appliquées",
+   "gravite": "Medium",
+   "statut": "Ouverte — validation juridique puis développement"
+  },
+  {
+   "id": "ANO-042",
+   "titre": "Adresse e-mail non modifiable par la personne",
+   "gravite": "Low",
+   "statut": "Ouverte"
+  },
+  {
+   "id": "ANO-044",
+   "titre": "Pas de lint ni de tests unitaires JS",
+   "gravite": "Low",
+   "statut": "Ouverte"
+  },
+  {
+   "id": "ANO-045",
+   "titre": "Ni préproduction ni procédure de retour arrière de la base",
+   "gravite": "Low",
+   "statut": "Ouverte"
+  }
+ ],
+ "a_deployer": [
+  {
+   "id": "ANO-001",
+   "titre": "iPad : les commandes de fenêtre masquent le bouton Retour",
+   "gravite": "Medium",
+   "statut": "Corrigée (commit a406bbe) — à livrer dans la build 13"
+  },
+  {
+   "id": "ANO-003",
+   "titre": "Planning hebdomadaire : enregistrement en deux temps, perte possible",
+   "gravite": "High",
+   "statut": "Corrigée — migration 20261007130000 à pousser AVANT de déployer le site et l’appli"
+  },
+  {
+   "id": "ANO-005",
+   "titre": "« Introuvable » répondu en erreur 500",
+   "gravite": "Low",
+   "statut": "Corrigée — migration à pousser"
+  },
+  {
+   "id": "ANO-006",
+   "titre": "Le compartiment public `fiches` se listait",
+   "gravite": "Medium",
+   "statut": "Corrigée — migration 20261007150000 à pousser"
+  },
+  {
+   "id": "ANO-007",
+   "titre": "Signalements en double sous concurrence",
+   "gravite": "Low",
+   "statut": "Corrigée — migration 20261007150000 à pousser"
+  },
+  {
+   "id": "ANO-008",
+   "titre": "Droits des visiteurs sur les tables privées et description de l’API",
+   "gravite": "Low",
+   "statut": "Corrigée — migration 20261007150000 à pousser"
+  },
+  {
+   "id": "ANO-011",
+   "titre": "Jeton d’accès encore valable après déconnexion, révocation ou blocage",
+   "gravite": "High",
+   "statut": "Corrigée — migration 20261007160000 à pousser"
+  },
+  {
+   "id": "ANO-016",
+   "titre": "Double réservation par requêtes simultanées",
+   "gravite": "High",
+   "statut": "Corrigée — migration 20261007170000 à pousser"
+  },
+  {
+   "id": "ANO-017",
+   "titre": "Limite de demandes en attente contournée par concurrence",
+   "gravite": "Medium",
+   "statut": "Corrigée — migration 20261007170000 à pousser"
+  },
+  {
+   "id": "ANO-018",
+   "titre": "Un prestataire pouvait réserver sa propre fiche (et s’attribuer un avis)",
+   "gravite": "Medium",
+   "statut": "Corrigée — migration 20261007170000 à pousser"
+  },
+  {
+   "id": "ANO-019",
+   "titre": "Pièce déposée sans message : impossible à retirer",
+   "gravite": "Low",
+   "statut": "Corrigée — migration 20261007180000 à pousser"
+  },
+  {
+   "id": "ANO-020",
+   "titre": "Aucun plafond de dépôt par compte",
+   "gravite": "Medium",
+   "statut": "Corrigée — migration 20261007180000 à pousser"
+  },
+  {
+   "id": "ANO-022",
+   "titre": "Nom de fichier très long : erreur 500 du stockage",
+   "gravite": "Low",
+   "statut": "Corrigée — migration 20261007180000 à pousser"
+  },
+  {
+   "id": "ANO-023",
+   "titre": "Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli",
+   "gravite": "High",
+   "statut": "Corrigée — migration 20261007190000 à pousser, build 13"
+  },
+  {
+   "id": "ANO-024",
+   "titre": "La session survivait à la désinstallation de l’appli (iOS)",
+   "gravite": "Low",
+   "statut": "Corrigée — build 13"
+  },
+  {
+   "id": "ANO-027",
+   "titre": "Photos privées et pièces d’identité restaient dans le cache d’images après déconnexion (Android)",
+   "gravite": "Low",
+   "statut": "Corrigée — build 13"
+  },
+  {
+   "id": "ANO-028",
+   "titre": "Permissions Android superflues",
+   "gravite": "Low",
+   "statut": "Corrigée — build 13"
+  },
+  {
+   "id": "ANO-029",
+   "titre": "Sauvegarde automatique Android sans règles",
+   "gravite": "Low",
+   "statut": "Corrigée — build 13"
+  },
+  {
+   "id": "ANO-030",
+   "titre": "Android : croix de fermeture de la connexion sous la barre d’état",
+   "gravite": "Low",
+   "statut": "Corrigée — build 13"
+  },
+  {
+   "id": "ANO-032",
+   "titre": "Extrait des messages sur l’écran verrouillé (Android)",
+   "gravite": "Low",
+   "statut": "Corrigée — build 13 (Android)"
+  },
+  {
+   "id": "ANO-034",
+   "titre": "Pages connectées du site : le pied de page sautait au chargement",
+   "gravite": "Low",
+   "statut": "Corrigée — à déployer"
+  },
+  {
+   "id": "ANO-036",
+   "titre": "Contrastes insuffisants et liens repérables par la seule couleur",
+   "gravite": "Medium",
+   "statut": "Corrigée — site à déployer, build 13"
+  },
+  {
+   "id": "ANO-037",
+   "titre": "Attributs ARIA invalides",
+   "gravite": "Low",
+   "statut": "Corrigée — site à déployer"
+  },
+  {
+   "id": "ANO-038",
+   "titre": "Erreurs de formulaire non annoncées aux lecteurs d’écran",
+   "gravite": "Medium",
+   "statut": "Corrigée — site à déployer"
+  },
+  {
+   "id": "ANO-039",
+   "titre": "Cookies : deux non annoncés, durée de session supérieure à l’annonce",
+   "gravite": "Low",
+   "statut": "Corrigée — site à déployer"
+  },
+  {
+   "id": "ANO-040",
+   "titre": "Export des données incomplet",
+   "gravite": "Low",
+   "statut": "Corrigée — migration 20261007210000 à pousser"
+  },
+  {
+   "id": "ANO-046",
+   "titre": "Notifications lues affichées trop pâles",
+   "gravite": "Medium",
+   "statut": "Corrigée — site à déployer"
+  }
+ ]
+}
