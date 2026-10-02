@@ -223,6 +223,7 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
         urgence_non_proposee: t('Ce prestataire n’intervient pas en urgence pour cette prestation.'),
         serie_non_proposee: t('Cette prestation ne se réserve pas en série.'),
         bloque: t('Ce prestataire n’est pas joignable.'),
+        propre_fiche: t('Vous ne pouvez pas réserver votre propre fiche.'),
         reponse_manquante: t('Répondez à « {libelle} ».', { libelle: o.modele(error.message.replace(/^Réponse manquante : /, '')) }),
         serie_indisponible: t('Le prestataire n’est pas libre le {date}. Choisissez un autre jour, ou moins de répétitions.', {
           date: error.message.match(/\d{2}\/\d{2}\/\d{4}/)?.[0] ?? '',

@@ -130,6 +130,8 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
         recharger();
       } else if (error.hint === 'bloque') {
         setErreur(t('Ce prestataire n’est pas joignable.'));
+      } else if (error.hint === 'propre_fiche') {
+        setErreur(t('Vous ne pouvez pas réserver votre propre fiche.'));
       } else if (error.hint === 'trop_de_demandes') {
         setErreur(
           t('Vous avez déjà trois demandes en attente chez ce prestataire. Attendez sa réponse avant d’en envoyer une autre.'),

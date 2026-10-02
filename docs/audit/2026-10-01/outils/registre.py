@@ -200,6 +200,29 @@ t('SEC-012', 'Code', 'Journalisation', 'Secrets dans les logs', 'console.* dans 
 t('SEC-013', 'Exploitation', 'Supervision', 'Alerting (A09)', 'Remontée des erreurs et alertes de sécurité', 'Production', 'Revue de la configuration', 'Erreurs collectées, alertes sur les événements sensibles',
   'Medium', 'OWASP A09:2025', 'FAIL', 'Ni Sentry ni équivalent ; pas d’alerte sur les échecs de connexion ni les actions d’équipe', 'ANO-014')
 
+E8 = 'apps/web/e2e/audit/08-fraude.spec.ts'
+t('FRAUD-001', 'API', 'Réservations', 'Double réservation / concurrence', '5 confirmations simultanées sur une journée de capacité 1', 'Prestataire B, 5 demandes',
+  '5 PATCH statut=confirmee en parallèle', 'Une seule confirmée', 'Critical', 'Go-No-Go (réservation frauduleuse)', 'PASS',
+  f'{E8} ; avant correction : 4 confirmées sur 5 (FAIL)', 'ANO-016', 'Corrigé (verrou par prestataire) ; retesté : 1 confirmée, 4 refus')
+t('FRAUD-002', 'API', 'Réservations', 'Concurrence / limite', '10 demandes simultanées d’un client chez un prestataire (limite 3)', 'Client jetable',
+  '10 POST en parallèle', '3 demandes au plus', 'Medium', 'OWASP A10:2025', 'PASS', f'{E8} ; avant correction : 6 créées (FAIL)', 'ANO-017', 'Corrigé ; retesté : 3')
+t('FRAUD-003', 'API', 'Devis', 'Double acceptation', 'Même devis accepté 3 fois au même instant', 'Client jetable', '3 rpc repondre_devis en parallèle', 'Une acceptation, au prix du devis',
+  'High', 'Fraude métier', 'PASS', f'{E8} ; verrou FOR UPDATE déjà présent')
+t('FRAUD-004', 'API', 'Avis', 'Avis multiples', '3 avis simultanés sur la même réservation', 'Client A', '3 POST en parallèle', 'Un seul avis', 'Medium', 'Fraude métier', 'PASS', E8)
+t('FRAUD-005', 'API', 'Réservations', 'Calendrier', 'Date passée ; jour fermé par le prestataire', 'Client B', 'POST', 'Refusé', 'Medium', 'Logique métier', 'PASS', E8)
+t('FRAUD-006', 'API', 'Réservations', 'Auto-réservation (faux avis)', 'Un prestataire réserve sa propre fiche', 'Prestataire B', 'POST', 'Refusé', 'Medium', 'Fraude métier', 'PASS',
+  f'{E8} ; avant correction : 201 (FAIL)', 'ANO-018', 'Corrigé (réservation et avis sur sa propre fiche refusés) ; retesté : 400')
+t('FRAUD-007', 'API', 'Devis', 'Modification du montant', 'Lignes négatives, nulles, démesurées, remise cachée', 'Prestataire A', 'rpc proposer_devis', 'Refusé', 'High', 'Fraude métier', 'PASS', E8)
+t('FRAUD-008', 'API', 'Réservations', 'POST /booking ×5 (concurrence)', '5 réservations directes simultanées du même créneau horaire (capacité 1)', '5 clients jetables',
+  '5 POST en parallèle', 'Une seule créée et confirmée', 'Critical', 'Go-No-Go (réservation frauduleuse)', 'PASS', f'{E8} ; 1 confirmée, 4 refus « creneau_indisponible »', 'ANO-016')
+t('FRAUD-009', 'API', 'Réservations', 'Confirmer sans paiement', 'Confirmation sans acompte', '—', '—', 'Sans objet', 'Informational', 'Fraude métier', 'N/A',
+  'Pas de paiement en ligne : la confirmation ne dépend d’aucun paiement (CGU art. 8) ; l’acompte déclaratif n’est pas modifiable par les parties (AUTHZ-015)')
+t('FRAUD-010', 'API', 'Promotions, remboursements, commission', 'Abus promotionnels et financiers', 'Promotion réutilisée, remboursements multiples, commission contournée', '—', '—', 'Sans objet', 'Informational', 'Fraude métier', 'N/A',
+  'Aucune promotion, aucun remboursement ni commission dans l’application ; le montant de remboursement d’un litige n’est qu’une proposition')
+
+t('PAY-001', 'API', 'Paiements', 'Paiements (section 10)', 'Paiement réussi, refusé, annulé, délai, double paiement, remboursement, webhook rejoué ou falsifié, montant, bookingId, utilisateur', '—', '—', 'Sans objet aujourd’hui',
+  'Critical', 'OWASP API / Go-No-Go', 'N/A', 'Aucun système de paiement (Phase 7 de Jira, SCRUM-11) : ces tests deviennent la recette du paiement de l’acompte (montant recalculé côté serveur, webhook signé et idempotent)')
+
 # ─── iPad (validation demandée avant l'audit, rattachée à la phase 10) ────
 EI = 'Simulateur iPad Air 11 pouces, iPadOS 27, build Release, base locale ; captures dans la conversation'
 t('IOS-001', 'iOS (iPad)', 'Compatibilité', 'Appli iPhone sur iPad', "Bouton Retour sous les commandes de fenêtre d'iPadOS", 'Appli ouverte en fenêtre',
@@ -312,6 +335,22 @@ a('ANO-015', 'Dépendance de build : uuid 7.0.3 (avis modéré)', 'Informational
   "uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo pour modifier le projet Xcode.",
   'pnpm audit --prod (SEC-008).', 'Dépendance transitive des outils Expo.', "Aucun : outil de build, absent de l'appli et du site, jamais appelé avec un tampon.",
   'Suivre les mises à jour d’Expo.', 'Constat', '', 'OWASP A03:2025', 'SEC-008')
+
+a('ANO-016', 'Double réservation par requêtes simultanées', 'High', 'API',
+  "Le contrôle du créneau lisait les réservations confirmées puis confirmait, sans verrou : 5 confirmations simultanées sur une journée de capacité 1 en ont confirmé 4. Même chemin pour la réservation directe.",
+  'FRAUD-001 : 5 PATCH confirmee en parallèle.', 'Lecture puis écriture sans verrou (lecture validée, READ COMMITTED).',
+  "Critère bloquant : plusieurs clients confirmés pour le même créneau ; plus probable avec la réservation directe sur un créneau prisé.",
+  'Verrou de transaction par prestataire (pg_advisory_xact_lock) avant le contrôle du créneau.', 'Corrigée — migration 20261007170000 à pousser',
+  'FRAUD-001 : 1 confirmée sur 5 ; FRAUD-008 (réservation directe) : 1 sur 5 ; pgTAP 12.', 'Go/No-Go, OWASP A10:2025', 'FRAUD-001, FRAUD-008')
+a('ANO-017', 'Limite de demandes en attente contournée par concurrence', 'Medium', 'API',
+  "10 demandes simultanées d'un client chez un prestataire en ont créé 6 pour une limite de 3.", 'FRAUD-002.', 'Comptage puis insertion sans verrou.',
+  'Inondation de demandes chez un prestataire.', 'Même verrou par prestataire avant de compter.', 'Corrigée — migration 20261007170000 à pousser',
+  'FRAUD-002 : 3 sur 10.', 'OWASP A10:2025', 'FRAUD-002')
+a('ANO-018', 'Un prestataire pouvait réserver sa propre fiche (et s’attribuer un avis)', 'Medium', 'API',
+  "Rien n'interdisait à un prestataire de réserver sa fiche ; la prestation close, il pouvait laisser un avis sur lui-même.",
+  'FRAUD-006 : 201.', 'Pas de contrôle client ≠ propriétaire de la fiche.', 'Notes gonflées, avis frauduleux.',
+  'Refus à la création (déclencheur reservations_pas_sa_fiche) et dans avis_guard ; message clair sur le site et l’appli.',
+  'Corrigée — migration 20261007170000 à pousser', 'FRAUD-006 : 400 ; pgTAP 12.', 'Fraude métier', 'FRAUD-006')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

@@ -40,6 +40,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : ASVS V7.4, OWASP A07:2025
 - **Tests** : SES-004, SES-007, SES-014
 
+## ANO-016 — Double réservation par requêtes simultanées
+
+**Gravité** : High · **Plateforme** : API · **Statut** : Corrigée — migration 20261007170000 à pousser
+
+- **Constat** : Le contrôle du créneau lisait les réservations confirmées puis confirmait, sans verrou : 5 confirmations simultanées sur une journée de capacité 1 en ont confirmé 4. Même chemin pour la réservation directe.
+- **Reproduction** : FRAUD-001 : 5 PATCH confirmee en parallèle.
+- **Cause** : Lecture puis écriture sans verrou (lecture validée, READ COMMITTED).
+- **Impact** : Critère bloquant : plusieurs clients confirmés pour le même créneau ; plus probable avec la réservation directe sur un créneau prisé.
+- **Correctif** : Verrou de transaction par prestataire (pg_advisory_xact_lock) avant le contrôle du créneau.
+- **Retest** : FRAUD-001 : 1 confirmée sur 5 ; FRAUD-008 (réservation directe) : 1 sur 5 ; pgTAP 12.
+- **Références** : Go/No-Go, OWASP A10:2025
+- **Tests** : FRAUD-001, FRAUD-008
+
 ## ANO-001 — iPad : les commandes de fenêtre masquent le bouton Retour
 
 **Gravité** : Medium · **Plateforme** : iOS (iPad) · **Statut** : Corrigée (commit a406bbe) — à livrer dans la build 13
@@ -102,6 +115,32 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Correctif** : Sentry (ou équivalent) pour le site et l'appli ; alertes Supabase (journaux d'authentification, erreurs) ; revue hebdomadaire du journal de l'équipe.
 - **Références** : OWASP A09:2025
 - **Tests** : SEC-013
+
+## ANO-017 — Limite de demandes en attente contournée par concurrence
+
+**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — migration 20261007170000 à pousser
+
+- **Constat** : 10 demandes simultanées d'un client chez un prestataire en ont créé 6 pour une limite de 3.
+- **Reproduction** : FRAUD-002.
+- **Cause** : Comptage puis insertion sans verrou.
+- **Impact** : Inondation de demandes chez un prestataire.
+- **Correctif** : Même verrou par prestataire avant de compter.
+- **Retest** : FRAUD-002 : 3 sur 10.
+- **Références** : OWASP A10:2025
+- **Tests** : FRAUD-002
+
+## ANO-018 — Un prestataire pouvait réserver sa propre fiche (et s’attribuer un avis)
+
+**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — migration 20261007170000 à pousser
+
+- **Constat** : Rien n'interdisait à un prestataire de réserver sa fiche ; la prestation close, il pouvait laisser un avis sur lui-même.
+- **Reproduction** : FRAUD-006 : 201.
+- **Cause** : Pas de contrôle client ≠ propriétaire de la fiche.
+- **Impact** : Notes gonflées, avis frauduleux.
+- **Correctif** : Refus à la création (déclencheur reservations_pas_sa_fiche) et dans avis_guard ; message clair sur le site et l’appli.
+- **Retest** : FRAUD-006 : 400 ; pgTAP 12.
+- **Références** : Fraude métier
+- **Tests** : FRAUD-006
 
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 

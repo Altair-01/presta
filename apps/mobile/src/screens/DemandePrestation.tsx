@@ -36,6 +36,7 @@ const ERREURS: Record<string, string> = {
   urgence_non_proposee: t('Ce prestataire n’intervient pas en urgence pour cette prestation.'),
   serie_non_proposee: t('Cette prestation ne se réserve pas en série.'),
   bloque: t('Ce prestataire n’est pas joignable.'),
+  propre_fiche: t('Vous ne pouvez pas réserver votre propre fiche.'),
 };
 
 /** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */
