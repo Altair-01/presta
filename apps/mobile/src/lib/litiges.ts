@@ -102,5 +102,7 @@ export async function repondreLitige(id: string, contenu: string, preuve?: Preuv
 
   const { error } = await supabase.rpc('repondre_litige', { ...saisie.data, piece });
   if (!error) return null;
+  // Réponse refusée : la pièce déposée ne reste pas en ligne sans message.
+  if (piece) await supabase.storage.from(BUCKET_LITIGES).remove([piece]);
   return error.hint === 'litige_clos' ? t('Ce litige est clos.') : t('Envoi impossible pour le moment. Réessayez dans un instant.');
 }

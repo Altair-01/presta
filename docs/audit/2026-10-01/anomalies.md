@@ -142,6 +142,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Fraude métier
 - **Tests** : FRAUD-006
 
+## ANO-020 — Aucun plafond de dépôt par compte
+
+**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — migration 20261007180000 à pousser
+
+- **Constat** : Un compte pouvait déposer sans limite (25 Mo par fichier dans la messagerie). Quarante dépôts remplissent l'offre gratuite de Supabase (1 Go) et bloquent les dépôts de tout le monde ; sur l'offre payante, la facture monte.
+- **Reproduction** : UPL-010 : dépôts en rafale, aucun refus.
+- **Cause** : Plafonds par fichier seulement, rien par compte (OWASP API4:2023, consommation de ressources).
+- **Impact** : Indisponibilité des dépôts pour tous, ou coût de stockage.
+- **Correctif** : Règle restrictive sur tout dépôt : 300 fichiers et 750 Mo par compte sur 24 h glissantes.
+- **Retest** : UPL-010 : 300 acceptés puis refus ; contrôle en 0,2 ms ; pgTAP 13.
+- **Références** : OWASP API4:2023
+- **Tests** : UPL-010
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -206,6 +219,32 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : API4:2023
 - **Tests** : API-017
 
+## ANO-019 — Pièce déposée sans message : impossible à retirer
+
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007180000 à pousser
+
+- **Constat** : Le site et l'appli déposent la pièce puis publient le message (ou la réponse au litige) ; si la publication échoue — contrepartie qui a bloqué l'auteur, réseau, litige clos — ils retirent la pièce. Aucune règle ne permettait ce retrait : il échouait sans erreur.
+- **Reproduction** : UPL-009 : dépôt dans la conversation, puis DELETE par son auteur : la pièce reste.
+- **Cause** : Pas de règle de suppression sur les stockages messages et litiges ; litiges : aucun ménage côté client.
+- **Impact** : Pièce restée lisible dans le dossier de la conversation par l'autre partie, y compris celle qui avait bloqué l'auteur ; stockage consommé.
+- **Correctif** : Règles « retrait d'une pièce non publiée par son auteur » (messages, litiges) ; ménage ajouté au site et à l'appli pour les litiges.
+- **Retest** : UPL-009 : retirée ; pièce publiée toujours intouchable ; pgTAP 13.
+- **Références** : Mission §13
+- **Tests** : UPL-009
+
+## ANO-022 — Nom de fichier très long : erreur 500 du stockage
+
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007180000 à pousser
+
+- **Constat** : Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.
+- **Reproduction** : UPL-006.
+- **Cause** : Limite du service de stockage, atteinte avant tout contrôle.
+- **Impact** : Aucune donnée touchée ; erreur serveur exploitable seulement pour du bruit.
+- **Correctif** : Noms limités à 300 caractères dans la règle restrictive de dépôt (les clients en produisent moins de 80).
+- **Retest** : UPL-006 : 400.
+- **Références** : Mission §26
+- **Tests** : UPL-006
+
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 
 **Gravité** : Informational · **Plateforme** : API (GoTrue) · **Statut** : Constat
@@ -229,3 +268,16 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Correctif** : Suivre les mises à jour d’Expo.
 - **Références** : OWASP A03:2025
 - **Tests** : SEC-008
+
+## ANO-021 — Contenu des fichiers non vérifié par le serveur
+
+**Gravité** : Informational · **Plateforme** : API · **Statut** : Ouverte — risque faible accepté
+
+- **Constat** : Le stockage se fie au type annoncé : du HTML ou du SVG annoncé image/png est accepté, un fichier vide aussi. Le site et l'appli réencodent pourtant toute photo en JPEG et lisent l'en-tête des PDF : seul un client modifié peut le faire.
+- **Reproduction** : UPL-004, UPL-005.
+- **Cause** : Fonctionnement de Supabase Storage (pas d’analyse du contenu).
+- **Impact** : Faible : le fichier est servi avec le type annoncé, aucun script ne s'exécute (Chromium) ; il reste visible du seul dossier concerné.
+- **Correctif** : Accepté en l'état. À terme : servir les photos publiques réencodées (transformation d'images Supabase), et en-tête nosniff — absent du stockage de Supabase, en production comme en local.
+- **Retest** : Production (passif) : photo publique servie en image/jpeg, sans nosniff.
+- **Références** : Mission §13
+- **Tests** : UPL-004, UPL-005

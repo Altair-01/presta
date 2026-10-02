@@ -200,6 +200,23 @@ t('SEC-012', 'Code', 'Journalisation', 'Secrets dans les logs', 'console.* dans 
 t('SEC-013', 'Exploitation', 'Supervision', 'Alerting (A09)', 'Remontée des erreurs et alertes de sécurité', 'Production', 'Revue de la configuration', 'Erreurs collectées, alertes sur les événements sensibles',
   'Medium', 'OWASP A09:2025', 'FAIL', 'Ni Sentry ni équivalent ; pas d’alerte sur les échecs de connexion ni les actions d’équipe', 'ANO-014')
 
+EU = 'apps/web/e2e/audit/07-televersements.spec.ts'
+t('UPL-001', 'API', 'Stockage', 'Dépôts légitimes', 'Photo de fiche, pièce de messagerie, de litige, de vérification', 'Comptes de test', 'POST /storage/v1/object', 'Acceptés', 'Medium', 'Mission §13', 'PASS', EU)
+t('UPL-002', 'API', 'Stockage', 'Taille maximale', 'Limite du bucket à l’octet près (fiches 5 Mo, messages 25 Mo)', 'Prestataire A, client A', 'Dépôt à la limite puis limite + 1', 'Limite acceptée, au-delà refusé',
+  'Medium', 'Mission §13, OWASP API4:2023', 'PASS', f'{EU} ; au-delà : 413 EntityTooLarge')
+t('UPL-003', 'API', 'Stockage', 'Types interdits', 'HTML, SVG, JS, exécutable, binaire, texte, GIF dans 3 stockages', 'Comptes de test', '21 dépôts', 'Tous refusés', 'High', 'Mission §13, OWASP A05:2025', 'PASS', f'{EU} ; 21 refus (400)')
+t('UPL-004', 'API', 'Stockage', 'Type falsifié, double extension, SVG', 'HTML ou SVG annoncé image/png ; .png.html ; .html.png', 'Prestataire A', 'Dépôt puis ouverture de l’URL publique dans Chromium',
+  'Aucun script exécuté', 'High', 'Mission §13, OWASP A03:2025', 'PASS', f'{EU} ; acceptés mais servis en image/png, aucun script exécuté', 'ANO-021')
+t('UPL-005', 'API', 'Stockage', 'Fichier vide', 'Dépôt de 0 octet', 'Client A', 'POST', 'Pas d’erreur serveur', 'Low', 'Mission §13', 'PASS', f'{EU} ; accepté (200) : sans effet hors l’affichage d’une image vide', 'ANO-021')
+t('UPL-006', 'API', 'Stockage', 'Noms malveillants', 'Traversée « .. », dossier d’autrui, balises, inversion droite-gauche, octet nul, « \\ », 1 100 caractères', 'Prestataire A', '8 dépôts',
+  'Refusés, jamais hors de son dossier, jamais d’erreur 500', 'High', 'Mission §13, OWASP A01:2025', 'PASS', f'{EU} ; avant correction : 1 100 caractères → 500 (FAIL)', 'ANO-022', 'Corrigé ; retesté : 8 refus (400), rien hors du dossier')
+t('UPL-007', 'API', 'Stockage', 'Écrasement', 'Écraser la photo d’autrui ; réécrire une pièce de conversation', 'Prestataire B, client A', 'x-upsert: true', 'Refusé, contenu intact', 'High', 'OWASP API1:2023', 'PASS', EU)
+t('UPL-008', 'API', 'Stockage', 'Accès et liens signés', 'Stockages privés en visiteur et par URL publique ; lien signé expiré', 'Visiteur, client A', 'GET', 'Refusé ; lien expiré refusé', 'High', 'OWASP API1:2023', 'PASS', EU)
+t('UPL-009', 'API', 'Stockage', 'Suppression', 'Retrait par autrui, par l’auteur, d’une pièce non publiée, d’une pièce publiée', 'Prestataires A et B, client A', 'DELETE /storage/v1/object',
+  'Chacun ses fichiers ; pièce publiée intouchable ; pièce non publiée retirée', 'Medium', 'Mission §13', 'PASS', f'{EU} ; avant correction : pièce non publiée impossible à retirer (FAIL)', 'ANO-019', 'Corrigé ; retesté : retirée')
+t('UPL-010', 'API', 'Stockage', 'Volume par compte', 'Dépôts en rafale d’un même compte', 'Client B', '20 dépôts simultanés, répétés', 'Plafond (300 fichiers / 750 Mo sur 24 h)', 'Medium', 'OWASP API4:2023', 'PASS',
+  f'{EU} ; avant correction : aucun plafond ; après : 300 acceptés puis refus (403 RLS)', 'ANO-020', 'Corrigé ; retesté')
+
 E8 = 'apps/web/e2e/audit/08-fraude.spec.ts'
 t('FRAUD-001', 'API', 'Réservations', 'Double réservation / concurrence', '5 confirmations simultanées sur une journée de capacité 1', 'Prestataire B, 5 demandes',
   '5 PATCH statut=confirmee en parallèle', 'Une seule confirmée', 'Critical', 'Go-No-Go (réservation frauduleuse)', 'PASS',
@@ -351,6 +368,27 @@ a('ANO-018', 'Un prestataire pouvait réserver sa propre fiche (et s’attribuer
   'FRAUD-006 : 201.', 'Pas de contrôle client ≠ propriétaire de la fiche.', 'Notes gonflées, avis frauduleux.',
   'Refus à la création (déclencheur reservations_pas_sa_fiche) et dans avis_guard ; message clair sur le site et l’appli.',
   'Corrigée — migration 20261007170000 à pousser', 'FRAUD-006 : 400 ; pgTAP 12.', 'Fraude métier', 'FRAUD-006')
+a('ANO-019', 'Pièce déposée sans message : impossible à retirer', 'Low', 'API',
+  "Le site et l'appli déposent la pièce puis publient le message (ou la réponse au litige) ; si la publication échoue — contrepartie qui a bloqué l'auteur, réseau, litige clos — ils retirent la pièce. Aucune règle ne permettait ce retrait : il échouait sans erreur.",
+  'UPL-009 : dépôt dans la conversation, puis DELETE par son auteur : la pièce reste.', 'Pas de règle de suppression sur les stockages messages et litiges ; litiges : aucun ménage côté client.',
+  "Pièce restée lisible dans le dossier de la conversation par l'autre partie, y compris celle qui avait bloqué l'auteur ; stockage consommé.",
+  "Règles « retrait d'une pièce non publiée par son auteur » (messages, litiges) ; ménage ajouté au site et à l'appli pour les litiges.",
+  'Corrigée — migration 20261007180000 à pousser', 'UPL-009 : retirée ; pièce publiée toujours intouchable ; pgTAP 13.', 'Mission §13', 'UPL-009')
+a('ANO-020', 'Aucun plafond de dépôt par compte', 'Medium', 'API',
+  "Un compte pouvait déposer sans limite (25 Mo par fichier dans la messagerie). Quarante dépôts remplissent l'offre gratuite de Supabase (1 Go) et bloquent les dépôts de tout le monde ; sur l'offre payante, la facture monte.",
+  'UPL-010 : dépôts en rafale, aucun refus.', 'Plafonds par fichier seulement, rien par compte (OWASP API4:2023, consommation de ressources).',
+  'Indisponibilité des dépôts pour tous, ou coût de stockage.', 'Règle restrictive sur tout dépôt : 300 fichiers et 750 Mo par compte sur 24 h glissantes.',
+  'Corrigée — migration 20261007180000 à pousser', 'UPL-010 : 300 acceptés puis refus ; contrôle en 0,2 ms ; pgTAP 13.', 'OWASP API4:2023', 'UPL-010')
+a('ANO-021', 'Contenu des fichiers non vérifié par le serveur', 'Informational', 'API',
+  "Le stockage se fie au type annoncé : du HTML ou du SVG annoncé image/png est accepté, un fichier vide aussi. Le site et l'appli réencodent pourtant toute photo en JPEG et lisent l'en-tête des PDF : seul un client modifié peut le faire.",
+  'UPL-004, UPL-005.', 'Fonctionnement de Supabase Storage (pas d’analyse du contenu).',
+  "Faible : le fichier est servi avec le type annoncé, aucun script ne s'exécute (Chromium) ; il reste visible du seul dossier concerné.",
+  "Accepté en l'état. À terme : servir les photos publiques réencodées (transformation d'images Supabase), et en-tête nosniff — absent du stockage de Supabase, en production comme en local.",
+  'Ouverte — risque faible accepté', 'Production (passif) : photo publique servie en image/jpeg, sans nosniff.', 'Mission §13', 'UPL-004, UPL-005')
+a('ANO-022', 'Nom de fichier très long : erreur 500 du stockage', 'Low', 'API',
+  "Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.", 'UPL-006.', 'Limite du service de stockage, atteinte avant tout contrôle.',
+  'Aucune donnée touchée ; erreur serveur exploitable seulement pour du bruit.', 'Noms limités à 300 caractères dans la règle restrictive de dépôt (les clients en produisent moins de 80).',
+  'Corrigée — migration 20261007180000 à pousser', 'UPL-006 : 400.', 'Mission §26', 'UPL-006')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

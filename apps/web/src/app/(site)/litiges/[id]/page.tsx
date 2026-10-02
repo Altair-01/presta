@@ -103,6 +103,8 @@ function Fil({ id }: { id: string }) {
       }
     }
     const { error } = await supabaseNavigateur().rpc('repondre_litige', { ...saisie.data, piece: piece ?? undefined });
+    // Réponse refusée : la pièce déposée ne reste pas en ligne sans message.
+    if (error && piece) await supabaseNavigateur().storage.from('litiges').remove([piece]);
     setEnvoi(false);
     if (error) return setErreur(error.hint === 'litige_clos' ? t('Ce litige est clos.') : t('Envoi impossible pour le moment. Réessayez dans un instant.'));
     setTexte('');
