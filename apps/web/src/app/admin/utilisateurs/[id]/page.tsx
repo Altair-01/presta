@@ -41,7 +41,7 @@ function Telephone({ personne, renseigne }: { personne: string; renseigne: boole
       >
         {t('Afficher (consultation tracée)')}
       </button>
-      {erreur ? <span className="erreur">{erreur}</span> : null}
+      {erreur ? <span className="erreur" role="alert">{erreur}</span> : null}
     </>
   );
 }

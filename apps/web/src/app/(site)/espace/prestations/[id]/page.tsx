@@ -275,7 +275,7 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
         <input type="checkbox" checked={actif} onChange={(e) => setActif(e.target.checked)} />
       </label>
 
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       <div className="ligne">
         <button className="bouton plein" disabled={envoi} onClick={enregistrer}>
           {t('Enregistrer')}

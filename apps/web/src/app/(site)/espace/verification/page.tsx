@@ -209,7 +209,7 @@ function Dossier({ moi }: { moi: User }) {
           </section>
         );
       })}
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       {modifiable ? (
         <div className="pile">
           {!complet ? <p className="secondaire petit">{t('Il manque une pièce obligatoire.')}</p> : null}

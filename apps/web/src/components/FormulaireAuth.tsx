@@ -112,7 +112,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
 
       {estInscription ? (
         <>
-          <div className="puces" role="radiogroup">
+          <div className="puces" role="radiogroup" aria-label={t('Type de compte')}>
             {(['client', 'prestataire'] as const).map((r) => (
               <button
                 key={r}
@@ -120,7 +120,6 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
                 className="puce"
                 role="radio"
                 aria-checked={role === r}
-                aria-pressed={role === r}
                 onClick={() => setRole(r)}
               >
                 {r === 'client' ? t('Je réserve') : t('Je suis prestataire')}
@@ -129,16 +128,29 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
           </div>
           <label className="champ">
             {t('Nom complet')}
-            <input name="nom_complet" autoComplete="name" placeholder={t('Aïssatou Diop')} />
-            {erreurs.nom_complet ? <span className="erreur">{erreurs.nom_complet}</span> : null}
+            <input
+              name="nom_complet"
+              autoComplete="name"
+              placeholder={t('Aïssatou Diop')}
+              aria-invalid={!!erreurs.nom_complet}
+              aria-describedby={erreurs.nom_complet ? 'erreur-nom' : undefined}
+            />
+            {erreurs.nom_complet ? <span className="erreur" id="erreur-nom" role="alert">{erreurs.nom_complet}</span> : null}
           </label>
         </>
       ) : null}
 
       <label className="champ">
         {t('E-mail')}
-        <input name="email" type="email" autoComplete="email" placeholder={t('vous@exemple.sn')} />
-        {erreurs.email ? <span className="erreur">{erreurs.email}</span> : null}
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder={t('vous@exemple.sn')}
+          aria-invalid={!!erreurs.email}
+          aria-describedby={erreurs.email ? 'erreur-email' : undefined}
+        />
+        {erreurs.email ? <span className="erreur" id="erreur-email" role="alert">{erreurs.email}</span> : null}
       </label>
       <label className="champ">
         {t('Mot de passe')}
@@ -147,11 +159,13 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
           type="password"
           autoComplete={estInscription ? 'new-password' : 'current-password'}
           placeholder={estInscription ? t('8 caractères, une majuscule, un chiffre') : t('Votre mot de passe')}
+          aria-invalid={!!erreurs.password}
+          aria-describedby={erreurs.password ? 'erreur-mdp' : undefined}
         />
-        {erreurs.password ? <span className="erreur">{erreurs.password}</span> : null}
+        {erreurs.password ? <span className="erreur" id="erreur-mdp" role="alert">{erreurs.password}</span> : null}
       </label>
 
-      {erreurs.general ? <p className="erreur">{erreurs.general}</p> : null}
+      {erreurs.general ? <p className="erreur" role="alert">{erreurs.general}</p> : null}
       {info ? <p className="succes">{info}</p> : null}
 
       {estInscription ? (

@@ -209,6 +209,7 @@ export const en: Record<string, string> = {
 
   // Connexion, inscription
   'Je réserve': 'I’m booking',
+  'Type de compte': 'Account type',
   'Je cherche un prestataire': 'I’m looking for a provider',
   'Je suis prestataire': 'I’m a provider',
   'Je propose mes services': 'I offer my services',

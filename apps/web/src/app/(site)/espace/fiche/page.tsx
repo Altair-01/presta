@@ -289,7 +289,7 @@ function Formulaire({ moi }: { moi: User }) {
         {t('Zones d’intervention')}
         <input value={zones} placeholder={t('Dakar, Rufisque, Saly (séparées par des virgules)')} onChange={(e) => setZones(e.target.value)} />
       </label>
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       <button className="bouton plein" disabled={envoi} onClick={enregistrer} style={{ justifySelf: 'start' }}>
         {t('Enregistrer')}
       </button>

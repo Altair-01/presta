@@ -84,7 +84,7 @@ function Formulaire({ reservationId, moi }: { reservationId: string; moi: User }
         <textarea value={commentaire} maxLength={1000} placeholder={t('Ponctualité, qualité, rapport qualité-prix…')} onChange={(e) => setCommentaire(e.target.value)} />
       </label>
       <p className="tertiaire">{t('Publié avec votre prénom et vos initiales. Il ne peut plus être retiré ensuite.')}</p>
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       <button className="bouton plein" disabled={envoi} onClick={publier} style={{ justifySelf: 'start' }}>
         {t('Publier mon avis')}
       </button>

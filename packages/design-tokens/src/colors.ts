@@ -66,7 +66,8 @@ export const dark: Palette = {
 
   texte: '#F4EFE3',
   texteSecondaire: '#BDB5A4',
-  texteTertiaire: '#8C8778',
+  // ≥ 4,5:1 sur toutes les surfaces sombres (WCAG AA, audit du 01/10/2026).
+  texteTertiaire: '#A09B8C',
   texteDesactive: '#565A7A',
 
   cta: '#DE4F77',

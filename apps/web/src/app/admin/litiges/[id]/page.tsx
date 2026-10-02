@@ -137,7 +137,7 @@ export default function LitigeAdmin({ params }: { params: Promise<{ id: string }
                           <input type="checkbox" checked={interne} onChange={(e) => setInterne(e.target.checked)} />
                           <div className="petit">{t('Note interne seulement')}</div>
                         </label>
-                        {erreur ? <p className="erreur">{erreur}</p> : null}
+                        {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
                         <button className="bouton plein petit" disabled={!message.trim()}>
                           {t('Envoyer')}
                         </button>

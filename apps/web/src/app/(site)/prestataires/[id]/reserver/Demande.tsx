@@ -398,7 +398,7 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
             {serie ? t('Estimation : {prix} par date', { prix: estimation }) : t('Estimation : {prix}', { prix: estimation })}
           </p>
         ) : null}
-        {erreur ? <p className="erreur">{erreur}</p> : null}
+        {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
         <button type="button" className="bouton plein large" disabled={envoi} onClick={envoyer}>
           {urgence ? t('Envoyer la demande urgente') : actionDe(o, p.mecanique)}
         </button>

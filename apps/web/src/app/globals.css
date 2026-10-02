@@ -7,7 +7,7 @@
   --surface-haute: #1f2660;
   --creme: #f4efe3;
   --creme-2: #bdb5a4;
-  --creme-3: #8c8778;
+  --creme-3: #9a9586; /* ≥ 4,5:1 sur nuit, surface et surface haute (WCAG AA, audit du 01/10/2026) */
   --rose: #de4f77;
   --rose-presse: #c84268;
   --sur-rose: #0d1133;
@@ -130,7 +130,8 @@ p { margin: 0; }
 .bouton.large { width: 100%; }
 .bouton.petit { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .bouton[disabled] { opacity: 0.45; cursor: default; }
-.lien { color: var(--laiton-clair); text-decoration: none; }
+/* Soulignés : un lien ne se distingue pas du texte par la seule couleur (WCAG 1.4.1). */
+.lien { color: var(--laiton-clair); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .lien:hover { text-decoration: underline; }
 
 /* Champs */

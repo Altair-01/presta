@@ -128,7 +128,7 @@ function Formulaire({ reservationId }: { reservationId: string }) {
           {remplace ? t('Envoyer le nouveau devis') : t('Envoyer le devis')}
         </button>
       </div>
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
     </div>
   );
 }

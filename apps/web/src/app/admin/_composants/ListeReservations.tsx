@@ -96,7 +96,7 @@ export function ListeReservations({
                       <td data-label={t('Statut')}>
                         <span className={`statut ${r.statut}`}>{libelleStatut(o, r.statut as never)}</span>
                         {r.signalee_sans_reponse_le && r.statut === 'en_attente' ? (
-                          <div className="erreur">{t('Sans réponse 48 h')}</div>
+                          <div className="erreur" role="alert">{t('Sans réponse 48 h')}</div>
                         ) : null}
                       </td>
                       {acompte ? (

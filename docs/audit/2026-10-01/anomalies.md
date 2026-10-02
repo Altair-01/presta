@@ -180,6 +180,32 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Mission §23
 - **Tests** : PERF-001, PERF-005
 
+## ANO-036 — Contrastes insuffisants et liens repérables par la seule couleur
+
+**Gravité** : Medium · **Plateforme** : Web, iOS, Android · **Statut** : Corrigée — site à déployer, build 13
+
+- **Constat** : Le gris des textes tertiaires (#8C8778) atteignait 4,48:1 sur les cartes du site (4,5:1 requis) et 3,52:1 sur les surfaces les plus claires de l'appli ; les liens dans le texte ne se distinguaient du texte que par leur couleur (1,16:1, 3:1 requis, sans soulignement).
+- **Reproduction** : A11Y-001, A11Y-002, A11Y-010 (axe-core, calcul des jetons).
+- **Cause** : Jetons de couleur choisis à l’œil ; liens sans soulignement.
+- **Impact** : Lecture difficile pour les malvoyants et en plein soleil ; liens invisibles pour les daltoniens.
+- **Correctif** : Site : --creme-3 = #9A9586 (≥ 4,66:1 sur toutes les surfaces), liens soulignés. Appli : texteTertiaire = #A09B8C (≥ 4,55:1).
+- **Retest** : A11Y-001, A11Y-002 : 0 violation ; A11Y-010 : ≥ 4,55:1.
+- **Références** : WCAG 1.4.1, 1.4.3
+- **Tests** : A11Y-001, A11Y-002, A11Y-010
+
+## ANO-038 — Erreurs de formulaire non annoncées aux lecteurs d’écran
+
+**Gravité** : Medium · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+
+- **Constat** : Les messages d'erreur s'affichaient sous les champs sans leur être reliés ni être annoncés : 23 des 38 messages d'erreur du site n'avaient pas role="alert" ; la connexion et l'inscription n'indiquaient pas les champs en erreur.
+- **Reproduction** : A11Y-006 : connexion envoyée vide, aucun aria-invalid ni zone d’alerte.
+- **Cause** : Messages ajoutés visuellement seulement.
+- **Impact** : Une personne aveugle ne sait pas pourquoi son envoi échoue.
+- **Correctif** : Connexion et inscription : aria-invalid et aria-describedby sur les champs, role="alert" sur les messages ; role="alert" sur tous les autres messages d’erreur du site.
+- **Retest** : A11Y-006 : 2 champs signalés, 2 messages annoncés.
+- **Références** : WCAG 3.3.1, 4.1.3
+- **Tests** : A11Y-006
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -384,6 +410,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Retest** : PERF-002 : CLS 0 sur les quatre pages.
 - **Références** : Web Vitals
 - **Tests** : PERF-002
+
+## ANO-037 — Attributs ARIA invalides
+
+**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+
+- **Constat** : Les choix « Je réserve / Je suis prestataire » (role=radio) portaient aussi aria-pressed ; la recherche de l'administration portait aria-expanded (interdit sur un champ de recherche) et un aria-controls vers une zone absente.
+- **Reproduction** : A11Y-001, A11Y-002.
+- **Cause** : Attributs ajoutés sans vérifier le rôle.
+- **Impact** : Annonces incohérentes des lecteurs d’écran.
+- **Correctif** : aria-pressed retiré, groupe nommé « Type de compte » ; aria-expanded retiré, aria-controls posé seulement quand les résultats existent.
+- **Retest** : A11Y-001, A11Y-002 : 0 violation.
+- **Références** : WCAG 4.1.2
+- **Tests** : A11Y-001, A11Y-002
 
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 

@@ -70,7 +70,7 @@ function Piece({ piece }: { piece: Detail['pieces'][number] }) {
           {t('Afficher (consultation tracée)')}
         </button>
       )}
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
     </div>
   );
 }

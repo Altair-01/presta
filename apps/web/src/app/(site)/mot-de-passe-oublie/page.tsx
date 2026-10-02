@@ -55,7 +55,7 @@ function Formulaire() {
             {t('Adresse e-mail')}
             <input type="email" value={adresse} onChange={(e) => setAdresse(e.target.value)} autoComplete="email" />
           </label>
-          {erreur ? <p className="erreur">{erreur}</p> : null}
+          {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
           <button className="bouton plein large" disabled={envoi}>
             {t('Envoyer le lien')}
           </button>

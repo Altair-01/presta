@@ -138,7 +138,7 @@ function Formulaire() {
           </button>
         </>
       ) : null}
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       <button className="bouton plein large" disabled={envoi}>
         {code !== null ? t('Confirmer') : t('Enregistrer')}
       </button>

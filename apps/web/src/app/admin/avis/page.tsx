@@ -97,7 +97,7 @@ export default function AvisAdmin() {
                           <strong className="laiton">{'★'.repeat(a.note)}</strong>
                           <span className="tertiaire">{'★'.repeat(5 - a.note)}</span>
                           {a.commentaire ? <div className="secondaire">« {a.commentaire} »</div> : null}
-                          {a.nb_signalements ? <div className="erreur">{t('{n} signalement(s)', { n: a.nb_signalements })}</div> : null}
+                          {a.nb_signalements ? <div className="erreur" role="alert">{t('{n} signalement(s)', { n: a.nb_signalements })}</div> : null}
                         </td>
                         <td data-label={t('Prestataire')}>
                           {peut('providers.read') ? (

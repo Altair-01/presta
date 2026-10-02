@@ -97,7 +97,7 @@ export function ActionsFiche({
           </span>
         </button>
       </div>
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
     </div>
   );
 }

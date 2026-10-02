@@ -196,7 +196,7 @@ function EnvoisPush() {
                           <td className="nombre" data-label={t('Appareils')}>{e.nb_appareils}</td>
                           <td data-label={t('Statut')}>
                             <span className={`statut envoi-${e.statut}`}>{libelleEnvoi(o, e.statut)}</span>
-                            {e.erreur ? <div className="erreur">{e.erreur}</div> : null}
+                            {e.erreur ? <div className="erreur" role="alert">{e.erreur}</div> : null}
                           </td>
                           <td data-label={t('Date')}>{o.dateHeure(e.created_at)}</td>
                         </tr>

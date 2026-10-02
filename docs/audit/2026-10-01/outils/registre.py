@@ -374,6 +374,32 @@ t('PERF-009', 'iOS, Android', 'Batterie', 'Consommation', '—', 'Appareil réel
 t('PERF-010', 'iOS, Android, Web', 'Taille', 'Poids des applis', '—', '—', 'Archives et APK', 'Raisonnable', 'Informational', 'Mission §23', 'PASS',
   'IPA (build 12) 14,3 Mo, appli installée 37 Mo dont 27 Mo de bibliothèques ; APK arm64 36,8 Mo ; paquet JS 4,3 Mo (Hermes)')
 
+# ─── Phase 14 — accessibilité ───────────────────────────────────────────────
+EA = 'apps/web/e2e/audit/14-accessibilite.spec.ts (axe-core 4.13, WCAG 2.1 AA)'
+EM = 'Émulateur presta-audit : arbre d’accessibilité (uiautomator), police système à 130 %'
+t('A11Y-001', 'Web', 'Pages publiques', 'Analyse WCAG 2.1 AA', '13 pages publiques', 'Visiteur', 'axe-core', 'Aucune violation grave', 'High', 'WCAG 2.1 AA', 'PASS',
+  f'{EA} ; avant correction : contraste du gris tertiaire 4,48:1 (×8 sur l’accueil), aria-pressed sur un role="radio" (inscription), liens repérables par la seule couleur (aide, conditions, mentions) (FAIL) ; après : 0 violation de tout niveau',
+  'ANO-036, ANO-037', 'Corrigé ; retesté : 13 pages sans violation')
+t('A11Y-002', 'Web', 'Pages connectées', 'Analyse WCAG 2.1 AA', '19 pages client, prestataire, administration', 'Client A, prestataire A, super admin', 'axe-core', 'Aucune violation grave', 'High', 'WCAG 2.1 AA', 'PASS',
+  f'{EA} ; avant correction : contraste (6 pages), aria-expanded puis aria-controls invalides sur la recherche de l’administration (7 pages) (FAIL) ; après : 0 violation', 'ANO-036, ANO-037', 'Corrigé ; retesté')
+t('A11Y-003', 'Web', 'Clavier', 'Tabulation et focus', 'Accueil, recherche, connexion', 'Visiteur', 'Tab ×60 par page', 'Tout atteint, focus visible', 'High', 'WCAG 2.1.1, 2.4.7', 'PASS',
+  f'{EA} : 26 éléments, tous avec un indicateur de focus (sur l’élément ou son conteneur)')
+t('A11Y-004', 'Web', 'Clavier', 'Recherche au clavier', 'Saisir et valider sans souris', 'Visiteur', 'Tab, saisie, Entrée', 'Résultats', 'Medium', 'WCAG 2.1.1', 'PASS', EA)
+t('A11Y-005', 'Web', 'Zoom', 'Affichage étroit', '8 pages à 320 px de large (zoom 400 %)', 'Visiteur', 'Largeur de défilement', 'Pas de défilement horizontal', 'Medium', 'WCAG 1.4.10', 'PASS', f'{EA} : aucun débordement')
+t('A11Y-006', 'Web', 'Formulaires', 'Erreurs annoncées', 'Connexion envoyée vide', 'Visiteur', 'Envoyer', 'Erreurs reliées aux champs et annoncées', 'High', 'WCAG 3.3.1, 4.1.3', 'PASS',
+  f'{EA} ; avant correction : erreurs affichées mais ni reliées aux champs ni annoncées (23 messages d’erreur du site sans role="alert") (FAIL) ; après : aria-invalid, aria-describedby, role="alert"', 'ANO-038', 'Corrigé ; retesté')
+t('A11Y-007', 'Web', 'Structure', 'Langue, repères, titres', '6 pages', 'Visiteur', 'DOM', 'lang, un main, un h1, un titre', 'Medium', 'WCAG 1.3.1, 2.4.2, 3.1.1', 'PASS', f'{EA} : conforme')
+t('A11Y-008', 'iOS, Android', 'Lecteurs d’écran', 'Libellés des commandes', 'Accueil, profil, connexion, réservations, messages, conversation', 'Visiteur puis client C', 'uiautomator dump',
+  'Toute commande a un nom', 'High', 'WCAG 4.1.2, MASVS', 'PASS', f'{EM} : 55 commandes, toutes nommées, y compris les boutons à icône (Retour, Options, Joindre, Envoyer)')
+t('A11Y-009', 'iOS, Android', 'Taille du texte', 'Grossissement', 'Police système à 130 %', 'Client C', 'Captures', 'Rien de tronqué ni de superposé', 'Medium', 'WCAG 1.4.4', 'PASS',
+  f'{EM} : accueil et conversation s’adaptent ; aucun allowFontScaling={{false}} dans l’appli (Dynamic Type respecté sur iOS)')
+t('A11Y-010', 'iOS, Android', 'Contrastes', 'Couleurs de l’appli', 'Texte tertiaire sur les surfaces sombres', '—', 'Calcul WCAG des jetons', '≥ 4,5:1', 'Medium', 'WCAG 1.4.3', 'PASS',
+  'Avant correction : #8C8778 à 3,52:1 sur la surface la plus claire (FAIL) ; après : #A09B8C, ≥ 4,55:1 partout', 'ANO-036', 'Corrigé (jeton partagé)')
+t('A11Y-011', 'iOS, Android', 'Cibles tactiles', 'Taille', 'Hauteur des commandes', '—', 'Jetons, mesures uiautomator', '≥ 44 pt (iOS), 48 dp recommandés (Android)', 'Low', 'WCAG 2.5.8, HIG', 'PASS',
+  'Cible minimale 44 (jeton size.cible) ; boutons à icône ≈ 44 dp : conformes à iOS et au critère WCAG 2.5.8 (24 px), un peu sous les 48 dp conseillés par Android')
+t('A11Y-012', 'iOS, Android, Web', 'Lecteurs d’écran', 'Essai réel', 'VoiceOver, TalkBack, NVDA', 'Personne', '—', 'Parcours complet', 'Medium', 'WCAG', 'BLOCKED',
+  'Les outils automatiques ne jugent pas la pertinence des annonces : un essai humain avec VoiceOver et TalkBack reste à faire')
+
 ANOMALIES: list[dict] = []
 
 
@@ -584,6 +610,22 @@ a('ANO-035', 'Photos des fiches : originaux en vignettes, sans cache', 'Medium',
   "Données mobiles et temps d'affichage (LCP 2,5 s en 4G lente sur /recherche), coût de bande passante.",
   "Fait : nouvelles photos de fiche envoyées avec une durée de cache d'un an (noms uniques). À faire : vignettes (transformation d'images de Supabase, offre Pro, ou vignette créée à l'envoi) ; remettre la durée de cache des photos existantes.",
   'Partiellement corrigée — build 13 et site', '', 'Mission §23', 'PERF-001, PERF-005')
+a('ANO-036', 'Contrastes insuffisants et liens repérables par la seule couleur', 'Medium', 'Web, iOS, Android',
+  "Le gris des textes tertiaires (#8C8778) atteignait 4,48:1 sur les cartes du site (4,5:1 requis) et 3,52:1 sur les surfaces les plus claires de l'appli ; les liens dans le texte ne se distinguaient du texte que par leur couleur (1,16:1, 3:1 requis, sans soulignement).",
+  'A11Y-001, A11Y-002, A11Y-010 (axe-core, calcul des jetons).', 'Jetons de couleur choisis à l’œil ; liens sans soulignement.',
+  'Lecture difficile pour les malvoyants et en plein soleil ; liens invisibles pour les daltoniens.',
+  'Site : --creme-3 = #9A9586 (≥ 4,66:1 sur toutes les surfaces), liens soulignés. Appli : texteTertiaire = #A09B8C (≥ 4,55:1).',
+  'Corrigée — site à déployer, build 13', 'A11Y-001, A11Y-002 : 0 violation ; A11Y-010 : ≥ 4,55:1.', 'WCAG 1.4.1, 1.4.3', 'A11Y-001, A11Y-002, A11Y-010')
+a('ANO-037', 'Attributs ARIA invalides', 'Low', 'Web',
+  "Les choix « Je réserve / Je suis prestataire » (role=radio) portaient aussi aria-pressed ; la recherche de l'administration portait aria-expanded (interdit sur un champ de recherche) et un aria-controls vers une zone absente.",
+  'A11Y-001, A11Y-002.', 'Attributs ajoutés sans vérifier le rôle.', 'Annonces incohérentes des lecteurs d’écran.',
+  'aria-pressed retiré, groupe nommé « Type de compte » ; aria-expanded retiré, aria-controls posé seulement quand les résultats existent.', 'Corrigée — site à déployer', 'A11Y-001, A11Y-002 : 0 violation.', 'WCAG 4.1.2', 'A11Y-001, A11Y-002')
+a('ANO-038', 'Erreurs de formulaire non annoncées aux lecteurs d’écran', 'Medium', 'Web',
+  "Les messages d'erreur s'affichaient sous les champs sans leur être reliés ni être annoncés : 23 des 38 messages d'erreur du site n'avaient pas role=\"alert\" ; la connexion et l'inscription n'indiquaient pas les champs en erreur.",
+  'A11Y-006 : connexion envoyée vide, aucun aria-invalid ni zone d’alerte.', 'Messages ajoutés visuellement seulement.',
+  "Une personne aveugle ne sait pas pourquoi son envoi échoue.",
+  'Connexion et inscription : aria-invalid et aria-describedby sur les champs, role="alert" sur les messages ; role="alert" sur tous les autres messages d’erreur du site.',
+  'Corrigée — site à déployer', 'A11Y-006 : 2 champs signalés, 2 messages annoncés.', 'WCAG 3.3.1, 4.1.3', 'A11Y-006')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

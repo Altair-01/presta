@@ -133,7 +133,7 @@ function CarteDevis({ p, horodatage, pourLeClient, o, onRepondu }: { p: Proposit
         {t('Envoyé le {date}', { date: o.dateHeure(horodatage) })}
         {p.statut === 'envoyee' ? t(' · valable jusqu’au {date}', { date: o.dateCourte(p.valable_jusqu_au) }) : ''}
       </span>
-      {erreur ? <p className="erreur">{erreur}</p> : null}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       {pourLeClient && ouvert ? (
         <div className="ligne">
           <button className="bouton plein" disabled={encours !== null} onClick={() => repondre(true)}>
@@ -486,7 +486,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
                   ? t('Cette demande attend votre devis.')
                   : t('Cette demande attend votre réponse. Confirmer bloque le créneau dans votre planning.')}
             </p>
-            {action.erreur ? <p className="erreur">{action.erreur}</p> : null}
+            {action.erreur ? <p className="erreur" role="alert">{action.erreur}</p> : null}
             <div className="ligne">
               {devisEnAttente || surDevis ? (
                 <Link className={`bouton ${devisEnAttente ? 'vide' : 'plein'}`} href={`/devis/${aRepondre.id}`}>
@@ -510,14 +510,14 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         ) : aCloturer ? (
           <div className="carte pile" style={{ padding: 14 }}>
             <p className="secondaire petit">{t('Prestation faite ? Marquez-la terminée : le client sera invité à laisser un avis.')}</p>
-            {action.erreur ? <p className="erreur">{action.erreur}</p> : null}
+            {action.erreur ? <p className="erreur" role="alert">{action.erreur}</p> : null}
             <button className="bouton vide" disabled={action.encours} onClick={() => changerStatut(aCloturer.id, 'terminee')}>
               {t('Marquer comme terminée')}
             </button>
           </div>
         ) : null}
 
-        {erreur ? <p className="erreur">{erreur}</p> : null}
+        {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
         {bloqueParMoi ? (
           <div className="carte ligne entre" role="status">
             <span className="secondaire petit">{t('Vous avez bloqué {nom} : plus de message ni de demande entre vous.', { nom })}</span>

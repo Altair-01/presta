@@ -66,8 +66,8 @@ export function RechercheGlobale() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => res && setOuvert(true)}
-        aria-controls={`${id}-res`}
-        aria-expanded={ouvert}
+        // Seulement quand la zone de résultats existe : une référence vide est invalide.
+        aria-controls={ouvert && res ? `${id}-res` : undefined}
         autoComplete="off"
       />
       {ouvert && res ? (
