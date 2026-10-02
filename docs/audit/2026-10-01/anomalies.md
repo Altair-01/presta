@@ -206,6 +206,18 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : WCAG 3.3.1, 4.1.3
 - **Tests** : A11Y-006
 
+## ANO-041 — Durées de conservation annoncées mais non appliquées
+
+**Gravité** : Medium · **Plateforme** : Serveur · **Statut** : Ouverte — validation juridique puis développement
+
+- **Constat** : La politique annonce des durées (pièces d'identité supprimées 6 mois après la décision, notifications 12 mois, conversations 3 ans…) ; aucune tâche ne purge quoi que ce soit : tout est gardé sans limite.
+- **Reproduction** : RGPD-007 : cron.job ne contient aucune purge.
+- **Cause** : Durées encore entre crochets, non validées ; purge non développée.
+- **Impact** : Engagement public non tenu ; plus de données exposées en cas d'incident, dont des pièces d'identité.
+- **Correctif** : Faire valider les durées, puis une purge planifiée par une fonction serveur (le stockage interdit d'effacer les fichiers en SQL) : pièces de vérification d'abord.
+- **Références** : Loi 2008-12 art. 35
+- **Tests** : RGPD-007
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -423,6 +435,44 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Retest** : A11Y-001, A11Y-002 : 0 violation.
 - **Références** : WCAG 4.1.2
 - **Tests** : A11Y-001, A11Y-002
+
+## ANO-039 — Cookies : deux non annoncés, durée de session supérieure à l’annonce
+
+**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+
+- **Constat** : Le site posait presta-activite et presta-ouverture (limites de session) que la politique ne mentionnait pas, et un cookie de session de 400 jours pour « un an au plus » annoncé.
+- **Reproduction** : RGPD-001.
+- **Cause** : @supabase/ssr impose 400 jours ; cookies de limites ajoutés après la rédaction de la politique.
+- **Impact** : Information incomplète des personnes.
+- **Correctif** : Politique (§11) complétée ; durée des cookies de session ramenée à un an à l’écriture (bornerDuree).
+- **Retest** : RGPD-001 : 365 j, cookies tous annoncés.
+- **Références** : Loi 2008-12, Politique §11
+- **Tests** : RGPD-001
+
+## ANO-040 — Export des données incomplet
+
+**Gravité** : Low · **Plateforme** : Serveur · **Statut** : Corrigée — migration 20261007210000 à pousser
+
+- **Constat** : L'export préparé par l'équipe pour une demande d'accès omettait les avis reçus, litiges, devis, signalements, blocages, le dossier de vérification et la liste des fichiers.
+- **Reproduction** : RGPD-005.
+- **Cause** : Fonction écrite pour les données principales.
+- **Impact** : Réponse incomplète à une demande d'accès.
+- **Correctif** : Rubriques ajoutées, en s'en tenant à la personne : avis reçus sans leur auteur, ses seuls messages de litige (jamais les notes internes), liste des fichiers. Périmètre à valider.
+- **Retest** : RGPD-005 : 18 rubriques, aucune absente.
+- **Références** : Loi 2008-12 art. 62
+- **Tests** : RGPD-005
+
+## ANO-042 — Adresse e-mail non modifiable par la personne
+
+**Gravité** : Low · **Plateforme** : Web, mobile · **Statut** : Ouverte
+
+- **Constat** : Nom, téléphone, fiche et mot de passe se modifient seuls ; l'adresse e-mail non : il faut écrire à l'équipe.
+- **Reproduction** : RGPD-008.
+- **Cause** : Fonction non développée.
+- **Impact** : Rectification plus lente ; charge pour l’équipe.
+- **Correctif** : Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).
+- **Références** : Loi 2008-12 art. 68
+- **Tests** : RGPD-008
 
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 

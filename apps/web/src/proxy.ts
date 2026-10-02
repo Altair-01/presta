@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { optionsCookies } from './lib/supabase/cookies';
+import { bornerDuree, optionsCookies } from './lib/supabase/cookies';
 import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
 
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
@@ -117,7 +117,7 @@ export async function proxy(requete: NextRequest) {
         setAll: (liste) => {
           liste.forEach(({ name, value }) => requete.cookies.set(name, value));
           reponse = NextResponse.next({ request: requete });
-          liste.forEach(({ name, value, options }) => reponse.cookies.set(name, value, options));
+          liste.forEach(({ name, value, options }) => reponse.cookies.set(name, value, bornerDuree(options)));
         },
       },
     },

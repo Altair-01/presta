@@ -400,6 +400,33 @@ t('A11Y-011', 'iOS, Android', 'Cibles tactiles', 'Taille', 'Hauteur des commande
 t('A11Y-012', 'iOS, Android, Web', 'Lecteurs d’écran', 'Essai réel', 'VoiceOver, TalkBack, NVDA', 'Personne', '—', 'Parcours complet', 'Medium', 'WCAG', 'BLOCKED',
   'Les outils automatiques ne jugent pas la pertinence des annonces : un essai humain avec VoiceOver et TalkBack reste à faire')
 
+# ─── Phase 15 — confidentialité (RGPD, loi sénégalaise n° 2008-12) ──────────
+ER = 'apps/web/e2e/audit/15-confidentialite.spec.ts (site en mode production, base locale, fonction supprimer-compte locale)'
+t('RGPD-001', 'Web', 'Cookies', 'Cookies déposés', 'Visiteur puis personne connectée', 'Client A', 'Lecture des cookies', 'Seulement les cookies annoncés, protégés', 'Medium', 'Politique §11, loi 2008-12', 'PASS',
+  f'{ER} ; avant correction : presta-activite et presta-ouverture posés sans être annoncés, cookie de session de 400 jours pour « un an au plus » annoncé (FAIL) ; après : visiteur sans cookie, connecté : session 365 j, limites de session 90 j, tous HttpOnly et SameSite=Lax',
+  'ANO-039', 'Corrigé (politique complétée, durée bornée) ; retesté')
+t('RGPD-002', 'Web', 'Tiers', 'Mesure d’audience et ressources externes', 'Pages publiques', 'Visiteur', 'Hôtes contactés', 'Aucun tiers', 'Medium', 'Politique §2.4', 'PASS', f'{ER} : seulement le site et Supabase ; aucun traceur')
+t('RGPD-003', 'API', 'Effacement', 'Compte sans historique', 'Suppression par la personne', 'Prestataire jetable avec fiche et photo', 'POST supprimer-compte',
+  'Tout disparaît', 'High', 'Loi 2008-12 art. 70, Politique §9', 'PASS', f'{ER} : compte, profil, fiche et fichiers effacés')
+t('RGPD-004', 'API', 'Effacement', 'Compte avec historique', 'Suppression d’un client ayant une réservation terminée', 'Client jetable', 'POST supprimer-compte',
+  'Anonymisation, sessions fermées', 'High', 'Loi 2008-12, Politique §7', 'PASS',
+  f'{ER} : e-mail remplacé, compte banni, profil « Compte supprimé », appareils retirés, ancien jeton refusé ; la réservation reste à l’autre partie')
+t('RGPD-005', 'API', 'Accès et portabilité', 'Export préparé par l’équipe', 'Demande d’export en cours', 'Super admin', 'admin_exporter_donnees', 'Toutes les données de la personne', 'Medium',
+  'Loi 2008-12 art. 62', 'PASS', f'{ER} ; avant correction : avis reçus, litiges, devis, signalements, blocages, vérification, fichiers absents (FAIL) ; après : 18 rubriques', 'ANO-040', 'Corrigé ; retesté')
+t('RGPD-006', 'Serveur', 'Minimisation', 'Collecte minimale', 'Données demandées à l’inscription, sur la fiche, au dossier', '—', 'Revue du schéma et des formulaires', 'Rien de superflu', 'Medium', 'Loi 2008-12 art. 34', 'PASS',
+  'Inscription : nom, e-mail, mot de passe ; téléphone facultatif ; aucune géolocalisation (région choisie) ; pièce d’identité et photo tenant la pièce seulement pour les prestataires — à faire valider (point juridique)')
+t('RGPD-007', 'Serveur', 'Conservation', 'Durées appliquées', 'Durées annoncées par la politique (§7)', '—', 'Tâches planifiées (cron.job)', 'Purge à échéance', 'Medium', 'Loi 2008-12 art. 35', 'FAIL',
+  'Aucune purge : pièces d’identité (« 6 mois après la décision »), notifications (« 12 mois »), conversations (« 3 ans ») gardées sans limite ; les durées elles-mêmes sont encore entre crochets', 'ANO-041')
+t('RGPD-008', 'Web, mobile', 'Rectification', 'Modifier ses données', 'Nom, téléphone, fiche, e-mail', 'Client', 'Revue', 'Modifiable par la personne', 'Low', 'Loi 2008-12 art. 68', 'PARTIAL',
+  'Nom, téléphone, fiche et mot de passe modifiables ; l’adresse e-mail ne l’est pas (demande à l’équipe, registre prévu)', 'ANO-042')
+t('RGPD-009', 'Web, mobile', 'Consentement', 'Bases légales et consentement', 'Cookies, notifications, e-mails, conditions', '—', 'Revue', 'Consentement là où il est requis', 'Medium', 'Loi 2008-12', 'PASS',
+  'Cookies strictement nécessaires (pas de bandeau requis) ; notifications : autorisation du téléphone ; e-mails de service seulement ; version et date d’acceptation des conditions conservées (profils)')
+t('RGPD-010', 'Serveur', 'Journaux', 'Données dans les journaux', 'Journal de l’équipe, envois push et e-mails', '—', 'Revue SQL', 'Le nécessaire, sans contenu', 'Low', 'Politique §8', 'PASS',
+  'Journal de l’équipe inaltérable (SEC-007) ; envois de notifications et d’e-mails notés sans le texte des messages')
+t('RGPD-011', 'Serveur', 'Localisation et paiement', 'Données sensibles absentes', 'Géolocalisation, données bancaires', '—', 'Revue', 'Aucune', 'Low', 'Politique §2.4', 'N/A', 'Aucune géolocalisation, aucun paiement à ce jour')
+t('RGPD-012', 'Juridique', 'Validation', 'Points à faire valider', 'Textes juridiques v0.3', '—', 'Revue', 'Validés par un juriste', 'High', 'Mission §27', 'BLOCKED',
+  'Placeholders et choix à valider : formalités CDP (déclaration ou autorisation), transferts hors Sénégal (Allemagne, États-Unis), durées entre crochets, délégué non désigné, photo tenant la pièce, périmètre de l’export, mentions légales (adresse, NINEA, RCCM, téléphone). Aucune conformité n’est affirmée ici')
+
 ANOMALIES: list[dict] = []
 
 
@@ -626,6 +653,24 @@ a('ANO-038', 'Erreurs de formulaire non annoncées aux lecteurs d’écran', 'Me
   "Une personne aveugle ne sait pas pourquoi son envoi échoue.",
   'Connexion et inscription : aria-invalid et aria-describedby sur les champs, role="alert" sur les messages ; role="alert" sur tous les autres messages d’erreur du site.',
   'Corrigée — site à déployer', 'A11Y-006 : 2 champs signalés, 2 messages annoncés.', 'WCAG 3.3.1, 4.1.3', 'A11Y-006')
+a('ANO-039', 'Cookies : deux non annoncés, durée de session supérieure à l’annonce', 'Low', 'Web',
+  "Le site posait presta-activite et presta-ouverture (limites de session) que la politique ne mentionnait pas, et un cookie de session de 400 jours pour « un an au plus » annoncé.",
+  'RGPD-001.', '@supabase/ssr impose 400 jours ; cookies de limites ajoutés après la rédaction de la politique.', 'Information incomplète des personnes.',
+  'Politique (§11) complétée ; durée des cookies de session ramenée à un an à l’écriture (bornerDuree).', 'Corrigée — site à déployer', 'RGPD-001 : 365 j, cookies tous annoncés.', 'Loi 2008-12, Politique §11', 'RGPD-001')
+a('ANO-040', 'Export des données incomplet', 'Low', 'Serveur',
+  "L'export préparé par l'équipe pour une demande d'accès omettait les avis reçus, litiges, devis, signalements, blocages, le dossier de vérification et la liste des fichiers.",
+  'RGPD-005.', 'Fonction écrite pour les données principales.', "Réponse incomplète à une demande d'accès.",
+  "Rubriques ajoutées, en s'en tenant à la personne : avis reçus sans leur auteur, ses seuls messages de litige (jamais les notes internes), liste des fichiers. Périmètre à valider.",
+  'Corrigée — migration 20261007210000 à pousser', 'RGPD-005 : 18 rubriques, aucune absente.', 'Loi 2008-12 art. 62', 'RGPD-005')
+a('ANO-041', 'Durées de conservation annoncées mais non appliquées', 'Medium', 'Serveur',
+  "La politique annonce des durées (pièces d'identité supprimées 6 mois après la décision, notifications 12 mois, conversations 3 ans…) ; aucune tâche ne purge quoi que ce soit : tout est gardé sans limite.",
+  'RGPD-007 : cron.job ne contient aucune purge.', 'Durées encore entre crochets, non validées ; purge non développée.',
+  "Engagement public non tenu ; plus de données exposées en cas d'incident, dont des pièces d'identité.",
+  "Faire valider les durées, puis une purge planifiée par une fonction serveur (le stockage interdit d'effacer les fichiers en SQL) : pièces de vérification d'abord.",
+  'Ouverte — validation juridique puis développement', '', 'Loi 2008-12 art. 35', 'RGPD-007')
+a('ANO-042', 'Adresse e-mail non modifiable par la personne', 'Low', 'Web, mobile',
+  "Nom, téléphone, fiche et mot de passe se modifient seuls ; l'adresse e-mail non : il faut écrire à l'équipe.", 'RGPD-008.', 'Fonction non développée.',
+  'Rectification plus lente ; charge pour l’équipe.', 'Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).', 'Ouverte', '', 'Loi 2008-12 art. 68', 'RGPD-008')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

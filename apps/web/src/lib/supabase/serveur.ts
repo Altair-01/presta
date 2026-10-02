@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import type { Database } from '@presta/types';
-import { optionsCookies } from './cookies';
+import { bornerDuree, optionsCookies } from './cookies';
 
 /**
  * Client côté serveur, avec la session du visiteur s'il en a une. Les règles
@@ -19,7 +19,7 @@ export async function supabaseServeur() {
         getAll: () => pot.getAll(),
         setAll: (liste) => {
           try {
-            liste.forEach(({ name, value, options }) => pot.set(name, value, options));
+            liste.forEach(({ name, value, options }) => pot.set(name, value, bornerDuree(options)));
           } catch {
             // Appelé depuis un composant serveur : le proxy s'en charge.
           }

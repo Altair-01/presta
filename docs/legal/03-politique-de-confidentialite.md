@@ -231,6 +231,7 @@ aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 |---|---|---|
 | `sb-…-auth-token` | Maintenir votre session (illisible par les scripts de la page) | Jusqu'à la déconnexion, un an au plus |
 | `sb-…-auth-token-code-verifier` | Sécuriser le lien « mot de passe oublié » | Le temps de la réinitialisation |
+| `presta-activite`, `presta-ouverture` | Fermer la session après une période d'inactivité ou au-delà d'une durée maximale fixées par l'équipe (illisibles par les scripts de la page) | 90 jours au plus |
 | `langue` | Retenir la langue choisie (français ou anglais) | Un an |
 
 Aucun cookie tiers, publicitaire ou de mesure d'audience. Ces cookies étant nécessaires au
