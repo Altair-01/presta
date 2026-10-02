@@ -14,7 +14,7 @@ export default async function Site({ children }: { children: React.ReactNode }) 
     <>
       <Entete moi={moi} />
       <SynchroLangue compte={moi?.id ?? null} />
-      <main>{children}</main>
+      <main className="contenu-page">{children}</main>
       <footer className="pied">
         <div className="dedans pied-grille">
           <div className="pile">

@@ -92,7 +92,8 @@ function Formulaire({ moi }: { moi: User }) {
     if (!image) return { erreur: t('Cette photo n’a pas pu être lue. Envoyez une photo JPEG ou PNG.') };
     if (image.size > 5 * 1024 * 1024) return { erreur: t('Photo trop lourde : 5 Mo au maximum.') };
     const chemin = `${moi.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-    const { error } = await supabase.storage.from('fiches').upload(chemin, image, { contentType: 'image/jpeg', upsert: false });
+    // Nom unique, jamais réécrit : le navigateur et le CDN peuvent la garder un an.
+    const { error } = await supabase.storage.from('fiches').upload(chemin, image, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
     if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
     return { url: supabase.storage.from('fiches').getPublicUrl(chemin).data.publicUrl };
   }

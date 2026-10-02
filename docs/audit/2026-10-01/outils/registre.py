@@ -349,6 +349,31 @@ t('NOTIF-004', 'Serveur', 'Notifications', 'Suppression du compte, changement d�
 t('NOTIF-005', 'Serveur', 'Notifications', 'Envoi authentifié', 'Qui peut envoyer une notification à un téléphone ?', '—', 'Revue ; pgTAP 14', 'Seul Presta Konnect', 'Low', 'Mission §20',
   'PARTIAL', 'Envoi à Expo sans jeton d’accès : quiconque connaît le jeton d’un téléphone peut lui écrire. Code prêt (jeton lu dans Vault) ; activation à faire', 'ANO-031')
 
+# ─── Phase 13 — performance ─────────────────────────────────────────────────
+EP = 'apps/web/e2e/audit/13-performance.spec.ts (site en mode production, base locale, Chromium)'
+t('PERF-001', 'Web', 'Pages publiques', 'Chargement', 'Accueil, recherche, métiers, fiche, connexion, devenir prestataire ; réseau local puis 4G lente (150 ms, 1,6 Mbit/s)', 'Visiteur, cache vide',
+  'Navigation, LCP, CLS, octets', 'LCP ≤ 2,5 s, CLS ≤ 0,1', 'Medium', 'Web Vitals', 'PASS',
+  f'{EP} : local LCP 28-108 ms ; 4G lente LCP ≈ 0,5 s, sauf /recherche 2,51 s (image d’origine en vignette, ANO-035) ; CLS 0 ; 262-366 Ko dont JS 243-338 Ko')
+t('PERF-002', 'Web', 'Pages connectées', 'Chargement et stabilité', 'Compte, réservations, messages, conversation, notifications ; administration', 'Client A, super admin', 'Navigation',
+  'LCP ≤ 2,5 s, CLS ≤ 0,1', 'Low', 'Web Vitals', 'PASS', f'{EP} ; avant correction : CLS 0,11 à 0,22 sur 4 pages (le pied de page sautait au chargement des listes) (FAIL) ; après : 0', 'ANO-034',
+  'Corrigé (contenu à hauteur d’écran) ; retesté : CLS 0, LCP 72-320 ms')
+t('PERF-003', 'API', 'Latence', 'P50, P95, P99', '200 appels par requête : recherche, métiers, fiche, réservations, conversations, fil, notifications, administration', 'Base locale', 'Appels séquentiels',
+  'P95 ≤ 300 ms', 'Medium', 'Mission §23', 'PASS', f'{EP} : P95 2-5 ms, P99 ≤ 7 ms (base locale : coût des requêtes et des règles d’accès, sans le réseau)')
+t('PERF-004', 'API', 'Charge', 'Requêtes simultanées', '50 recherches au même instant', 'Visiteur', 'Promise.all', 'Pas d’erreur', 'Medium', 'Mission §23', 'PASS', f'{EP} : 50 en 49 ms, P95 47 ms, 0 erreur')
+t('PERF-005', 'Web, mobile', 'Images', 'Poids et cache des photos', 'Photos des fiches dans les listes', 'Visiteur', 'Diagnostic du LCP ; en-têtes en production (passif)',
+  'Vignettes légères, gardées en cache', 'Medium', 'Mission §23', 'PARTIAL',
+  'Photos d’origine (jusqu’à 2 000 px, ~250 Ko) affichées en 331×145 ; servies en production avec cache-control: no-cache (CDN : MISS)', 'ANO-035')
+t('PERF-006', 'Android', 'Démarrage, mémoire, processeur', 'Mesures', 'Démarrage à froid, mémoire, processeur au repos', 'Émulateur presta-audit (Android 16, arm64)',
+  'am start -W ×5 ; dumpsys meminfo ; top', 'Démarrage < 5 s', 'Medium', 'Android vitals', 'PASS',
+  'Démarrage à froid : médiane 2,7 s (5,8 s au premier lancement après installation) ; 178 Mo (PSS) ; processeur 0 % au repos. Émulateur : à confirmer sur un téléphone d’entrée de gamme')
+t('PERF-007', 'iOS', 'Mémoire', 'Empreinte', 'Mémoire de l’appli en navigation', 'Simulateur iPhone 17', 'footprint', 'Raisonnable', 'Low', 'Mission §23', 'PASS',
+  'Empreinte 60 Mo (pic 91 Mo). Temps de démarrage : non mesurable proprement au simulateur (Instruments sur appareil)')
+t('PERF-008', 'iOS, Android', 'Stabilité', 'Plantages et blocages', 'Toute la campagne mobile', '—', 'logcat (crash), /data/anr, rapports de diagnostic iOS', 'Aucun', 'High', 'Mission §23', 'PASS',
+  'Aucun plantage ni ANR sur Android, aucun rapport de plantage iOS')
+t('PERF-009', 'iOS, Android', 'Batterie', 'Consommation', '—', 'Appareil réel', '—', '—', 'Low', 'Mission §23', 'BLOCKED', 'Mesure impossible sur simulateur et émulateur')
+t('PERF-010', 'iOS, Android, Web', 'Taille', 'Poids des applis', '—', '—', 'Archives et APK', 'Raisonnable', 'Informational', 'Mission §23', 'PASS',
+  'IPA (build 12) 14,3 Mo, appli installée 37 Mo dont 27 Mo de bibliothèques ; APK arm64 36,8 Mo ; paquet JS 4,3 Mo (Hermes)')
+
 ANOMALIES: list[dict] = []
 
 
@@ -549,6 +574,16 @@ a('ANO-033', 'Déconnexion hors ligne : le téléphone reste inscrit aux notific
   'NOTIF-003 (revue).', 'Retrait possible seulement avec la session ouverte.', 'Notifications du compte visibles par la personne suivante sur le téléphone.',
   "Recommandé : retenir le jeton à libérer et le retirer à la reconnexion au réseau (fonction serveur dédiée), ou lier le jeton à la session et ne plus envoyer quand elle est fermée.",
   'Ouverte', '', 'Mission §20', 'NOTIF-003')
+a('ANO-034', 'Pages connectées du site : le pied de page sautait au chargement', 'Low', 'Web',
+  "Pendant le chargement côté client, le contenu est court : le pied de page s'affichait en haut, puis était repoussé par la liste chargée. CLS 0,11 à 0,22 (seuil Google : 0,1).",
+  'PERF-002 ; diagnostic : décalage du footer.pied.', 'Contenu sans hauteur minimale.', 'Mauvais score Web Vitals, clics manqués.',
+  "Contenu du site à hauteur d'écran au minimum : le pied de page commence sous la ligne de flottaison.", 'Corrigée — à déployer', 'PERF-002 : CLS 0 sur les quatre pages.', 'Web Vitals', 'PERF-002')
+a('ANO-035', 'Photos des fiches : originaux en vignettes, sans cache', 'Medium', 'Web, mobile',
+  "Les listes téléchargent les photos d'origine (jusqu'à 2 000 px, ~250 Ko) pour des vignettes de 331×145 ; en production elles sont servies avec cache-control: no-cache, donc revalidées et non gardées par le CDN.",
+  'PERF-001, PERF-005 ; en-têtes vérifiés en production (lecture publique).', 'Pas de vignette ; photos envoyées sans durée de cache longue.',
+  "Données mobiles et temps d'affichage (LCP 2,5 s en 4G lente sur /recherche), coût de bande passante.",
+  "Fait : nouvelles photos de fiche envoyées avec une durée de cache d'un an (noms uniques). À faire : vignettes (transformation d'images de Supabase, offre Pro, ou vignette créée à l'envoi) ; remettre la durée de cache des photos existantes.",
+  'Partiellement corrigée — build 13 et site', '', 'Mission §23', 'PERF-001, PERF-005')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

@@ -95,6 +95,10 @@ p { margin: 0; }
 @media (max-width: 980px) { .recherche-entete input { width: 130px; } }
 @media (max-width: 720px) { .recherche-entete { display: none; } .recherche-mobile { display: inline-flex; } }
 
+/* Le contenu occupe au moins l'écran : le pied de page commence sous la ligne de
+   flottaison et ne saute plus quand une liste finit de charger (CLS, audit du
+   01/10/2026). */
+.contenu-page { min-height: 100dvh; }
 .pied { border-top: 1px solid var(--trait); color: var(--creme-3); font-size: 14px; }
 .pied .dedans { max-width: var(--large); margin: 0 auto; padding: 24px var(--gouttiere); display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
 .pied a { text-decoration: none; }

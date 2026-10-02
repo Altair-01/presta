@@ -4,8 +4,18 @@ import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-/** Base locale (refuse tout autre hôte), avec le secret des jetons pour en forger. */
-export function base() {
+type Base = { url: string; anon: string; service: string; secret: string };
+let memoire: Base | null = null;
+
+/**
+ * Base locale (refuse tout autre hôte), avec le secret des jetons pour en forger.
+ * Lue une fois par processus : `supabase status` coûte ~180 ms par appel.
+ */
+export function base(): Base {
+  return (memoire ??= lireBase());
+}
+
+function lireBase(): Base {
   const env = Object.fromEntries(
     execSync('supabase status -o env', { cwd: join(__dirname, '../../../..'), encoding: 'utf8' })
       .split('\n')

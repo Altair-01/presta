@@ -168,6 +168,18 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : OWASP API4:2023
 - **Tests** : UPL-010
 
+## ANO-035 — Photos des fiches : originaux en vignettes, sans cache
+
+**Gravité** : Medium · **Plateforme** : Web, mobile · **Statut** : Partiellement corrigée — build 13 et site
+
+- **Constat** : Les listes téléchargent les photos d'origine (jusqu'à 2 000 px, ~250 Ko) pour des vignettes de 331×145 ; en production elles sont servies avec cache-control: no-cache, donc revalidées et non gardées par le CDN.
+- **Reproduction** : PERF-001, PERF-005 ; en-têtes vérifiés en production (lecture publique).
+- **Cause** : Pas de vignette ; photos envoyées sans durée de cache longue.
+- **Impact** : Données mobiles et temps d'affichage (LCP 2,5 s en 4G lente sur /recherche), coût de bande passante.
+- **Correctif** : Fait : nouvelles photos de fiche envoyées avec une durée de cache d'un an (noms uniques). À faire : vignettes (transformation d'images de Supabase, offre Pro, ou vignette créée à l'envoi) ; remettre la durée de cache des photos existantes.
+- **Références** : Mission §23
+- **Tests** : PERF-001, PERF-005
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -359,6 +371,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Correctif** : Recommandé : retenir le jeton à libérer et le retirer à la reconnexion au réseau (fonction serveur dédiée), ou lier le jeton à la session et ne plus envoyer quand elle est fermée.
 - **Références** : Mission §20
 - **Tests** : NOTIF-003
+
+## ANO-034 — Pages connectées du site : le pied de page sautait au chargement
+
+**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — à déployer
+
+- **Constat** : Pendant le chargement côté client, le contenu est court : le pied de page s'affichait en haut, puis était repoussé par la liste chargée. CLS 0,11 à 0,22 (seuil Google : 0,1).
+- **Reproduction** : PERF-002 ; diagnostic : décalage du footer.pied.
+- **Cause** : Contenu sans hauteur minimale.
+- **Impact** : Mauvais score Web Vitals, clics manqués.
+- **Correctif** : Contenu du site à hauteur d'écran au minimum : le pied de page commence sous la ligne de flottaison.
+- **Retest** : PERF-002 : CLS 0 sur les quatre pages.
+- **Références** : Web Vitals
+- **Tests** : PERF-002
 
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 

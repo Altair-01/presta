@@ -29,6 +29,8 @@ export async function envoyerPhoto(uri: string, uid: string): Promise<{ url: str
   const { error } = await supabase.storage.from(BUCKET).upload(chemin, image.octets, {
     contentType: image.type,
     upsert: false,
+    // Nom unique, jamais réécrit : le téléphone et le CDN peuvent la garder un an.
+    cacheControl: '31536000',
   });
   if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
 
