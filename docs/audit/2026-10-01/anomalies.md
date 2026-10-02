@@ -218,6 +218,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Loi 2008-12 art. 35
 - **Tests** : RGPD-007
 
+## ANO-043 — Aucune barrière avant mise en production
+
+**Gravité** : Medium · **Plateforme** : CI/CD · **Statut** : Corrigée (barrière locale) ; CI à activer
+
+- **Constat** : Le site se déployait et les applis se compilaient sans aucun contrôle : ni tests, ni vérification que les migrations étaient en production. Un site appelant des fonctions absentes de la base pouvait partir — c'est l'état actuel : 9 migrations locales manquent en production.
+- **Reproduction** : CICD-001 : lecture des scripts ; scripts/controles.sh bloque sur les 9 migrations.
+- **Cause** : Pas d’intégration continue ; scripts de déploiement sans étape de contrôle.
+- **Impact** : Production cassée ou régression livrée sans le savoir.
+- **Correctif** : scripts/controles.sh, appelé par deployer-site.sh, build-ios.sh et build-android.sh : migrations en production, traductions, types, tests de la base. Intégration continue proposée (docs/audit/2026-10-01/ci-propose.yml), à activer.
+- **Retest** : CICD-001.
+- **Références** : Mission §29
+- **Tests** : CICD-001
+
 ## ANO-004 — Pages 404 et 500 par défaut de Next.js
 
 **Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée
@@ -474,6 +487,30 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : Loi 2008-12 art. 68
 - **Tests** : RGPD-008
 
+## ANO-044 — Pas de lint ni de tests unitaires JS
+
+**Gravité** : Low · **Plateforme** : Code · **Statut** : Ouverte
+
+- **Constat** : Aucune configuration ESLint ; aucun test unitaire des schémas, utilitaires et règles côté client. Les tests reposent sur la base (pgTAP) et le bout en bout.
+- **Reproduction** : CODE-002, CODE-003.
+- **Cause** : Outillage non mis en place.
+- **Impact** : Défauts simples détectés tard.
+- **Correctif** : ESLint (règles React, hooks, accessibilité) ; Vitest pour les schémas et utilitaires partagés.
+- **Références** : Mission §28
+- **Tests** : CODE-002, CODE-003
+
+## ANO-045 — Ni préproduction ni procédure de retour arrière de la base
+
+**Gravité** : Low · **Plateforme** : CI/CD · **Statut** : Ouverte
+
+- **Constat** : Les changements passent de la base locale à la production ; les migrations sont à sens unique, sans sauvegarde systématique avant de les pousser.
+- **Reproduction** : CICD-003.
+- **Cause** : Environnement unique de production.
+- **Impact** : Retour arrière lent en cas de migration fautive.
+- **Correctif** : Projet ou branche Supabase de préproduction ; sauvegarde (pg_dump) avant chaque supabase db push ; procédure écrite de retour arrière (Vercel, base, applis).
+- **Références** : Mission §29
+- **Tests** : CICD-003
+
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 
 **Gravité** : Informational · **Plateforme** : API (GoTrue) · **Statut** : Constat
@@ -486,17 +523,17 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Références** : RFC 9700 §4.14
 - **Tests** : SES-005
 
-## ANO-015 — Dépendance de build : uuid 7.0.3 (avis modéré)
+## ANO-015 — Dépendances des outils de build Expo : uuid (modéré), node-forge (haut)
 
 **Gravité** : Informational · **Plateforme** : Outillage · **Statut** : Constat
 
-- **Constat** : uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo pour modifier le projet Xcode.
-- **Reproduction** : pnpm audit --prod (SEC-008).
-- **Cause** : Dépendance transitive des outils Expo.
-- **Impact** : Aucun : outil de build, absent de l'appli et du site, jamais appelé avec un tampon.
-- **Correctif** : Suivre les mises à jour d’Expo.
+- **Constat** : uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo ; node-forge ≤ 1.4.0 (vérification de signature RSA trop permissive), tiré par @expo/cli. Aucune version corrigée de node-forge publiée au 02/10/2026.
+- **Reproduction** : pnpm audit --prod (SEC-008, CODE-004).
+- **Cause** : Dépendances transitives des outils Expo (compilation, serveur de développement).
+- **Impact** : Aucun pour les utilisateurs : outils de compilation, absents du paquet de l'appli et du site.
+- **Correctif** : Suivre les mises à jour d’Expo ; relancer pnpm audit avant chaque build.
 - **Références** : OWASP A03:2025
-- **Tests** : SEC-008
+- **Tests** : SEC-008, CODE-004
 
 ## ANO-021 — Contenu des fichiers non vérifié par le serveur
 

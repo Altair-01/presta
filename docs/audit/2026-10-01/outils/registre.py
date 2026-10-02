@@ -427,6 +427,29 @@ t('RGPD-011', 'Serveur', 'Localisation et paiement', 'Données sensibles absente
 t('RGPD-012', 'Juridique', 'Validation', 'Points à faire valider', 'Textes juridiques v0.3', '—', 'Revue', 'Validés par un juriste', 'High', 'Mission §27', 'BLOCKED',
   'Placeholders et choix à valider : formalités CDP (déclaration ou autorisation), transferts hors Sénégal (Allemagne, États-Unis), durées entre crochets, délégué non désigné, photo tenant la pièce, périmètre de l’export, mentions légales (adresse, NINEA, RCCM, téléphone). Aucune conformité n’est affirmée ici')
 
+# ─── Phase 16 — code, dépendances, CI/CD ────────────────────────────────────
+t('CODE-001', 'Code', 'Types', 'Vérification de types', 'Site, appli', 'Dépôt', 'tsc --noEmit (strict)', '0 erreur', 'Medium', 'Mission §28', 'PASS', 'Site 0, appli 0')
+t('CODE-002', 'Code', 'Qualité', 'Code mort, imports inutiles, lint', 'Variables et imports inutilisés', 'Dépôt', 'tsc --noUnusedLocals --noUnusedParameters', 'Aucun', 'Low', 'Mission §28', 'PARTIAL',
+  '2 imports inutiles retirés (appli, banc de test) ; aucun ESLint configuré dans le dépôt', 'ANO-044')
+t('CODE-003', 'Code', 'Tests', 'Tests automatisés', 'Unitaires, intégration, bout en bout', 'Dépôt', 'Inventaire et exécution', 'Couverture des parties critiques', 'Medium', 'Mission §28', 'PARTIAL',
+  '134 tests de base (pgTAP), 30 tests de bout en bout historiques, campagne d’audit (≈ 120 tests Playwright) ; aucun test unitaire JS (schémas, utilitaires)', 'ANO-044')
+t('CODE-004', 'Dépendances', 'Supply chain', 'Audit des dépendances', 'Production et développement', 'Lockfile', 'pnpm audit', 'Rien d’exploitable dans les produits livrés', 'Medium', 'OWASP A03:2025', 'PASS',
+  'Production : uuid (modéré) et node-forge (haut), tous deux dans les outils de build Expo, absents des paquets livrés ; développement : 76 avis, outillage seulement', 'ANO-015')
+t('CODE-005', 'Dépôt', 'Secrets', 'Secrets dans les commits récents', '9 commits depuis la phase 7', 'Dépôt', 'git log -p, motifs et fichiers sensibles', 'Aucun', 'Critical', 'Mission §28', 'PASS',
+  'Aucun motif de secret, aucun fichier sensible ; identifiants de test dans des fichiers ignorés par Git')
+t('CODE-006', 'Code', 'Analyse statique', 'Motifs à risque', 'HTML injecté, eval, SQL dynamique, SECURITY DEFINER, routes d’API', 'Dépôt et base locale', 'Revue ciblée (pas d’outil SAST installé)', 'Aucun motif à risque', 'High', 'Mission §28', 'PASS',
+  'Ni dangerouslySetInnerHTML ni eval ; aucune fonction SECURITY DEFINER sans search_path ; aucun SQL dynamique ; /api/session et /api/activite : même origine seulement, jamais en cache, pas de jeton de rafraîchissement')
+t('CODE-007', 'Code', 'Hygiène', 'TODO, console, commentaires', 'Code du site, de l’appli, des paquets, des fonctions', 'Dépôt', 'grep', 'Rien de critique', 'Low', 'Mission §28', 'PASS', 'Aucun TODO/FIXME ; aucun console.* (SEC-012)')
+t('ERR-001', 'API', 'Erreurs', 'Ce que révèlent les erreurs', 'Doublon, colonne inconnue, fonction en échec', 'Client connecté', 'Requêtes fautives', 'Ni SQL, ni trace, ni chemin, ni secret', 'Medium', 'Mission §26', 'PASS',
+  'Erreurs PostgREST avec nom de contrainte ou de colonne (structure déjà publique, ANO-008) ; pages d’erreur du site et réponses des fonctions génériques')
+t('CICD-001', 'CI/CD', 'Contrôles', 'Barrière avant mise en production', 'Déploiement du site, builds iOS et Android', 'Scripts', 'Revue ; essai de scripts/controles.sh', 'Rien ne part si un contrôle échoue', 'High', 'Mission §29', 'PASS',
+  'Avant correction : aucun contrôle, ni CI ; un site appelant des fonctions absentes de la production pouvait partir (FAIL). Après : migrations en production, traductions, types et tests de la base exigés ; la barrière a bloqué : 9 migrations non poussées',
+  'ANO-043', 'Corrigé (barrière locale) ; CI proposée')
+t('CICD-002', 'CI/CD', 'Secrets', 'Secrets et variables d’environnement', 'Scripts de build et de déploiement', '—', 'Revue', 'Hors dépôt', 'High', 'Mission §29', 'PASS',
+  'Clés dans ~/Developer/presta-cles et ~/.appstoreconnect, injectées à l’appel ; variables NEXT_PUBLIC limitées à l’adresse et à la clé publique (SEC-004)')
+t('CICD-003', 'CI/CD', 'Migrations et retour arrière', 'Migrations, sauvegardes, rollback', 'Base, site, applis', '—', 'Revue', 'Retour arrière possible', 'Medium', 'Mission §29', 'PARTIAL',
+  'Migrations à sens unique, poussées à la main ; site : retour à un déploiement précédent par Vercel ; base : restauration de sauvegarde (selon l’offre Supabase) ; applis : nouvelle build. Pas d’environnement de préproduction', 'ANO-045')
+
 ANOMALIES: list[dict] = []
 
 
@@ -527,10 +550,11 @@ a('ANO-014', 'Pas de supervision des erreurs ni d’alertes de sécurité', 'Med
   "Une panne, une régression ou une attaque en production passerait inaperçue jusqu'au signalement d'un utilisateur.",
   "Sentry (ou équivalent) pour le site et l'appli ; alertes Supabase (journaux d'authentification, erreurs) ; revue hebdomadaire du journal de l'équipe.",
   'Ouverte', '', 'OWASP A09:2025', 'SEC-013')
-a('ANO-015', 'Dépendance de build : uuid 7.0.3 (avis modéré)', 'Informational', 'Outillage',
-  "uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo pour modifier le projet Xcode.",
-  'pnpm audit --prod (SEC-008).', 'Dépendance transitive des outils Expo.', "Aucun : outil de build, absent de l'appli et du site, jamais appelé avec un tampon.",
-  'Suivre les mises à jour d’Expo.', 'Constat', '', 'OWASP A03:2025', 'SEC-008')
+a('ANO-015', 'Dépendances des outils de build Expo : uuid (modéré), node-forge (haut)', 'Informational', 'Outillage',
+  "uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo ; node-forge ≤ 1.4.0 (vérification de signature RSA trop permissive), tiré par @expo/cli. Aucune version corrigée de node-forge publiée au 02/10/2026.",
+  'pnpm audit --prod (SEC-008, CODE-004).', 'Dépendances transitives des outils Expo (compilation, serveur de développement).',
+  "Aucun pour les utilisateurs : outils de compilation, absents du paquet de l'appli et du site.",
+  'Suivre les mises à jour d’Expo ; relancer pnpm audit avant chaque build.', 'Constat', '', 'OWASP A03:2025', 'SEC-008, CODE-004')
 
 a('ANO-016', 'Double réservation par requêtes simultanées', 'High', 'API',
   "Le contrôle du créneau lisait les réservations confirmées puis confirmait, sans verrou : 5 confirmations simultanées sur une journée de capacité 1 en ont confirmé 4. Même chemin pour la réservation directe.",
@@ -671,6 +695,21 @@ a('ANO-041', 'Durées de conservation annoncées mais non appliquées', 'Medium'
 a('ANO-042', 'Adresse e-mail non modifiable par la personne', 'Low', 'Web, mobile',
   "Nom, téléphone, fiche et mot de passe se modifient seuls ; l'adresse e-mail non : il faut écrire à l'équipe.", 'RGPD-008.', 'Fonction non développée.',
   'Rectification plus lente ; charge pour l’équipe.', 'Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).', 'Ouverte', '', 'Loi 2008-12 art. 68', 'RGPD-008')
+a('ANO-043', 'Aucune barrière avant mise en production', 'Medium', 'CI/CD',
+  "Le site se déployait et les applis se compilaient sans aucun contrôle : ni tests, ni vérification que les migrations étaient en production. Un site appelant des fonctions absentes de la base pouvait partir — c'est l'état actuel : 9 migrations locales manquent en production.",
+  'CICD-001 : lecture des scripts ; scripts/controles.sh bloque sur les 9 migrations.', 'Pas d’intégration continue ; scripts de déploiement sans étape de contrôle.',
+  'Production cassée ou régression livrée sans le savoir.',
+  "scripts/controles.sh, appelé par deployer-site.sh, build-ios.sh et build-android.sh : migrations en production, traductions, types, tests de la base. Intégration continue proposée (docs/audit/2026-10-01/ci-propose.yml), à activer.",
+  'Corrigée (barrière locale) ; CI à activer', 'CICD-001.', 'Mission §29', 'CICD-001')
+a('ANO-044', 'Pas de lint ni de tests unitaires JS', 'Low', 'Code',
+  "Aucune configuration ESLint ; aucun test unitaire des schémas, utilitaires et règles côté client. Les tests reposent sur la base (pgTAP) et le bout en bout.",
+  'CODE-002, CODE-003.', 'Outillage non mis en place.', 'Défauts simples détectés tard.',
+  'ESLint (règles React, hooks, accessibilité) ; Vitest pour les schémas et utilitaires partagés.', 'Ouverte', '', 'Mission §28', 'CODE-002, CODE-003')
+a('ANO-045', 'Ni préproduction ni procédure de retour arrière de la base', 'Low', 'CI/CD',
+  "Les changements passent de la base locale à la production ; les migrations sont à sens unique, sans sauvegarde systématique avant de les pousser.",
+  'CICD-003.', 'Environnement unique de production.', 'Retour arrière lent en cas de migration fautive.',
+  "Projet ou branche Supabase de préproduction ; sauvegarde (pg_dump) avant chaque supabase db push ; procédure écrite de retour arrière (Vercel, base, applis).",
+  'Ouverte', '', 'Mission §29', 'CICD-003')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

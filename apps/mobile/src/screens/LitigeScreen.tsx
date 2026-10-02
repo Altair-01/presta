@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Button, EnTete, Champ, Chargement, Etat, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';

@@ -38,6 +38,9 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # CocoaPods refuse de travailler si la locale n'est pas en UTF-8.
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
+# Contrôles avant mise en production : rien ne part si l'un échoue.
+"$RACINE/scripts/controles.sh"
+
 cd "$MOBILE"
 echo "→ Génération du projet natif"
 npx expo prebuild --platform ios --clean --no-install

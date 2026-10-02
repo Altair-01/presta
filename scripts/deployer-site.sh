@@ -15,6 +15,9 @@ if [ -s "$HOME/.nvm/nvm.sh" ]; then
   . "$HOME/.nvm/nvm.sh"
   nvm use 24 >/dev/null
 fi
+# Contrôles avant mise en production : rien ne part si l'un échoue.
+./scripts/controles.sh
+
 set -a
 . "$HOME/Developer/presta-cles/vercel.env"
 set +a

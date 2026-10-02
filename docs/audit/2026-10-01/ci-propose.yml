@@ -1,0 +1,44 @@
+# Proposition d'intégration continue (audit du 01/10/2026, ANO-043).
+# Non active : pour l'activer, copier ce fichier dans .github/workflows/ci.yml.
+# Elle s'exécute sur GitHub à chaque envoi et pour chaque demande de fusion,
+# et consomme des minutes du compte (dépôt privé).
+#
+# Ce qu'elle bloque : types, traductions, tests de la base (pgTAP) et
+# campagne d'audit du site, sur une base Supabase locale démarrée dans le
+# runner — jamais la production.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Traductions
+        run: node packages/i18n/verifier.mjs
+      - name: Types
+        run: |
+          (cd apps/web && npx tsc --noEmit -p .)
+          (cd apps/mobile && npx tsc --noEmit -p .)
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Base locale
+        run: supabase start
+      - name: Tests de la base (pgTAP)
+        run: supabase test db
+      - name: Navigateurs Playwright
+        run: cd apps/web && npx playwright install --with-deps chromium webkit
+      - name: Campagne d'audit (site en mode production, base locale)
+        run: cd apps/web && pnpm test:audit --project chromium

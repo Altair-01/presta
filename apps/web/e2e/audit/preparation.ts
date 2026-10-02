@@ -1,4 +1,4 @@
-import { base, connecte, ecrire, jour, PNG, service, type CleCompte, type Compte, type DonneesAudit } from './outils';
+import { base, connecte, ecrire, jour, PNG, service, type CleCompte, type Compte } from './outils';
 
 /**
  * Données jetables de l'audit, sur la base LOCALE : deux clients, deux

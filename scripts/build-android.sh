@@ -32,6 +32,9 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" && nvm use 24 >/dev/null
 export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
 
+# Contrôles avant mise en production : rien ne part si l'un échoue.
+"$RACINE/scripts/controles.sh"
+
 cd "$MOBILE"
 echo "→ Génération du projet natif"
 npx expo prebuild --platform android --clean
