@@ -1014,6 +1014,7 @@ export const en: Record<string, string> = {
   'Aucun paiement ne transite encore par Presta Konnect : pas de transaction, de commission, de remboursement ni de webhook à superviser. Cette page affiche l’acompte tel qu’il est déclaré sur chaque réservation. Le suivi des transactions arrivera avec l’intégration de Wave et d’Orange Money.': 'No payment goes through Presta Konnect yet: there are no transactions, commissions, refunds or webhooks to monitor. This page shows the deposit as declared on each booking. Transaction tracking will come with the Wave and Orange Money integration.',
   'Tous': 'All',
   'Pièce inaccessible.': 'Document unavailable.',
+  'Cette date est passée : choisissez un jour à venir.': 'That date has passed: choose an upcoming day.',
   'Afficher (consultation tracée)': 'Show (viewing is logged)',
   'Valider le dossier': 'Approve application',
   'Demander une correction': 'Request a correction',

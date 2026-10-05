@@ -16,6 +16,11 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
+  // Une date passée ne veut rien dire pour une disponibilité : elle est ignorée,
+  // et la page le dit (une ancienne adresse peut encore en porter une).
+  const aujourdhui = new Date().toISOString().slice(0, 10); // Dakar = UTC
+  const datePassee = Boolean(p.jour && /^\d{4}-\d{2}-\d{2}$/.test(p.jour) && p.jour < aujourdhui);
+  const jour = datePassee ? undefined : p.jour || undefined;
 
   const [{ data: regions }, { data, error }] = await Promise.all([
     supabase.from('regions').select('code, nom').order('sort_order'),
@@ -23,7 +28,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
       terme: p.q?.trim() ? termeDeRecherche(o.langue, p.q.trim()) : undefined,
       zone: p.zone?.trim() || undefined,
       region: p.region || undefined,
-      jour: p.jour || undefined,
+      jour,
       budget_max: p.budget ? Number(p.budget) : undefined,
       note_min: p.note ? Number(p.note) : undefined,
       urgence: p.urgence === '1' || undefined,
@@ -38,6 +43,11 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   return (
     <div className="page">
       <h1>{criteres ? t('Prestataires') : t('Trouvez le bon prestataire')}</h1>
+      {datePassee ? (
+        <p className="carte" role="status">
+          {t('Cette date est passée : choisissez un jour à venir.')}
+        </p>
+      ) : null}
 
       <form className="recherche" action="/recherche" method="get" role="search">
         <label className="champ">
@@ -50,7 +60,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
         </label>
         <label className="champ">
           {t('Quand ?')}
-          <input type="date" name="jour" defaultValue={p.jour} />
+          <input type="date" name="jour" defaultValue={jour} min={aujourdhui} />
         </label>
         <button className="bouton plein" type="submit">
           {t('Rechercher')}
