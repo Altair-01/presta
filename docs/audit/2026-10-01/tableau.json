@@ -3,8 +3,8 @@
   "total": 199,
   "PASS": 168,
   "FAIL": 3,
-  "BLOCKED": 6,
-  "PARTIAL": 15,
+  "BLOCKED": 5,
+  "PARTIAL": 16,
   "N/A": 7
  },
  "anomalies": {
@@ -86,16 +86,16 @@
   "E2E": {
    "PASS": 119,
    "FAIL": 1,
-   "BLOCKED": 1,
-   "PARTIAL": 4,
+   "BLOCKED": 0,
+   "PARTIAL": 5,
    "N/A": 0,
    "total": 125
   },
   "Security": {
    "PASS": 65,
    "FAIL": 2,
-   "BLOCKED": 1,
-   "PARTIAL": 0,
+   "BLOCKED": 0,
+   "PARTIAL": 1,
    "N/A": 2,
    "total": 70
   },
@@ -141,7 +141,7 @@
    "id": "ANO-013",
    "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production",
    "gravite": "Medium",
-   "statut": "Ouverte (côté tableau de bord)"
+   "statut": "Ouverte — limites vérifiées (05/10) ; CAPTCHA à développer (SCRUM-89)"
   },
   {
    "id": "ANO-014",

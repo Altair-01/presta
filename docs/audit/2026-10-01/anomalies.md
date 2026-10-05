@@ -107,13 +107,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-013 — Force brute et bourrage d’identifiants : protections à vérifier en production
 
-**Gravité** : Medium · **Plateforme** : API (GoTrue) · **Statut** : Ouverte (côté tableau de bord)
+**Gravité** : Medium · **Plateforme** : API (GoTrue) · **Statut** : Ouverte — limites vérifiées (05/10) ; CAPTCHA à développer (SCRUM-89)
 
 - **Constat** : En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.
 - **Reproduction** : SES-099.
 - **Cause** : Pas de captcha ; limite par IP seulement.
 - **Impact** : Attaque distribuée sur les mots de passe ; création de comptes en masse.
-- **Correctif** : Vérifier les limites dans le tableau de bord (Auth → Rate Limits) ; activer hCaptcha ou Turnstile sur l’inscription, la connexion et la réinitialisation (SCRUM-89).
+- **Correctif** : Limites vues le 05/10 : valeurs par défaut, à garder (sur les réseaux mobiles, de nombreux abonnés partagent souvent une même adresse IP). CAPTCHA (hCaptcha ou Turnstile) : d'abord l'envoyer depuis le site et l'appli à l'inscription, la connexion et la réinitialisation (SCRUM-89), puis l'activer. Activé avant, il refuserait toutes les connexions.
+- **Retest** : SES-099 : réglage vu dans le tableau de bord (capture du 05/10).
 - **Références** : ASVS V6.3, OWASP A07:2025
 - **Tests** : SES-099
 

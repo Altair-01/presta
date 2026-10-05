@@ -32,8 +32,8 @@ attend une décision.
 | Total | **199** | | Critical | **0** |
 | PASS | 168 | | High | 5 (4 corrigées, 1 ouverte) |
 | FAIL | 3 | | Medium | 14 (10 corrigées, 1 en partie, 3 ouvertes) |
-| BLOCKED | 6 | | Low | 23 (17 corrigées, 1 en partie, 5 ouvertes) |
-| PARTIAL | 15 | | Informational | 5 (3 ouvertes, 2 constats) |
+| BLOCKED | 5 | | Low | 23 (17 corrigées, 1 en partie, 5 ouvertes) |
+| PARTIAL | 16 | | Informational | 5 (3 ouvertes, 2 constats) |
 | N/A | 7 | | **Corrigées** | **31**, dont 11 attendent la build 13 |
 
 Les 3 échecs restants correspondent à des anomalies ouvertes qui demandent une décision
@@ -46,9 +46,8 @@ ou une validation juridique, pas un correctif de code immédiat :
 **Décision** (mise à jour du 5 octobre). Les 9 migrations sont en production et le
 site est déployé. **NO‑GO maintenu** tant que la build 13 n'est pas livrée : la
 build 12 garde mot de passe et jetons dans son cache (section 3). **GO conditionnel**
-une fois les deux actions restantes de la section 14 réalisées : livrer la build 13 iOS
-et Android, vérifier les protections d'authentification dans le tableau de bord
-Supabase. La mise en ligne publique suppose en outre les validations
+à la livraison de la build 13 iOS et Android : les limites d'authentification de
+Supabase ont été vérifiées le 5 octobre. La mise en ligne publique suppose en outre les validations
 juridiques listées à la section 10.
 
 ---
@@ -114,7 +113,8 @@ HTTP (ANO‑023). Le correctif est dans la build 13.
 **Ce qui n'est pas bloquant mais fortement recommandé avant l'ouverture au public** :
 
 - double authentification de l'équipe (ANO‑010, High) ;
-- protections contre la force brute vérifiées en production (ANO‑013) ;
+- CAPTCHA contre les attaques distribuées sur les mots de passe, après développement
+  (ANO‑013, SCRUM‑89) ;
 - supervision et alertes (ANO‑014) ;
 - validations juridiques (section 10).
 
@@ -134,8 +134,8 @@ un test peut relever de plusieurs domaines.
 | iOS | 31 | 21 | 0 | 3 | 5 | 2 |
 | Android | 29 | 20 | 0 | 3 | 4 | 2 |
 | Admin | 23 | 20 | 2 | 0 | 1 | 0 |
-| E2E (automatisés) | 125 | 119 | 1 | 1 | 4 | 0 |
-| Security | 70 | 65 | 2 | 1 | 0 | 2 |
+| E2E (automatisés) | 125 | 119 | 1 | 0 | 5 | 0 |
+| Security | 70 | 65 | 2 | 0 | 1 | 2 |
 | Performance | 10 | 8 | 0 | 1 | 1 | 0 |
 | Privacy | 17 | 10 | 1 | 1 | 4 | 1 |
 | Code / CI‑CD | 10 | 7 | 0 | 0 | 3 | 0 |
@@ -178,7 +178,7 @@ un test peut relever de plusieurs domaines.
 | ANO‑003 Planning non transactionnel | High | Perte du planning | WEB‑021 | Fonction atomique | Corrigée, migration 130000 |
 | ANO‑010 Pas de double authentification pour l'équipe | High | Prise de contrôle d'un compte d'administration par mot de passe | SES‑013 | Activer la double authentification Supabase (TOTP) pour l'équipe | **Ouverte** |
 | ANO‑006 Liste du compartiment public | Medium | Énumération des photos | API‑016 | Retrait de la règle de lecture publique | Corrigée, migration 150000 |
-| ANO‑013 Force brute et CAPTCHA non vérifiables en local | Medium | Essais de mots de passe | SES‑099 | Vérifier les limites et activer un CAPTCHA dans le tableau de bord | **Ouverte** (tableau de bord) |
+| ANO‑013 Force brute et CAPTCHA non vérifiables en local | Medium | Essais de mots de passe | SES‑099 | Limites vérifiées le 5 octobre. CAPTCHA : site et applis d'abord (SCRUM‑89), activation ensuite | **Ouverte** (CAPTCHA à développer) |
 | ANO‑014 Pas de supervision | Medium | Incident non détecté | SEC‑013 | Alertes sur erreurs et événements de sécurité | **Ouverte** |
 | ANO‑020 Pas de plafond de dépôt | Medium | Saturation du stockage | UPL‑010 | 300 fichiers et 750 Mo par compte et par 24 h | Corrigée, migration 180000 |
 | ANO‑017, 018 Limite contournée, auto‑réservation | Medium | Fraude aux avis, inondation | FRAUD‑002, 006 | Verrou, refus | Corrigées, migration 170000 |
@@ -378,8 +378,11 @@ et en conditions réelles au Sénégal.
    vert).
 3. **Build 13 iOS et Android** (version 1.0.0). Elle embarque les correctifs ANO‑001,
    023, 024, 027 à 030, 032, 035 et 036.
-4. **Tableau de bord Supabase** : vérifier les limites d'authentification, activer un
-   CAPTCHA (ANO‑013) et décider de la double authentification de l'équipe (ANO‑010).
+4. **Tableau de bord Supabase** : limites d'authentification vérifiées le 5 octobre
+   (valeurs par défaut, à garder). Reste à décider de la double authentification de
+   l'équipe (ANO‑010). **Ne pas activer le CAPTCHA** tant que le site et les applis ne
+   l'envoient pas (SCRUM‑89) : toutes les inscriptions, connexions et
+   réinitialisations seraient refusées.
 5. **Expo** : créer le jeton d'accès, le ranger dans Vault (`expo_access_token`), puis
    activer « Enhanced Security for Push Notifications » (ANO‑031).
 6. **Supervision et alertes** (ANO‑014).
@@ -399,7 +402,7 @@ et en conditions réelles au Sénégal.
 | Test | Raison |
 |---|---|
 | WEB‑020 Connexion WebKit | Cookies `Secure` refusés en HTTP local. À faire sur une préproduction en HTTPS. |
-| SES‑099 Force brute | Aucune limite de débit dans GoTrue en local. À vérifier en production (tableau de bord). |
+| SES‑099 Force brute (partiel) | Aucune limite de débit dans GoTrue en local. En production, le réglage a été vu dans le tableau de bord le 5 octobre (30 par 5 min et par IP), mais pas éprouvé : on n'attaque pas la production. |
 | PERM‑003 Notifications | Aucun jeton sur simulateur ni émulateur. |
 | PERF‑009 Batterie | Mesure impossible hors appareil réel. |
 | A11Y‑012 Lecteurs d'écran | Demande un essai humain. |

@@ -144,7 +144,7 @@ t('SES-013', 'API', 'Authentification', 'MFA', 'Double authentification de l’�
 t('SES-014', 'API', 'Sessions', 'Token révoqué (équipe)', 'Session d’un administrateur fermée', 'Admin connecté', 'admin_moi et pièce d’identité avec l’ancien jeton', '401 et refus',
   'Critical', 'ASVS V7.4 / Go-No-Go', 'PASS', f'{E5} ; avant correction : accès possible pendant 60 min', 'ANO-011', 'Corrigé ; retesté')
 t('SES-099', 'API', 'Authentification', 'Brute force', '35 mauvais mots de passe depuis une même adresse IP', 'Aucune', 'signInWithPassword ×35', 'Limitation (429)',
-  'Medium', 'ASVS V6.3 / OWASP A07:2025', 'BLOCKED', f'{E5} ; en local, GoTrue n’applique pas de limite de connexion : à vérifier dans le tableau de bord (production)', 'ANO-013')
+  'Medium', 'ASVS V6.3 / OWASP A07:2025', 'PARTIAL', f'{E5} ; en local, GoTrue n’applique pas de limite de connexion. Production, tableau de bord (05/10) : 30 inscriptions et connexions par 5 min et par adresse IP ; réglage vu, non éprouvé (aucune attaque sur la production)', 'ANO-013')
 
 E6 = 'apps/web/e2e/audit/06-autorisations.spec.ts'
 BOLA = 'OWASP A01:2025 / API1 (BOLA)'
@@ -552,8 +552,8 @@ a('ANO-012', 'Réutilisation d’un jeton de renouvellement : la lignée n’est
 a('ANO-013', 'Force brute et bourrage d’identifiants : protections à vérifier en production', 'Medium', 'API (GoTrue)',
   "En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.",
   'SES-099.', 'Pas de captcha ; limite par IP seulement.', "Attaque distribuée sur les mots de passe ; création de comptes en masse.",
-  'Vérifier les limites dans le tableau de bord (Auth → Rate Limits) ; activer hCaptcha ou Turnstile sur l’inscription, la connexion et la réinitialisation (SCRUM-89).',
-  'Ouverte (côté tableau de bord)', '', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
+  "Limites vues le 05/10 : valeurs par défaut, à garder (sur les réseaux mobiles, de nombreux abonnés partagent souvent une même adresse IP). CAPTCHA (hCaptcha ou Turnstile) : d'abord l'envoyer depuis le site et l'appli à l'inscription, la connexion et la réinitialisation (SCRUM-89), puis l'activer. Activé avant, il refuserait toutes les connexions.",
+  'Ouverte — limites vérifiées (05/10) ; CAPTCHA à développer (SCRUM-89)', 'SES-099 : réglage vu dans le tableau de bord (capture du 05/10).', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
 
 a('ANO-014', 'Pas de supervision des erreurs ni d’alertes de sécurité', 'Medium', 'Exploitation',
   "Aucune collecte des erreurs du site ni de l'appli (pas de Sentry ou équivalent), aucune alerte sur les échecs de connexion, les actions de l'équipe ou les pannes.",
