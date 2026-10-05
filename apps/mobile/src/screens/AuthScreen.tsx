@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, Platform, Scro
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connexion, inscription, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
-import { Typo, Button, Champ, Icone } from '../components';
+import { Typo, Button, Champ, Icone, useCaptcha, ZoneCaptcha, messageCaptcha } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
@@ -35,6 +35,7 @@ export function AuthScreen({ navigation, route }: Props) {
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [loading, setLoading] = useState(false);
   const estInscription = mode === 'inscription';
+  const captcha = useCaptcha();
 
   // Depuis le Profil, se connecter n'a pas d'autre but : on ouvre l'accueil.
   // Ailleurs (fiche, demande, onglet), on revient là où l'on était.
@@ -60,15 +61,28 @@ export function AuthScreen({ navigation, route }: Props) {
     }
     setErreurs({});
     setLoading(true);
+    const captchaToken = await captcha.obtenirJeton();
+    if (captchaToken === null) {
+      setLoading(false);
+      setErreurs({ general: messageCaptcha(captcha.etat) });
+      return;
+    }
 
     if (!estInscription) {
       const { error } = await supabase.auth.signInWithPassword({
         email: saisie.data.email,
         password: saisie.data.password,
+        options: { captchaToken },
       });
+      captcha.consommer();
       setLoading(false);
       if (error) {
-        setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
+        setErreurs({
+          general:
+            error.code === 'captcha_failed'
+              ? t('La vérification anti-robot n’a pas abouti. Réessayez.')
+              : t('E-mail ou mot de passe incorrect.'),
+        });
         return;
       }
       terminer();
@@ -82,10 +96,18 @@ export function AuthScreen({ navigation, route }: Props) {
       email: donnees.email,
       password: donnees.password,
       // Créer son compte vaut acceptation de cette version des conditions.
-      options: { data: { role: donnees.role, nom_complet: donnees.nom_complet, conditions: VERSION_CONDITIONS } },
+      options: {
+        data: { role: donnees.role, nom_complet: donnees.nom_complet, conditions: VERSION_CONDITIONS },
+        captchaToken,
+      },
     });
+    captcha.consommer();
     setLoading(false);
 
+    if (error?.code === 'captcha_failed') {
+      setErreurs({ general: t('La vérification anti-robot n’a pas abouti. Réessayez.') });
+      return;
+    }
     if (error) {
       // Message volontairement neutre : dire « cette adresse a déjà un
       // compte » reviendrait à confirmer qui est inscrit chez nous.
@@ -196,6 +218,7 @@ export function AuthScreen({ navigation, route }: Props) {
             </View>
           ) : null}
 
+          <ZoneCaptcha captcha={captcha} />
           {erreurs.general ? (
             <Typo niveau="footnote" ton={erreurs.general.startsWith(t('Compte créé')) ? 'succes' : 'erreur'}>
               {erreurs.general}

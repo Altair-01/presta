@@ -90,7 +90,7 @@ nombre d'appareils, résultat) — sans le texte de la notification.
 | Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail) | Exécution du contrat |
 | Publier et modérer les avis ; traiter les signalements ; appliquer les blocages que vous décidez | Exécution du contrat |
 | Examiner les litiges | Exécution du contrat |
-| Sécuriser les Services, prévenir la fraude et les abus, tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
+| Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
 | Répondre à vos demandes sur vos données | Obligation légale |
 | Tenir la comptabilité, lorsque des paiements seront ouverts | Obligation légale |
 
@@ -134,6 +134,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 |---|---|---|
 | **Supabase Inc.** | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
 | **Vercel Inc.** | Hébergement du site | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial |
+| **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
 | **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
 | **Expo (650 Industries, Inc.)**, **Apple**, **Google** | Acheminement des notifications sur votre téléphone : nom de l'expéditeur et début du message | États-Unis |
@@ -149,7 +150,8 @@ administratives lorsque la loi l'impose.
 ## 6. Transferts hors du Sénégal
 
 Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
-(Allemagne, Irlande). Les notifications transitent par des services situés aux États-Unis.
+(Allemagne, Irlande). Les notifications, ainsi que la vérification anti-robot des formulaires
+d'identification (Cloudflare), passent par des services situés aux États-Unis.
 
 La loi n° 2008-12 n'autorise le transfert de données vers un État tiers que si cet État
 assure un niveau de protection suffisant ; à défaut, le transfert est soumis à la CDP et
@@ -237,6 +239,13 @@ aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 Aucun cookie tiers, publicitaire ou de mesure d'audience. Ces cookies étant nécessaires au
 service demandé, aucun consentement n'est recueilli ; vous pouvez les effacer dans votre
 navigateur, ce qui vous déconnecte.
+
+Sur les formulaires d'inscription, de connexion et de mot de passe oublié, la vérification
+anti-robot s'exécute dans un cadre servi par Cloudflare (voir la section 5).
+
+> **À vérifier avec la clé de production** : ce que le cadre de Cloudflare dépose
+> éventuellement sur l'appareil. Avec la clé d'essai, le 5 octobre 2026 : aucun cookie ni
+> stockage constaté.
 
 **Dans l'application**, votre session est gardée dans le trousseau sécurisé du téléphone ;
 la région choisie, la langue et le fait d'avoir vu l'introduction sont gardés sur l'appareil.

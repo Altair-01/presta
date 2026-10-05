@@ -25,6 +25,8 @@ test('SEC-001 en-têtes de sécurité : CSP à nonce, HSTS, cadre interdit, nosn
     expect(csp, chemin).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(csp, chemin).not.toMatch(/'unsafe-eval'/);
     for (const d of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'self'"]) expect(csp, `${chemin} ${d}`).toContain(d);
+    // Cadres : le site, et le CAPTCHA de Cloudflare (SCRUM-89), rien d'autre.
+    expect(csp, `${chemin} frame-src`).toMatch(/(^|; )frame-src 'self'( https:\/\/challenges\.cloudflare\.com)?(;|$)/);
     expect(h['strict-transport-security'], chemin).toMatch(/max-age=\d{7,}/);
     expect(h['x-frame-options'], chemin).toBe('DENY');
     expect(h['x-content-type-options'], chemin).toBe('nosniff');

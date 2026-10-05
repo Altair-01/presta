@@ -60,6 +60,8 @@ p { margin: 0; }
 .laiton { color: var(--laiton-clair); }
 .erreur { color: var(--erreur); font-size: 14px; }
 .succes { color: var(--succes); font-size: 14px; }
+/* CAPTCHA (components/Captcha.tsx) : hors du flux tant que Cloudflare ne demande rien. */
+.captcha.hors-flux { position: absolute; }
 .chiffres { font-variant-numeric: tabular-nums; }
 .petit { font-size: 14px; }
 .titre-section { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--creme-2); font-weight: 500; }

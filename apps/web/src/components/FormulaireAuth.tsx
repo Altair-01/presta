@@ -6,6 +6,7 @@ import { connexion, inscription, VERSION_CONDITIONS } from '@presta/schemas';
 import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
 import { ouvrirSession } from '@/app/actions/compte';
 import { useT } from './Langue';
+import { messageCaptcha, useCaptcha, ZoneCaptcha } from './Captcha';
 import { destinationSure } from '@/lib/destination';
 
 type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
@@ -24,6 +25,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
   const [info, setInfo] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const estInscription = mode === 'inscription';
+  const captcha = useCaptcha();
   // Pourquoi on arrive ici : session fermée par le site (inactivité, durée
   // maximale), ou lien d'e-mail qui n'a pas pu ouvrir de session.
   const raison = parametres.get('raison');
@@ -56,12 +58,26 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
     setErreurs({});
     setInfo(null);
     setEnvoi(true);
+    const captchaToken = await captcha.obtenirJeton();
+    if (captchaToken === null) {
+      setEnvoi(false);
+      return setErreurs({ general: messageCaptcha(captcha.etat, t) });
+    }
     // Appel depuis le navigateur, puis la session est remise au serveur, qui
     // la range en cookies HttpOnly : elle ne reste pas ici.
     const supabase = clientIdentification();
 
     if (!estInscription) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email: valeurs.email, password: valeurs.password });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: valeurs.email,
+        password: valeurs.password,
+        options: { captchaToken },
+      });
+      captcha.consommer();
+      if (error?.code === 'captcha_failed') {
+        setEnvoi(false);
+        return setErreurs({ general: t('La vérification anti-robot n’a pas abouti. Réessayez.') });
+      }
       if (error || !data.session || !(await ouvrirSession(data.session.access_token, data.session.refresh_token))) {
         setEnvoi(false);
         return setErreurs({ general: t('E-mail ou mot de passe incorrect.') });
@@ -80,9 +96,14 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         // Créer son compte vaut acceptation de cette version des conditions.
         data: { role, nom_complet: valeurs.nom_complet, conditions: VERSION_CONDITIONS },
         emailRedirectTo: `${location.origin}/auth/callback?suite=${encodeURIComponent(retour)}`,
+        captchaToken,
       },
     });
+    captcha.consommer();
     setEnvoi(false);
+    if (error?.code === 'captcha_failed') {
+      return setErreurs({ general: t('La vérification anti-robot n’a pas abouti. Réessayez.') });
+    }
     if (error) {
       // Neutre : ne pas confirmer qu'une adresse a déjà un compte.
       return setErreurs({
@@ -165,6 +186,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         {erreurs.password ? <span className="erreur" id="erreur-mdp" role="alert">{erreurs.password}</span> : null}
       </label>
 
+      <ZoneCaptcha captcha={captcha} />
       {erreurs.general ? <p className="erreur" role="alert">{erreurs.general}</p> : null}
       {info ? <p className="succes">{info}</p> : null}
 

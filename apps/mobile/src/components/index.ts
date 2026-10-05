@@ -1,6 +1,7 @@
 export { BadgeVerifie, Chip } from './Badge';
 export { Button } from './Button';
 export { Calendrier } from './Calendrier';
+export { useCaptcha, ZoneCaptcha, messageCaptcha } from './Captcha';
 export { CartePrestataire, IndicateurDispo } from './CartePrestataire';
 export { Champ } from './Champ';
 export { ChoixJour, libelleJour, aujourdhui } from './ChoixJour';

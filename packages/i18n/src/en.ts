@@ -1820,4 +1820,6 @@ export const en: Record<string, string> = {
   "Le lien est peut-être ancien, ou la fiche n’est plus publiée.": "The link may be old, or the profile is no longer published.",
   "En plus de la suspension, la connexion est refusée et les sessions déjà ouvertes sont coupées aussitôt.": "On top of the suspension, sign-in is refused and any open sessions are cut off immediately.",
   "Vous ne pouvez pas réserver votre propre fiche.": "You can’t book your own profile.",
+  "La vérification anti-robot n’a pas abouti. Réessayez.": "The bot check didn’t go through. Try again.",
+  "Terminez la vérification anti-robot, puis réessayez.": "Finish the bot check, then try again.",
 };

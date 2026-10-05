@@ -121,7 +121,8 @@ test('A11Y-006 formulaire de connexion : erreurs annoncées et reliées aux cham
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForTimeout(500);
   const etat = await page.evaluate(() => {
-    const champs = Array.from(document.querySelectorAll('input')) as HTMLInputElement[];
+    // Champs visibles seulement : le CAPTCHA ajoute un champ caché (cf-turnstile-response), sans étiquette à avoir.
+    const champs = Array.from(document.querySelectorAll('input:not([type="hidden"])')) as HTMLInputElement[];
     return {
       invalides: champs.filter((c) => c.getAttribute('aria-invalid') === 'true').length,
       decrits: champs.filter((c) => c.getAttribute('aria-describedby')).length,

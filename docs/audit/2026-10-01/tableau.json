@@ -141,7 +141,7 @@
    "id": "ANO-013",
    "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production",
    "gravite": "Medium",
-   "statut": "Ouverte — limites vérifiées (05/10) ; CAPTCHA à développer (SCRUM-89)"
+   "statut": "Ouverte — CAPTCHA développé (05/10) : clé Cloudflare, déploiement et build 13, puis activation"
   },
   {
    "id": "ANO-014",

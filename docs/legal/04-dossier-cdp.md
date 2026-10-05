@@ -43,7 +43,9 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
   téléphone (facultatif), statut du compte et motif, dates de création et de dernière
   connexion.
 - **Destinataires** : la personne ; l'équipe (assistance, modération) ; Supabase
-  (hébergement), Resend (e-mails de compte).
+  (hébergement), Resend (e-mails de compte) ; Cloudflare (vérification anti-robot à
+  l'inscription, à la connexion et à la réinitialisation : adresse IP et caractéristiques
+  techniques du navigateur ou du téléphone, États-Unis).
 - **Durée** : durée du compte ; effacement ou anonymisation à la suppression.
 - **Fondement** : exécution du contrat.
 
@@ -172,11 +174,13 @@ montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10
 | Vercel Inc. | Hébergement du site | Allemagne (Francfort) | DPA Vercel |
 | Resend | E-mails de compte et de réservation | Irlande | DPA Resend |
 | IONOS SE | Messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
+| Cloudflare, Inc. | Vérification anti-robot (Turnstile) des formulaires d'identification | États-Unis (réseau mondial) | Conditions et DPA Cloudflare |
 | Expo (650 Industries, Inc.) | Acheminement des notifications | États-Unis | Conditions et DPA Expo |
 | Apple Inc., Google LLC | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
 
 Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom
-de l'expéditeur et le début du message (140 caractères au plus).
+de l'expéditeur et le début du message (140 caractères au plus) ; pour la vérification
+anti-robot, l'adresse IP et les caractéristiques techniques du navigateur ou du téléphone.
 
 ## 5. Mesures de sécurité (à décrire dans le formulaire)
 

@@ -210,10 +210,15 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
+# CAPTCHA (Turnstile) : coupé en local, pour que les tests passent par l'API sans
+# jeton. Pour essayer le parcours complet, décommenter puis `supabase stop &&
+# supabase start` : clé secrète d'essai de Cloudflare « toujours accepté » (1x…) ou
+# « toujours refusé » (2x0000000000000000000000000000000AA). Le site et l'appli
+# utilisent la clé de site d'essai sur la base locale (lib/captcha.ts).
 # [auth.captcha]
 # enabled = true
-# provider = "hcaptcha"
-# secret = ""
+# provider = "turnstile"
+# secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.

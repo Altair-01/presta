@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { demanderReinitialisation } from '@/app/actions/compte';
 import { useT } from '@/components/Langue';
+import { messageCaptcha, useCaptcha, ZoneCaptcha } from '@/components/Captcha';
 import { useUtilisateur } from '@/lib/client/session';
 import { destinationSure } from '@/lib/destination';
 
@@ -18,15 +19,23 @@ function Formulaire() {
   const [envoye, setEnvoye] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const captcha = useCaptcha();
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(adresse.trim())) return setErreur(t('Adresse e-mail invalide'));
     setEnvoi(true);
     setErreur(null);
-    const envoye = await demanderReinitialisation(adresse.trim(), retour);
+    const jeton = await captcha.obtenirJeton();
+    if (jeton === null) {
+      setEnvoi(false);
+      return setErreur(messageCaptcha(captcha.etat, t));
+    }
+    const resultat = await demanderReinitialisation(adresse.trim(), retour, jeton);
+    captcha.consommer();
     setEnvoi(false);
-    if (!envoye) return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
+    if (resultat === 'captcha') return setErreur(t('La vérification anti-robot n’a pas abouti. Réessayez.'));
+    if (resultat !== 'ok') return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
     setEnvoye(true);
   }
 
@@ -55,6 +64,7 @@ function Formulaire() {
             {t('Adresse e-mail')}
             <input type="email" value={adresse} onChange={(e) => setAdresse(e.target.value)} autoComplete="email" />
           </label>
+          <ZoneCaptcha captcha={captcha} />
           {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
           <button className="bouton plein large" disabled={envoi}>
             {t('Envoyer le lien')}

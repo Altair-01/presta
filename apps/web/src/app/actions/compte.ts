@@ -35,17 +35,25 @@ export async function fermerSession(portee: 'local' | 'global'): Promise<void> {
  * Lien de réinitialisation, en flux PKCE : le vérificateur reste dans un
  * cookie HttpOnly de ce navigateur, seul capable d'utiliser le lien. `retour` :
  * où aller une fois le mot de passe changé (la page d'où l'on venait).
+ * `captcha` : le jeton Turnstile obtenu par la page (components/Captcha.tsx).
  */
-export async function demanderReinitialisation(adresse: string, retour?: string): Promise<boolean> {
+export async function demanderReinitialisation(
+  adresse: string,
+  retour?: string,
+  captcha?: string,
+): Promise<'ok' | 'captcha' | 'erreur'> {
   const saisie = connexion.shape.email.safeParse(String(adresse ?? '').trim());
-  if (!saisie.success) return false;
+  if (!saisie.success) return 'erreur';
+  const captchaToken = typeof captcha === 'string' && captcha.length <= 4096 ? captcha : undefined;
   const suite = `/nouveau-mot-de-passe?retour=${encodeURIComponent(destinationSure(retour))}`;
   const supabase = await supabaseServeur();
   const { error } = await supabase.auth.resetPasswordForEmail(saisie.data, {
     redirectTo: `${await origine()}/auth/callback?suite=${encodeURIComponent(suite)}`,
+    captchaToken,
   });
+  if (error?.code === 'captcha_failed') return 'captcha';
   // Trop de demandes : même réponse, pour ne rien dire de l'adresse.
-  return !error || error.status === 429;
+  return !error || error.status === 429 ? 'ok' : 'erreur';
 }
 
 /**

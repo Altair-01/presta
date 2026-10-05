@@ -553,7 +553,7 @@ a('ANO-013', 'Force brute et bourrage d’identifiants : protections à vérifie
   "En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.",
   'SES-099.', 'Pas de captcha ; limite par IP seulement.', "Attaque distribuée sur les mots de passe ; création de comptes en masse.",
   "Limites vues le 05/10 : valeurs par défaut, à garder (sur les réseaux mobiles, de nombreux abonnés partagent souvent une même adresse IP). CAPTCHA (hCaptcha ou Turnstile) : d'abord l'envoyer depuis le site et l'appli à l'inscription, la connexion et la réinitialisation (SCRUM-89), puis l'activer. Activé avant, il refuserait toutes les connexions.",
-  'Ouverte — limites vérifiées (05/10) ; CAPTCHA à développer (SCRUM-89)', 'SES-099 : réglage vu dans le tableau de bord (capture du 05/10).', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
+  'Ouverte — CAPTCHA développé (05/10) : clé Cloudflare, déploiement et build 13, puis activation', 'SES-099 : réglage vu dans le tableau de bord (capture du 05/10). CAPTCHA : CAPTCHA-001 à 004 (le jeton accompagne chaque formulaire) ; avec le CAPTCHA exigé par la base locale, acceptation et refus vérifiés sur le site et dans l’appli Android, widget et jeton vérifiés sur iOS (clé imposant la case à cocher).', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
 
 a('ANO-014', 'Pas de supervision des erreurs ni d’alertes de sécurité', 'Medium', 'Exploitation',
   "Aucune collecte des erreurs du site ni de l'appli (pas de Sentry ou équivalent), aucune alerte sur les échecs de connexion, les actions de l'équipe ou les pannes.",

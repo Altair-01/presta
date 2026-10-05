@@ -53,17 +53,31 @@ test('RGPD-001 cookies : seulement ceux que la politique annonce, protégés', a
   expect(autres.map((c) => c.name), 'cookies non annoncés').toEqual([]);
 });
 
-test('RGPD-002 aucun tiers contacté par les pages publiques (pas de mesure d’audience, pas de police externe)', async ({ page }) => {
+test('RGPD-002 aucun tiers contacté par les pages publiques (pas de mesure d’audience, pas de police externe) ; Cloudflare seulement pour le CAPTCHA', async ({ page }) => {
   const d = lire();
-  const hotes = new Set<string>();
-  page.on('request', (r) => hotes.add(new URL(r.url()).host));
-  for (const chemin of ['/', '/recherche', '/categories', `/prestataires/${d.fiches.A}`, '/connexion']) {
-    await page.goto(chemin, { waitUntil: 'networkidle' });
-  }
   const attendus = new Set(['localhost:3400', new URL(base().url).host]);
-  const tiers = [...hotes].filter((h) => !attendus.has(h));
-  test.info().annotations.push({ type: 'constat', description: `hôtes contactés : ${[...hotes].join(', ')}` });
-  expect(tiers).toEqual([]);
+  async function tiers(chemins: string[], captcha = false) {
+    const hotes = new Set<string>();
+    // Seulement le réseau : pas les adresses blob: ou data: créées dans la page.
+    const noter = (r: { url(): string }) => /^https?:/.test(r.url()) && hotes.add(new URL(r.url()).host);
+    page.on('request', noter);
+    for (const chemin of chemins) {
+      // Le widget garde un échange avec Cloudflare : le réseau n'est jamais
+      // calme. On attend son jeton, puis encore un peu.
+      await page.goto(chemin, { waitUntil: captcha ? 'load' : 'networkidle' });
+      if (captcha) {
+        await page.waitForFunction(() => !!document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value);
+        await page.waitForTimeout(1500);
+      }
+    }
+    page.off('request', noter);
+    test.info().annotations.push({ type: 'constat', description: `${chemins.join(', ')} : ${[...hotes].join(', ')}` });
+    return [...hotes].filter((h) => !attendus.has(h));
+  }
+  expect(await tiers(['/', '/recherche', '/categories', `/prestataires/${d.fiches.A}`])).toEqual([]);
+  // CAPTCHA Turnstile (SCRUM-89) : script et cadre de Cloudflare, sur les seuls
+  // formulaires d'identification, annoncés dans la politique de confidentialité.
+  expect(new Set(await tiers(['/connexion', '/inscription', '/mot-de-passe-oublie'], true))).toEqual(new Set(['challenges.cloudflare.com']));
 });
 
 test('RGPD-003 effacement sans historique : compte, fiche et fichiers disparaissent', async () => {

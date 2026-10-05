@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { bornerDuree, optionsCookies } from './lib/supabase/cookies';
 import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
+import { CLE_CAPTCHA, ORIGINE_TURNSTILE } from './lib/captcha';
 
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
 
@@ -63,9 +64,15 @@ function estActivite(requete: NextRequest): boolean {
  */
 function politique(nonce: string) {
   const dev = process.env.NODE_ENV === 'development';
+  // CAPTCHA (lib/captcha.ts) : script et cadre de Cloudflare. Permis sur toutes
+  // les pages, car on arrive sur la connexion sans recharger la page (la
+  // politique reste celle de la page d'arrivée) ; seuls les formulaires
+  // d'identification chargent effectivement le script. Le domaine dans
+  // script-src ne sert qu'aux navigateurs qui ignorent 'strict-dynamic'.
+  const turnstile = CLE_CAPTCHA ? ` ${ORIGINE_TURNSTILE}` : '';
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${turnstile}${dev ? " 'unsafe-eval'" : ''}`,
     // Balises <style> : seulement celles de ce site (aucune en ligne en
     // production). Attributs style="" : permis — React en pose, et un attribut
     // ne peut ni charger ni exfiltrer quoi que ce soit. La première directive
@@ -79,6 +86,7 @@ function politique(nonce: string) {
     `media-src 'self' blob: ${supabase.origin}`,
     `connect-src 'self' ${supabase.origin} ${supabase.protocol === 'https:' ? 'wss' : 'ws'}://${supabase.host}`,
     "font-src 'self'",
+    `frame-src 'self'${turnstile}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

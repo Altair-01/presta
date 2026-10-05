@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import * as Linking from 'expo-linking';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { z } from 'zod';
-import { Screen, Typo, Button, Champ, EnTete, Icone } from '../components';
+import { Screen, Typo, Button, Champ, EnTete, Icone, useCaptcha, ZoneCaptcha, messageCaptcha } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -29,6 +29,7 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
   const [envoye, setEnvoye] = useState(false);
   const [attente, setAttente] = useState(0);
   const minuteur = useRef<ReturnType<typeof setInterval> | null>(null);
+  const captcha = useCaptcha();
 
   useEffect(() => () => void (minuteur.current && clearInterval(minuteur.current)), []);
 
@@ -45,13 +46,21 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
 
     setEnvoi(true);
     setErreur(null);
+    const captchaToken = await captcha.obtenirJeton();
+    if (captchaToken === null) {
+      setEnvoi(false);
+      return setErreur(messageCaptcha(captcha.etat));
+    }
     // Flux PKCE : le vérificateur reste sur ce téléphone, seul lui pourra
     // utiliser le lien reçu.
     const { error } = await supabase.auth.resetPasswordForEmail(saisie.data, {
       redirectTo: Linking.createURL('nouveau-mot-de-passe'),
+      captchaToken,
     });
+    captcha.consommer();
     setEnvoi(false);
 
+    if (error?.code === 'captcha_failed') return setErreur(t('La vérification anti-robot n’a pas abouti. Réessayez.'));
     // On ne dit jamais si l'adresse existe : ce serait dire qui a un compte.
     if (error && error.status !== 429) {
       return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
@@ -80,6 +89,12 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
           <Typo niveau="footnote" ton="secondaire">
             {t('Pensez à regarder les indésirables.')}</Typo>
         </View>
+        <ZoneCaptcha captcha={captcha} />
+        {erreur ? (
+          <Typo niveau="footnote" ton="erreur">
+            {erreur}
+          </Typo>
+        ) : null}
         <Button
           variante="secondaire"
           label={attente > 0 ? t('Renvoyer dans {attente} s', { attente: attente }) : t('Renvoyer le lien')}
@@ -113,6 +128,7 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
         onSubmitEditing={envoyer}
         erreur={erreur ?? undefined}
       />
+      <ZoneCaptcha captcha={captcha} />
       <Button label={t('Envoyer le lien')} onPress={envoyer} loading={envoi} />
     </Screen>
   );

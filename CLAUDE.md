@@ -344,6 +344,42 @@ Supabase ne relit les modèles qu'au démarrage (`supabase stop && supabase
 start`). En ligne, on les colle dans Authentication → Emails → Templates, avec
 les sujets indiqués en tête de chaque fichier.
 
+## CAPTCHA (Cloudflare Turnstile) — depuis le 05/10/2026
+Sur l'inscription, la connexion et le mot de passe oublié, site et appli
+(SCRUM-89, ANO-013). Widget invisible tant que Cloudflare ne demande rien ; une
+case à cocher n'apparaît qu'en cas de doute. Un jeton ne sert qu'une fois et
+vit 5 minutes : il est redemandé après chaque envoi.
+- Site : `apps/web/src/lib/captcha.ts` (clé), `components/Captcha.tsx`
+  (`useCaptcha`, `ZoneCaptcha`). La politique de sécurité admet le script et le
+  cadre de `challenges.cloudflare.com` sur toutes les pages (on arrive sur la
+  connexion sans recharger la page). La réinitialisation passe par l'action
+  serveur `demanderReinitialisation`, qui reçoit le jeton.
+- Appli : `apps/mobile/src/lib/captcha.ts`, `components/Captcha.tsx` — le widget
+  tourne dans une WebView (`react-native-webview`, module natif : nouvelle
+  build) ouverte sous `https://prestakonnect.com`, seul domaine admis par la clé
+  de production.
+- Clés : la clé de **site** est publique, en dur dans les deux `captcha.ts`
+  (`CLE_PRODUCTION`, vide tant que le widget n'est pas créé : pas de CAPTCHA).
+  Sur la base locale, la clé d'essai de Cloudflare (`1x00000000000000000000AA`,
+  toujours valide). La clé **secrète** ne va que dans Supabase.
+- Supabase n'exige le jeton que pour inscription, connexion par mot de passe,
+  réinitialisation et renvoi d'e-mail ; ni le renouvellement de session, ni la
+  mise à jour du compte, ni la réauthentification (vérifié en local).
+- **Ordre de mise en route** : (1) créer le widget Turnstile chez Cloudflare
+  (mode « Managed », domaine `prestakonnect.com`) ; (2) mettre la clé de site
+  dans les deux `captcha.ts`, déployer le site, livrer l'appli ; (3) seulement
+  ensuite, Authentication → Attack Protection : activer le CAPTCHA (Turnstile)
+  avec la clé secrète. Activé avant, il refuse toutes les inscriptions,
+  connexions et réinitialisations ; une fois activé, les anciennes builds ne
+  peuvent plus se connecter.
+- Essais en local : décommenter `[auth.captcha]` dans `config.toml` (clé
+  secrète d'essai « toujours accepté » `1x…AA` ou « toujours refusé »
+  `2x0000000000000000000000000000000AA`), puis `supabase stop && supabase
+  start` ; recommenter ensuite. Appli : `TURNSTILE_SITE_KEY=3x00000000000000000000FF`
+  à la build impose la case à cocher. Tests : `e2e/audit/16-captcha.spec.ts`
+  (le jeton accompagne chaque formulaire), RGPD-002 (Cloudflare seul tiers,
+  sur les seuls formulaires d'identification).
+
 ## Textes juridiques
 Source unique : `docs/legal/` (Markdown, relu par l'avocat) — mentions légales,
 conditions d'utilisation, politique de confidentialité, dossier CDP et note au

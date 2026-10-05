@@ -178,7 +178,7 @@ un test peut relever de plusieurs domaines.
 | ANO‑003 Planning non transactionnel | High | Perte du planning | WEB‑021 | Fonction atomique | Corrigée, migration 130000 |
 | ANO‑010 Pas de double authentification pour l'équipe | High | Prise de contrôle d'un compte d'administration par mot de passe | SES‑013 | Activer la double authentification Supabase (TOTP) pour l'équipe | **Ouverte** |
 | ANO‑006 Liste du compartiment public | Medium | Énumération des photos | API‑016 | Retrait de la règle de lecture publique | Corrigée, migration 150000 |
-| ANO‑013 Force brute et CAPTCHA non vérifiables en local | Medium | Essais de mots de passe | SES‑099 | Limites vérifiées le 5 octobre. CAPTCHA : site et applis d'abord (SCRUM‑89), activation ensuite | **Ouverte** (CAPTCHA à développer) |
+| ANO‑013 Force brute et CAPTCHA non vérifiables en local | Medium | Essais de mots de passe | SES‑099 | Limites vérifiées le 5 octobre. CAPTCHA développé le 5 octobre (SCRUM‑89) ; activation après la clé Cloudflare, le déploiement et la build 13 | **Ouverte** (activation à faire) |
 | ANO‑014 Pas de supervision | Medium | Incident non détecté | SEC‑013 | Alertes sur erreurs et événements de sécurité | **Ouverte** |
 | ANO‑020 Pas de plafond de dépôt | Medium | Saturation du stockage | UPL‑010 | 300 fichiers et 750 Mo par compte et par 24 h | Corrigée, migration 180000 |
 | ANO‑017, 018 Limite contournée, auto‑réservation | Medium | Fraude aux avis, inondation | FRAUD‑002, 006 | Verrou, refus | Corrigées, migration 170000 |
@@ -380,9 +380,10 @@ et en conditions réelles au Sénégal.
    023, 024, 027 à 030, 032, 035 et 036.
 4. **Tableau de bord Supabase** : limites d'authentification vérifiées le 5 octobre
    (valeurs par défaut, à garder). Reste à décider de la double authentification de
-   l'équipe (ANO‑010). **Ne pas activer le CAPTCHA** tant que le site et les applis ne
-   l'envoient pas (SCRUM‑89) : toutes les inscriptions, connexions et
-   réinitialisations seraient refusées.
+   l'équipe (ANO‑010). CAPTCHA (SCRUM‑89) : développé le 5 octobre ; l'activer dans
+   Supabase **seulement après** la clé Cloudflare, le déploiement du site et la
+   build 13, sinon toutes les inscriptions, connexions et réinitialisations seraient
+   refusées.
 5. **Expo** : créer le jeton d'accès, le ranger dans Vault (`expo_access_token`), puis
    activer « Enhanced Security for Push Notifications » (ANO‑031).
 6. **Supervision et alertes** (ANO‑014).
