@@ -7,6 +7,7 @@ import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
 import { ouvrirSession } from '@/app/actions/compte';
 import { useT } from './Langue';
 import { messageCaptcha, useCaptcha, ZoneCaptcha } from './Captcha';
+import { ChampMotDePasse } from './ChampMotDePasse';
 import { destinationSure } from '@/lib/destination';
 
 type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
@@ -173,18 +174,15 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         />
         {erreurs.email ? <span className="erreur" id="erreur-email" role="alert">{erreurs.email}</span> : null}
       </label>
-      <label className="champ">
-        {t('Mot de passe')}
-        <input
-          name="password"
-          type="password"
-          autoComplete={estInscription ? 'new-password' : 'current-password'}
-          placeholder={estInscription ? t('8 caractères, une majuscule, un chiffre') : t('Votre mot de passe')}
-          aria-invalid={!!erreurs.password}
-          aria-describedby={erreurs.password ? 'erreur-mdp' : undefined}
-        />
-        {erreurs.password ? <span className="erreur" id="erreur-mdp" role="alert">{erreurs.password}</span> : null}
-      </label>
+      <ChampMotDePasse
+        libelle={t('Mot de passe')}
+        name="password"
+        autoComplete={estInscription ? 'new-password' : 'current-password'}
+        // La règle reste visible pendant la saisie, au lieu de disparaître avec le texte d'exemple.
+        placeholder={estInscription ? undefined : t('Votre mot de passe')}
+        aide={estInscription ? t('8 caractères, une majuscule, un chiffre') : undefined}
+        erreur={erreurs.password}
+      />
 
       <ZoneCaptcha captcha={captcha} />
       {erreurs.general ? <p className="erreur" role="alert">{erreurs.general}</p> : null}

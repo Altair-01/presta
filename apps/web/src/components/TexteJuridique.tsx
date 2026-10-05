@@ -12,6 +12,11 @@ import type { Outils } from '@/lib/outils';
  */
 export function TexteJuridique({ source, o }: { source: string; o: Outils }) {
   const { t } = o;
+  // Sommaire replié (audit UX du 05/10/2026) : un texte long se parcourt par ses sections.
+  const sections = source
+    .split('\n')
+    .filter((l) => l.startsWith('## '))
+    .map((l) => l.slice(3).trim());
   return (
     <article className="page etroite juridique">
       <p className="carte avertissement" role="note">
@@ -21,6 +26,22 @@ export function TexteJuridique({ source, o }: { source: string; o: Outils }) {
         })}
         {o.locale.startsWith('en') ? <> {t('Ce document n’existe qu’en français.')}</> : null}
       </p>
+      {sections.length > 3 ? (
+        <nav aria-label={t('Sommaire')}>
+          <details className="carte question sommaire">
+            <summary>{t('Sommaire')}</summary>
+            <ol>
+              {sections.map((titre) => (
+                <li key={titre}>
+                  <a className="lien" href={`#${ancre(titre)}`}>
+                    {titre.replace(/^\d+\.\s*/, '')}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      ) : null}
       {blocs(source)}
     </article>
   );
@@ -38,7 +59,10 @@ function blocs(source: string): ReactNode[] {
     } else if (ligne.startsWith('#')) {
       const niveau = ligne.match(/^#+/)![0].length;
       const contenu = enLigne(ligne.slice(niveau).trim());
-      rendu.push(niveau === 1 ? <h1 key={cle}>{contenu}</h1> : niveau === 2 ? <h2 key={cle}>{contenu}</h2> : <h3 key={cle}>{contenu}</h3>);
+      const titre = ligne.slice(niveau).trim();
+      rendu.push(
+        niveau === 1 ? <h1 key={cle}>{contenu}</h1> : niveau === 2 ? <h2 key={cle} id={ancre(titre)}>{contenu}</h2> : <h3 key={cle}>{contenu}</h3>,
+      );
       i++;
     } else if (ligne.startsWith('|')) {
       const rangees: string[][] = [];
@@ -79,6 +103,17 @@ function blocs(source: string): ReactNode[] {
     }
   }
   return rendu;
+}
+
+/** Ancre d'une section, tirée de son titre : « 5. Destinataires » → « destinataires ». */
+function ancre(titre: string): string {
+  return titre
+    .replace(/^\d+\.\s*/, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 /** Gras, italique, liens, code, et champs à compléter entre crochets. */

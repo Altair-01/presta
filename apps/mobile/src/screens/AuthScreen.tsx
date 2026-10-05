@@ -177,7 +177,8 @@ export function AuthScreen({ navigation, route }: Props) {
             libelle={t('Mot de passe')}
             value={password}
             onChangeText={setPassword}
-            placeholder={estInscription ? t('8 caractères, une majuscule, un chiffre') : t('Votre mot de passe')}
+            placeholder={estInscription ? undefined : t('Votre mot de passe')}
+            aide={estInscription ? t('8 caractères, une majuscule, un chiffre') : undefined}
             secureTextEntry
             autoComplete={estInscription ? 'new-password' : 'current-password'}
             textContentType={estInscription ? 'newPassword' : 'password'}

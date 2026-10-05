@@ -54,7 +54,7 @@ test('CAPTCHA-004 widget invisible tant que Cloudflare ne demande rien : pas dâ€
   await page.goto('/connexion');
   await expect(page.locator('form.carte .captcha')).toHaveClass(/hors-flux/);
   const ecart = await page.locator('form.carte').evaluate((f) => {
-    const champ = f.querySelector('input[name=password]')!.closest('label')!.getBoundingClientRect();
+    const champ = f.querySelector('input[name=password]')!.closest('.champ')!.getBoundingClientRect();
     const bouton = f.querySelector('button[type=submit]')!.getBoundingClientRect();
     return { ecart: Math.round(bouton.top - champ.bottom), gap: parseFloat(getComputedStyle(f).rowGap) };
   });

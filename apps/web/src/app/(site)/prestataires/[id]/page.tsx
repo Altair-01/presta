@@ -145,7 +145,8 @@ export default async function Fiche({ params }: Params) {
           <section className="pile">
             <h2>{t('Avis')}</h2>
             {avis.length === 0 ? (
-              <p className="secondaire">{t('Nouveau sur Presta Konnect')}</p>
+              // « Nouveau sur Presta Konnect » est déjà dit sous le nom : ici, le fait précis.
+              <p className="secondaire">{t('Aucun avis')}</p>
             ) : (
               avis.map((a) => (
                 <article key={a.id} className="carte">

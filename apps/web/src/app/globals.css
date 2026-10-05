@@ -283,6 +283,8 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
 .juridique mark { background: rgba(201, 160, 75, 0.22); color: var(--creme); border-radius: 4px; padding: 0 3px; }
 .juridique code { font-size: 14px; background: var(--surface); border-radius: 4px; padding: 0 4px; }
 .juridique .avertissement { color: var(--creme); font-size: 15px; }
+.juridique .sommaire ol { margin: 10px 0 0; }
+.juridique h2 { scroll-margin-top: 84px; }
 .tableau-defilant { overflow-x: auto; border: 1px solid var(--trait); border-radius: var(--rayon-champ); }
 .juridique table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
 .juridique th, .juridique td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--trait); color: var(--creme-2); }
@@ -305,3 +307,31 @@ a.jour-dispo.libre:hover { background: var(--surface); }
   background: var(--surface); border: 1px solid var(--trait-fort); box-shadow: 0 12px 40px rgba(5, 7, 24, 0.55);
 }
 .alerte-session p { margin: 0; }
+
+/* ─── Audit UX/UI du 05/10/2026 ─────────────────────────────────────────── */
+/* Mot de passe : bouton Afficher / Masquer (components/ChampMotDePasse.tsx). */
+div.champ { display: grid; gap: 6px; font-size: 14px; color: var(--creme-2); }
+.mot-de-passe { position: relative; }
+.mot-de-passe input { padding-right: 52px; }
+.mot-de-passe .oeil {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 48px; display: grid; place-items: center;
+  padding: 0; border: 0; background: none; color: var(--creme-2); cursor: pointer;
+  border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0;
+}
+.mot-de-passe .oeil:hover { color: var(--creme); }
+.mot-de-passe .oeil:focus-visible { outline: 2px solid var(--laiton); outline-offset: -2px; }
+.mot-de-passe .oeil svg { width: 22px; height: 22px; }
+/* Edge ajoute son propre œil aux champs de mot de passe : un seul suffit. */
+input::-ms-reveal, input::-ms-clear { display: none; }
+
+/* La recherche de l'en-tête occupe toute la hauteur de sa pilule. */
+.recherche-entete input { align-self: stretch; }
+
+/* Écrans tactiles : cibles de 24 px au moins (WCAG 2.5.8) pour les liens et
+   commandes isolés, et champs en 16 px (en dessous, Safari sur iPhone zoome la
+   page dès qu'on touche le champ). */
+@media (pointer: coarse) {
+  input[type='checkbox'] { width: 24px; height: 24px; }
+  .pied-liens a, .pied-juridique a, .lien-compact, a.lien.petit, summary { display: inline-block; padding-block: 4px; }
+  .recherche-entete input { font-size: 16px; }
+}

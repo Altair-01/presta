@@ -74,10 +74,11 @@ export function NouveauMotDePasseScreen({ navigation }: Props) {
         libelle={t('Mot de passe')}
         value={valeur}
         onChangeText={setValeur}
-        placeholder={t('8 caractères, une majuscule, un chiffre')}
+        aide={t('8 caractères, une majuscule, un chiffre')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
+        textContentType="newPassword"
         returnKeyType="done"
         onSubmitEditing={enregistrer}
         erreur={code === null ? (erreur ?? undefined) : undefined}

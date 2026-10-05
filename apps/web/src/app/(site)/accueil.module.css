@@ -85,6 +85,8 @@
 .public { background: var(--surface); border: 1px solid var(--trait); border-radius: 20px; padding: clamp(24px, 3vw, 34px); display: flex; flex-direction: column; gap: 16px; }
 .miseEnAvant { background: var(--surface-haute); }
 .public h3 { font-size: 24px; }
+.public p { margin: 0; color: var(--creme-2); font-size: 16px; }
+.public p:global(.petit) { font-size: 14px; color: var(--creme-3); }
 .public ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 11px; color: var(--creme-2); font-size: 16px; }
 .public li { display: flex; gap: 11px; align-items: flex-start; }
 .public li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--laiton); flex: none; margin-top: 0.62em; }
@@ -98,5 +100,5 @@
 .boutiques { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
 .boutique { display: inline-flex; align-items: center; gap: 11px; padding: 9px 18px 10px; border: 1px solid var(--trait); border-radius: 14px; text-align: left; }
 .boutique svg { flex: none; width: 22px; height: 22px; }
-.boutique small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--creme-3); }
+.boutique small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--creme-3); }
 .boutique b { display: block; font-size: 16px; font-weight: 600; color: var(--creme-2); }

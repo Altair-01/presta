@@ -7,6 +7,7 @@ import { sessionChangee } from '@/lib/supabase/client';
 import { useUtilisateur } from '@/lib/client/session';
 import { changerMotDePasse, envoyerCodeMotDePasse } from '@/app/actions/compte';
 import { useT } from '@/components/Langue';
+import { ChampMotDePasse } from '@/components/ChampMotDePasse';
 import { destinationSure } from '@/lib/destination';
 
 function Formulaire() {
@@ -103,10 +104,13 @@ function Formulaire() {
   return (
     <form className="carte pile large" method="post" onSubmit={enregistrer}>
       <h1 style={{ fontSize: 30 }}>{t('Nouveau mot de passe')}</h1>
-      <label className="champ">
-        {t('Nouveau mot de passe')}
-        <input type="password" autoComplete="new-password" value={valeur} onChange={(e) => setValeur(e.target.value)} placeholder={t('8 caractères, une majuscule, un chiffre')} />
-      </label>
+      <ChampMotDePasse
+        libelle={t('Nouveau mot de passe')}
+        autoComplete="new-password"
+        value={valeur}
+        onChange={(e) => setValeur(e.target.value)}
+        aide={t('8 caractères, une majuscule, un chiffre')}
+      />
       {code !== null ? (
         <>
           {info ? (

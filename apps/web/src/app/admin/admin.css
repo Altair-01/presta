@@ -29,7 +29,7 @@
   padding: 16px 12px 32px; border-right: 1px solid var(--trait); display: grid; align-content: start; gap: 18px;
 }
 .admin-groupe { display: grid; gap: 2px; }
-.admin-groupe-titre { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--creme-3); padding: 0 10px 4px; }
+.admin-groupe-titre { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--creme-3); padding: 0 10px 4px; }
 .admin-nav a {
   display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 10px;
   color: var(--creme-2); text-decoration: none; font-size: 15px;
@@ -38,7 +38,8 @@
 .admin-nav a[aria-current='page'] { color: var(--creme); background: var(--surface-haute); }
 .admin-nav a[aria-current='page'] svg { color: var(--laiton-clair); }
 
-.admin-contenu { grid-area: contenu; padding: 24px clamp(16px, 3vw, 36px) 64px; display: grid; gap: 20px; align-content: start; min-width: 0; outline: none; }
+/* Colonne bornée : un tableau large défile dans son cadre au lieu d'élargir la page. */
+.admin-contenu { grid-area: contenu; padding: 24px clamp(16px, 3vw, 36px) 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; min-width: 0; outline: none; }
 .admin-contenu h1 { font-size: clamp(24px, 3vw, 30px); }
 .entete-page { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .entete-page .pile { gap: 4px; }
@@ -209,3 +210,10 @@ blockquote.citation { margin: 0; padding: 12px 16px; border-left: 3px solid var(
 .statut.litige-resolu { border-color: #5fbf8b; color: #5fbf8b; }
 .statut.litige-rejete, .statut.litige-clos { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }
 .carte.note-interne { border: 1px dashed var(--laiton); background: rgba(201, 160, 75, 0.06); }
+
+/* Écrans tactiles (audit UX/UI du 05/10/2026) : cibles de 24 px au moins, champs
+   en 16 px pour que Safari sur iPhone ne zoome pas. */
+@media (pointer: coarse) {
+  .fil-ariane, .tableau a.lien-ligne, .tableau a.lien { display: inline-block; padding-block: 4px; }
+  .recherche-globale .saisie, .filtres .saisie, .filtres select, .filtres input { font-size: 16px; }
+}

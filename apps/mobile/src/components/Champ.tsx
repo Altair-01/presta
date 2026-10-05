@@ -1,18 +1,29 @@
-import { View, TextInput, StyleSheet, type TextInputProps } from 'react-native';
+import { useState } from 'react';
+import { View, TextInput, Pressable, StyleSheet, type TextInputProps } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
+import { t } from '../lib/langue';
 
 interface ChampProps extends TextInputProps {
   libelle?: string;
   icone?: NomIcone;
   erreur?: string;
+  /** Règle à respecter, sous le champ ; l'erreur, quand il y en a une, la remplace. */
+  aide?: string;
   /** Recherche en tête d'écran : forme pilule, 48 pt. */
   pilule?: boolean;
 }
 
-export function Champ({ libelle, icone, erreur, pilule, style, ...rest }: ChampProps) {
+/**
+ * Champ de saisie. Un mot de passe (`secureTextEntry`) est masqué par défaut,
+ * avec un bouton Afficher / Masquer (retour des testeurs, 05/10/2026) : la
+ * valeur ne bouge pas, le clavier reste ouvert.
+ */
+export function Champ({ libelle, icone, erreur, aide, pilule, style, secureTextEntry, ...rest }: ChampProps) {
   const { c } = useTheme();
+  const [visible, setVisible] = useState(false);
+  const motDePasse = !!secureTextEntry;
   return (
     <View style={styles.bloc}>
       {libelle ? (
@@ -24,6 +35,7 @@ export function Champ({ libelle, icone, erreur, pilule, style, ...rest }: ChampP
         style={[
           styles.champ,
           pilule && styles.pilule,
+          motDePasse && styles.avecBouton,
           { backgroundColor: c.surface, borderColor: erreur ? c.erreur : c.bordure },
         ]}
       >
@@ -31,12 +43,30 @@ export function Champ({ libelle, icone, erreur, pilule, style, ...rest }: ChampP
         <TextInput
           placeholderTextColor={c.texteTertiaire}
           style={[typeScale.body, styles.saisie, { color: c.texte }, style]}
+          accessibilityLabel={libelle}
+          secureTextEntry={motDePasse && !visible}
+          // Affiché en clair, un mot de passe ne doit être ni corrigé ni mis en majuscule.
+          {...(motDePasse ? { autoCapitalize: 'none' as const, autoCorrect: false, spellCheck: false } : {})}
           {...rest}
         />
+        {motDePasse ? (
+          <Pressable
+            onPress={() => setVisible((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? t('Masquer le mot de passe') : t('Afficher le mot de passe')}
+            style={styles.oeil}
+          >
+            <Icone nom={visible ? 'eye-off-outline' : 'eye-outline'} taille={22} couleur={c.texteSecondaire} />
+          </Pressable>
+        ) : null}
       </View>
       {erreur ? (
         <Typo niveau="footnote" ton="erreur">
           {erreur}
+        </Typo>
+      ) : aide ? (
+        <Typo niveau="footnote" ton="secondaire">
+          {aide}
         </Typo>
       ) : null}
     </View>
@@ -55,5 +85,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   pilule: { minHeight: 48, borderRadius: radius.pilule, gap: spacing.sm },
+  // Le bouton touche le bord droit : sa cible fait 44 pt de côté.
+  avecBouton: { paddingRight: 0 },
   saisie: { flex: 1, paddingVertical: spacing.sm },
+  oeil: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

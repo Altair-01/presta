@@ -9,3 +9,5 @@ playwright-report/
 e2e/audit/.audit.json
 e2e/audit/.resultats.json
 e2e/audit/.mobile.json
+e2e/audit/.ux-balayage.json
+e2e/audit/.ux-captures/

@@ -98,7 +98,7 @@ test('WEB-009 inscription : saisies invalides refusées, aucun compte créé', a
   await expect(page.getByText(/requis|obligatoire|Indiquez|Saisissez/i).first()).toBeVisible();
   await page.getByPlaceholder('Aïssatou Diop').fill('x'.repeat(121));
   await page.getByPlaceholder('vous@exemple.sn').fill('pas-une-adresse');
-  await page.getByPlaceholder('8 caractères, une majuscule, un chiffre').fill('court');
+  await page.locator('input[name=password]').fill('court');
   await page.getByRole('button', { name: /Créer mon compte|Créer un compte|S’inscrire/ }).last().click();
   await expect(page).toHaveURL(/\/inscription/);
   await page.getByPlaceholder('vous@exemple.sn').fill(email);

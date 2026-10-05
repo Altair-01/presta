@@ -51,6 +51,10 @@ export default async function Accueil() {
   const nombre = (l: Ligne) => l.prestataires?.[0]?.count ?? 0;
   // Les métiers qui ont le plus de prestataires vérifiés ; au tout début, les premiers du catalogue.
   const populaires = [...metiers].sort((a, b) => nombre(b) - nombre(a)).slice(0, 6);
+  const apercu = (famille: string) => {
+    const liste = metiers.filter((m) => m.parent_id === famille).map((m) => o.catalogue(m.label));
+    return liste.slice(0, 3).join(', ') + (liste.length > 3 ? '…' : '');
+  };
 
   return (
     <div className={s.accueil}>
@@ -60,9 +64,7 @@ export default async function Accueil() {
           <h1 className={s.titre}>
             {t('Le bon prestataire,')} <em>{t('vérifié avant')}</em> {t('d’arriver chez vous.')}
           </h1>
-          <p className={s.chapeau}>
-            {t('Un plombier à Grand Yoff, une décoratrice pour un mariage à Thiès, un photographe pour un baptême : des professionnels dont l’identité et le travail ont été contrôlés, et qui ont {heures} heures pour répondre à votre demande.', { heures })}
-          </p>
+          <p className={s.chapeau}>{t('Des professionnels vérifiés par l’équipe, qui répondent sous {heures} heures.', { heures })}</p>
 
           <form className={s.recherche} action="/recherche" method="get" role="search" aria-label={t('Rechercher un prestataire')}>
             <label className="champ">
@@ -99,17 +101,17 @@ export default async function Accueil() {
         <div className={s.promesse}>
           <span className={s.numero}>01</span>
           <h3>{t('Un badge qui se mérite')}</h3>
-          <p>{t('Pièce d’identité, activité déclarée, réalisations passées : l’équipe contrôle chaque profil avant sa publication. Le badge tombe si le nom, le métier ou la région de la fiche change, le temps d’un nouveau contrôle.')}</p>
+          <p>{t('Identité et réalisations contrôlées avant toute publication.')}</p>
         </div>
         <div className={s.promesse}>
           <span className={s.numero}>02</span>
           <h3>{t('Une réponse sous {heures} heures', { heures })}</h3>
-          <p>{t('Une demande de réservation n’attend pas. Passé ce délai sans réponse, elle est signalée à l’équipe : vous n’êtes jamais laissé sans nouvelles.')}</p>
+          <p>{t('Sans réponse dans ce délai, l’équipe est prévenue.')}</p>
         </div>
         <div className={s.promesse}>
           <span className={s.numero}>03</span>
           <h3>{t('Tout se dit au même endroit')}</h3>
-          <p>{t('Photos, vidéos, précisions de dernière minute : l’échange reste avec la réservation, du premier message jusqu’à l’avis.')}</p>
+          <p>{t('Messages, photos et précisions restent avec la réservation.')}</p>
         </div>
       </div>
 
@@ -117,9 +119,6 @@ export default async function Accueil() {
         <div className={s.dedans}>
           <p className={s.oeil}>{t('{n} familles de métiers', { n: familles.length })}</p>
           <h2 className={s.titreBloc}>{t('Ce qu’on cherche vraiment, un jour de semaine')}</h2>
-          <p className={s.intro}>
-            {t('{metiers} métiers répartis en {familles} familles, choisis à partir de ce que les gens demandent réellement, pas à partir d’un annuaire.', { metiers: metiers.length, familles: familles.length })}
-          </p>
           <div className={s.familles}>
             {familles.map((f) => (
               <Link key={f.id} className={s.famille} href={`/categories#${f.key}`}>
@@ -129,13 +128,7 @@ export default async function Accueil() {
                   </svg>
                 </span>
                 <strong>{o.catalogue(f.label)}</strong>
-                <span className={s.metiers}>
-                  {metiers
-                    .filter((m) => m.parent_id === f.id)
-                    .slice(0, 5)
-                    .map((m) => o.catalogue(m.label))
-                    .join(', ')}
-                </span>
+                <span className={s.metiers}>{apercu(f.id)}</span>
               </Link>
             ))}
           </div>
@@ -146,7 +139,6 @@ export default async function Accueil() {
         <div className={s.dedans}>
           <p className={s.oeil}>{t('Couverture')}</p>
           <h2 className={s.titreBloc}>{t('Les {n} régions, dès le premier jour', { n: (regions ?? []).length })}</h2>
-          <p className={s.intro}>{t('Choisissez une région pour voir ses prestataires, ou cherchez dans tout le pays.')}</p>
           <div className={s.listeRegions}>
             {(regions ?? []).map((r) => (
               <Link key={r.code} className={s.region} href={`/recherche?region=${encodeURIComponent(r.code)}`}>
@@ -162,24 +154,23 @@ export default async function Accueil() {
           <div>
             <p className={s.oeil}>{t('Comment ça marche')}</p>
             <h2 className={s.titreBloc}>{t('Trois gestes, du besoin au rendez-vous')}</h2>
-            <p className={s.intro}>{t('Pas de compte à créer pour regarder, pas d’appel dans le vide, pas de devis qui se perd dans une discussion.')}</p>
             <div className={s.etapes}>
               <div className={s.etape}>
                 <b>01</b>
                 <p>
-                  <strong>{t('Vous cherchez.')}</strong> {t('Par métier, par quartier, par date. Les tarifs sont affichés, à partir du premier prix.')}
+                  <strong>{t('Vous cherchez.')}</strong> {t('Sans compte, par métier, quartier ou date, tarifs affichés.')}
                 </p>
               </div>
               <div className={s.etape}>
                 <b>02</b>
                 <p>
-                  <strong>{t('Vous demandez une date.')}</strong> {t('Le prestataire tient son calendrier : vous ne demandez que des créneaux réellement ouverts.')}
+                  <strong>{t('Vous demandez une date.')}</strong> {t('Seulement parmi les créneaux ouverts du prestataire.')}
                 </p>
               </div>
               <div className={s.etape}>
                 <b>03</b>
                 <p>
-                  <strong>{t('Vous échangez, puis vous notez.')}</strong> {t('Photos, vidéos et précisions restent avec la réservation. L’avis n’est possible qu’après la prestation.')}
+                  <strong>{t('Vous échangez, puis vous notez.')}</strong> {t('L’avis n’est possible qu’après la prestation.')}
                 </p>
               </div>
             </div>
@@ -192,7 +183,6 @@ export default async function Accueil() {
                 {t('Voir l’aide')}
               </Link>
             </p>
-            <p>{t('Prestataires : préparez votre pièce d’identité et quelques photos de vos réalisations. C’est ce que l’équipe contrôle avant d’ouvrir le badge vérifié.')}</p>
           </div>
         </div>
       </section>
@@ -204,22 +194,15 @@ export default async function Accueil() {
           <div className={s.publics}>
             <div className={s.public}>
               <h3>{t('Vous cherchez quelqu’un')}</h3>
-              <ul>
-                <li>{t('Cherchez par métier, par quartier, par date de disponibilité')}</li>
-                <li>{t('Comparez les tarifs affichés en FCFA, à partir du premier prix')}</li>
-                <li>{t('Demandez une réservation, échangez, puis laissez un avis')}</li>
-              </ul>
+              <p>{t('Comparez les tarifs en FCFA, réservez, échangez, puis notez.')}</p>
               <Link className="bouton vide" href="/categories">
                 {t('Voir les métiers')}
               </Link>
             </div>
             <div className={`${s.public} ${s.miseEnAvant}`}>
               <h3>{t('Vous êtes prestataire')}</h3>
-              <ul>
-                <li>{t('Une fiche qui montre vos réalisations, vos tarifs et vos zones')}</li>
-                <li>{t('Un calendrier de disponibilités que vous tenez vous-même')}</li>
-                <li>{t('Des demandes qualifiées, pas des appels au hasard')}</li>
-              </ul>
+              <p>{t('Vos réalisations, vos tarifs et votre calendrier, pour des demandes qualifiées.')}</p>
+              <p className="petit">{t('Prévoyez une pièce d’identité et quelques photos de votre travail.')}</p>
               <Link className="bouton plein" href="/devenir-prestataire">
                 {t('Devenir prestataire')}
               </Link>
@@ -231,7 +214,7 @@ export default async function Accueil() {
       <section className={s.telecharger}>
         <div className={s.dedans}>
           <h2>{t('Sur iPhone et sur Android')}</h2>
-          <p>{t('Gratuite, en français et en anglais, et pensée pour des connexions qui ne sont pas toujours bonnes.')}</p>
+          <p>{t('Gratuite, en français et en anglais.')}</p>
           {/* Pas de liens tant que les applications ne sont pas publiées : un état annoncé vaut mieux qu'un lien mort. */}
           <div className={s.boutiques} role="group" aria-label={t('Applications mobiles')}>
             <span className={s.boutique}>
