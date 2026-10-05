@@ -16,6 +16,7 @@ import {
   PIECES_MAX,
   TAILLE_MAX_PIECE,
   ajouterPiece,
+  consulterPiece,
   dossierModifiable,
   retirerPiece,
   soumettreVerification,
@@ -30,23 +31,52 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Verification'>;
  * Une pièce déposée, montrée entière : le bucket est privé, le fichier passe
  * par une URL signée. Une photo s'ouvre en grand (on y vérifie qu'elle est
  * lisible), un PDF dans le navigateur intégré. `grande` : pour l'examen.
+ * `examen` : l'équipe ouvre la pièce à la demande, et chaque consultation est
+ * inscrite au journal (`consulterPiece`) ; le prestataire voit les siennes
+ * aussitôt.
  */
 export function Vignette({
   piece,
   onRetirer,
   grande,
+  examen,
 }: {
   piece: PieceVerification;
   onRetirer?: () => void;
   grande?: boolean;
+  examen?: boolean;
 }) {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
-  const url = useUrlSignee(piece.chemin, BUCKET_VERIFICATION);
+  const urlProprietaire = useUrlSignee(examen ? null : piece.chemin, BUCKET_VERIFICATION);
+  const [urlExamen, setUrlExamen] = useState<string | null>(null);
+  const [ouverture, setOuverture] = useState<'attente' | 'echec' | null>(null);
+  const url = examen ? urlExamen : urlProprietaire;
   const [enGrand, setEnGrand] = useState(false);
 
+  async function ouvrir() {
+    setOuverture('attente');
+    const lien = await consulterPiece(piece);
+    if (!lien) return setOuverture('echec');
+    setOuverture(null);
+    // Un PDF s'ouvre aussitôt ; le rouvrir plus tard est une nouvelle consultation.
+    if (estPdf(piece.chemin)) ouvrirDocument(lien);
+    else setUrlExamen(lien);
+  }
+
   let contenu: ReactNode;
-  if (!url) {
+  if (examen && !url) {
+    contenu = (
+      <View style={[styles.documentGrand, { backgroundColor: c.surfaceAlt, flexDirection: 'column', alignItems: 'flex-start' }]}>
+        <Button label={t('Afficher (consultation tracée)')} variante="secondaire" compact loading={ouverture === 'attente'} onPress={ouvrir} />
+        {ouverture === 'echec' ? (
+          <Typo niveau="footnote" ton="erreur">
+            {t('Pièce inaccessible.')}
+          </Typo>
+        ) : null}
+      </View>
+    );
+  } else if (!url) {
     contenu = (
       <View style={[grande ? styles.grande : styles.vignette, { backgroundColor: c.surfaceAlt }]}>
         <ActivityIndicator color={c.laitonTexte} />

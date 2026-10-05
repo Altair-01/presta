@@ -81,7 +81,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
               <View key={p.type} style={styles.section}>
                 <Typo niveau="headline">{p.titre}</Typo>
                 {deposees.length ? (
-                  deposees.map((piece) => <Vignette key={piece.id} piece={piece} grande />)
+                  deposees.map((piece) => <Vignette key={piece.id} piece={piece} grande examen />)
                 ) : (
                   <Typo niveau="footnote" ton="erreur">
                     {t('Pièce manquante')}</Typo>

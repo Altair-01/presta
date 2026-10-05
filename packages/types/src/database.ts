@@ -1387,6 +1387,32 @@ export type Database = {
           },
         ]
       }
+      profils_moderation: {
+        Row: {
+          depuis: string
+          motif: string
+          profil_id: string
+        }
+        Insert: {
+          depuis?: string
+          motif: string
+          profil_id: string
+        }
+        Update: {
+          depuis?: string
+          motif?: string
+          profil_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profils_moderation_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: true
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       propositions: {
         Row: {
           created_at: string
@@ -2079,6 +2105,10 @@ export type Database = {
         Returns: undefined
       }
       definir_langue: { Args: { langue: string }; Returns: undefined }
+      depot_dans_le_quota: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       details_reservation: {
         Args: {
           langue: string
@@ -2351,6 +2381,10 @@ export type Database = {
         Args: { proprietaire: string; urls: string[] }
         Returns: boolean
       }
+      piece_publiee: {
+        Args: { bucket: string; chemin: string }
+        Returns: boolean
+      }
       pousser: {
         Args: {
           corps: string
@@ -2440,6 +2474,7 @@ export type Database = {
         Args: { en: string; fr: string; langue: string }
         Returns: string
       }
+      session_ouverte: { Args: Record<PropertyKey, never>; Returns: boolean }
       signaler: {
         Args: {
           cible_id: string
@@ -2469,6 +2504,7 @@ export type Database = {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean
       }
+      verifier_session: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

@@ -132,10 +132,12 @@ try {
   verifier(refuse(await SA.c.rpc('admin_bloquer', { acteur: SA.id, personne: X.id, bloquer: true, raison: 'direct' })) || !!(await SA.c.rpc('admin_bloquer', { acteur: SA.id, personne: X.id, bloquer: true, raison: 'direct' })).error, 'Super Admin : admin_bloquer réservée au serveur');
 
   // ── Validation d'un dossier (Opérations) + journal ──
-  const urlOps = await OPS.c.storage.from('verifications').createSignedUrl(chemin, 60);
-  verifier(!urlOps.error, 'Opérations : accède aux pièces');
+  // Consultation tracée d'abord, signature ensuite, comme le site et l'appli
+  // (sans elle, le stockage refuse : voir supabase/en-attente/LISEZ-MOI.md).
   const consult = await OPS.c.rpc('admin_consulter_piece', { piece: piece.id });
   verifier(consult.data === chemin && !!(await journal('document.consulter', fiche.id)), 'consultation d’une pièce journalisée');
+  const urlOps = await OPS.c.storage.from('verifications').createSignedUrl(chemin, 60);
+  verifier(!urlOps.error, 'Opérations : accède à la pièce consultée');
   verifier(!(await OPS.c.rpc('examiner_verification', { prestataire: fiche.id, valider: true })).error, 'Opérations : valide le dossier');
   const jVal = await journal('prestataire.valider', fiche.id);
   verifier(jVal?.acteur_id === OPS.id && jVal.acteur_role === 'operations' && jVal.resultat === 'succes', 'validation journalisée (auteur, rôle, résultat)');
@@ -227,7 +229,9 @@ try {
   verifier(refuse(await FIN.c.rpc('admin_journal', {})), 'Finance ne lit pas le journal');
 
   // ── Introuvable, recherche ──
-  verifier((await SA.c.rpc('admin_reservation', { reservation: crypto.randomUUID() })).error?.code === 'P0002', 'réservation inconnue : introuvable');
+  // « Introuvable » : code PT404 (rendu en 404 par l'API) et indice `introuvable`, depuis le lot 4.
+  const inconnue = (await SA.c.rpc('admin_reservation', { reservation: crypto.randomUUID() })).error;
+  verifier(inconnue?.code === 'PT404' && inconnue.hint === 'introuvable', 'réservation inconnue : introuvable');
   const rech = (await FIN.c.rpc('admin_recherche', { q: 'Test' })).data;
   verifier(rech && !('utilisateurs' in rech) && !('prestataires' in rech) && 'reservations' in rech, 'recherche globale limitée aux permissions (Finance)');
   const pag = (await SA.c.rpc('admin_utilisateurs', { taille: 1000 })).data;

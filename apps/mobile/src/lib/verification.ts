@@ -11,6 +11,19 @@ export const TAILLE_MAX_PIECE = 10 * 1024 * 1024;
 export const PIECES_MAX = 20;
 
 /**
+ * Une pièce du dossier, ouverte par l'équipe, comme sur le site : le serveur
+ * inscrit d'abord la consultation au journal (`admin_consulter_piece`), puis le
+ * lien signé ne vaut qu'une minute, le temps de l'afficher. Null si la pièce
+ * est inaccessible.
+ */
+export async function consulterPiece(piece: PieceVerification): Promise<string | null> {
+  const { data: chemin, error } = await supabase.rpc('admin_consulter_piece', { piece: piece.id });
+  if (error || !chemin) return null;
+  const { data } = await supabase.storage.from(BUCKET_VERIFICATION).createSignedUrl(chemin, 60);
+  return data?.signedUrl ?? null;
+}
+
+/**
  * Ce que l'équipe demande, dans l'ordre où on le demande. `pdf` : la pièce
  * existe souvent en document scanné ; la photo de soi, elle, se prend.
  */
