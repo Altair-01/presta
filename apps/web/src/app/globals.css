@@ -163,7 +163,15 @@ a.carte:hover { background: var(--surface-haute); }
   background: transparent; color: var(--creme); font: inherit; font-size: 15px; cursor: pointer;
   display: inline-flex; align-items: center; text-decoration: none;
 }
-.puce[aria-pressed='true'] { background: var(--surface-haute); border-color: var(--laiton); }
+/* Choix fait : bouton enfoncé (aria-pressed) ou option cochée (aria-checked, le
+   type de compte à l'inscription). La coche le dit aussi par la forme, pas
+   seulement par la couleur ; les lecteurs d'écran lisent déjà l'état. */
+.puce[aria-pressed='true'], .puce[aria-checked='true'] { background: var(--surface-haute); border-color: var(--laiton); }
+.puce[aria-pressed='true']::before, .puce[aria-checked='true']::before {
+  content: '✓';
+  content: '✓' / '';
+  margin-right: 6px; color: var(--laiton); font-weight: 600;
+}
 .puce[disabled] { opacity: 0.35; cursor: default; }
 
 /* Statuts */
