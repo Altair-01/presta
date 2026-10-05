@@ -1613,7 +1613,6 @@ export const en: Record<string, string> = {
   'Ce qu’on cherche vraiment, un jour de semaine': 'What people actually look for, on an ordinary weekday',
   '{metiers} métiers répartis en {familles} familles, choisis à partir de ce que les gens demandent réellement, pas à partir d’un annuaire.': '{metiers} trades in {familles} families, drawn from what people really ask for, not from a directory.',
   'Couverture': 'Coverage',
-  'Les {n} régions, dès le premier jour': 'All {n} regions, from day one',
   'Choisissez une région pour voir ses prestataires, ou cherchez dans tout le pays.': 'Pick a region to see its professionals, or search the whole country.',
   'Comment ça marche': 'How it works',
   'Trois gestes, du besoin au rendez-vous': 'Three steps, from need to appointment',

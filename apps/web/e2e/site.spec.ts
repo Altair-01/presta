@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /** Le site public : la recherche d'abord, la connexion visible, la langue en bas de page. */
-test('accueil : recherche, métiers, régions, connexion', async ({ page }) => {
+test('accueil : recherche, métiers, connexion', async ({ page }) => {
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Le bon prestataire');
@@ -16,9 +16,6 @@ test('accueil : recherche, métiers, régions, connexion', async ({ page }) => {
   await page.goto('/');
   await page.locator('#metiers a').first().click();
   await expect(page).toHaveURL(/\/categories#\w+/);
-  await page.goto('/');
-  await page.locator('#regions a', { hasText: 'Dakar' }).click();
-  await expect(page).toHaveURL(/\/recherche\?region=dakar/);
 });
 
 test('langue : automatique, puis au choix en bas de page', async ({ page, browser }) => {

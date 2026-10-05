@@ -254,7 +254,7 @@ en-tête (recherche et connexion d'abord), un seul pied de page (plan du site,
 choix de langue, mentions). Plan : accueil, `/recherche`, `/categories`
 (métiers), fiches, `/devenir-prestataire`, `/aide`, connexion, espaces client,
 prestataire et équipe. L'accueil lit dans la base ce qu'il affiche (familles,
-métiers, régions actifs, délai de réponse réglé) : pas de chiffre écrit en dur.
+métiers actifs, délai de réponse réglé) : pas de chiffre écrit en dur.
 Aucune clé privilégiée côté serveur : les règles d'accès (RLS) s'appliquent
 comme dans l'application.
 

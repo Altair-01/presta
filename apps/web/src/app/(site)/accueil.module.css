@@ -63,17 +63,8 @@
   .metiers { display: none; }
 }
 
-/* Régions */
-.regions { background: var(--surface); border-block: 1px solid var(--trait); }
-.listeRegions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.region {
-  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--trait-fort); text-decoration: none;
-  font-size: clamp(16px, 1.8vw, 19px); font-weight: 600; letter-spacing: -0.01em;
-}
-.region:hover { border-color: var(--laiton); color: var(--laiton-clair); }
-
 /* Démarche */
-.demarche { border-bottom: 1px solid var(--trait); }
+.demarche { border-block: 1px solid var(--trait); }
 .demarcheGrille { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: start; }
 @media (max-width: 820px) { .demarcheGrille { grid-template-columns: 1fr; } }
 .etapes { display: grid; margin-top: 8px; }

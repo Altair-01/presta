@@ -31,17 +31,16 @@ const PICTOS: Record<string, ReactNode> = {
 const PICTO_NEUTRE = <><circle cx="12" cy="12" r="7.5" /><path d="M12 8.5v7M8.5 12h7" /></>;
 
 /**
- * Accueil de la plateforme. La recherche passe en premier ; familles, métiers,
- * régions et délai de réponse viennent de la base (ce que l'équipe a activé et
- * réglé), jamais d'un texte figé.
+ * Accueil de la plateforme. La recherche passe en premier ; familles, métiers et
+ * délai de réponse viennent de la base (ce que l'équipe a activé et réglé),
+ * jamais d'un texte figé.
  */
 export default async function Accueil() {
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
-  const [{ data: lignes }, { data: regions }, { data: delai }] = await Promise.all([
+  const [{ data: lignes }, { data: delai }] = await Promise.all([
     supabase.from('categories').select('id, key, label, parent_id, prestataires(count)').order('sort_order'),
-    supabase.from('regions').select('code, nom').order('sort_order'),
     supabase.rpc('parametre_entier', { cle: 'reservation.delai_reponse_heures', defaut: 48 }),
   ]);
   const toutes = (lignes ?? []) as Ligne[];
@@ -129,20 +128,6 @@ export default async function Accueil() {
                 </span>
                 <strong>{o.catalogue(f.label)}</strong>
                 <span className={s.metiers}>{apercu(f.id)}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={`${s.bloc} ${s.regions}`} id="regions">
-        <div className={s.dedans}>
-          <p className={s.oeil}>{t('Couverture')}</p>
-          <h2 className={s.titreBloc}>{t('Les {n} régions, dès le premier jour', { n: (regions ?? []).length })}</h2>
-          <div className={s.listeRegions}>
-            {(regions ?? []).map((r) => (
-              <Link key={r.code} className={s.region} href={`/recherche?region=${encodeURIComponent(r.code)}`}>
-                {r.nom}
               </Link>
             ))}
           </div>
