@@ -4,7 +4,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-003 — Planning hebdomadaire : enregistrement en deux temps, perte possible
 
-**Gravité** : High · **Plateforme** : Web + Mobile · **Statut** : Corrigée — migration 20261007130000 à pousser AVANT de déployer le site et l’appli
+**Gravité** : High · **Plateforme** : Web + Mobile · **Statut** : Corrigée — fonction en production (05/10) ; site à déployer, build 13
 
 - **Constat** : Enregistrer le planning supprime toutes les plages puis réinsère celles affichées, en deux requêtes séparées ; et un chargement raté affiche tous les jours fermés.
 - **Reproduction** : Couper le réseau entre la suppression et l'insertion, ou enregistrer après un chargement raté : le planning est vidé.
@@ -29,7 +29,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-011 — Jeton d’accès encore valable après déconnexion, révocation ou blocage
 
-**Gravité** : High · **Plateforme** : API · **Statut** : Corrigée — migration 20261007160000 à pousser
+**Gravité** : High · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Les jetons d'accès de Supabase valent une heure : après une déconnexion, une révocation par l'équipe, un changement de mot de passe ou le blocage du compte, un jeton volé gardait tout l'accès à l'API, administration comprise.
 - **Reproduction** : Se déconnecter puis appeler l’API avec l’ancien jeton : 200 (SES-004, SES-007, SES-014).
@@ -42,7 +42,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-016 — Double réservation par requêtes simultanées
 
-**Gravité** : High · **Plateforme** : API · **Statut** : Corrigée — migration 20261007170000 à pousser
+**Gravité** : High · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Le contrôle du créneau lisait les réservations confirmées puis confirmait, sans verrou : 5 confirmations simultanées sur une journée de capacité 1 en ont confirmé 4. Même chemin pour la réservation directe.
 - **Reproduction** : FRAUD-001 : 5 PATCH confirmee en parallèle.
@@ -55,7 +55,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-023 — Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli
 
-**Gravité** : High · **Plateforme** : iOS, Android · **Statut** : Corrigée — migration 20261007190000 à pousser, build 13
+**Gravité** : High · **Plateforme** : iOS, Android · **Statut** : Corrigée — en-tête en production (05/10) ; appli : build 13
 
 - **Constat** : React Native passe par le cache d'URL partagé d'iOS, qui gardait sur le disque (Library/Caches/sn.presta.app/Cache.db) la requête de connexion — e-mail et mot de passe en clair — et sa réponse (access et refresh tokens), puis les réponses de l'API : profil, réservations, conversations, notifications. Le trousseau ne protégeait donc plus rien.
 - **Reproduction** : IOS-008 : connexion sur le simulateur, puis lecture de Cache.db (sqlite3) : entrée POST /auth/v1/token avec le corps de la requête.
@@ -94,7 +94,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-006 — Le compartiment public `fiches` se listait
 
-**Gravité** : Medium · **Plateforme** : API (Storage) · **Statut** : Corrigée — migration 20261007150000 à pousser
+**Gravité** : Medium · **Plateforme** : API (Storage) · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Un visiteur listait les fichiers de chaque dossier : photos d'une fiche pas encore publiée, et identifiants des comptes (noms des dossiers).
 - **Reproduction** : anon.storage.from("fiches").list(<identifiant>) (API-016).
@@ -131,7 +131,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-017 — Limite de demandes en attente contournée par concurrence
 
-**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — migration 20261007170000 à pousser
+**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : 10 demandes simultanées d'un client chez un prestataire en ont créé 6 pour une limite de 3.
 - **Reproduction** : FRAUD-002.
@@ -144,7 +144,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-018 — Un prestataire pouvait réserver sa propre fiche (et s’attribuer un avis)
 
-**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — migration 20261007170000 à pousser
+**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Rien n'interdisait à un prestataire de réserver sa fiche ; la prestation close, il pouvait laisser un avis sur lui-même.
 - **Reproduction** : FRAUD-006 : 201.
@@ -157,7 +157,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-020 — Aucun plafond de dépôt par compte
 
-**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — migration 20261007180000 à pousser
+**Gravité** : Medium · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Un compte pouvait déposer sans limite (25 Mo par fichier dans la messagerie). Quarante dépôts remplissent l'offre gratuite de Supabase (1 Go) et bloquent les dépôts de tout le monde ; sur l'offre payante, la facture monte.
 - **Reproduction** : UPL-010 : dépôts en rafale, aucun refus.
@@ -259,7 +259,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-005 — « Introuvable » répondu en erreur 500
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration à pousser
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : 28 fonctions levaient « Introuvable » avec le code P0002, que PostgREST traduit en 500 : un objet absent passait pour une panne.
 - **Reproduction** : rpc mon_litige avec un identifiant inexistant (API-005).
@@ -272,7 +272,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-007 — Signalements en double sous concurrence
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007150000 à pousser
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : signaler() réutilisait le signalement ouvert, mais 10 appels simultanés en ont créé 9.
 - **Reproduction** : 10 rpc signaler en parallèle (API-018).
@@ -285,7 +285,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-008 — Droits des visiteurs sur les tables privées et description de l’API
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007150000 à pousser
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Les visiteurs avaient les droits SQL sur 11 tables privées (la RLS ne leur rendait aucune ligne) ; la description publique de l'API les détaillait.
 - **Reproduction** : GET /rest/v1/ sans session (API-010).
@@ -310,7 +310,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-019 — Pièce déposée sans message : impossible à retirer
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007180000 à pousser
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — règles en production (05/10) ; ménage des litiges : site à déployer, build 13
 
 - **Constat** : Le site et l'appli déposent la pièce puis publient le message (ou la réponse au litige) ; si la publication échoue — contrepartie qui a bloqué l'auteur, réseau, litige clos — ils retirent la pièce. Aucune règle ne permettait ce retrait : il échouait sans erreur.
 - **Reproduction** : UPL-009 : dépôt dans la conversation, puis DELETE par son auteur : la pièce reste.
@@ -323,7 +323,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-022 — Nom de fichier très long : erreur 500 du stockage
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — migration 20261007180000 à pousser
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.
 - **Reproduction** : UPL-006.
@@ -401,7 +401,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-031 — Notifications : envoi à Expo sans jeton d’accès
 
-**Gravité** : Low · **Plateforme** : Serveur · **Statut** : Code prêt — migration 20261007200000 à pousser ; activation côté Expo
+**Gravité** : Low · **Plateforme** : Serveur · **Statut** : Code prêt — en production (05/10) ; jeton Expo à créer puis activer
 
 - **Constat** : Le service de notifications d'Expo accepte un envoi de quiconque connaît le jeton d'un téléphone : un tiers qui en obtiendrait un pourrait écrire au nom de Presta Konnect.
 - **Reproduction** : NOTIF-005 (revue).
@@ -477,7 +477,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-040 — Export des données incomplet
 
-**Gravité** : Low · **Plateforme** : Serveur · **Statut** : Corrigée — migration 20261007210000 à pousser
+**Gravité** : Low · **Plateforme** : Serveur · **Statut** : Corrigée — en production (migration poussée le 05/10)
 
 - **Constat** : L'export préparé par l'équipe pour une demande d'accès omettait les avis reçus, litiges, devis, signalements, blocages, le dossier de vérification et la liste des fichiers.
 - **Reproduction** : RGPD-005.
@@ -523,6 +523,19 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 - **Correctif** : Projet ou branche Supabase de préproduction ; sauvegarde (pg_dump) avant chaque supabase db push ; procédure écrite de retour arrière (Vercel, base, applis).
 - **Références** : Mission §29
 - **Tests** : CICD-003
+
+## ANO-047 — Barrière de mise en production inutilisable dans un terminal
+
+**Gravité** : Low · **Plateforme** : CI/CD · **Statut** : Corrigée
+
+- **Constat** : scripts/controles.sh s'arrêtait dès sa première étape sur « SyntaxError: Unexpected end of JSON input » quand on le lançait depuis un terminal : ni déploiement du site ni build possibles par les scripts.
+- **Reproduction** : Signalé à l'usage le 05/10 ; reproduit avec env -u AI_AGENT -u CLAUDECODE ./scripts/controles.sh.
+- **Cause** : La CLI Supabase répond en JSON quand elle se croit pilotée par un agent (variables AI_AGENT, CLAUDECODE) et par un tableau sinon. Le script, écrit et testé sous agent, ne lisait que le JSON : défaut du correctif d'ANO-043.
+- **Impact** : Barrière fermée par erreur : rien n'est parti sans contrôle, mais rien ne pouvait partir.
+- **Correctif** : Format demandé explicitement (--output-format json) ; message clair si la réponse reste illisible.
+- **Retest** : CICD-001 rejoué hors agent : au vert (74 migrations en production) ; bloque sur une migration factice ; puis sous agent.
+- **Références** : Mission §34
+- **Tests** : CICD-001
 
 ## ANO-012 — Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée
 

@@ -443,8 +443,8 @@ t('CODE-007', 'Code', 'Hygiène', 'TODO, console, commentaires', 'Code du site, 
 t('ERR-001', 'API', 'Erreurs', 'Ce que révèlent les erreurs', 'Doublon, colonne inconnue, fonction en échec', 'Client connecté', 'Requêtes fautives', 'Ni SQL, ni trace, ni chemin, ni secret', 'Medium', 'Mission §26', 'PASS',
   'Erreurs PostgREST avec nom de contrainte ou de colonne (structure déjà publique, ANO-008) ; pages d’erreur du site et réponses des fonctions génériques')
 t('CICD-001', 'CI/CD', 'Contrôles', 'Barrière avant mise en production', 'Déploiement du site, builds iOS et Android', 'Scripts', 'Revue ; essai de scripts/controles.sh', 'Rien ne part si un contrôle échoue', 'High', 'Mission §29', 'PASS',
-  'Avant correction : aucun contrôle, ni CI ; un site appelant des fonctions absentes de la production pouvait partir (FAIL). Après : migrations en production, traductions, types et tests de la base exigés ; la barrière a bloqué : 9 migrations non poussées',
-  'ANO-043', 'Corrigé (barrière locale) ; CI proposée')
+  'Avant correction : aucun contrôle, ni CI ; un site appelant des fonctions absentes de la production pouvait partir (FAIL). Après : migrations en production, traductions, types et tests de la base exigés ; la barrière a bloqué : 9 migrations non poussées. 05/10 : inutilisable dans un terminal (ANO-047) ; corrigée puis rejouée hors agent : au vert avec les 74 migrations en production, et bloque sur une migration factice',
+  'ANO-043, ANO-047', 'Corrigé (barrière locale) ; CI proposée')
 t('CICD-002', 'CI/CD', 'Secrets', 'Secrets et variables d’environnement', 'Scripts de build et de déploiement', '—', 'Revue', 'Hors dépôt', 'High', 'Mission §29', 'PASS',
   'Clés dans ~/Developer/presta-cles et ~/.appstoreconnect, injectées à l’appel ; variables NEXT_PUBLIC limitées à l’adresse et à la clé publique (SEC-004)')
 t('CICD-003', 'CI/CD', 'Migrations et retour arrière', 'Migrations, sauvegardes, rollback', 'Base, site, applis', '—', 'Revue', 'Retour arrière possible', 'Medium', 'Mission §29', 'PARTIAL',
@@ -493,7 +493,7 @@ a('ANO-003', 'Planning hebdomadaire : enregistrement en deux temps, perte possib
   "Deux appels indépendants (delete puis insert) côté client, sans transaction ; erreur de chargement ignorée (ANO-002).",
   "Le prestataire perd ses disponibilités : plus aucune demande possible chez lui, sans qu'il le sache.",
   "Une fonction serveur `enregistrer_semaine` qui remplace le planning dans une seule transaction ; chargement contrôlé avant tout enregistrement.",
-  'Corrigée — migration 20261007130000 à pousser AVANT de déployer le site et l’appli',
+  'Corrigée — fonction en production (05/10) ; site à déployer, build 13',
   'WEB-021 et WEB-022 passent ; pgTAP 09_planning : une plage invalide fait échouer tout l’enregistrement, l’ancien planning reste. Mobile : même correction, contrôle de types ; à vérifier sur la build 13.',
   references='OWASP A10:2025 (transactions interrompues)', tests='WEB-021, WEB-022')
 a('ANO-004', 'Pages 404 et 500 par défaut de Next.js', 'Low', 'Web',
@@ -508,23 +508,23 @@ a('ANO-005', '« Introuvable » répondu en erreur 500', 'Low', 'API',
   "28 fonctions levaient « Introuvable » avec le code P0002, que PostgREST traduit en 500 : un objet absent passait pour une panne.",
   'rpc mon_litige avec un identifiant inexistant (API-005).', 'Code SQL P0002 au lieu de PT404.',
   'Surveillance faussée (des 500 qui n’en sont pas), clients trompés sur la nature de l’erreur ; aucune fuite.',
-  'Migration 20261007140000 : PT404 (→ 404) partout ; l’indice « introuvable » ne change pas.', 'Corrigée — migration à pousser',
+  'Migration 20261007140000 : PT404 (→ 404) partout ; l’indice « introuvable » ne change pas.', 'Corrigée — en production (migration poussée le 05/10)',
   'API-005 : 404 + indice ; 110 tests pgTAP passent.', 'OWASP A10:2025', 'API-005')
 a('ANO-006', 'Le compartiment public `fiches` se listait', 'Medium', 'API (Storage)',
   "Un visiteur listait les fichiers de chaque dossier : photos d'une fiche pas encore publiée, et identifiants des comptes (noms des dossiers).",
   'anon.storage.from("fiches").list(<identifiant>) (API-016).', "Politique de lecture `fiches_lecture_publique` ouverte à tous, alors que l'affichage passe par l'adresse publique.",
   'Fuite de photos non publiées et énumération des identifiants de compte.', 'Lecture des objets réservée au propriétaire du dossier ; les adresses publiques restent servies.',
-  'Corrigée — migration 20261007150000 à pousser', 'API-016 : 0 fichier ; pgTAP 10 ; pages publiques retestées (phase 3).', 'OWASP A01:2025', 'API-016')
+  'Corrigée — en production (migration poussée le 05/10)', 'API-016 : 0 fichier ; pgTAP 10 ; pages publiques retestées (phase 3).', 'OWASP A01:2025', 'API-016')
 a('ANO-007', 'Signalements en double sous concurrence', 'Low', 'API',
   "signaler() réutilisait le signalement ouvert, mais 10 appels simultanés en ont créé 9.",
   '10 rpc signaler en parallèle (API-018).', 'Contrôle puis insertion sans contrainte d’unicité (course).',
   'File de modération polluée ; contourne en partie la limite de 20 par jour.', 'Index unique partiel + reprise du signalement existant en cas de conflit.',
-  'Corrigée — migration 20261007150000 à pousser', 'API-018 : 1 signalement ; pgTAP 10.', 'OWASP A10:2025', 'API-018')
+  'Corrigée — en production (migration poussée le 05/10)', 'API-018 : 1 signalement ; pgTAP 10.', 'OWASP A10:2025', 'API-018')
 a('ANO-008', 'Droits des visiteurs sur les tables privées et description de l’API', 'Low', 'API',
   "Les visiteurs avaient les droits SQL sur 11 tables privées (la RLS ne leur rendait aucune ligne) ; la description publique de l'API les détaillait.",
   'GET /rest/v1/ sans session (API-010).', 'Droits par défaut de Supabase conservés.',
   'Aucune donnée lisible ; carte du schéma offerte, et une politique future trop large exposerait les données.',
-  'Retirer tous les droits des visiteurs sur ces tables.', 'Corrigée — migration 20261007150000 à pousser',
+  'Retirer tous les droits des visiteurs sur ces tables.', 'Corrigée — en production (migration poussée le 05/10)',
   'Description passée de 134 à 76 Ko ; pgTAP 02 et 10 ; pages publiques retestées.', 'OWASP A02:2025', 'API-010')
 a('ANO-009', 'Aucune limite de débit sur les messages', 'Low', 'API',
   "Un compte peut envoyer des dizaines de messages par seconde (60 en 147 ms), chacun déclenchant une notification.",
@@ -543,7 +543,7 @@ a('ANO-011', 'Jeton d’accès encore valable après déconnexion, révocation o
   'Se déconnecter puis appeler l’API avec l’ancien jeton : 200 (SES-004, SES-007, SES-014).', 'Jetons autoportés, sans vérification de la session côté base.',
   "Critère bloquant de la mission (« jeton réutilisable après révocation ») ; l'équipe ne pouvait pas couper une session compromise.",
   "Migration 20261007160000 : `verifier_session` exécutée par PostgREST avant chaque requête (session existante, compte non bloqué), politiques restrictives sur le stockage et les tables du temps réel, `a_la_permission` exigeant la session.",
-  'Corrigée — migration 20261007160000 à pousser', 'SES-004, SES-007, SES-014 : 401 ; pgTAP 11 ; 30 tests historiques et phases 3 à 6 sans régression.',
+  'Corrigée — en production (migration poussée le 05/10)', 'SES-004, SES-007, SES-014 : 401 ; pgTAP 11 ; 30 tests historiques et phases 3 à 6 sans régression.',
   'ASVS V7.4, OWASP A07:2025', 'SES-004, SES-007, SES-014')
 a('ANO-012', 'Réutilisation d’un jeton de renouvellement : la lignée n’est pas révoquée', 'Informational', 'API (GoTrue)',
   "Rejouer un ancien jeton de renouvellement est refusé, mais ne révoque pas la session légitime ; juste après une rotation, le parent rend la session active (choix de GoTrue).",
@@ -571,28 +571,28 @@ a('ANO-016', 'Double réservation par requêtes simultanées', 'High', 'API',
   "Le contrôle du créneau lisait les réservations confirmées puis confirmait, sans verrou : 5 confirmations simultanées sur une journée de capacité 1 en ont confirmé 4. Même chemin pour la réservation directe.",
   'FRAUD-001 : 5 PATCH confirmee en parallèle.', 'Lecture puis écriture sans verrou (lecture validée, READ COMMITTED).',
   "Critère bloquant : plusieurs clients confirmés pour le même créneau ; plus probable avec la réservation directe sur un créneau prisé.",
-  'Verrou de transaction par prestataire (pg_advisory_xact_lock) avant le contrôle du créneau.', 'Corrigée — migration 20261007170000 à pousser',
+  'Verrou de transaction par prestataire (pg_advisory_xact_lock) avant le contrôle du créneau.', 'Corrigée — en production (migration poussée le 05/10)',
   'FRAUD-001 : 1 confirmée sur 5 ; FRAUD-008 (réservation directe) : 1 sur 5 ; pgTAP 12.', 'Go/No-Go, OWASP A10:2025', 'FRAUD-001, FRAUD-008')
 a('ANO-017', 'Limite de demandes en attente contournée par concurrence', 'Medium', 'API',
   "10 demandes simultanées d'un client chez un prestataire en ont créé 6 pour une limite de 3.", 'FRAUD-002.', 'Comptage puis insertion sans verrou.',
-  'Inondation de demandes chez un prestataire.', 'Même verrou par prestataire avant de compter.', 'Corrigée — migration 20261007170000 à pousser',
+  'Inondation de demandes chez un prestataire.', 'Même verrou par prestataire avant de compter.', 'Corrigée — en production (migration poussée le 05/10)',
   'FRAUD-002 : 3 sur 10.', 'OWASP A10:2025', 'FRAUD-002')
 a('ANO-018', 'Un prestataire pouvait réserver sa propre fiche (et s’attribuer un avis)', 'Medium', 'API',
   "Rien n'interdisait à un prestataire de réserver sa fiche ; la prestation close, il pouvait laisser un avis sur lui-même.",
   'FRAUD-006 : 201.', 'Pas de contrôle client ≠ propriétaire de la fiche.', 'Notes gonflées, avis frauduleux.',
   'Refus à la création (déclencheur reservations_pas_sa_fiche) et dans avis_guard ; message clair sur le site et l’appli.',
-  'Corrigée — migration 20261007170000 à pousser', 'FRAUD-006 : 400 ; pgTAP 12.', 'Fraude métier', 'FRAUD-006')
+  'Corrigée — en production (migration poussée le 05/10)', 'FRAUD-006 : 400 ; pgTAP 12.', 'Fraude métier', 'FRAUD-006')
 a('ANO-019', 'Pièce déposée sans message : impossible à retirer', 'Low', 'API',
   "Le site et l'appli déposent la pièce puis publient le message (ou la réponse au litige) ; si la publication échoue — contrepartie qui a bloqué l'auteur, réseau, litige clos — ils retirent la pièce. Aucune règle ne permettait ce retrait : il échouait sans erreur.",
   'UPL-009 : dépôt dans la conversation, puis DELETE par son auteur : la pièce reste.', 'Pas de règle de suppression sur les stockages messages et litiges ; litiges : aucun ménage côté client.',
   "Pièce restée lisible dans le dossier de la conversation par l'autre partie, y compris celle qui avait bloqué l'auteur ; stockage consommé.",
   "Règles « retrait d'une pièce non publiée par son auteur » (messages, litiges) ; ménage ajouté au site et à l'appli pour les litiges.",
-  'Corrigée — migration 20261007180000 à pousser', 'UPL-009 : retirée ; pièce publiée toujours intouchable ; pgTAP 13.', 'Mission §13', 'UPL-009')
+  'Corrigée — règles en production (05/10) ; ménage des litiges : site à déployer, build 13', 'UPL-009 : retirée ; pièce publiée toujours intouchable ; pgTAP 13.', 'Mission §13', 'UPL-009')
 a('ANO-020', 'Aucun plafond de dépôt par compte', 'Medium', 'API',
   "Un compte pouvait déposer sans limite (25 Mo par fichier dans la messagerie). Quarante dépôts remplissent l'offre gratuite de Supabase (1 Go) et bloquent les dépôts de tout le monde ; sur l'offre payante, la facture monte.",
   'UPL-010 : dépôts en rafale, aucun refus.', 'Plafonds par fichier seulement, rien par compte (OWASP API4:2023, consommation de ressources).',
   'Indisponibilité des dépôts pour tous, ou coût de stockage.', 'Règle restrictive sur tout dépôt : 300 fichiers et 750 Mo par compte sur 24 h glissantes.',
-  'Corrigée — migration 20261007180000 à pousser', 'UPL-010 : 300 acceptés puis refus ; contrôle en 0,2 ms ; pgTAP 13.', 'OWASP API4:2023', 'UPL-010')
+  'Corrigée — en production (migration poussée le 05/10)', 'UPL-010 : 300 acceptés puis refus ; contrôle en 0,2 ms ; pgTAP 13.', 'OWASP API4:2023', 'UPL-010')
 a('ANO-021', 'Contenu des fichiers non vérifié par le serveur', 'Informational', 'API',
   "Le stockage se fie au type annoncé : du HTML ou du SVG annoncé image/png est accepté, un fichier vide aussi. Le site et l'appli réencodent pourtant toute photo en JPEG et lisent l'en-tête des PDF : seul un client modifié peut le faire.",
   'UPL-004, UPL-005.', 'Fonctionnement de Supabase Storage (pas d’analyse du contenu).',
@@ -602,14 +602,14 @@ a('ANO-021', 'Contenu des fichiers non vérifié par le serveur', 'Informational
 a('ANO-022', 'Nom de fichier très long : erreur 500 du stockage', 'Low', 'API',
   "Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.", 'UPL-006.', 'Limite du service de stockage, atteinte avant tout contrôle.',
   'Aucune donnée touchée ; erreur serveur exploitable seulement pour du bruit.', 'Noms limités à 300 caractères dans la règle restrictive de dépôt (les clients en produisent moins de 80).',
-  'Corrigée — migration 20261007180000 à pousser', 'UPL-006 : 400.', 'Mission §26', 'UPL-006')
+  'Corrigée — en production (migration poussée le 05/10)', 'UPL-006 : 400.', 'Mission §26', 'UPL-006')
 a('ANO-023', 'Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli', 'High', 'iOS, Android',
   "React Native passe par le cache d'URL partagé d'iOS, qui gardait sur le disque (Library/Caches/sn.presta.app/Cache.db) la requête de connexion — e-mail et mot de passe en clair — et sa réponse (access et refresh tokens), puis les réponses de l'API : profil, réservations, conversations, notifications. Le trousseau ne protégeait donc plus rien.",
   'IOS-008 : connexion sur le simulateur, puis lecture de Cache.db (sqlite3) : entrée POST /auth/v1/token avec le corps de la requête.',
   "Cache d'URL par défaut de React Native (NSURLSession) ; ni l'authentification ni l'API REST n'envoient Cache-Control: no-store. Android : React Native donne aussi un cache de 10 Mo à OkHttp (lectures).",
   "Quiconque lit les fichiers de l'appli (appareil saisi ou débridé, outil d'extraction) obtient le mot de passe et une session valide ; les données restent après la déconnexion.",
   "Module natif sans-cache-http : au lancement, cache d'URL de capacité nulle et purge de celui des versions précédentes (iOS) ; client OkHttp sans cache et purge de cache/http-cache (Android). En plus, toute réponse de l'API REST porte Cache-Control: no-store (aussi pour les navigateurs du site).",
-  'Corrigée — migration 20261007190000 à pousser, build 13', "IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11. AND-007 : pas de cache/http-cache sur Android.",
+  'Corrigée — en-tête en production (05/10) ; appli : build 13', "IOS-008 : cache purgé à la mise à jour ; plus rien d'écrit ; en-tête vérifié (GET et RPC) ; pgTAP 11. AND-007 : pas de cache/http-cache sur Android.",
   'MASVS-STORAGE-2, MASTG-TEST-0052, OWASP M9:2024', 'IOS-008, AND-007')
 a('ANO-024', 'La session survivait à la désinstallation de l’appli (iOS)', 'Low', 'iOS',
   "Le trousseau d'iOS n'est pas effacé quand on supprime l'appli : réinstallée, elle rouvrait la session de la personne précédente.",
@@ -651,7 +651,7 @@ a('ANO-031', 'Notifications : envoi à Expo sans jeton d’accès', 'Low', 'Serv
   'NOTIF-005 (revue).', "« Enhanced Security for Push Notifications » non activé ; la fonction d'envoi n'envoie pas de jeton.",
   'Hameçonnage ciblé, à condition de connaître un jeton (protégé par les règles d’accès).',
   "envoyer_expo envoie le jeton d'accès s'il est rangé dans Vault (« expo_access_token »). À faire : créer le jeton sur expo.dev, le ranger dans Vault, puis activer le réglage du projet.",
-  'Code prêt — migration 20261007200000 à pousser ; activation côté Expo', 'pgTAP 14 : en-tête présent seulement avec le jeton.', 'Mission §20', 'NOTIF-005')
+  'Code prêt — en production (05/10) ; jeton Expo à créer puis activer', 'pgTAP 14 : en-tête présent seulement avec le jeton.', 'Mission §20', 'NOTIF-005')
 a('ANO-032', 'Extrait des messages sur l’écran verrouillé (Android)', 'Low', 'Android, serveur',
   "Une notification de message montre l'expéditeur et les 140 premiers caractères. Android l'affichait en entier sur l'écran verrouillé ; le texte transite par Expo, Apple et Google.",
   'NOTIF-001.', 'Canal de notifications créé sans visibilité restreinte.', "Lecture d'un message privé par quiconque voit le téléphone.",
@@ -696,7 +696,7 @@ a('ANO-040', 'Export des données incomplet', 'Low', 'Serveur',
   "L'export préparé par l'équipe pour une demande d'accès omettait les avis reçus, litiges, devis, signalements, blocages, le dossier de vérification et la liste des fichiers.",
   'RGPD-005.', 'Fonction écrite pour les données principales.', "Réponse incomplète à une demande d'accès.",
   "Rubriques ajoutées, en s'en tenant à la personne : avis reçus sans leur auteur, ses seuls messages de litige (jamais les notes internes), liste des fichiers. Périmètre à valider.",
-  'Corrigée — migration 20261007210000 à pousser', 'RGPD-005 : 18 rubriques, aucune absente.', 'Loi 2008-12 art. 62', 'RGPD-005')
+  'Corrigée — en production (migration poussée le 05/10)', 'RGPD-005 : 18 rubriques, aucune absente.', 'Loi 2008-12 art. 62', 'RGPD-005')
 a('ANO-041', 'Durées de conservation annoncées mais non appliquées', 'Medium', 'Serveur',
   "La politique annonce des durées (pièces d'identité supprimées 6 mois après la décision, notifications 12 mois, conversations 3 ans…) ; aucune tâche ne purge quoi que ce soit : tout est gardé sans limite.",
   'RGPD-007 : cron.job ne contient aucune purge.', 'Durées encore entre crochets, non validées ; purge non développée.',
@@ -726,6 +726,13 @@ a('ANO-046', 'Notifications lues affichées trop pâles', 'Medium', 'Web',
   'REG-003 puis A11Y-002 : axe-core sur /notifications avec des notifications lues.', 'Transparence appliquée à toute la ligne pour distinguer lu et non lu.',
   'Texte difficile à lire pour les malvoyants.', "Plus de transparence : une pastille dorée signale les nouvelles notifications (l'annonce « Nouveau » pour les lecteurs d'écran existait déjà).",
   'Corrigée — site à déployer', 'REG-003 : campagne complète au vert, A11Y-002 sans violation.', 'WCAG 1.4.3', 'A11Y-002, REG-003')
+a('ANO-047', 'Barrière de mise en production inutilisable dans un terminal', 'Low', 'CI/CD',
+  "scripts/controles.sh s'arrêtait dès sa première étape sur « SyntaxError: Unexpected end of JSON input » quand on le lançait depuis un terminal : ni déploiement du site ni build possibles par les scripts.",
+  "Signalé à l'usage le 05/10 ; reproduit avec env -u AI_AGENT -u CLAUDECODE ./scripts/controles.sh.",
+  "La CLI Supabase répond en JSON quand elle se croit pilotée par un agent (variables AI_AGENT, CLAUDECODE) et par un tableau sinon. Le script, écrit et testé sous agent, ne lisait que le JSON : défaut du correctif d'ANO-043.",
+  "Barrière fermée par erreur : rien n'est parti sans contrôle, mais rien ne pouvait partir.",
+  "Format demandé explicitement (--output-format json) ; message clair si la réponse reste illisible.",
+  'Corrigée', 'CICD-001 rejoué hors agent : au vert (74 migrations en production) ; bloque sur une migration factice ; puis sous agent.', 'Mission §34', 'CICD-001')
 
 def ecrire():
     with (ICI / 'matrice-tests.csv').open('w', newline='') as f:

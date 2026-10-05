@@ -6,7 +6,7 @@ Android et l'espace d'administration.
 
 - Matrice des tests : [`matrice-tests.csv`](matrice-tests.csv) — 199 tests, colonnes de la
   section 30 de la mission.
-- Anomalies : [`anomalies.md`](anomalies.md) — 46 fiches (constat, reproduction, cause,
+- Anomalies : [`anomalies.md`](anomalies.md) — 47 fiches (constat, reproduction, cause,
   impact, correctif, retest).
 - Chiffres du tableau de bord : [`tableau.json`](tableau.json), produits par
   `outils/tableau.py` à partir du registre `outils/registre.py`.
@@ -21,19 +21,20 @@ Android et l'espace d'administration.
 **État général.** Les fondations sont saines. Les règles d'accès de la base ont tenu
 contre chaque tentative croisée entre comptes, dans les 21 scénarios d'autorisation.
 Aucun secret n'est exposé, les injections échouent, et les sessions du site sont bien
-protégées. L'audit a néanmoins trouvé **46 anomalies, dont aucune critique et
-5 hautes**. Quatre des cinq hautes sont corrigées dans le code, mais **pas encore en
-production**. La cinquième, l'absence de double authentification pour l'équipe, attend
-une décision.
+protégées. L'audit a néanmoins trouvé **47 anomalies, dont aucune critique et
+5 hautes**. Quatre des cinq hautes sont corrigées : deux sont **en production depuis le
+5 octobre** (ANO‑011, ANO‑016), deux attendent le déploiement du site et la build 13
+(ANO‑003, ANO‑023). La cinquième, l'absence de double authentification pour l'équipe,
+attend une décision.
 
 | Tests | Nombre | | Anomalies | Nombre |
 |---|---:|---|---|---:|
 | Total | **199** | | Critical | **0** |
 | PASS | 168 | | High | 5 (4 corrigées, 1 ouverte) |
 | FAIL | 3 | | Medium | 14 (10 corrigées, 1 en partie, 3 ouvertes) |
-| BLOCKED | 6 | | Low | 22 (16 corrigées, 1 en partie, 5 ouvertes) |
+| BLOCKED | 6 | | Low | 23 (17 corrigées, 1 en partie, 5 ouvertes) |
 | PARTIAL | 15 | | Informational | 5 (3 ouvertes, 2 constats) |
-| N/A | 7 | | **Corrigées** | **30**, dont 27 à mettre en production |
+| N/A | 7 | | **Corrigées** | **31**, dont 16 attendent le site ou la build 13 |
 
 Les 3 échecs restants correspondent à des anomalies ouvertes qui demandent une décision
 ou une validation juridique, pas un correctif de code immédiat :
@@ -42,11 +43,12 @@ ou une validation juridique, pas un correctif de code immédiat :
 - SEC‑013 : pas de supervision ni d'alertes (ANO‑014) ;
 - RGPD‑007 : durées de conservation annoncées mais non appliquées (ANO‑041).
 
-**Décision.** **NO‑GO pour la production en l'état** : les correctifs des anomalies
-bloquantes ne sont pas encore déployés (section 3). **GO conditionnel** une fois les
-quatre actions de la section 14 réalisées : pousser les 9 migrations, déployer le site,
-livrer la build 13 iOS et Android, vérifier les protections d'authentification dans le
-tableau de bord Supabase. La mise en ligne publique suppose en outre les validations
+**Décision** (mise à jour du 5 octobre). Les 9 migrations sont en production.
+**NO‑GO maintenu** tant que la build 13 n'est pas livrée : la build 12 garde mot de
+passe et jetons dans son cache (section 3). **GO conditionnel** une fois les trois
+actions restantes de la section 14 réalisées : déployer le site, livrer la build 13 iOS
+et Android, vérifier les protections d'authentification dans le tableau de bord
+Supabase. La mise en ligne publique suppose en outre les validations
 juridiques listées à la section 10.
 
 ---
@@ -83,23 +85,29 @@ Critères de la section 37, un par un, avec leur preuve.
 
 | Critère | Constat | Preuve | Verdict |
 |---|---|---|---|
-| Accès non autorisé à des données privées | Le compartiment public `fiches` se listait, et les visiteurs avaient des droits sur des tables privées. Corrigé dans le code, **pas en production**. | ANO‑006, ANO‑008 ; API‑001, API‑016, AUTHZ‑001 à 009, UPL‑008 | ⛔ jusqu'à `supabase db push` |
+| Accès non autorisé à des données privées | Le compartiment public `fiches` se listait, et les visiteurs avaient des droits sur des tables privées. Corrigé, **en production depuis le 5 octobre**. | ANO‑006, ANO‑008 ; API‑001, API‑016, AUTHZ‑001 à 009, UPL‑008 | ✅ (migration 150000 en production) |
 | Élévation de privilèges | Aucune : 53 fonctions d'administration refusées aux clients et prestataires ; rôle, vérification, statut et acompte non modifiables par l'intéressé. | AUTHZ‑010 à 015, WEB‑005 à 007 | ✅ |
 | Contournement de paiement | Sans objet : aucun paiement en ligne. L'acompte déclaratif n'est pas modifiable par les parties. | PAY‑001, FRAUD‑009, AUTHZ‑015 | ✅ (à reprendre avec le paiement) |
-| Accès à des comptes tiers | Le jeton d'accès restait valable après déconnexion, révocation ou blocage. L'appli iOS gardait mot de passe et jetons dans son cache HTTP. Corrigé dans le code, **pas en production**. | ANO‑011 (SES‑004, 007, 014), ANO‑023 (IOS‑008) | ⛔ jusqu'à la migration 160000 et la build 13 |
+| Accès à des comptes tiers | Le jeton d'accès restait valable après déconnexion, révocation ou blocage. L'appli iOS gardait mot de passe et jetons dans son cache HTTP. Côté serveur, corrigé et **en production depuis le 5 octobre** ; côté iOS, corrigé dans la build 13. | ANO‑011 (SES‑004, 007, 014), ANO‑023 (IOS‑008) | ⛔ jusqu'à la build 13 |
 | Exposition de secrets | Aucune, ni dans le site, ni dans les applis, ni dans l'historique Git. | SEC‑004, SEC‑009, SEC‑011, IOS‑005, AND‑005, CODE‑005 | ✅ |
 | Vulnérabilité critique | Aucune trouvée. | Matrice complète | ✅ |
-| Réservation frauduleuse | Double réservation par requêtes simultanées, limite de demandes contournée, auto‑réservation (faux avis). Corrigé dans le code, **pas en production**. | ANO‑016 à 018 ; FRAUD‑001, 002, 006, 008 | ⛔ jusqu'à la migration 170000 |
+| Réservation frauduleuse | Double réservation par requêtes simultanées, limite de demandes contournée, auto‑réservation (faux avis). Corrigé, **en production depuis le 5 octobre**. | ANO‑016 à 018 ; FRAUD‑001, 002, 006, 008 | ✅ (migration 170000 en production) |
 | Fuite importante de données | Aucune côté serveur. Côté appareil, ANO‑023 (cache iOS) et ANO‑027 (images Android) sont corrigées dans la build 13. | IOS‑008, AND‑007 | ⚠️ build 13 |
-| Jeton réutilisable après révocation | Même cause qu'ANO‑011. Le jeton de rafraîchissement, lui, est bien révoqué. | SES‑003, SES‑005, AUTHZ‑020 | ⛔ jusqu'à la migration 160000 |
+| Jeton réutilisable après révocation | Même cause qu'ANO‑011, corrigée et **en production depuis le 5 octobre**. Le jeton de rafraîchissement, lui, était déjà bien révoqué. | SES‑003, SES‑005, AUTHZ‑020 | ✅ (migration 160000 en production) |
 | Endpoint admin sans autorisation | Aucun : fonctions d'administration, fonctions serveur et pages d'administration contrôlées. | AUTHZ‑010, API‑014, WEB‑005 à 007 | ✅ |
 
-**Raisons techniques du No‑Go.** Les correctifs des lignes ⛔ existent et sont testés,
-mais la production fonctionne encore sur l'ancien code de la base. Il manque les 9
-migrations 20261007130000 à 20261007210000, ce que vérifie désormais
-`scripts/controles.sh`. Tant qu'elles ne sont pas poussées, un jeton intercepté reste
-utilisable après déconnexion, deux clients peuvent être confirmés sur le même créneau,
-et la liste des photos publiques reste énumérable.
+**Raisons techniques du No‑Go.** Au 1er octobre, la production fonctionnait sur
+l'ancien code de la base : un jeton intercepté restait utilisable après déconnexion,
+deux clients pouvaient être confirmés sur le même créneau, et la liste des photos
+publiques était énumérable.
+
+Mise à jour du 5 octobre : les 9 migrations 20261007130000 à 20261007210000 sont en
+production (`supabase migration list` : 74 migrations sur 74), ce qui règle ces trois
+points côté serveur. Le site actuel fonctionne sur la nouvelle base : catalogue, fiche
+et photos publiques vérifiés en visiteur.
+
+Reste bloquant : l'appli de la build 12 garde mot de passe et jetons dans son cache
+HTTP (ANO‑023). Le correctif est dans la build 13.
 
 **Ce qui n'est pas bloquant mais fortement recommandé avant l'ouverture au public** :
 
@@ -344,7 +352,13 @@ et en conditions réelles au Sénégal.
   - les types sans erreur ;
   - les tests de la base au vert.
 
-  Il bloque aujourd'hui, à juste titre : 9 migrations ne sont pas poussées.
+  Il a bloqué, à juste titre, tant que 9 migrations n'étaient pas poussées. Il passe
+  depuis le 5 octobre.
+- **ANO‑047** (5 octobre) : lancée depuis un terminal, la barrière s'arrêtait sur une
+  erreur de lecture. La CLI Supabase ne répond en JSON que lorsqu'elle se croit pilotée
+  par un agent, et le script n'avait été essayé que dans ce cas. Corrigée
+  (`--output-format json`), puis rejouée hors agent : elle passe, et bloque bien sur
+  une migration factice.
 - **Intégration continue** : proposée dans `ci-propose.yml`, non activée car elle
   consomme des minutes GitHub.
 - **ANO‑045** : ni préproduction, ni sauvegarde systématique avant migration.
@@ -356,8 +370,8 @@ et en conditions réelles au Sénégal.
 
 ## 14. Actions, dans l'ordre
 
-1. **Pousser les migrations** : `supabase db push`, soit les 9 migrations de
-   20261007130000 à 20261007210000. Vérifier ensuite avec `./scripts/controles.sh`.
+1. **Pousser les migrations** : fait le 5 octobre (74 migrations sur 74 en production).
+   `./scripts/controles.sh` passe, après correction d'ANO‑047.
 2. **Déployer le site** : `./scripts/deployer-site.sh`, désormais précédé des contrôles.
 3. **Build 13 iOS et Android** (version 1.0.0). Elle embarque les correctifs ANO‑001,
    023, 024, 027 à 030, 032, 035 et 036.

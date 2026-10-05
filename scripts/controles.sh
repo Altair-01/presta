@@ -18,13 +18,20 @@ cd "$RACINE"
 echo "→ Contrôles avant mise en production"
 
 echo "  · Migrations en production"
-liste="$(supabase migration list --linked 2>/dev/null)" || {
+# --output-format json est indispensable : sans lui, la CLI affiche un tableau
+# dans un terminal, et ne répond en JSON que si elle se croit pilotée par un
+# agent (variables AI_AGENT, CLAUDECODE).
+liste="$(supabase migration list --linked --output-format json 2>/dev/null)" || {
   echo "Impossible de lire les migrations de la production (supabase link ?)." >&2
   exit 1
 }
 manquantes="$(printf '%s' "$liste" | node -e '
   let t = ""; process.stdin.on("data", (c) => (t += c)).on("end", () => {
-    const j = JSON.parse(t.slice(t.indexOf("{")));
+    let j;
+    try { j = JSON.parse(t.slice(Math.max(0, t.indexOf("{")))); } catch {
+      console.error("Réponse illisible de « supabase migration list » :\n" + t.slice(0, 300));
+      process.exit(1);
+    }
     console.log(j.migrations.filter((m) => m.local && !m.remote).map((m) => m.local).join(" "));
   });')"
 if [ -n "$manquantes" ]; then

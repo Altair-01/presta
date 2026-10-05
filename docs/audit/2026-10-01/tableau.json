@@ -8,15 +8,15 @@
   "N/A": 7
  },
  "anomalies": {
-  "total": 46,
+  "total": 47,
   "Critical": 0,
   "High": 5,
   "Medium": 14,
-  "Low": 22,
+  "Low": 23,
   "Informational": 5
  },
  "etats_anomalies": {
-  "corrigée": 30,
+  "corrigée": 31,
   "ouverte": 12,
   "constat": 2,
   "en partie": 2
@@ -33,7 +33,7 @@
    "en partie": 1
   },
   "Low": {
-   "corrigée": 16,
+   "corrigée": 17,
    "ouverte": 5,
    "en partie": 1
   },
@@ -171,7 +171,7 @@
    "id": "ANO-031",
    "titre": "Notifications : envoi à Expo sans jeton d’accès",
    "gravite": "Low",
-   "statut": "Code prêt — migration 20261007200000 à pousser ; activation côté Expo"
+   "statut": "Code prêt — en production (05/10) ; jeton Expo à créer puis activer"
   },
   {
    "id": "ANO-033",
@@ -221,79 +221,19 @@
    "id": "ANO-003",
    "titre": "Planning hebdomadaire : enregistrement en deux temps, perte possible",
    "gravite": "High",
-   "statut": "Corrigée — migration 20261007130000 à pousser AVANT de déployer le site et l’appli"
-  },
-  {
-   "id": "ANO-005",
-   "titre": "« Introuvable » répondu en erreur 500",
-   "gravite": "Low",
-   "statut": "Corrigée — migration à pousser"
-  },
-  {
-   "id": "ANO-006",
-   "titre": "Le compartiment public `fiches` se listait",
-   "gravite": "Medium",
-   "statut": "Corrigée — migration 20261007150000 à pousser"
-  },
-  {
-   "id": "ANO-007",
-   "titre": "Signalements en double sous concurrence",
-   "gravite": "Low",
-   "statut": "Corrigée — migration 20261007150000 à pousser"
-  },
-  {
-   "id": "ANO-008",
-   "titre": "Droits des visiteurs sur les tables privées et description de l’API",
-   "gravite": "Low",
-   "statut": "Corrigée — migration 20261007150000 à pousser"
-  },
-  {
-   "id": "ANO-011",
-   "titre": "Jeton d’accès encore valable après déconnexion, révocation ou blocage",
-   "gravite": "High",
-   "statut": "Corrigée — migration 20261007160000 à pousser"
-  },
-  {
-   "id": "ANO-016",
-   "titre": "Double réservation par requêtes simultanées",
-   "gravite": "High",
-   "statut": "Corrigée — migration 20261007170000 à pousser"
-  },
-  {
-   "id": "ANO-017",
-   "titre": "Limite de demandes en attente contournée par concurrence",
-   "gravite": "Medium",
-   "statut": "Corrigée — migration 20261007170000 à pousser"
-  },
-  {
-   "id": "ANO-018",
-   "titre": "Un prestataire pouvait réserver sa propre fiche (et s’attribuer un avis)",
-   "gravite": "Medium",
-   "statut": "Corrigée — migration 20261007170000 à pousser"
+   "statut": "Corrigée — fonction en production (05/10) ; site à déployer, build 13"
   },
   {
    "id": "ANO-019",
    "titre": "Pièce déposée sans message : impossible à retirer",
    "gravite": "Low",
-   "statut": "Corrigée — migration 20261007180000 à pousser"
-  },
-  {
-   "id": "ANO-020",
-   "titre": "Aucun plafond de dépôt par compte",
-   "gravite": "Medium",
-   "statut": "Corrigée — migration 20261007180000 à pousser"
-  },
-  {
-   "id": "ANO-022",
-   "titre": "Nom de fichier très long : erreur 500 du stockage",
-   "gravite": "Low",
-   "statut": "Corrigée — migration 20261007180000 à pousser"
+   "statut": "Corrigée — règles en production (05/10) ; ménage des litiges : site à déployer, build 13"
   },
   {
    "id": "ANO-023",
    "titre": "Mot de passe, jetons et données personnelles en clair dans le cache HTTP de l’appli",
    "gravite": "High",
-   "statut": "Corrigée — migration 20261007190000 à pousser, build 13"
+   "statut": "Corrigée — en-tête en production (05/10) ; appli : build 13"
   },
   {
    "id": "ANO-024",
@@ -360,12 +300,6 @@
    "titre": "Cookies : deux non annoncés, durée de session supérieure à l’annonce",
    "gravite": "Low",
    "statut": "Corrigée — site à déployer"
-  },
-  {
-   "id": "ANO-040",
-   "titre": "Export des données incomplet",
-   "gravite": "Low",
-   "statut": "Corrigée — migration 20261007210000 à pousser"
   },
   {
    "id": "ANO-046",

@@ -68,6 +68,8 @@ td:last-child { white-space: nowrap; }
 
 ol.actions { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
 ol.actions li::marker { font-family: var(--chiffres); color: var(--laiton-clair); }
+ol.actions li.fait { color: var(--creme-3); }
+ol.actions li.fait .pastille { padding: 1px 8px; font-size: 12px; margin-right: 4px; }
 .liste { display: grid; gap: 8px; }
 .anomalie { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: baseline; padding: 10px 12px; background: var(--surface-haute); border-radius: 10px; }
 .anomalie .id { font-family: var(--chiffres); font-size: 13px; color: var(--creme-2); }
@@ -98,12 +100,12 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
 
 <div class="page">
   <header class="entete">
-    <span class="etiquette">Audit complet · 1er et 2 octobre 2026</span>
+    <span class="etiquette">Audit complet · 1er et 2 octobre 2026 · suivi au 5 octobre</span>
     <div class="ligne">
       <h1>Audit Presta Konnect</h1>
       <div class="verdict">
         <span class="pastille ko">NO‑GO en l’état de la production</span>
-        <span class="pastille attente">GO conditionnel après 4 actions</span>
+        <span class="pastille attente">GO conditionnel après 3 actions</span>
       </div>
     </div>
     <p class="sur">Site, API et base, applis iOS et Android, administration. Tests sur une base locale et des comptes jetables ; la production n’a été observée qu’en visiteur.</p>
@@ -117,9 +119,9 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
     </div>
     <div class="bloc">
       <div class="titre"><span class="etiquette">Anomalies</span><span class="petit">anomalies.md</span></div>
-      <div class="grand chiffre" id="total-anomalies">46</div>
+      <div class="grand chiffre" id="total-anomalies">47</div>
       <div class="repartition" id="repartition-anomalies"></div>
-      <p class="petit">30 corrigées, dont 27 attendent leur mise en production · 14 ouvertes ou en partie · 2 constats</p>
+      <p class="petit">31 corrigées, dont 16 attendent le site ou la build 13 · 14 ouvertes ou en partie · 2 constats</p>
     </div>
   </section>
 
@@ -138,7 +140,7 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
     <div class="bloc">
       <h2>Actions, dans l’ordre</h2>
       <ol class="actions">
-        <li>Pousser les 9 migrations (<code>supabase db push</code>), puis vérifier avec <code>./scripts/controles.sh</code>.</li>
+        <li class="fait"><span class="pastille ok">Fait le 5/10</span> Pousser les 9 migrations ; <code>./scripts/controles.sh</code> passe.</li>
         <li>Déployer le site (<code>./scripts/deployer-site.sh</code>, désormais précédé des contrôles).</li>
         <li>Livrer la build 13 iOS et Android (version 1.0.0).</li>
         <li>Tableau de bord Supabase : limites d’authentification et CAPTCHA ; décider de la double authentification de l’équipe.</li>
@@ -179,18 +181,18 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
 </div>
 
 <script>
-const D = {"tests": {"total": 199, "PASS": 168, "FAIL": 3, "BLOCKED": 6, "PARTIAL": 15, "N/A": 7}, "anomalies": {"total": 46, "Critical": 0, "High": 5, "Medium": 14, "Low": 22, "Informational": 5}, "gravite_etat": {"Critical": {}, "High": {"corrigée": 4, "ouverte": 1}, "Medium": {"corrigée": 10, "ouverte": 3, "en partie": 1}, "Low": {"corrigée": 16, "ouverte": 5, "en partie": 1}, "Informational": {"constat": 2, "ouverte": 3}}, "domaines": {"Web": {"PASS": 28, "FAIL": 0, "BLOCKED": 2, "PARTIAL": 0, "N/A": 0, "total": 30}, "API": {"PASS": 56, "FAIL": 0, "BLOCKED": 0, "PARTIAL": 2, "N/A": 3, "total": 61}, "iOS": {"PASS": 21, "FAIL": 0, "BLOCKED": 3, "PARTIAL": 5, "N/A": 2, "total": 31}, "Android": {"PASS": 20, "FAIL": 0, "BLOCKED": 3, "PARTIAL": 4, "N/A": 2, "total": 29}, "Admin": {"PASS": 20, "FAIL": 2, "BLOCKED": 0, "PARTIAL": 1, "N/A": 0, "total": 23}, "E2E": {"PASS": 119, "FAIL": 1, "BLOCKED": 1, "PARTIAL": 4, "N/A": 0, "total": 125}, "Security": {"PASS": 65, "FAIL": 2, "BLOCKED": 1, "PARTIAL": 0, "N/A": 2, "total": 70}, "Performance": {"PASS": 8, "FAIL": 0, "BLOCKED": 1, "PARTIAL": 1, "N/A": 0, "total": 10}, "Privacy": {"PASS": 10, "FAIL": 1, "BLOCKED": 1, "PARTIAL": 4, "N/A": 1, "total": 17}, "Code / CI-CD": {"PASS": 7, "FAIL": 0, "BLOCKED": 0, "PARTIAL": 3, "N/A": 0, "total": 10}}, "ouvertes": [{"id": "ANO-009", "titre": "Aucune limite de débit sur les messages", "gravite": "Low", "statut": "Ouverte (recommandation)"}, {"id": "ANO-010", "titre": "Pas de double authentification pour l’équipe", "gravite": "High", "statut": "Ouverte"}, {"id": "ANO-013", "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production", "gravite": "Medium", "statut": "Ouverte (côté tableau de bord)"}, {"id": "ANO-014", "titre": "Pas de supervision des erreurs ni d’alertes de sécurité", "gravite": "Medium", "statut": "Ouverte"}, {"id": "ANO-021", "titre": "Contenu des fichiers non vérifié par le serveur", "gravite": "Informational", "statut": "Ouverte — risque faible accepté"}, {"id": "ANO-025", "titre": "Manifeste de confidentialité : données collectées non déclarées", "gravite": "Informational", "statut": "Ouverte — à faire avec la fiche App Store"}, {"id": "ANO-026", "titre": "Capture du sélecteur d’applis : la dernière page est enregistrée", "gravite": "Informational", "statut": "Ouverte — risque faible accepté"}, {"id": "ANO-031", "titre": "Notifications : envoi à Expo sans jeton d’accès", "gravite": "Low", "statut": "Code prêt — migration 20261007200000 à pousser ; activation côté Expo"}, {"id": "ANO-033", "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-035", "titre": "Photos des fiches : originaux en vignettes, sans cache", "gravite": "Medium", "statut": "Partiellement corrigée — build 13 et site"}, {"id": "ANO-041", "titre": "Durées de conservation annoncées mais non appliquées", "gravite": "Medium", "statut": "Ouverte — validation juridique puis développement"}, {"id": "ANO-042", "titre": "Adresse e-mail non modifiable par la personne", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-044", "titre": "Pas de lint ni de tests unitaires JS", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-045", "titre": "Ni préproduction ni procédure de retour arrière de la base", "gravite": "Low", "statut": "Ouverte"}]};
+const D = {"tests": {"total": 199, "PASS": 168, "FAIL": 3, "BLOCKED": 6, "PARTIAL": 15, "N/A": 7}, "anomalies": {"total": 47, "Critical": 0, "High": 5, "Medium": 14, "Low": 23, "Informational": 5}, "gravite_etat": {"Critical": {}, "High": {"corrigée": 4, "ouverte": 1}, "Medium": {"corrigée": 10, "ouverte": 3, "en partie": 1}, "Low": {"corrigée": 17, "ouverte": 5, "en partie": 1}, "Informational": {"constat": 2, "ouverte": 3}}, "domaines": {"Web": {"PASS": 28, "FAIL": 0, "BLOCKED": 2, "PARTIAL": 0, "N/A": 0, "total": 30}, "API": {"PASS": 56, "FAIL": 0, "BLOCKED": 0, "PARTIAL": 2, "N/A": 3, "total": 61}, "iOS": {"PASS": 21, "FAIL": 0, "BLOCKED": 3, "PARTIAL": 5, "N/A": 2, "total": 31}, "Android": {"PASS": 20, "FAIL": 0, "BLOCKED": 3, "PARTIAL": 4, "N/A": 2, "total": 29}, "Admin": {"PASS": 20, "FAIL": 2, "BLOCKED": 0, "PARTIAL": 1, "N/A": 0, "total": 23}, "E2E": {"PASS": 119, "FAIL": 1, "BLOCKED": 1, "PARTIAL": 4, "N/A": 0, "total": 125}, "Security": {"PASS": 65, "FAIL": 2, "BLOCKED": 1, "PARTIAL": 0, "N/A": 2, "total": 70}, "Performance": {"PASS": 8, "FAIL": 0, "BLOCKED": 1, "PARTIAL": 1, "N/A": 0, "total": 10}, "Privacy": {"PASS": 10, "FAIL": 1, "BLOCKED": 1, "PARTIAL": 4, "N/A": 1, "total": 17}, "Code / CI-CD": {"PASS": 7, "FAIL": 0, "BLOCKED": 0, "PARTIAL": 3, "N/A": 0, "total": 10}}, "ouvertes": [{"id": "ANO-009", "titre": "Aucune limite de débit sur les messages", "gravite": "Low", "statut": "Ouverte (recommandation)"}, {"id": "ANO-010", "titre": "Pas de double authentification pour l’équipe", "gravite": "High", "statut": "Ouverte"}, {"id": "ANO-013", "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production", "gravite": "Medium", "statut": "Ouverte (côté tableau de bord)"}, {"id": "ANO-014", "titre": "Pas de supervision des erreurs ni d’alertes de sécurité", "gravite": "Medium", "statut": "Ouverte"}, {"id": "ANO-021", "titre": "Contenu des fichiers non vérifié par le serveur", "gravite": "Informational", "statut": "Ouverte — risque faible accepté"}, {"id": "ANO-025", "titre": "Manifeste de confidentialité : données collectées non déclarées", "gravite": "Informational", "statut": "Ouverte — à faire avec la fiche App Store"}, {"id": "ANO-026", "titre": "Capture du sélecteur d’applis : la dernière page est enregistrée", "gravite": "Informational", "statut": "Ouverte — risque faible accepté"}, {"id": "ANO-031", "titre": "Notifications : envoi à Expo sans jeton d’accès", "gravite": "Low", "statut": "Code prêt — en production (05/10) ; jeton Expo à créer puis activer"}, {"id": "ANO-033", "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-035", "titre": "Photos des fiches : originaux en vignettes, sans cache", "gravite": "Medium", "statut": "Partiellement corrigée — build 13 et site"}, {"id": "ANO-041", "titre": "Durées de conservation annoncées mais non appliquées", "gravite": "Medium", "statut": "Ouverte — validation juridique puis développement"}, {"id": "ANO-042", "titre": "Adresse e-mail non modifiable par la personne", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-044", "titre": "Pas de lint ni de tests unitaires JS", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-045", "titre": "Ni préproduction ni procédure de retour arrière de la base", "gravite": "Low", "statut": "Ouverte"}]};
 
 const CRITERES = [
-  ['Accès non autorisé à des données privées', 'Liste du stockage public et droits des visiteurs, corrigés dans le code (ANO‑006, ANO‑008) ; aucun accès croisé (AUTHZ‑001 à 009).', 'ko', 'Bloquant tant que non poussé'],
+  ['Accès non autorisé à des données privées', 'Liste du stockage public et droits des visiteurs (ANO‑006, ANO‑008), corrigés et en production depuis le 5/10 ; aucun accès croisé (AUTHZ‑001 à 009).', 'ok', 'Levé : migration 150000'],
   ['Élévation de privilèges', '53 fonctions d’administration refusées ; rôle, vérification, statut, acompte non modifiables (AUTHZ‑010 à 015).', 'ok', 'Conforme'],
   ['Contournement de paiement', 'Aucun paiement en ligne ; acompte déclaratif non modifiable (PAY‑001, AUTHZ‑015). À reprendre avec le paiement de l’acompte.', 'ok', 'Sans objet'],
-  ['Accès à des comptes tiers', 'Jeton valable après déconnexion (ANO‑011) ; mot de passe et jetons dans le cache de l’appli (ANO‑023).', 'ko', 'Bloquant : migration 160000 et build 13'],
+  ['Accès à des comptes tiers', 'Jeton valable après déconnexion (ANO‑011) : corrigé, en production depuis le 5/10. Mot de passe et jetons dans le cache de l’appli (ANO‑023) : corrigé dans la build 13.', 'ko', 'Bloquant : build 13'],
   ['Exposition de secrets', 'Aucun secret dans le site, les applis ni l’historique Git (SEC‑004, 009, 011, CODE‑005).', 'ok', 'Conforme'],
   ['Vulnérabilité critique', 'Aucune trouvée.', 'ok', 'Conforme'],
-  ['Réservation frauduleuse', 'Double réservation, limite contournée, auto‑réservation (ANO‑016 à 018), corrigées dans le code.', 'ko', 'Bloquant : migration 170000'],
+  ['Réservation frauduleuse', 'Double réservation, limite contournée, auto‑réservation (ANO‑016 à 018) : corrigées, en production depuis le 5/10.', 'ok', 'Levé : migration 170000'],
   ['Fuite importante de données', 'Aucune côté serveur ; stockage des appareils corrigé dans la build 13 (ANO‑023, ANO‑027).', 'attente', 'Build 13'],
-  ['Jeton réutilisable après révocation', 'Même cause qu’ANO‑011 ; le jeton de rafraîchissement est bien révoqué (SES‑003, 005).', 'ko', 'Bloquant : migration 160000'],
+  ['Jeton réutilisable après révocation', 'Même cause qu’ANO‑011, corrigée et en production depuis le 5/10 ; le jeton de rafraîchissement était déjà révoqué (SES‑003, 005).', 'ok', 'Levé : migration 160000'],
   ['Endpoint admin sans autorisation', 'Fonctions, routes et pages d’administration contrôlées (AUTHZ‑010, API‑014, WEB‑005 à 007).', 'ok', 'Conforme'],
 ];
 const BLOQUES = [
