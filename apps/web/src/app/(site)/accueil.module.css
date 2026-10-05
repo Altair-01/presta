@@ -55,7 +55,13 @@
    écrasait son centrage (display: grid) et sa couleur. */
 .metiers { color: var(--creme-3); font-size: 14px; line-height: 1.45; display: block; }
 @media (max-width: 900px) { .familles { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 480px) { .familles { grid-template-columns: 1fr; } }
+/* Téléphone : deux familles par ligne, sans la liste des métiers (une touche les montre). */
+@media (max-width: 480px) {
+  .familles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .famille { padding: 14px; }
+  .famille strong { font-size: 15px; margin-bottom: 0; }
+  .metiers { display: none; }
+}
 
 /* Régions */
 .regions { background: var(--surface); border-block: 1px solid var(--trait); }

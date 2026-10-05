@@ -93,6 +93,8 @@ async function mesurer(browser: Browser, role: string, chemins: string[], ecrans
         const visible = (el: Element) => {
           const s = getComputedStyle(el);
           if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+          // Texte réservé aux lecteurs d'écran : rogné exprès.
+          if (el.closest('.visuellement-cache')) return false;
           const r = el.getBoundingClientRect();
           return r.width > 0 && r.height > 0;
         };
@@ -126,9 +128,12 @@ async function mesurer(browser: Browser, role: string, chemins: string[], ecrans
           if (el.matches(interactifs)) {
             // Lien dans une phrase : la règle des cibles ne s'applique pas.
             const dansTexte = el.tagName === 'A' && s.display === 'inline' && !!el.parentElement && /\S/.test(Array.from(el.parentElement.childNodes).filter((n) => n !== el).map((n) => n.textContent).join(''));
+            // Case à cocher dans son étiquette : c'est l'étiquette entière qu'on touche.
+            const etiquette = (el as HTMLInputElement).labels?.[0];
+            const cible = etiquette && el.matches('input[type=checkbox], input[type=radio]') ? etiquette.getBoundingClientRect() : r;
             if (mobile && !dansTexte) {
-              if (r.width < 24 || r.height < 24) cibles.push(`${nom(el)} « ${texte(el) || el.getAttribute('aria-label') || el.getAttribute('name') || '?'} » ${Math.round(r.width)}×${Math.round(r.height)}`);
-              else if (r.width < 44 || r.height < 44) ciblesSous44 += 1;
+              if (cible.width < 24 || cible.height < 24) cibles.push(`${nom(el)} « ${texte(el) || el.getAttribute('aria-label') || el.getAttribute('name') || '?'} » ${Math.round(r.width)}×${Math.round(r.height)}`);
+              else if (cible.width < 44 || cible.height < 44) ciblesSous44 += 1;
             }
           }
           if (el.tagName === 'IMG') {

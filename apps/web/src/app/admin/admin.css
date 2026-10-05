@@ -144,7 +144,7 @@ figure.graphique figcaption { font-size: 14px; color: var(--creme-2); }
 figure.graphique svg { width: 100%; height: 180px; }
 figure.graphique .barre { fill: var(--laiton); }
 figure.graphique .axe { stroke: var(--trait-fort); }
-figure.graphique .etiquette { fill: var(--creme-3); font-size: 11px; }
+figure.graphique .etiquette { fill: var(--creme-3); font-size: 12px; }
 ul.repartition { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 ul.repartition li { display: grid; grid-template-columns: minmax(0, 1.2fr) 2fr 44px; gap: 10px; align-items: center; font-size: 14px; }
 .jauge { height: 8px; border-radius: 4px; background: var(--surface-haute); overflow: hidden; }
@@ -214,6 +214,6 @@ blockquote.citation { margin: 0; padding: 12px 16px; border-left: 3px solid var(
 /* Écrans tactiles (audit UX/UI du 05/10/2026) : cibles de 24 px au moins, champs
    en 16 px pour que Safari sur iPhone ne zoome pas. */
 @media (pointer: coarse) {
-  .fil-ariane, .tableau a.lien-ligne, .tableau a.lien { display: inline-block; padding-block: 4px; }
+  .fil-ariane, .tableau a.lien-ligne, .tableau a.lien, dl.proprietes a { display: inline-block; padding-block: 4px; }
   .recherche-globale .saisie, .filtres .saisie, .filtres select, .filtres input { font-size: 16px; }
 }

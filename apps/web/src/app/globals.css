@@ -332,7 +332,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
    page dès qu'on touche le champ). */
 @media (pointer: coarse) {
   input[type='checkbox'] { width: 24px; height: 24px; }
-  .pied-liens a, .pied-juridique a, .lien-compact, a.lien.petit, summary { display: inline-block; padding-block: 4px; }
+  .pied-liens a, .pied-juridique a, .lien-compact, a.lien.petit, summary, .sommaire li a { display: inline-block; padding-block: 4px; }
   .recherche-entete input { font-size: 16px; }
 }
 

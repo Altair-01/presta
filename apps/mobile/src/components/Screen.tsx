@@ -28,6 +28,9 @@ export function Screen({ children, scroll, padded = true, sousTabBar, style }: S
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: bas }}
           keyboardShouldPersistTaps="handled"
+          // iOS : le champ actif reste visible au-dessus du clavier (audit UX du
+          // 05/10/2026). Android redimensionne déjà la fenêtre.
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
           {inner}
