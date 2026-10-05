@@ -23,8 +23,10 @@ export async function Entete({ moi }: { moi: Moi | null }) {
     ...(moi?.role === 'prestataire' ? [{ href: '/espace', libelle: t('Espace prestataire') }] : []),
     ...(moi?.equipe ? [{ href: '/admin', libelle: t('Administration') }] : []),
   ];
+  // Connecté (5 à 7 liens), la navigation ne tient pas à côté de la recherche :
+  // elle passe sous la marque plutôt que de cacher ses derniers liens.
   return (
-    <header className="entete">
+    <header className={liens.length > 3 ? 'entete entete-deux-lignes' : 'entete'}>
       <div className="barre">
         <Link className="marque" href="/">
           <Signe />

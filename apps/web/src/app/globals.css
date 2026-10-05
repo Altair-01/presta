@@ -70,20 +70,46 @@ p { margin: 0; }
 .entete { position: sticky; top: 0; z-index: 10; background: var(--nuit); border-bottom: 1px solid var(--trait); }
 .entete .barre { max-width: var(--large); margin: 0 auto; padding: 12px var(--gouttiere); display: flex; align-items: center; gap: 16px; }
 .marque { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
-.marque svg { width: 30px; height: 30px; flex: none; }
-.entete nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+/* Le signe a 7,5 px de vide à gauche dans son dessin (viewBox 32, barre à x = 8) :
+   compensé, il démarre sur le bord du contenu, comme les liens et les titres. */
+.marque svg { width: 30px; height: 30px; flex: none; margin-left: -7.5px; }
+/* Sur ordinateur, la navigation ne cache jamais de lien : faute de place, elle
+   passe à la ligne. Avant, elle rétrécissait et cachait ses derniers liens
+   (« Espace prestataire », « Administration ») sous un défilement invisible. */
+.entete nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
 .entete nav::-webkit-scrollbar { display: none; }
 .entete nav a { text-decoration: none; color: var(--creme-2); padding: 8px 12px; border-radius: 999px; white-space: nowrap; font-size: 15px; }
 .entete nav a:hover { color: var(--creme); }
 .entete nav a[aria-current='page'] { color: var(--creme); background: var(--surface); }
 .entete .compte { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+/* Le compte à la hauteur de la recherche (40 px), pour une ligne régulière. */
+.entete .compte .bouton { min-height: 40px; }
 .pastille-compteur { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--laiton); color: var(--nuit); font-size: 12px; font-weight: 600; text-align: center; line-height: 18px; }
+/* Navigation sur sa propre ligne, sous la marque, la recherche et le compte :
+   toujours pour une personne connectée (ses 5 à 7 liens ne tiennent pas à côté
+   de la recherche), sous 1000 px pour un visiteur, et sur téléphone. Le texte
+   des liens s'aligne sur le bord du contenu ; leur pastille déborde. */
+@media (min-width: 721px) {
+  .entete-deux-lignes .barre { flex-wrap: wrap; row-gap: 0; }
+  .entete-deux-lignes nav { order: 3; flex-basis: 100%; margin-left: -12px; }
+}
+@media (min-width: 721px) and (max-width: 999px) {
+  .entete .barre { flex-wrap: wrap; row-gap: 0; }
+  .entete nav { order: 3; flex-basis: 100%; margin-left: -12px; }
+}
+/* Téléphone : une ligne de liens qui défile ; un fondu à droite signale les
+   suivants (connecté, ou visiteur sur un très petit écran). */
 @media (max-width: 720px) {
-  .entete .barre { flex-wrap: wrap; row-gap: 8px; }
-  .entete nav { order: 3; flex-basis: 100%; }
+  .entete .barre { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+  .entete nav { order: 3; flex-basis: 100%; margin-left: -12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .entete .marque span { display: none; }
-  .entete .barre { column-gap: 8px; }
   .entete .compte .bouton { padding: 0 10px; }
+  .entete-deux-lignes nav { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .entete-deux-lignes nav::after { content: ''; flex: none; width: 24px; }
+}
+@media (max-width: 359px) {
+  .entete nav { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .entete nav::after { content: ''; flex: none; width: 24px; }
 }
 
 /* En-tête : la recherche et la connexion d'abord. */
