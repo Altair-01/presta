@@ -1,0 +1,275 @@
+<title>Audit Presta Konnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Tableau de bord d'audit : synthèse d'abord, décision ensuite, détail en dessous.
+   Thème sombre seul, comme l'appli Presta Konnect. */
+:root {
+  color-scheme: dark;
+  --nuit: #0d1133;
+  --surface: #161c4c;
+  --surface-haute: #1f2660;
+  --trait: rgba(244, 239, 227, 0.14);
+  --creme: #f4efe3;
+  --creme-2: #bdb5a4;
+  --creme-3: #9a9586;
+  --laiton: #c9a04b;
+  --laiton-clair: #e0c084;
+  --ok: #5fbf8b;
+  --ko: #ec7d93;
+  --bloque: #8ab6e0;
+  --partiel: #e0b04b;
+  --na: #7a7fa6;
+  --affiche: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --texte: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --chiffres: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nuit); color: var(--creme); font: 15px/1.55 var(--texte); }
+.page { max-width: 1120px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 40px) 56px; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--affiche); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4.6vw, 40px); font-weight: 800; }
+h2 { font-size: 20px; font-weight: 700; }
+p { margin: 0; }
+.sur { color: var(--creme-2); }
+.petit { font-size: 13px; color: var(--creme-3); }
+.etiquette { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--laiton-clair); font-weight: 600; }
+.chiffre { font-family: var(--chiffres); font-variant-numeric: tabular-nums; }
+code { font-family: var(--chiffres); font-size: 0.92em; color: var(--laiton-clair); }
+
+.entete { display: grid; gap: 14px; }
+.entete .ligne { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.verdict { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.pastille { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid currentColor; white-space: nowrap; }
+.pastille.ko { color: var(--ko); }
+.pastille.ok { color: var(--ok); }
+.pastille.attente { color: var(--partiel); }
+.pastille.info { color: var(--bloque); }
+
+.synthese { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.bloc { background: var(--surface); border-radius: 16px; padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.bloc .titre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+.grand { font-family: var(--affiche); font-weight: 800; font-size: 44px; line-height: 1; }
+.repartition { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; }
+.repartition div { display: grid; gap: 2px; }
+.repartition .chiffre { font-size: 22px; font-weight: 500; }
+.puce { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+
+.graphique svg { width: 100%; height: auto; display: block; }
+.graphique text { font-family: var(--texte); }
+.legende { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--creme-2); }
+
+.defile { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--trait); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--creme-3); font-weight: 600; }
+td:last-child { white-space: nowrap; }
+
+ol.actions { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+ol.actions li::marker { font-family: var(--chiffres); color: var(--laiton-clair); }
+.liste { display: grid; gap: 8px; }
+.anomalie { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: baseline; padding: 10px 12px; background: var(--surface-haute); border-radius: 10px; }
+.anomalie .id { font-family: var(--chiffres); font-size: 13px; color: var(--creme-2); }
+.grav { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(244, 239, 227, 0.08); }
+.grav.High { color: var(--ko); }
+.grav.Medium { color: var(--partiel); }
+.grav.Low { color: var(--bloque); }
+.grav.Informational { color: var(--creme-3); }
+.anomalie .statut { grid-column: 3; color: var(--creme-3); font-size: 13px; }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
+@media (max-width: 640px) {
+  table, tbody, tr, td { display: block; }
+  table { min-width: 0; }
+  thead { display: none; }
+  tr { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--trait); }
+  td { padding: 0; border: 0; }
+  td:first-child { font-weight: 600; }
+  td:last-child { order: 1; white-space: normal; }
+  td:nth-child(2) { order: 2; }
+}
+@media (max-width: 520px) {
+  .anomalie { grid-template-columns: auto 1fr; }
+  .anomalie .grav { grid-column: 2; justify-self: start; }
+  .anomalie .statut, .anomalie .texte { grid-column: 1 / -1; }
+}
+</style>
+
+<div class="page">
+  <header class="entete">
+    <span class="etiquette">Audit complet · 1er et 2 octobre 2026</span>
+    <div class="ligne">
+      <h1>Audit Presta Konnect</h1>
+      <div class="verdict">
+        <span class="pastille ko">NO‑GO en l’état de la production</span>
+        <span class="pastille attente">GO conditionnel après 4 actions</span>
+      </div>
+    </div>
+    <p class="sur">Site, API et base, applis iOS et Android, administration. Tests sur une base locale et des comptes jetables ; la production n’a été observée qu’en visiteur.</p>
+  </header>
+
+  <section class="synthese" aria-label="Synthèse">
+    <div class="bloc">
+      <div class="titre"><span class="etiquette">Tests</span><span class="petit">matrice-tests.csv</span></div>
+      <div class="grand chiffre" id="total-tests">199</div>
+      <div class="repartition" id="repartition-tests"></div>
+    </div>
+    <div class="bloc">
+      <div class="titre"><span class="etiquette">Anomalies</span><span class="petit">anomalies.md</span></div>
+      <div class="grand chiffre" id="total-anomalies">46</div>
+      <div class="repartition" id="repartition-anomalies"></div>
+      <p class="petit">30 corrigées, dont 27 attendent leur mise en production · 14 ouvertes ou en partie · 2 constats</p>
+    </div>
+  </section>
+
+  <section class="bloc graphique" aria-labelledby="titre-domaines">
+    <div class="titre"><h2 id="titre-domaines">Résultats par domaine</h2><span class="petit">part de chaque statut ; un test peut relever de plusieurs domaines</span></div>
+    <div id="graphique-domaines"></div>
+    <div class="legende" id="legende-statuts"></div>
+  </section>
+
+  <section class="deux">
+    <div class="bloc graphique" aria-labelledby="titre-gravites">
+      <div class="titre"><h2 id="titre-gravites">Anomalies par gravité</h2></div>
+      <div id="graphique-gravites"></div>
+      <div class="legende" id="legende-etats"></div>
+    </div>
+    <div class="bloc">
+      <h2>Actions, dans l’ordre</h2>
+      <ol class="actions">
+        <li>Pousser les 9 migrations (<code>supabase db push</code>), puis vérifier avec <code>./scripts/controles.sh</code>.</li>
+        <li>Déployer le site (<code>./scripts/deployer-site.sh</code>, désormais précédé des contrôles).</li>
+        <li>Livrer la build 13 iOS et Android (version 1.0.0).</li>
+        <li>Tableau de bord Supabase : limites d’authentification et CAPTCHA ; décider de la double authentification de l’équipe.</li>
+        <li>Expo : jeton d’accès dans Vault, puis sécurité renforcée des notifications.</li>
+        <li>Supervision et alertes.</li>
+        <li>Validations juridiques, puis purges des données.</li>
+        <li>Activer l’intégration continue proposée.</li>
+        <li>Essais humains sur appareils réels : notifications, appareil photo, batterie, VoiceOver, TalkBack.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-go">
+    <div class="titre"><h2 id="titre-go">Critères Go / No‑Go</h2><span class="petit">section 37 de la mission</span></div>
+    <div class="defile">
+      <table>
+        <thead><tr><th>Critère</th><th>Constat et preuve</th><th>Verdict</th></tr></thead>
+        <tbody id="criteres"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="deux">
+    <div class="bloc">
+      <div class="titre"><h2>Anomalies ouvertes</h2><span class="petit">par gravité</span></div>
+      <div class="liste" id="ouvertes"></div>
+    </div>
+    <div class="bloc">
+      <h2>Non testé, et pourquoi</h2>
+      <div class="liste" id="bloques"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Sources : <code>docs/audit/2026-10-01/</code> — rapport.md, matrice-tests.csv, anomalies.md, tableau.json (produit par outils/tableau.py).</span>
+    <span>Rejouer : <code>supabase test db</code> · <code>pnpm --filter web test:e2e</code> · <code>pnpm --filter web test:audit</code>.</span>
+  </footer>
+</div>
+
+<script>
+const D = {"tests": {"total": 199, "PASS": 168, "FAIL": 3, "BLOCKED": 6, "PARTIAL": 15, "N/A": 7}, "anomalies": {"total": 46, "Critical": 0, "High": 5, "Medium": 14, "Low": 22, "Informational": 5}, "gravite_etat": {"Critical": {}, "High": {"corrigée": 4, "ouverte": 1}, "Medium": {"corrigée": 10, "ouverte": 3, "en partie": 1}, "Low": {"corrigée": 16, "ouverte": 5, "en partie": 1}, "Informational": {"constat": 2, "ouverte": 3}}, "domaines": {"Web": {"PASS": 28, "FAIL": 0, "BLOCKED": 2, "PARTIAL": 0, "N/A": 0, "total": 30}, "API": {"PASS": 56, "FAIL": 0, "BLOCKED": 0, "PARTIAL": 2, "N/A": 3, "total": 61}, "iOS": {"PASS": 21, "FAIL": 0, "BLOCKED": 3, "PARTIAL": 5, "N/A": 2, "total": 31}, "Android": {"PASS": 20, "FAIL": 0, "BLOCKED": 3, "PARTIAL": 4, "N/A": 2, "total": 29}, "Admin": {"PASS": 20, "FAIL": 2, "BLOCKED": 0, "PARTIAL": 1, "N/A": 0, "total": 23}, "E2E": {"PASS": 119, "FAIL": 1, "BLOCKED": 1, "PARTIAL": 4, "N/A": 0, "total": 125}, "Security": {"PASS": 65, "FAIL": 2, "BLOCKED": 1, "PARTIAL": 0, "N/A": 2, "total": 70}, "Performance": {"PASS": 8, "FAIL": 0, "BLOCKED": 1, "PARTIAL": 1, "N/A": 0, "total": 10}, "Privacy": {"PASS": 10, "FAIL": 1, "BLOCKED": 1, "PARTIAL": 4, "N/A": 1, "total": 17}, "Code / CI-CD": {"PASS": 7, "FAIL": 0, "BLOCKED": 0, "PARTIAL": 3, "N/A": 0, "total": 10}}, "ouvertes": [{"id": "ANO-009", "titre": "Aucune limite de débit sur les messages", "gravite": "Low", "statut": "Ouverte (recommandation)"}, {"id": "ANO-010", "titre": "Pas de double authentification pour l’équipe", "gravite": "High", "statut": "Ouverte"}, {"id": "ANO-013", "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production", "gravite": "Medium", "statut": "Ouverte (côté tableau de bord)"}, {"id": "ANO-014", "titre": "Pas de supervision des erreurs ni d’alertes de sécurité", "gravite": "Medium", "statut": "Ouverte"}, {"id": "ANO-021", "titre": "Contenu des fichiers non vérifié par le serveur", "gravite": "Informational", "statut": "Ouverte — risque faible accepté"}, {"id": "ANO-025", "titre": "Manifeste de confidentialité : données collectées non déclarées", "gravite": "Informational", "statut": "Ouverte — à faire avec la fiche App Store"}, {"id": "ANO-026", "titre": "Capture du sélecteur d’applis : la dernière page est enregistrée", "gravite": "Informational", "statut": "Ouverte — risque faible accepté"}, {"id": "ANO-031", "titre": "Notifications : envoi à Expo sans jeton d’accès", "gravite": "Low", "statut": "Code prêt — migration 20261007200000 à pousser ; activation côté Expo"}, {"id": "ANO-033", "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-035", "titre": "Photos des fiches : originaux en vignettes, sans cache", "gravite": "Medium", "statut": "Partiellement corrigée — build 13 et site"}, {"id": "ANO-041", "titre": "Durées de conservation annoncées mais non appliquées", "gravite": "Medium", "statut": "Ouverte — validation juridique puis développement"}, {"id": "ANO-042", "titre": "Adresse e-mail non modifiable par la personne", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-044", "titre": "Pas de lint ni de tests unitaires JS", "gravite": "Low", "statut": "Ouverte"}, {"id": "ANO-045", "titre": "Ni préproduction ni procédure de retour arrière de la base", "gravite": "Low", "statut": "Ouverte"}]};
+
+const CRITERES = [
+  ['Accès non autorisé à des données privées', 'Liste du stockage public et droits des visiteurs, corrigés dans le code (ANO‑006, ANO‑008) ; aucun accès croisé (AUTHZ‑001 à 009).', 'ko', 'Bloquant tant que non poussé'],
+  ['Élévation de privilèges', '53 fonctions d’administration refusées ; rôle, vérification, statut, acompte non modifiables (AUTHZ‑010 à 015).', 'ok', 'Conforme'],
+  ['Contournement de paiement', 'Aucun paiement en ligne ; acompte déclaratif non modifiable (PAY‑001, AUTHZ‑015). À reprendre avec le paiement de l’acompte.', 'ok', 'Sans objet'],
+  ['Accès à des comptes tiers', 'Jeton valable après déconnexion (ANO‑011) ; mot de passe et jetons dans le cache de l’appli (ANO‑023).', 'ko', 'Bloquant : migration 160000 et build 13'],
+  ['Exposition de secrets', 'Aucun secret dans le site, les applis ni l’historique Git (SEC‑004, 009, 011, CODE‑005).', 'ok', 'Conforme'],
+  ['Vulnérabilité critique', 'Aucune trouvée.', 'ok', 'Conforme'],
+  ['Réservation frauduleuse', 'Double réservation, limite contournée, auto‑réservation (ANO‑016 à 018), corrigées dans le code.', 'ko', 'Bloquant : migration 170000'],
+  ['Fuite importante de données', 'Aucune côté serveur ; stockage des appareils corrigé dans la build 13 (ANO‑023, ANO‑027).', 'attente', 'Build 13'],
+  ['Jeton réutilisable après révocation', 'Même cause qu’ANO‑011 ; le jeton de rafraîchissement est bien révoqué (SES‑003, 005).', 'ko', 'Bloquant : migration 160000'],
+  ['Endpoint admin sans autorisation', 'Fonctions, routes et pages d’administration contrôlées (AUTHZ‑010, API‑014, WEB‑005 à 007).', 'ok', 'Conforme'],
+];
+const BLOQUES = [
+  ['WEB‑020', 'Connexion sous WebKit', 'Cookies Secure refusés en HTTP local : à faire en préproduction HTTPS.'],
+  ['SES‑099', 'Force brute', 'Pas de limite de débit en local : à vérifier dans le tableau de bord.'],
+  ['PERM‑003', 'Notifications', 'Aucun jeton sur simulateur ni émulateur : téléphone réel.'],
+  ['PERF‑009', 'Batterie', 'Mesure impossible hors appareil réel.'],
+  ['A11Y‑012', 'Lecteurs d’écran', 'Essai humain avec VoiceOver, TalkBack, NVDA.'],
+  ['RGPD‑012', 'Points juridiques', 'Validation par un juriste (CDP, transferts, durées).'],
+];
+
+const STATUTS = [['PASS', 'Réussi', '--ok'], ['FAIL', 'Échec', '--ko'], ['BLOCKED', 'Bloqué', '--bloque'], ['PARTIAL', 'Partiel', '--partiel'], ['N/A', 'Sans objet', '--na']];
+const GRAVITES = [['Critical', 'Critique'], ['High', 'Haute'], ['Medium', 'Moyenne'], ['Low', 'Basse'], ['Informational', 'Info']];
+const ETATS = [['corrigée', 'Corrigée', '--ok'], ['en partie', 'En partie', '--partiel'], ['ouverte', 'Ouverte', '--ko'], ['constat', 'Constat', '--na']];
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+document.getElementById('repartition-tests').innerHTML = STATUTS.map(([k, n, c]) =>
+  `<div><span class="petit"><span class="puce" style="background:var(${c})"></span>${n}</span><span class="chiffre">${D.tests[k]}</span></div>`).join('');
+document.getElementById('repartition-anomalies').innerHTML = GRAVITES.map(([k, n]) =>
+  `<div><span class="petit">${n}</span><span class="chiffre">${D.anomalies[k]}</span></div>`).join('');
+document.getElementById('legende-statuts').innerHTML = STATUTS.map(([, n, c]) => `<span><span class="puce" style="background:var(${c})"></span>${n}</span>`).join('');
+document.getElementById('legende-etats').innerHTML = ETATS.map(([, n, c]) => `<span><span class="puce" style="background:var(${c})"></span>${n}</span>`).join('');
+
+// Barres empilées à 100 % : chaque domaine sur toute la largeur, segments proportionnels.
+function domaines() {
+  const el = document.getElementById('graphique-domaines');
+  const noms = Object.keys(D.domaines);
+  const L = Math.max(280, el.clientWidth), gauche = L < 560 ? 96 : 130, droite = 40, h = 22, pas = 34, haut = 6;
+  const largeur = L - gauche - droite;
+  let s = `<svg viewBox="0 0 ${L} ${haut + noms.length * pas}" role="img" aria-label="Part de chaque statut par domaine">`;
+  noms.forEach((nom, i) => {
+    const d = D.domaines[nom], y = haut + i * pas;
+    s += `<text x="${gauche - 10}" y="${y + h / 2 + 5}" text-anchor="end" fill="${css('--creme')}" font-size="14">${esc(nom)}</text>`;
+    let x = gauche;
+    STATUTS.forEach(([k, , c]) => {
+      const n = d[k]; if (!n) return;
+      const w = (n / d.total) * largeur;
+      s += `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w - 1.5, 1).toFixed(1)}" height="${h}" rx="3" fill="${css(c)}"><title>${esc(nom)} : ${n} ${k}</title></rect>`;
+      if (w > 26) s += `<text x="${(x + w / 2).toFixed(1)}" y="${y + h / 2 + 4.5}" text-anchor="middle" fill="${css('--nuit')}" font-size="12" font-weight="600">${n}</text>`;
+      x += w;
+    });
+    s += `<text x="${L - droite + 8}" y="${y + h / 2 + 5}" fill="${css('--creme-3')}" font-size="13">${d.total}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+// Barres horizontales à l'échelle absolue (maximum : 22 anomalies basses).
+function gravites() {
+  const el = document.getElementById('graphique-gravites');
+  const L = Math.max(260, el.clientWidth), gauche = 86, droite = 34, h = 22, pas = 36, haut = 6;
+  const max = Math.max(...GRAVITES.map(([k]) => D.anomalies[k]));
+  const largeur = L - gauche - droite;
+  let s = `<svg viewBox="0 0 ${L} ${haut + GRAVITES.length * pas}" role="img" aria-label="Anomalies par gravité et par état">`;
+  GRAVITES.forEach(([k, nom], i) => {
+    const y = haut + i * pas, e = D.gravite_etat[k] || {};
+    s += `<text x="${gauche - 10}" y="${y + h / 2 + 5}" text-anchor="end" fill="${css('--creme')}" font-size="14">${nom}</text>`;
+    let x = gauche;
+    ETATS.forEach(([cle, , c]) => {
+      const n = e[cle]; if (!n) return;
+      const w = (n / max) * largeur;
+      s += `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w - 1.5, 1).toFixed(1)}" height="${h}" rx="3" fill="${css(c)}"><title>${nom} : ${n} ${cle}</title></rect>`;
+      if (w > 20) s += `<text x="${(x + w / 2).toFixed(1)}" y="${y + h / 2 + 4.5}" text-anchor="middle" fill="${css('--nuit')}" font-size="12" font-weight="600">${n}</text>`;
+      x += w;
+    });
+    s += `<text x="${x + 8}" y="${y + h / 2 + 5}" fill="${css('--creme-3')}" font-size="13">${D.anomalies[k]}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+document.getElementById('criteres').innerHTML = CRITERES.map(([c, p, v, t]) =>
+  `<tr><td>${esc(c)}</td><td class="sur">${esc(p)}</td><td><span class="pastille ${v}">${esc(t)}</span></td></tr>`).join('');
+const ordre = { High: 0, Medium: 1, Low: 2, Informational: 3 };
+document.getElementById('ouvertes').innerHTML = [...D.ouvertes].sort((a, b) => ordre[a.gravite] - ordre[b.gravite] || a.id.localeCompare(b.id)).map((a) =>
+  `<div class="anomalie"><span class="id">${a.id}</span><span class="grav ${a.gravite}">${({ High: 'Haute', Medium: 'Moyenne', Low: 'Basse', Informational: 'Info' })[a.gravite]}</span><span class="texte">${esc(a.titre)}</span><span class="statut">${esc(a.statut)}</span></div>`).join('');
+document.getElementById('bloques').innerHTML = BLOQUES.map(([id, t, r]) =>
+  `<div class="anomalie"><span class="id">${id}</span><span class="grav Informational">Bloqué</span><span class="texte">${esc(t)}</span><span class="statut">${esc(r)}</span></div>`).join('');
+function dessiner() { domaines(); gravites(); }
+dessiner();
+let largeurFenetre = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== largeurFenetre) { largeurFenetre = innerWidth; dessiner(); } });
+</script>
