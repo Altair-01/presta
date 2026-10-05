@@ -533,37 +533,7 @@ validation des durées (ANO-041) : purge planifiée, pièces de vérification en
 
 ## 30. Schéma général des flux de données
 
-```mermaid
-flowchart LR
-  subgraph Utilisateurs
-    V[Visiteur]
-    C[Client]
-    P[Prestataire]
-    E[Équipe]
-  end
-  subgraph Canaux
-    W[Site prestakonnect.com<br/>Vercel, Francfort]
-    A[Applis iPhone et Android]
-  end
-  subgraph Supabase["Supabase, Francfort"]
-    AU[Comptes et sessions]
-    DB[(Base de données<br/>règles d'accès)]
-    ST[(Fichiers<br/>publics et privés)]
-    FN[Fonctions serveur<br/>et tâches planifiées]
-  end
-  CF[Cloudflare Turnstile<br/>États-Unis]
-  RS[Resend<br/>Irlande]
-  EX[Expo, Apple, Google<br/>États-Unis]
-
-  V & C & P & E --> W
-  C & P --> A
-  W & A -- jeton anti-robot --> CF
-  W & A -- connexion, données, fichiers --> AU & DB & ST
-  AU -- vérifie le jeton anti-robot --> CF
-  DB -- événements --> FN
-  FN -- e-mails --> RS --> C & P
-  FN -- notifications --> EX --> A
-```
+![Schéma général des flux de données](schema-flux.svg)
 
 ---
 

@@ -83,15 +83,12 @@ def convertir(lignes: list[str]):
             i += 1
             continue
         if l.startswith('```'):
-            langue, corps, i = l[3:].strip(), [], i + 1
+            corps, i = [], i + 1
             while not lignes[i].startswith('```'):
                 corps.append(lignes[i])
                 i += 1
             i += 1
-            if langue == 'mermaid':  # thème clair imposé : le schéma repose sur un fond clair dans les deux thèmes
-                corps = ['%%{init: {"theme": "neutral"}}%%'] + corps
-            texte = html.escape('\n'.join(corps), quote=False)
-            blocs.append(f'<div class="schema"><pre class="mermaid">{texte}</pre></div>' if langue == 'mermaid' else f'<pre><code>{texte}</code></pre>')
+            blocs.append(f'<pre><code>{html.escape(chr(10).join(corps), quote=False)}</code></pre>')
             continue
         if l.startswith('## '):
             t = l[3:].strip()
@@ -138,6 +135,12 @@ def convertir(lignes: list[str]):
             corps = ''.join('<tr>' + ''.join(f'<td>{en_ligne(c, releves)}</td>' for c in r) + '</tr>' for r in rangs[2:])
             noter(releves)
             blocs.append(f'<div class="defile"><table><thead><tr>{tete}</tr></thead><tbody>{corps}</tbody></table></div>')
+            continue
+        image = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+\.svg)\)\s*', l)
+        if image:  # schéma dessiné : intégré à la page, il suit son thème
+            svg = (SOURCE.parent / image.group(2)).read_text()
+            blocs.append(f'<figure class="schema">{svg[svg.index("<svg"):].strip()}</figure>')
+            i += 1
             continue
         puce = re.match(r'- ', l)
         numero = re.match(r'\d+\. ', l)

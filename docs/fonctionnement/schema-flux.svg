@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" role="img" aria-labelledby="schema-titre schema-desc" font-family="'IBM Plex Sans', -apple-system, 'Segoe UI', Arial, sans-serif">
+  <title id="schema-titre">Schéma général des flux de données de Presta Konnect</title>
+  <desc id="schema-desc">Les personnes passent par le site ou les applis ; ceux-ci échangent avec Supabase (comptes, base de données, fichiers, fonctions serveur) et obtiennent un jeton anti-robot de Cloudflare, que Supabase vérifie. Les fonctions serveur envoient les e-mails par Resend et les notifications par Expo, Apple et Google.</desc>
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" style="fill: var(--encre-2, #45496a)" />
+    </marker>
+    <marker id="fleche-laiton" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" style="fill: var(--laiton, #85621a)" />
+    </marker>
+    <style>
+      .fond { fill: var(--fond, #ffffff); }
+      .boite { fill: var(--surface, #e9ebf3); stroke: var(--encre-3, #646887); stroke-opacity: .45; stroke-width: 1; }
+      .groupe { fill: none; stroke: var(--encre-3, #646887); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 5 4; }
+      .titre { fill: var(--encre, #171a39); font-size: 13.5px; font-weight: 600; }
+      .sous { fill: var(--encre-2, #45496a); font-size: 11.5px; }
+      .etiquette { fill: var(--encre-2, #45496a); font-size: 11.5px; }
+      .nom-groupe { fill: var(--encre-3, #646887); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+      .lien { stroke: var(--encre-2, #45496a); stroke-width: 1.4; fill: none; }
+      .anti-robot { stroke: var(--laiton, #85621a); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+      .etiquette-laiton { fill: var(--laiton, #85621a); font-size: 11.5px; }
+    </style>
+  </defs>
+  <rect class="fond" x="0" y="0" width="760" height="600" />
+
+  <!-- Les personnes -->
+  <rect class="boite" x="190" y="12" width="380" height="44" rx="10" />
+  <text class="titre" x="380" y="39" text-anchor="middle">Visiteurs, clients, prestataires, équipe</text>
+  <line class="lien" x1="380" y1="56" x2="380" y2="90" marker-end="url(#fleche)" />
+
+  <!-- Canaux -->
+  <rect class="groupe" x="20" y="92" width="530" height="96" rx="12" />
+  <text class="nom-groupe" x="34" y="110">Canaux</text>
+  <rect class="boite" x="36" y="118" width="240" height="54" rx="10" />
+  <text class="titre" x="156" y="141" text-anchor="middle">Site prestakonnect.com</text>
+  <text class="sous" x="156" y="159" text-anchor="middle">Vercel, Francfort</text>
+  <rect class="boite" x="292" y="118" width="240" height="54" rx="10" />
+  <text class="titre" x="412" y="141" text-anchor="middle">Applis iPhone et Android</text>
+  <text class="sous" x="412" y="159" text-anchor="middle">sur le téléphone de chacun</text>
+
+  <!-- Cloudflare -->
+  <rect class="boite" x="614" y="118" width="138" height="54" rx="10" />
+  <text class="titre" x="683" y="141" text-anchor="middle">Cloudflare</text>
+  <text class="sous" x="683" y="159" text-anchor="middle">Turnstile, États-Unis</text>
+  <line class="anti-robot" x1="550" y1="145" x2="612" y2="145" marker-end="url(#fleche-laiton)" />
+  <text class="etiquette-laiton" x="581" y="132" text-anchor="middle">jeton</text>
+  <text class="etiquette-laiton" x="581" y="163" text-anchor="middle">anti-robot</text>
+
+  <!-- Canaux → Supabase -->
+  <line class="lien" x1="285" y1="188" x2="285" y2="230" marker-end="url(#fleche)" />
+  <text class="etiquette" x="295" y="213">connexion, données, fichiers (HTTPS)</text>
+
+  <!-- Supabase -->
+  <rect class="groupe" x="20" y="232" width="530" height="196" rx="12" />
+  <text class="nom-groupe" x="34" y="250">Supabase · AWS Francfort</text>
+  <rect class="boite" x="36" y="262" width="240" height="48" rx="10" />
+  <text class="titre" x="156" y="291" text-anchor="middle">Comptes et sessions</text>
+  <rect class="boite" x="292" y="262" width="240" height="48" rx="10" />
+  <text class="titre" x="412" y="282" text-anchor="middle">Base de données</text>
+  <text class="sous" x="412" y="299" text-anchor="middle">règles d’accès par table</text>
+  <rect class="boite" x="36" y="358" width="240" height="48" rx="10" />
+  <text class="titre" x="156" y="378" text-anchor="middle">Fichiers</text>
+  <text class="sous" x="156" y="395" text-anchor="middle">compartiments publics et privés</text>
+  <rect class="boite" x="292" y="358" width="240" height="48" rx="10" />
+  <text class="titre" x="412" y="378" text-anchor="middle">Fonctions serveur</text>
+  <text class="sous" x="412" y="395" text-anchor="middle">et tâches planifiées</text>
+  <line class="lien" x1="412" y1="310" x2="412" y2="356" marker-end="url(#fleche)" />
+  <text class="etiquette" x="420" y="337">événements</text>
+
+  <!-- Supabase vérifie le jeton auprès de Cloudflare -->
+  <polyline class="anti-robot" points="550,286 683,286 683,174" marker-end="url(#fleche-laiton)" />
+  <text class="etiquette-laiton" x="675" y="226" text-anchor="end">vérifie</text>
+  <text class="etiquette-laiton" x="675" y="242" text-anchor="end">le jeton</text>
+
+  <!-- Envois -->
+  <line class="lien" x1="372" y1="406" x2="300" y2="468" marker-end="url(#fleche)" />
+  <text class="etiquette" x="318" y="440" text-anchor="end">e-mails</text>
+  <line class="lien" x1="452" y1="406" x2="520" y2="468" marker-end="url(#fleche)" />
+  <text class="etiquette" x="500" y="440">notifications</text>
+  <rect class="boite" x="200" y="470" width="190" height="50" rx="10" />
+  <text class="titre" x="295" y="490" text-anchor="middle">Resend</text>
+  <text class="sous" x="295" y="507" text-anchor="middle">e-mails, Irlande</text>
+  <rect class="boite" x="414" y="470" width="214" height="50" rx="10" />
+  <text class="titre" x="521" y="490" text-anchor="middle">Expo, Apple, Google</text>
+  <text class="sous" x="521" y="507" text-anchor="middle">notifications, États-Unis</text>
+  <line class="lien" x1="295" y1="520" x2="295" y2="546" marker-end="url(#fleche)" />
+  <line class="lien" x1="521" y1="520" x2="521" y2="546" marker-end="url(#fleche)" />
+  <rect class="boite" x="225" y="548" width="140" height="38" rx="10" />
+  <text class="titre" x="295" y="572" text-anchor="middle">Boîtes e-mail</text>
+  <rect class="boite" x="456" y="548" width="130" height="38" rx="10" />
+  <text class="titre" x="521" y="572" text-anchor="middle">Téléphones</text>
+</svg>

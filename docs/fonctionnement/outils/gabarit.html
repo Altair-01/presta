@@ -17,7 +17,6 @@
   --implementer: #974705;
   --decider: #1d5ba1;
   --verifier: #51567a;
-  --schema: #ffffff;
   --affiche: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --texte: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --chiffres: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -25,13 +24,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --fond: #0d1133; --encre: #f4efe3; --encre-2: #c8c1b1; --encre-3: #a29d90; --trait: #2a3170; --surface: #161c4c;
-    --laiton: #e0c084; --juridique: #f2899f; --implementer: #f2b066; --decider: #8fbbe6; --verifier: #b7bbd8; --schema: #f4f2ec;
+    --laiton: #e0c084; --juridique: #f2899f; --implementer: #f2b066; --decider: #8fbbe6; --verifier: #b7bbd8;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --fond: #0d1133; --encre: #f4efe3; --encre-2: #c8c1b1; --encre-3: #a29d90; --trait: #2a3170; --surface: #161c4c;
-  --laiton: #e0c084; --juridique: #f2899f; --implementer: #f2b066; --decider: #8fbbe6; --verifier: #b7bbd8; --schema: #f4f2ec;
+  --laiton: #e0c084; --juridique: #f2899f; --implementer: #f2b066; --decider: #8fbbe6; --verifier: #b7bbd8;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -99,8 +98,8 @@ table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 
 table:has(th:nth-child(3)) { min-width: 600px; }
 th { text-align: left; padding: 10px 12px; background: var(--surface); font: 600 12px/1.4 var(--texte); letter-spacing: 0.06em; text-transform: uppercase; color: var(--encre-3); }
 td { padding: 10px 12px; border-top: 1px solid var(--trait); vertical-align: top; }
-.schema { overflow-x: auto; padding: 16px; background: var(--schema); border-radius: 12px; }
-.schema pre { margin: 0; }
+.schema { margin: 0; overflow-x: auto; padding: 12px; border: 1px solid var(--trait); border-radius: 12px; }
+.schema svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
 
 footer { color: var(--encre-3); font-size: 13.5px; display: grid; gap: 4px; max-width: 780px; }
 
@@ -108,6 +107,31 @@ footer { color: var(--encre-3); font-size: 13.5px; display: grid; gap: 4px; max-
   .corps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .sommaire-fixe { display: none; }
   .sommaire-mobile { display: block; }
+}
+
+/* Impression et PDF (outils/pdf.mjs) : une colonne, le sommaire en tête sur deux
+   colonnes, ni tableau ni schéma coupé en deux. */
+@media print {
+  :root { --fond: #ffffff; }
+  body { font-size: 10.5pt; line-height: 1.5; }
+  .cadre { max-width: none; padding: 0; gap: 16px; }
+  .corps { display: block; }
+  .sommaire-fixe { display: none; }
+  .sommaire-mobile { display: block; background: none; padding: 0; margin-bottom: 8px; }
+  .sommaire-mobile summary { display: none; }
+  .sommaire-mobile ol { display: block; columns: 2; column-gap: 24px; }
+  .sommaire-mobile li { break-inside: avoid; }
+  .sommaire a { padding: 2px 0; font-size: 10pt; }
+  main { max-width: none; gap: 9px; }
+  main p, main li { max-width: none; }
+  h1 { font-size: 26pt; }
+  h2 { break-after: avoid; margin-top: 14px !important; padding-top: 12px; font-size: 15pt; }
+  h3 { break-after: avoid; }
+  .points, .note, .schema, tr { break-inside: avoid; }
+  .defile { overflow: visible; }
+  table:has(th:nth-child(3)) { min-width: 0; }
+  table { font-size: 9pt; }
+  a { text-decoration: none; }
 }
 </style>
 
