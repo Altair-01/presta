@@ -51,7 +51,9 @@
 .pastille { width: 40px; height: 40px; border-radius: 12px; background: rgba(201, 160, 75, 0.16); color: var(--laiton-clair); display: grid; place-items: center; margin-bottom: 14px; }
 .pastille svg { width: 21px; height: 21px; }
 .famille strong { display: block; font-size: 16px; font-weight: 600; margin-bottom: 5px; }
-.famille span { color: var(--creme-3); font-size: 14px; line-height: 1.45; display: block; }
+/* Classe dédiée : un sélecteur « .famille span » visait aussi la pastille et
+   écrasait son centrage (display: grid) et sa couleur. */
+.metiers { color: var(--creme-3); font-size: 14px; line-height: 1.45; display: block; }
 @media (max-width: 900px) { .familles { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px) { .familles { grid-template-columns: 1fr; } }
 

@@ -129,7 +129,7 @@ export default async function Accueil() {
                   </svg>
                 </span>
                 <strong>{o.catalogue(f.label)}</strong>
-                <span>
+                <span className={s.metiers}>
                   {metiers
                     .filter((m) => m.parent_id === f.id)
                     .slice(0, 5)
