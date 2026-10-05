@@ -17,6 +17,11 @@ test('NAV-001 @webkit parcours visiteur : accueil, recherche, fiche, sans erreur
     await page.setViewportSize({ width: largeur, height: 860 });
     for (const chemin of ['/', '/recherche?q=d%C3%A9corateur', `/prestataires/${d.fiches.A}`, '/devenir-prestataire', '/confidentialite']) {
       await page.goto(chemin, { waitUntil: 'load' });
+      // On laisse finir les préchargements de Next.js, comme une personne qui lit la
+      // page : changer de page plus tôt les annule, et Safari note certaines annulations
+      // comme des erreurs « access control checks » (diagnostic du 05/10/2026 : aucune
+      // erreur ni requête en échec quand ils se terminent).
+      await page.waitForLoadState('networkidle');
       await expect(page.locator('h1').first()).toBeVisible();
       const deborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(deborde, `${chemin} à ${largeur} px`).toBeLessThanOrEqual(0);

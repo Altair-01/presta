@@ -81,6 +81,28 @@ ol.actions .pastille { padding: 1px 8px; font-size: 12px; margin-right: 4px; }
 .anomalie .statut { grid-column: 3; color: var(--creme-3); font-size: 13px; }
 .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
+
+/* Audit UX/UI du 5 octobre : même grammaire que le reste de la page. */
+.ux { display: grid; gap: 16px; scroll-margin-top: 16px; }
+.ux .entete-ux { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--trait); }
+h3 { font-family: var(--affiche); font-size: 18px; font-weight: 700; margin: 0; text-wrap: balance; }
+a { color: var(--laiton-clair); }
+table.compact { min-width: 0; }
+.avant-apres { display: grid; gap: 10px; }
+.avant-apres div { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding: 10px 12px; background: var(--surface-haute); border-radius: 10px; }
+.avant-apres .valeurs { font-family: var(--chiffres); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.avant-apres .baisse { color: var(--ok); font-size: 13px; }
+.grav.Bloquant { color: var(--ko); }
+.grav.Important { color: var(--ko); }
+.grav.Moyen { color: var(--partiel); }
+.grav.Mineur { color: var(--bloque); }
+/* Téléphone : la mesure sur toute la ligne, puis « Avant » et « Après » dans cet ordre. */
+@media (max-width: 640px) {
+  table.compact tr { grid-template-columns: auto auto 1fr; column-gap: 20px; }
+  table.compact td { order: 0; }
+  table.compact td:first-child { grid-column: 1 / -1; font-weight: 500; }
+  table.compact td[data-etiquette]::before { content: attr(data-etiquette) "\00a0"; color: var(--creme-3); font-family: var(--texte); font-size: 13px; }
+}
 @media (max-width: 640px) {
   table, tbody, tr, td { display: block; }
   table { min-width: 0; }
@@ -100,7 +122,7 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
 
 <div class="page">
   <header class="entete">
-    <span class="etiquette">Audit complet · 1er et 2 octobre 2026 · suivi au 5 octobre</span>
+    <span class="etiquette">Audit complet · 1er et 2 octobre 2026 · suivi et audit UX/UI le 5 octobre</span>
     <div class="ligne">
       <h1>Audit Presta Konnect</h1>
       <div class="verdict">
@@ -123,6 +145,12 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
       <div class="repartition" id="repartition-anomalies"></div>
       <p class="petit">31 corrigées, dont 11 attendent la build 13 · 14 ouvertes ou en partie · 2 constats</p>
     </div>
+    <div class="bloc">
+      <div class="titre"><span class="etiquette">Audit UX/UI · 5/10</span><a class="petit" href="#ux">Détail plus bas</a></div>
+      <div class="grand chiffre" id="total-ux"></div>
+      <div class="repartition" id="repartition-ux"></div>
+      <p class="petit" id="bilan-ux"></p>
+    </div>
   </section>
 
   <section class="bloc graphique" aria-labelledby="titre-domaines">
@@ -142,6 +170,7 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
       <ol class="actions">
         <li class="fait"><span class="pastille ok">Fait le 5/10</span> Pousser les 9 migrations ; <code>./scripts/controles.sh</code> passe.</li>
         <li class="fait"><span class="pastille ok">Fait le 5/10</span> Déployer le site ; nouvelle version en ligne.</li>
+        <li>Déployer le site de nouveau : corrections de l’audit UX/UI (celles des applis partent avec la build 13).</li>
         <li>Livrer la build 13 iOS et Android (version 1.0.0).</li>
         <li><span class="pastille ok">Limites vues le 5/10</span> Tableau de bord Supabase : décider de la double authentification de l’équipe. CAPTCHA développé (SCRUM‑89) : l’activer seulement après la clé, le déploiement et la build 13.</li>
         <li>Expo : jeton d’accès dans Vault, puis sécurité renforcée des notifications.</li>
@@ -174,8 +203,57 @@ footer { color: var(--creme-3); font-size: 13px; display: grid; gap: 4px; }
     </div>
   </section>
 
+  <section class="ux" id="ux" aria-labelledby="titre-ux">
+    <div class="entete-ux">
+      <span class="etiquette">Audit UX/UI · 5 octobre 2026</span>
+      <h2 id="titre-ux">Deux retours de testeurs, puis toutes les interfaces</h2>
+      <p class="sur">Site, administration, applis iOS et Android : 344 mesures de 320 à 1920 px, avant et après corrections, et les tests rejoués à chaque lot. Aucune règle métier modifiée, aucune donnée personnelle ajoutée.</p>
+    </div>
+    <div class="deux">
+      <div class="bloc">
+        <span class="etiquette">Retour testeur</span>
+        <h3>« Trop de texte sur le site »</h3>
+        <div class="avant-apres" id="ux-densite"></div>
+        <p class="petit">Divulgation progressive : l’essentiel et l’action visibles, le détail à une touche, le texte complet sur sa page. Rien d’obligatoire n’a été retiré.</p>
+      </div>
+      <div class="bloc">
+        <span class="etiquette">Retour testeur</span>
+        <h3>« Pas de lecture du mot de passe »</h3>
+        <p class="sur">Un bouton Afficher / Masquer sur les six écrans qui demandent un mot de passe : connexion, inscription et nouveau mot de passe, sur le site et dans les applis. Le mot de passe reste masqué par défaut et la saisie n’est jamais perdue, y compris sur iPhone. Les gestionnaires de mots de passe fonctionnent toujours, et le bouton a un nom pour les lecteurs d’écran.</p>
+        <p class="petit">Vérifié : MDP‑001 à 005 (Chrome), NAV‑002 (Safari), simulateur iPhone SE, émulateur Android.</p>
+      </div>
+    </div>
+    <div class="deux">
+      <div class="bloc graphique" aria-labelledby="titre-ux-gravites">
+        <div class="titre"><h2 id="titre-ux-gravites">Problèmes UX par gravité</h2></div>
+        <div id="graphique-ux"></div>
+        <div class="legende" id="legende-ux"></div>
+      </div>
+      <div class="bloc">
+        <div class="titre"><h2>Balayage, avant et après</h2><span class="petit">344 mesures</span></div>
+        <div class="defile">
+          <table class="compact">
+            <thead><tr><th>Mesure</th><th>Avant</th><th>Après</th></tr></thead>
+            <tbody id="ux-mesures"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="deux">
+      <div class="bloc">
+        <div class="titre"><h2>Les problèmes, un par un</h2><span class="petit">rapport‑ux.md, section 3</span></div>
+        <div class="liste" id="ux-problemes"></div>
+      </div>
+      <div class="bloc">
+        <div class="titre"><h2>Restant à corriger</h2><span class="petit">rapport‑ux.md, section 7</span></div>
+        <div class="liste" id="ux-restants"></div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <span>Sources : <code>docs/audit/2026-10-01/</code> — rapport.md, matrice-tests.csv, anomalies.md, tableau.json (produit par outils/tableau.py).</span>
+    <span>Audit UX/UI : <code>docs/audit/2026-10-05-ux/</code> — rapport-ux.md, registre_ux.py (qui écrit aussi les données UX de cette page) ; documentation pour le conseil juridique : <code>docs/fonctionnement/presta-konnect-fonctionnement.md</code>.</span>
     <span>Rejouer : <code>supabase test db</code> · <code>pnpm --filter web test:e2e</code> · <code>pnpm --filter web test:audit</code>.</span>
   </footer>
 </div>
@@ -202,7 +280,13 @@ const BLOQUES = [
   ['PERF‑009', 'Batterie', 'Mesure impossible hors appareil réel.'],
   ['A11Y‑012', 'Lecteurs d’écran', 'Essai humain avec VoiceOver, TalkBack, NVDA.'],
   ['RGPD‑012', 'Points juridiques', 'Validation par un juriste (CDP, transferts, durées).'],
+  ['UX R1', 'Firefox', 'Navigateur de test non installé : son téléchargement attend votre accord.'],
 ];
+
+// Données de l'audit UX/UI, écrites par docs/audit/2026-10-05-ux/registre_ux.py.
+/* ux */ const UX = {"gravites": {"Bloquant": 0, "Important": 6, "Moyen": 9, "Mineur": 9}, "etats": {"Bloquant": {"corrigé": 0, "à confirmer": 0, "ouvert": 0}, "Important": {"corrigé": 6, "à confirmer": 0, "ouvert": 0}, "Moyen": {"corrigé": 8, "à confirmer": 1, "ouvert": 0}, "Mineur": {"corrigé": 9, "à confirmer": 0, "ouvert": 0}}, "mesures": [["Pages plus larges que l’écran", "3", "0"], ["Éléments qui sortent de l’écran", "7", "0"], ["Cibles tactiles de moins de 24 px (éléments distincts)", "67", "0"], ["Textes de moins de 12 px", "8", "0"], ["Images déformées", "0", "0"], ["Erreurs de console, hors la page 404 voulue", "0", "0"]], "densite": [["Accueil", 579, 330, 7.7, 5.6], ["Devenir prestataire", 247, 142, 2.6, 2.4]], "problemes": [{"id": "UX-01", "gravite": "Important", "titre": "Mot de passe impossible à relire", "plateforme": "Site, iOS, Android", "etat": "corrigé"}, {"id": "UX-02", "gravite": "Important", "titre": "Trop de texte", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-03", "gravite": "Important", "titre": "Écran vide pendant le chargement", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-04", "gravite": "Important", "titre": "« Créer ma fiche » proposé à tort", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-05", "gravite": "Important", "titre": "Mot de passe effacé après « Masquer »", "plateforme": "iOS", "etat": "corrigé"}, {"id": "UX-06", "gravite": "Important", "titre": "Administration plus large que l’écran", "plateforme": "Site (ordinateur portable)", "etat": "corrigé"}, {"id": "UX-07", "gravite": "Moyen", "titre": "« Introuvable » affiché pour une panne", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-08", "gravite": "Moyen", "titre": "Messages : échec silencieux", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-09", "gravite": "Moyen", "titre": "Prestation sans fiche : « Enregistrer » sans effet", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-10", "gravite": "Moyen", "titre": "Connexion coupée non signalée", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-11", "gravite": "Moyen", "titre": "Cibles tactiles trop petites", "plateforme": "Site (écrans tactiles)", "etat": "corrigé"}, {"id": "UX-12", "gravite": "Moyen", "titre": "Safari zoome sur les champs", "plateforme": "Site (iPhone)", "etat": "corrigé"}, {"id": "UX-13", "gravite": "Moyen", "titre": "Déconnexion : mauvaise page d’arrivée", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-14", "gravite": "Moyen", "titre": "Clavier qui recouvre les champs", "plateforme": "iOS", "etat": "à confirmer"}, {"id": "UX-15", "gravite": "Moyen", "titre": "Double enregistrement dans le catalogue", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-16", "gravite": "Mineur", "titre": "Page de devis ouverte au client", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-17", "gravite": "Mineur", "titre": "Prestation inconnue : formulaire vide", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-18", "gravite": "Mineur", "titre": "Sections de « Mon compte » qui disparaissent", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-19", "gravite": "Mineur", "titre": "Texte en 11 px", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-20", "gravite": "Mineur", "titre": "Texte en double sur la fiche", "plateforme": "Site", "etat": "corrigé"}, {"id": "UX-21", "gravite": "Mineur", "titre": "Règle du mot de passe cachée", "plateforme": "Site, iOS, Android", "etat": "corrigé"}, {"id": "UX-22", "gravite": "Mineur", "titre": "Champs sans nom pour les lecteurs d’écran", "plateforme": "iOS, Android", "etat": "corrigé"}, {"id": "UX-23", "gravite": "Mineur", "titre": "Accueil trop long sur téléphone", "plateforme": "Site (téléphone)", "etat": "corrigé"}, {"id": "UX-24", "gravite": "Mineur", "titre": "Explication en double sur « Devenir prestataire »", "plateforme": "Site", "etat": "corrigé"}], "restants": [{"id": "R1", "sujet": "Firefox non testé", "pourquoi": "Le navigateur de test de Firefox n'est pas installé ; le télécharger demande votre accord.", "qui": "Équipe technique"}, {"id": "R2", "sujet": "Connexion sous Safari en HTTPS", "pourquoi": "WebKit refuse les cookies « Secure » en local (WEB-020) ; à vérifier sur le site en ligne.", "qui": "Équipe"}, {"id": "R3", "sujet": "Essais humains sur téléphones", "pourquoi": "VoiceOver, TalkBack, envoi de photos et de PDF, caméra, sur iPhone et Android réels (build 13).", "qui": "Testeurs"}, {"id": "R4", "sujet": "Clavier sur les écrans connectés de l’appli", "pourquoi": "Correctif UX-14 vérifié par revue de code ; la connexion au simulateur demande de changer son clavier (accord).", "qui": "Testeurs (build 13)"}, {"id": "R5", "sujet": "Mode hors ligne", "pourquoi": "Le site n'a pas de mode hors ligne : une page pas encore ouverte ne s'affiche pas sans réseau. À décider.", "qui": "Produit"}, {"id": "R6", "sujet": "Administration sur téléphone", "pourquoi": "Utilisable (tableaux en cartes, menu), mais pensée pour l'ordinateur.", "qui": "Produit"}, {"id": "R7", "sujet": "Correctif iOS du mot de passe", "pourquoi": "Le module mot-de-passe s'appuie sur une méthode interne de React Native : à revérifier à chaque mise à jour de React Native.", "qui": "Équipe technique"}, {"id": "R8", "sujet": "Activation du CAPTCHA", "pourquoi": "Après la build 13, dans Supabase, avec la clé secrète.", "qui": "Équipe"}, {"id": "R9", "sujet": "Double authentification de l’équipe (ANO-010)", "pourquoi": "À décider et à activer.", "qui": "Équipe"}, {"id": "R10", "sujet": "Adresse e-mail non modifiable (ANO-042)", "pourquoi": "À développer : changement d'adresse avec double confirmation.", "qui": "Équipe technique"}, {"id": "R11", "sujet": "Conservation et purges (ANO-041), supervision (ANO-014)", "pourquoi": "Après validation juridique des durées ; alertes à mettre en place.", "qui": "Équipe, juriste"}, {"id": "R12", "sujet": "Paiement de l’acompte", "pourquoi": "Non implémenté (SCRUM-11, SCRUM-98) : aucune donnée bancaire collectée aujourd'hui.", "qui": "Produit"}, {"id": "R13", "sujet": "Recherche en 4G lente", "pourquoi": "Contenu affiché en 2,52 s, à la limite du seuil « bon » (2,5 s) : à surveiller, et à mesurer sur le site en ligne.", "qui": "Équipe technique"}]}; /* /ux */
+const GRAV_UX = ['Bloquant', 'Important', 'Moyen', 'Mineur'];
+const ETATS_UX = [['corrigé', 'Corrigé', '--ok'], ['à confirmer', 'À confirmer sur téléphone', '--partiel'], ['ouvert', 'Ouvert', '--ko']];
 
 const STATUTS = [['PASS', 'Réussi', '--ok'], ['FAIL', 'Échec', '--ko'], ['BLOCKED', 'Bloqué', '--bloque'], ['PARTIAL', 'Partiel', '--partiel'], ['N/A', 'Sans objet', '--na']];
 const GRAVITES = [['Critical', 'Critique'], ['High', 'Haute'], ['Medium', 'Moyenne'], ['Low', 'Basse'], ['Informational', 'Info']];
@@ -270,7 +354,52 @@ document.getElementById('ouvertes').innerHTML = [...D.ouvertes].sort((a, b) => o
   `<div class="anomalie"><span class="id">${a.id}</span><span class="grav ${a.gravite}">${({ High: 'Haute', Medium: 'Moyenne', Low: 'Basse', Informational: 'Info' })[a.gravite]}</span><span class="texte">${esc(a.titre)}</span><span class="statut">${esc(a.statut)}</span></div>`).join('');
 document.getElementById('bloques').innerHTML = BLOQUES.map(([id, t, r, s = 'Bloqué']) =>
   `<div class="anomalie"><span class="id">${id}</span><span class="grav Informational">${s}</span><span class="texte">${esc(t)}</span><span class="statut">${esc(r)}</span></div>`).join('');
-function dessiner() { domaines(); gravites(); }
+// Audit UX/UI : chiffres, avant / après, liste des problèmes et des restes.
+const totalUx = UX.problemes.length;
+const corriges = UX.problemes.filter((p) => p.etat === 'corrigé').length;
+const aConfirmer = UX.problemes.filter((p) => p.etat === 'à confirmer').length;
+document.getElementById('total-ux').textContent = totalUx;
+document.getElementById('repartition-ux').innerHTML = GRAV_UX.map((g) => `<div><span class="petit">${g}</span><span class="chiffre">${UX.gravites[g]}</span></div>`).join('');
+document.getElementById('bilan-ux').textContent = `${corriges} corrigés${aConfirmer ? ` · ${aConfirmer} à confirmer sur téléphone` : ''} · ${UX.restants.length} sujets restants`;
+const nombre = (x) => String(x).replace('.', ',');
+const baisse = (a, b) => `−${Math.round(((a - b) / a) * 100)} %`;
+document.getElementById('ux-densite').innerHTML = UX.densite.map(([page, ma, mb, ha, hb]) =>
+  `<div><strong>${esc(page)}</strong><span class="baisse">${baisse(ma, mb)} de mots</span>` +
+  `<span class="petit">mots</span><span class="valeurs">${ma} → ${mb}</span>` +
+  `<span class="petit">hauteur sur iPhone (390 px)</span><span class="valeurs">${nombre(ha)} → ${nombre(hb)} écrans</span></div>`).join('');
+document.getElementById('ux-mesures').innerHTML = UX.mesures.map(([m, a, b]) =>
+  `<tr><td>${esc(m)}</td><td class="chiffre" data-etiquette="Avant">${esc(a)}</td><td class="chiffre" data-etiquette="Après">${esc(b)}</td></tr>`).join('');
+document.getElementById('legende-ux').innerHTML = ETATS_UX.filter(([k]) => UX.problemes.some((p) => p.etat === k))
+  .map(([, n, c]) => `<span><span class="puce" style="background:var(${c})"></span>${n}</span>`).join('');
+document.getElementById('ux-problemes').innerHTML = UX.problemes.map((p) =>
+  `<div class="anomalie"><span class="id">${p.id}</span><span class="grav ${p.gravite}">${p.gravite}</span><span class="texte">${esc(p.titre)}</span><span class="statut">${esc(p.plateforme)} · ${esc(p.etat)}</span></div>`).join('');
+document.getElementById('ux-restants').innerHTML = UX.restants.map((r) =>
+  `<div class="anomalie"><span class="id">${r.id}</span><span class="grav Informational">${esc(r.qui)}</span><span class="texte">${esc(r.sujet)}</span><span class="statut">${esc(r.pourquoi)}</span></div>`).join('');
+
+// Barres à l'échelle absolue : une ligne par gravité, segments par état.
+function graphiqueUx() {
+  const el = document.getElementById('graphique-ux');
+  const L = Math.max(260, el.clientWidth), gauche = 96, droite = 34, h = 22, pas = 36, haut = 6;
+  const max = Math.max(...GRAV_UX.map((g) => UX.gravites[g]), 1);
+  const largeur = L - gauche - droite;
+  let s = `<svg viewBox="0 0 ${L} ${haut + GRAV_UX.length * pas}" role="img" aria-label="Problèmes UX par gravité et par état">`;
+  GRAV_UX.forEach((g, i) => {
+    const y = haut + i * pas, e = UX.etats[g] || {};
+    s += `<text x="${gauche - 10}" y="${y + h / 2 + 5}" text-anchor="end" fill="${css('--creme')}" font-size="14">${g}</text>`;
+    let x = gauche;
+    ETATS_UX.forEach(([cle, , c]) => {
+      const n = e[cle]; if (!n) return;
+      const w = (n / max) * largeur;
+      s += `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w - 1.5, 1).toFixed(1)}" height="${h}" rx="3" fill="${css(c)}"><title>${g} : ${n} ${cle}</title></rect>`;
+      if (w > 20) s += `<text x="${(x + w / 2).toFixed(1)}" y="${y + h / 2 + 4.5}" text-anchor="middle" fill="${css('--nuit')}" font-size="12" font-weight="600">${n}</text>`;
+      x += w;
+    });
+    s += `<text x="${x + 8}" y="${y + h / 2 + 5}" fill="${css('--creme-3')}" font-size="13">${UX.gravites[g]}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+function dessiner() { domaines(); gravites(); graphiqueUx(); }
 dessiner();
 let largeurFenetre = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== largeurFenetre) { largeurFenetre = innerWidth; dessiner(); } });

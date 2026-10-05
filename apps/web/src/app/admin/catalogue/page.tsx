@@ -33,14 +33,18 @@ function Editeur({ edition, familles, fermer, apres }: { edition: Edition; famil
   const boite = useRef<HTMLDialogElement>(null);
   const [v, setV] = useState(edition);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Un double clic sur « Enregistrer » ne doit pas créer deux familles ou deux métiers.
+  const [envoi, setEnvoi] = useState(false);
   useEffect(() => {
     boite.current?.showModal();
   }, []);
   const estMetier = edition.parent !== null;
   async function enregistrer(e: React.FormEvent) {
     e.preventDefault();
+    if (envoi) return;
     const saisie = categorieCatalogue.safeParse({ label: v.label, hint: v.hint || undefined, ordre: v.ordre.trim() ? Number(v.ordre) : undefined });
     if (!saisie.success) return setErreur(t(saisie.error.issues[0].message));
+    setEnvoi(true);
     const { error } = await appeler('admin_enregistrer_categorie', {
       categorie: v.id,
       parent: estMetier ? v.parent : null,
@@ -48,6 +52,7 @@ function Editeur({ edition, familles, fermer, apres }: { edition: Edition; famil
       hint: saisie.data.hint ?? null,
       ordre: saisie.data.ordre ?? null,
     });
+    setEnvoi(false);
     if (error) {
       const connus: Record<string, string> = { libelle_requis: t('Indiquez un libellé.'), niveau_invalide: t('Deux niveaux seulement : famille, puis métier.') };
       return setErreur(connus[error.hint ?? ''] ?? messageErreur(o, error));
@@ -94,10 +99,12 @@ function Editeur({ edition, familles, fermer, apres }: { edition: Edition; famil
           </p>
         ) : null}
         <div className="ligne fin">
-          <button type="button" className="bouton vide" onClick={fermer}>
+          <button type="button" className="bouton vide" onClick={fermer} disabled={envoi}>
             {t('Annuler')}
           </button>
-          <button className="bouton plein">{t('Enregistrer')}</button>
+          <button className="bouton plein" disabled={envoi} aria-busy={envoi}>
+            {t('Enregistrer')}
+          </button>
         </div>
       </form>
     </dialog>

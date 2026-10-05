@@ -62,7 +62,7 @@
 - **Langues** : français et anglais. Les textes saisis par les personnes ne sont pas
   traduits.
 - **Textes juridiques** : mentions légales, conditions d'utilisation et politique de
-  confidentialité en **version 0.3, projet à valider** (`docs/legal/`).
+  confidentialité en **version 0.3**, projet **À valider juridiquement** (`docs/legal/`).
 
 ## 2. Architecture générale
 
@@ -491,7 +491,8 @@ pas : la section 11 de la politique de confidentialité en tient lieu.
 
 ## 27. Conservation des données
 
-La politique de confidentialité **annonce** des durées (entre crochets, à valider) :
+La politique de confidentialité **annonce** des durées, entre crochets et
+**À valider juridiquement** :
 pièces de vérification, notifications, conversations, comptabilité. **Aucune purge
 automatique n'est implémentée** : les données sont aujourd'hui conservées tant que le
 compte existe, et les pièces de vérification sans limite. **À implémenter** après

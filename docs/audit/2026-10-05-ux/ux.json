@@ -1,0 +1,496 @@
+{
+ "gravites": {
+  "Bloquant": 0,
+  "Important": 6,
+  "Moyen": 9,
+  "Mineur": 9
+ },
+ "etats": {
+  "Bloquant": {
+   "corrigé": 0,
+   "à confirmer": 0,
+   "ouvert": 0
+  },
+  "Important": {
+   "corrigé": 6,
+   "à confirmer": 0,
+   "ouvert": 0
+  },
+  "Moyen": {
+   "corrigé": 8,
+   "à confirmer": 1,
+   "ouvert": 0
+  },
+  "Mineur": {
+   "corrigé": 9,
+   "à confirmer": 0,
+   "ouvert": 0
+  }
+ },
+ "problemes": [
+  {
+   "id": "UX-01",
+   "gravite": "Important",
+   "titre": "Mot de passe impossible à relire",
+   "page": "Connexion, inscription, nouveau mot de passe",
+   "plateforme": "Site, iOS, Android",
+   "description": "Retour des testeurs : impossible de relire le mot de passe saisi.",
+   "impact": "Erreurs de saisie, connexions ratées, mots de passe mal choisis.",
+   "cause": "Champs de mot de passe sans bouton d'affichage.",
+   "correction": "Bouton Afficher / Masquer sur les six écrans qui demandent un mot de passe (connexion, inscription, nouveau mot de passe ; site et appli), dans les composants communs ChampMotDePasse et Champ : masqué par défaut, bouton qui ne soumet rien, valeur gardée, focus gardé dans le champ, cible de 44 px, libellé pour les lecteurs d'écran, autocomplete inchangé, œil d'Edge masqué.",
+   "test": "MDP-001 à 005, NAV-002 (Safari), simulateur iPhone, émulateur Android.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-02",
+   "gravite": "Important",
+   "titre": "Trop de texte",
+   "page": "Accueil, Devenir prestataire, textes juridiques, fiche",
+   "plateforme": "Site",
+   "description": "Retour des testeurs : trop de texte sur le site.",
+   "impact": "Lecture découragée, parcours ralentis, informations clés noyées.",
+   "cause": "Blocs qui se répètent (promesses, démarche, deux publics), paragraphes d'exemples, détails en vrac.",
+   "correction": "Divulgation progressive : une ligne par promesse et par étape, blocs redondants retirés, trois métiers par famille (deux colonnes sans liste sur téléphone), questions repliées sur « Devenir prestataire » avec l'action en tête, sommaire replié sur les textes juridiques, doublon « Nouveau sur Presta Konnect » remplacé par « Aucun avis ». Aucune information obligatoire retirée : le détail est dans l'aide et les textes.",
+   "test": "Balayage 20-ux-balayage (mots, hauteur en écrans).",
+   "resultat": "Corrigé : accueil −43 % de mots, « Devenir prestataire » −43 %",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-03",
+   "gravite": "Important",
+   "titre": "Écran vide pendant le chargement",
+   "page": "Pages connectées (cadre commun et 10 pages)",
+   "plateforme": "Site",
+   "description": "Écran vide (ni titre ni message) pendant le chargement, et jusqu'à 8 s quand le réseau lâche.",
+   "impact": "La personne croit la page cassée ou ses données perdues.",
+   "cause": "Emplacement de chargement vide ; le client Supabase réessaie trois fois (1, 2, 4 s) avant de rendre l'erreur.",
+   "correction": "Composant Chargement : indicateur visible, « La connexion est lente » après 5 s, puis l'erreur avec « Réessayer ».",
+   "test": "ETAT-002, ETAT-005.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-04",
+   "gravite": "Important",
+   "titre": "« Créer ma fiche » proposé à tort",
+   "page": "Espace prestataire → Ma fiche",
+   "plateforme": "Site",
+   "description": "Lecture ratée : « Créer ma fiche » proposé à un prestataire qui en a déjà une.",
+   "impact": "Le prestataire croit sa fiche disparue et en recrée une.",
+   "cause": "Erreur de lecture confondue avec l'absence de fiche.",
+   "correction": "Message « Impossible de charger ces informations » et « Réessayer » ; le formulaire n'apparaît qu'après une lecture réussie.",
+   "test": "ETAT-005.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-05",
+   "gravite": "Important",
+   "titre": "Mot de passe effacé après « Masquer »",
+   "page": "Connexion, inscription, nouveau mot de passe",
+   "plateforme": "iOS",
+   "description": "Détecté en testant UX-01 : après « Masquer », la première lettre tapée effaçait tout le mot de passe.",
+   "impact": "Saisie perdue, contraire à la règle « ne jamais perdre la valeur saisie ».",
+   "cause": "Comportement d'iOS pour un champ qui redevient masqué ; React Native ne le corrige pas.",
+   "correction": "Module natif local modules/mot-de-passe : au masquage pendant la saisie, le texte est réinséré comme tapé.",
+   "test": "Simulateur : « bonjour », afficher, masquer, « b » → « bonjourb ».",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-06",
+   "gravite": "Important",
+   "titre": "Administration plus large que l’écran",
+   "page": "Administration : utilisateurs, fiche prestataire",
+   "plateforme": "Site (ordinateur portable)",
+   "description": "À 1280 px, la page débordait de 186 px (utilisateurs) et 50 px (fiche prestataire).",
+   "impact": "Défilement horizontal de toute la page, en-tête et filtres décalés.",
+   "cause": "Colonne de contenu sans borne : un tableau large l'élargissait.",
+   "correction": "Colonne bornée (minmax(0, 1fr)) : le tableau défile dans son cadre.",
+   "test": "Balayage : 0 débordement sur 344 mesures.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-07",
+   "gravite": "Moyen",
+   "titre": "« Introuvable » affiché pour une panne",
+   "page": "Litige, avis à laisser",
+   "plateforme": "Site",
+   "description": "Lecture ratée : « Litige introuvable », « Réservation introuvable ».",
+   "impact": "Inquiétude ; la personne croit la réservation supprimée.",
+   "cause": "Panne réseau confondue avec l'absence de donnée.",
+   "correction": "Règle commune estIntrouvable() : « introuvable » seulement si la donnée n'existe pas, sinon l'erreur avec « Réessayer ».",
+   "test": "ETAT-002.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-08",
+   "gravite": "Moyen",
+   "titre": "Messages : échec silencieux",
+   "page": "Messages",
+   "plateforme": "Site",
+   "description": "Lecture ratée : seul le titre « Messages » s'affichait.",
+   "impact": "La personne croit n'avoir aucune conversation.",
+   "cause": "Échec ignoré.",
+   "correction": "Chargement visible puis erreur avec « Réessayer ».",
+   "test": "ETAT-002.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-09",
+   "gravite": "Moyen",
+   "titre": "Prestation sans fiche : « Enregistrer » sans effet",
+   "page": "Espace prestataire → nouvelle prestation",
+   "plateforme": "Site",
+   "description": "Sans fiche, le formulaire s'affichait et « Enregistrer » ne faisait rien.",
+   "impact": "Saisie perdue, aucune explication.",
+   "cause": "Absence de fiche non traitée à l'affichage.",
+   "correction": "« Créez d'abord votre fiche » avec le lien, avant toute saisie.",
+   "test": "Revue de code, ETAT-005.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-10",
+   "gravite": "Moyen",
+   "titre": "Connexion coupée non signalée",
+   "page": "Toutes les pages",
+   "plateforme": "Site",
+   "description": "Connexion coupée : rien ne le signalait.",
+   "impact": "Actions qui échouent sans raison apparente.",
+   "cause": "Pas de suivi de l'état du réseau.",
+   "correction": "Bandeau « Hors ligne : vérifiez votre connexion » tant que le réseau manque.",
+   "test": "ETAT-004, NAV-004 (Safari).",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-11",
+   "gravite": "Moyen",
+   "titre": "Cibles tactiles trop petites",
+   "page": "Pied de page, fil d'Ariane, liens de retour, cases à cocher, liens de tableaux, sommaires",
+   "plateforme": "Site (écrans tactiles)",
+   "description": "Cibles tactiles de 18 à 23 px de haut, cases à cocher de 20 px.",
+   "impact": "Touchers ratés sur téléphone.",
+   "cause": "Liens courts sans marge.",
+   "correction": "Sur écran tactile : 24 px au moins (WCAG 2.5.8), cases à cocher de 24 px.",
+   "test": "Balayage : plus aucune cible sous 24 px (67 éléments avant).",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-12",
+   "gravite": "Moyen",
+   "titre": "Safari zoome sur les champs",
+   "page": "Recherche de l'en-tête, filtres d'administration",
+   "plateforme": "Site (iPhone)",
+   "description": "Champs en 14-15 px : Safari zoome la page dès qu'on touche le champ.",
+   "impact": "Mise en page décalée, retour au zoom à la main.",
+   "cause": "Taille de police inférieure à 16 px.",
+   "correction": "16 px sur écran tactile ; la recherche de l'en-tête occupe toute sa pilule.",
+   "test": "Revue CSS, balayage.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-13",
+   "gravite": "Moyen",
+   "titre": "Déconnexion : mauvaise page d’arrivée",
+   "page": "Mon compte → Se déconnecter",
+   "plateforme": "Site",
+   "description": "Après déconnexion, arrivée parfois sur la connexion au lieu de l'accueil (WEB-012 intermittent).",
+   "impact": "Parcours confus.",
+   "cause": "Course entre l'annonce de fin de session et la navigation.",
+   "correction": "Rechargement de l'accueil après la déconnexion ; bouton inactif pendant l'envoi.",
+   "test": "WEB-012 (campagne d'audit).",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-14",
+   "gravite": "Moyen",
+   "titre": "Clavier qui recouvre les champs",
+   "page": "Feuille « Signaler », écrans qui défilent",
+   "plateforme": "iOS",
+   "description": "Le clavier pouvait recouvrir « Précisions » et « Envoyer », et les champs bas des écrans.",
+   "impact": "Saisie à l'aveugle, bouton inaccessible.",
+   "cause": "Pas d'ajustement au clavier dans la feuille et le cadre commun.",
+   "correction": "Feuille au-dessus du clavier ; cadre commun qui garde le champ actif visible.",
+   "test": "Revue de code ; essai réel à faire (R4).",
+   "resultat": "Corrigé, à confirmer sur téléphone",
+   "etat": "à confirmer"
+  },
+  {
+   "id": "UX-15",
+   "gravite": "Moyen",
+   "titre": "Double enregistrement dans le catalogue",
+   "page": "Administration → catalogue",
+   "plateforme": "Site",
+   "description": "Un double clic sur « Enregistrer » pouvait créer deux familles ou deux métiers.",
+   "impact": "Doublons dans le catalogue.",
+   "cause": "Bouton actif pendant l'envoi.",
+   "correction": "Bouton inactif pendant l'envoi, second envoi ignoré.",
+   "test": "Revue de code.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-16",
+   "gravite": "Mineur",
+   "titre": "Page de devis ouverte au client",
+   "page": "Devis",
+   "plateforme": "Site",
+   "description": "La page d'envoi de devis s'ouvrait pour le client (le serveur refusait l'envoi).",
+   "impact": "Confusion.",
+   "cause": "Pas de contrôle du rôle à l'affichage.",
+   "correction": "Message « Seul le prestataire de cette réservation peut envoyer un devis ».",
+   "test": "ETAT-002 (page devis).",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-17",
+   "gravite": "Mineur",
+   "titre": "Prestation inconnue : formulaire vide",
+   "page": "Espace prestataire → prestation",
+   "plateforme": "Site",
+   "description": "Prestation introuvable : formulaire vide, comme pour une nouvelle.",
+   "impact": "Création involontaire.",
+   "cause": "Absence non traitée.",
+   "correction": "« Prestation introuvable » et lien vers « Mes prestations ».",
+   "test": "Revue de code.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-18",
+   "gravite": "Mineur",
+   "titre": "Sections de « Mon compte » qui disparaissent",
+   "page": "Mon compte",
+   "plateforme": "Site",
+   "description": "Lecture ratée : « Appareils connectés » et « Personnes bloquées » disparaissaient.",
+   "impact": "Information de sécurité absente sans explication.",
+   "cause": "Échec traité comme une liste vide.",
+   "correction": "Message et « Réessayer » dans chaque section.",
+   "test": "ETAT-002.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-19",
+   "gravite": "Mineur",
+   "titre": "Texte en 11 px",
+   "page": "Administration, accueil",
+   "plateforme": "Site",
+   "description": "Texte en 11 px (titres du menu d'administration, « Bientôt sur », graphiques).",
+   "impact": "Lecture difficile.",
+   "cause": "Tailles en dessous de l'échelle typographique.",
+   "correction": "12 px au moins.",
+   "test": "Balayage : plus aucun texte sous 12 px (8 avant).",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-20",
+   "gravite": "Mineur",
+   "titre": "Texte en double sur la fiche",
+   "page": "Fiche prestataire",
+   "plateforme": "Site",
+   "description": "« Nouveau sur Presta Konnect » écrit deux fois.",
+   "impact": "Texte inutile.",
+   "cause": "Même message en tête et dans les avis.",
+   "correction": "« Aucun avis » dans la section des avis.",
+   "test": "Revue.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-21",
+   "gravite": "Mineur",
+   "titre": "Règle du mot de passe cachée",
+   "page": "Inscription, nouveau mot de passe",
+   "plateforme": "Site, iOS, Android",
+   "description": "La règle du mot de passe n'était qu'un texte d'exemple, qui disparaît dès la première lettre.",
+   "impact": "Règle oubliée, refus à l'envoi.",
+   "cause": "Indication placée dans le placeholder.",
+   "correction": "Règle visible sous le champ et liée à lui pour les lecteurs d'écran.",
+   "test": "MDP-002.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-22",
+   "gravite": "Mineur",
+   "titre": "Champs sans nom pour les lecteurs d’écran",
+   "page": "Tous les champs de l'appli",
+   "plateforme": "iOS, Android",
+   "description": "Champs sans nom pour VoiceOver et TalkBack ; nouveau mot de passe sans indication pour le trousseau iOS.",
+   "impact": "Lecteur d'écran imprécis ; pas de mot de passe proposé par iOS.",
+   "cause": "Libellé non transmis au champ.",
+   "correction": "Le libellé devient le nom du champ ; textContentType « newPassword ».",
+   "test": "Revue de code.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-23",
+   "gravite": "Mineur",
+   "titre": "Accueil trop long sur téléphone",
+   "page": "Accueil",
+   "plateforme": "Site (téléphone)",
+   "description": "Familles de métiers sur une colonne, chacune avec sa liste : accueil de 7,7 écrans de haut à 390 px (6,6 après le lot 1).",
+   "impact": "Défilement long.",
+   "cause": "Mise en page d'ordinateur réduite.",
+   "correction": "Deux familles par ligne, sans la liste (une touche la montre).",
+   "test": "Balayage.",
+   "resultat": "Corrigé : 5,6 écrans au lieu de 7,7",
+   "etat": "corrigé"
+  },
+  {
+   "id": "UX-24",
+   "gravite": "Mineur",
+   "titre": "Explication en double sur « Devenir prestataire »",
+   "page": "Devenir prestataire",
+   "plateforme": "Site",
+   "description": "Avec un compte client, la phrase « Votre compte actuel est un compte client… » apparaissait deux fois.",
+   "impact": "Texte répété.",
+   "cause": "Régression introduite par le lot 1 de cet audit : l'appel à l'action répété en bas de page.",
+   "correction": "En bas de page, seulement les boutons ; l'explication reste en tête.",
+   "test": "Parcours historique (redirections), qui l'a détectée.",
+   "resultat": "Corrigé",
+   "etat": "corrigé"
+  }
+ ],
+ "restants": [
+  {
+   "id": "R1",
+   "sujet": "Firefox non testé",
+   "pourquoi": "Le navigateur de test de Firefox n'est pas installé ; le télécharger demande votre accord.",
+   "qui": "Équipe technique"
+  },
+  {
+   "id": "R2",
+   "sujet": "Connexion sous Safari en HTTPS",
+   "pourquoi": "WebKit refuse les cookies « Secure » en local (WEB-020) ; à vérifier sur le site en ligne.",
+   "qui": "Équipe"
+  },
+  {
+   "id": "R3",
+   "sujet": "Essais humains sur téléphones",
+   "pourquoi": "VoiceOver, TalkBack, envoi de photos et de PDF, caméra, sur iPhone et Android réels (build 13).",
+   "qui": "Testeurs"
+  },
+  {
+   "id": "R4",
+   "sujet": "Clavier sur les écrans connectés de l’appli",
+   "pourquoi": "Correctif UX-14 vérifié par revue de code ; la connexion au simulateur demande de changer son clavier (accord).",
+   "qui": "Testeurs (build 13)"
+  },
+  {
+   "id": "R5",
+   "sujet": "Mode hors ligne",
+   "pourquoi": "Le site n'a pas de mode hors ligne : une page pas encore ouverte ne s'affiche pas sans réseau. À décider.",
+   "qui": "Produit"
+  },
+  {
+   "id": "R6",
+   "sujet": "Administration sur téléphone",
+   "pourquoi": "Utilisable (tableaux en cartes, menu), mais pensée pour l'ordinateur.",
+   "qui": "Produit"
+  },
+  {
+   "id": "R7",
+   "sujet": "Correctif iOS du mot de passe",
+   "pourquoi": "Le module mot-de-passe s'appuie sur une méthode interne de React Native : à revérifier à chaque mise à jour de React Native.",
+   "qui": "Équipe technique"
+  },
+  {
+   "id": "R8",
+   "sujet": "Activation du CAPTCHA",
+   "pourquoi": "Après la build 13, dans Supabase, avec la clé secrète.",
+   "qui": "Équipe"
+  },
+  {
+   "id": "R9",
+   "sujet": "Double authentification de l’équipe (ANO-010)",
+   "pourquoi": "À décider et à activer.",
+   "qui": "Équipe"
+  },
+  {
+   "id": "R10",
+   "sujet": "Adresse e-mail non modifiable (ANO-042)",
+   "pourquoi": "À développer : changement d'adresse avec double confirmation.",
+   "qui": "Équipe technique"
+  },
+  {
+   "id": "R11",
+   "sujet": "Conservation et purges (ANO-041), supervision (ANO-014)",
+   "pourquoi": "Après validation juridique des durées ; alertes à mettre en place.",
+   "qui": "Équipe, juriste"
+  },
+  {
+   "id": "R12",
+   "sujet": "Paiement de l’acompte",
+   "pourquoi": "Non implémenté (SCRUM-11, SCRUM-98) : aucune donnée bancaire collectée aujourd'hui.",
+   "qui": "Produit"
+  },
+  {
+   "id": "R13",
+   "sujet": "Recherche en 4G lente",
+   "pourquoi": "Contenu affiché en 2,52 s, à la limite du seuil « bon » (2,5 s) : à surveiller, et à mesurer sur le site en ligne.",
+   "qui": "Équipe technique"
+  }
+ ],
+ "mesures": [
+  [
+   "Pages plus larges que l’écran",
+   "3",
+   "0"
+  ],
+  [
+   "Éléments qui sortent de l’écran",
+   "7",
+   "0"
+  ],
+  [
+   "Cibles tactiles de moins de 24 px (éléments distincts)",
+   "67",
+   "0"
+  ],
+  [
+   "Textes de moins de 12 px",
+   "8",
+   "0"
+  ],
+  [
+   "Images déformées",
+   "0",
+   "0"
+  ],
+  [
+   "Erreurs de console, hors la page 404 voulue",
+   "0",
+   "0"
+  ]
+ ],
+ "densite": [
+  [
+   "Accueil",
+   579,
+   330,
+   7.7,
+   5.6
+  ],
+  [
+   "Devenir prestataire",
+   247,
+   142,
+   2.6,
+   2.4
+  ]
+ ]
+}

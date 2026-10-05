@@ -83,7 +83,8 @@ export default async function DevenirPrestataire() {
         ))}
       </section>
 
-      {appel}
+      {/* L'action revient après les questions ; l'explication pour un compte client, une fois suffit. */}
+      {moi && moi.role !== 'prestataire' ? null : appel}
     </div>
   );
 }

@@ -1,0 +1,153 @@
+<title>Fonctionnement de Presta Konnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Document de référence : sommaire fixe à gauche, texte en colonne de lecture.
+   Les mentions d'état deviennent des pastilles, reprises en tête pour le juriste. */
+:root {
+  --fond: #f5f6fa;
+  --encre: #171a39;
+  --encre-2: #45496a;
+  --encre-3: #646887;
+  --trait: #d9dbe7;
+  --surface: #e9ebf3;
+  --laiton: #85621a;
+  --juridique: #a1253e;
+  --implementer: #974705;
+  --decider: #1d5ba1;
+  --verifier: #51567a;
+  --schema: #ffffff;
+  --affiche: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --texte: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --chiffres: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fond: #0d1133; --encre: #f4efe3; --encre-2: #c8c1b1; --encre-3: #a29d90; --trait: #2a3170; --surface: #161c4c;
+    --laiton: #e0c084; --juridique: #f2899f; --implementer: #f2b066; --decider: #8fbbe6; --verifier: #b7bbd8; --schema: #f4f2ec;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fond: #0d1133; --encre: #f4efe3; --encre-2: #c8c1b1; --encre-3: #a29d90; --trait: #2a3170; --surface: #161c4c;
+  --laiton: #e0c084; --juridique: #f2899f; --implementer: #f2b066; --decider: #8fbbe6; --verifier: #b7bbd8; --schema: #f4f2ec;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.65 var(--texte); }
+a { color: var(--laiton); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--laiton); outline-offset: 2px; border-radius: 6px; }
+code { font: 0.86em var(--chiffres); background: var(--surface); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+
+.cadre { max-width: 1140px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); padding-block: 40px 64px; display: grid; gap: 32px; }
+.tete { display: grid; gap: 14px; max-width: 780px; }
+.surtitre { margin: 0; font: 600 12px/1.4 var(--texte); letter-spacing: 0.08em; text-transform: uppercase; color: var(--laiton); }
+h1 { margin: 0; font: 800 clamp(30px, 5vw, 44px)/1.08 var(--affiche); letter-spacing: -0.015em; text-wrap: balance; }
+.note { display: grid; gap: 10px; padding: 16px 18px; background: var(--surface); border-radius: 12px; color: var(--encre-2); font-size: 15px; }
+.note p { margin: 0; }
+
+.corps { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; align-items: start; }
+.sommaire-fixe { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); max-height: calc(100vh - 40px); overflow: auto; display: grid; gap: 14px; padding-bottom: 8px; }
+.sommaire-titre { margin: 0 8px; font: 600 12px/1.4 var(--texte); letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-3); }
+.sommaire ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.sommaire a { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 4px 8px; border-radius: 8px; color: var(--encre-2); text-decoration: none; font-size: 14px; line-height: 1.35; }
+.sommaire a:hover { background: var(--surface); color: var(--encre); }
+.sommaire .num { font: 500 12.5px var(--chiffres); font-variant-numeric: tabular-nums; color: var(--encre-3); }
+.points-etat { display: inline-flex; gap: 3px; }
+.point { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.legende { margin: 0 8px; display: grid; gap: 4px; font-size: 12.5px; color: var(--encre-3); }
+.legende span { display: inline-flex; gap: 8px; align-items: center; }
+.sommaire-mobile { display: none; background: var(--surface); border-radius: 12px; padding: 2px 6px 8px; }
+.sommaire-mobile summary { cursor: pointer; padding: 10px 8px; font-weight: 600; }
+
+main { min-width: 0; display: grid; gap: 14px; max-width: 780px; }
+main > * { margin: 0; }
+main p, main li { max-width: 70ch; }
+main ul, main ol { padding-left: 22px; display: grid; gap: 8px; }
+main li::marker { color: var(--encre-3); }
+h2 { display: flex; gap: 12px; align-items: baseline; margin-top: 30px !important; padding-top: 22px; border-top: 1px solid var(--trait); font: 700 23px/1.25 var(--affiche); text-wrap: balance; scroll-margin-top: 20px; }
+h2 .num { flex: none; font: 500 14px var(--chiffres); color: var(--laiton); }
+h3 { margin-top: 8px !important; font: 700 17px/1.3 var(--affiche); }
+.sources { color: var(--encre-3); font-size: 14px; margin-top: 24px !important; }
+
+/* Mentions d'état : pastille de la couleur de la mention, dans le texte et en tête. */
+.juridique { --c: var(--juridique); }
+.implementer { --c: var(--implementer); }
+.decider { --c: var(--decider); }
+.verifier { --c: var(--verifier); }
+.statut { color: var(--c); }
+strong.statut { font-size: 0.88em; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.points { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--trait); border-radius: 14px; }
+.points h2 { margin-top: 0 !important; padding-top: 0; border-top: 0; font-size: 19px; }
+.points > p { margin: 0; color: var(--encre-2); font-size: 15px; }
+.groupes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 24px; }
+.groupe { display: grid; gap: 6px; align-content: start; }
+.groupe .statut { margin: 0; font-weight: 600; font-size: 14px; display: inline-flex; gap: 8px; align-items: center; }
+.groupe .statut::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.groupe ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.groupe a { text-decoration: none; color: var(--encre); font-size: 14.5px; }
+.groupe a:hover { text-decoration: underline; }
+.groupe .num { font: 500 12.5px var(--chiffres); color: var(--encre-3); }
+
+.defile { overflow-x: auto; border: 1px solid var(--trait); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; }
+table:has(th:nth-child(3)) { min-width: 600px; }
+th { text-align: left; padding: 10px 12px; background: var(--surface); font: 600 12px/1.4 var(--texte); letter-spacing: 0.06em; text-transform: uppercase; color: var(--encre-3); }
+td { padding: 10px 12px; border-top: 1px solid var(--trait); vertical-align: top; }
+.schema { overflow-x: auto; padding: 16px; background: var(--schema); border-radius: 12px; }
+.schema pre { margin: 0; }
+
+footer { color: var(--encre-3); font-size: 13.5px; display: grid; gap: 4px; max-width: 780px; }
+
+@media (max-width: 860px) {
+  .corps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sommaire-fixe { display: none; }
+  .sommaire-mobile { display: block; }
+}
+</style>
+
+<div class="cadre">
+  <header class="tete">
+    <p class="surtitre">Documentation fonctionnelle et technique · établie le 5 octobre 2026</p>
+    <h1>Fonctionnement de Presta Konnect</h1>
+    {{INTRO}}
+  </header>
+
+  <div class="corps">
+    <nav class="sommaire sommaire-fixe" aria-label="Sommaire">
+      <p class="sommaire-titre">{{NB}} sections</p>
+      <ol>{{SOMMAIRE}}</ol>
+      <div class="legende" aria-hidden="true">
+        <span><span class="point juridique"></span>À valider juridiquement</span>
+        <span><span class="point implementer"></span>À implémenter</span>
+        <span><span class="point decider"></span>À décider</span>
+        <span><span class="point verifier"></span>À vérifier ou à activer</span>
+      </div>
+    </nav>
+
+    <main>
+      <details class="sommaire sommaire-mobile">
+        <summary>Sommaire · {{NB}} sections</summary>
+        <ol>{{SOMMAIRE}}</ol>
+      </details>
+
+      <section class="points" aria-labelledby="titre-points">
+        <h2 id="titre-points">Points ouverts, section par section</h2>
+        <p>Les sections qui portent une mention d'état. Le texte de chaque section dit précisément ce qui est concerné.</p>
+        <div class="groupes">{{POINTS}}</div>
+      </section>
+
+      {{CONTENU}}
+    </main>
+  </div>
+
+  <footer>
+    <span>Page tirée de <code>docs/fonctionnement/presta-konnect-fonctionnement.md</code>, la source à tenir à jour.</span>
+    <span>Ce document décrit ce que fait le code ; il ne vaut pas avis de conformité.</span>
+  </footer>
+</div>
