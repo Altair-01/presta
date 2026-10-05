@@ -183,7 +183,7 @@
    "id": "ANO-035",
    "titre": "Photos des fiches : originaux en vignettes, sans cache",
    "gravite": "Medium",
-   "statut": "Partiellement corrigée — build 13 et site"
+   "statut": "Partiellement corrigée — site en ligne (05/10) ; appli : build 13"
   },
   {
    "id": "ANO-041",
@@ -221,13 +221,13 @@
    "id": "ANO-003",
    "titre": "Planning hebdomadaire : enregistrement en deux temps, perte possible",
    "gravite": "High",
-   "statut": "Corrigée — fonction en production (05/10) ; site à déployer, build 13"
+   "statut": "Corrigée — fonction et site en production (05/10) ; appli : build 13"
   },
   {
    "id": "ANO-019",
    "titre": "Pièce déposée sans message : impossible à retirer",
    "gravite": "Low",
-   "statut": "Corrigée — règles en production (05/10) ; ménage des litiges : site à déployer, build 13"
+   "statut": "Corrigée — règles et site en production (05/10) ; appli : build 13"
   },
   {
    "id": "ANO-023",
@@ -272,40 +272,10 @@
    "statut": "Corrigée — build 13 (Android)"
   },
   {
-   "id": "ANO-034",
-   "titre": "Pages connectées du site : le pied de page sautait au chargement",
-   "gravite": "Low",
-   "statut": "Corrigée — à déployer"
-  },
-  {
    "id": "ANO-036",
    "titre": "Contrastes insuffisants et liens repérables par la seule couleur",
    "gravite": "Medium",
-   "statut": "Corrigée — site à déployer, build 13"
-  },
-  {
-   "id": "ANO-037",
-   "titre": "Attributs ARIA invalides",
-   "gravite": "Low",
-   "statut": "Corrigée — site à déployer"
-  },
-  {
-   "id": "ANO-038",
-   "titre": "Erreurs de formulaire non annoncées aux lecteurs d’écran",
-   "gravite": "Medium",
-   "statut": "Corrigée — site à déployer"
-  },
-  {
-   "id": "ANO-039",
-   "titre": "Cookies : deux non annoncés, durée de session supérieure à l’annonce",
-   "gravite": "Low",
-   "statut": "Corrigée — site à déployer"
-  },
-  {
-   "id": "ANO-046",
-   "titre": "Notifications lues affichées trop pâles",
-   "gravite": "Medium",
-   "statut": "Corrigée — site à déployer"
+   "statut": "Corrigée — site en ligne (05/10) ; appli : build 13"
   }
  ]
 }

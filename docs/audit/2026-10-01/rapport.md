@@ -23,7 +23,7 @@ contre chaque tentative croisée entre comptes, dans les 21 scénarios d'autoris
 Aucun secret n'est exposé, les injections échouent, et les sessions du site sont bien
 protégées. L'audit a néanmoins trouvé **47 anomalies, dont aucune critique et
 5 hautes**. Quatre des cinq hautes sont corrigées : deux sont **en production depuis le
-5 octobre** (ANO‑011, ANO‑016), deux attendent le déploiement du site et la build 13
+5 octobre** (ANO‑011, ANO‑016), deux attendent encore la build 13 pour l'appli
 (ANO‑003, ANO‑023). La cinquième, l'absence de double authentification pour l'équipe,
 attend une décision.
 
@@ -34,7 +34,7 @@ attend une décision.
 | FAIL | 3 | | Medium | 14 (10 corrigées, 1 en partie, 3 ouvertes) |
 | BLOCKED | 6 | | Low | 23 (17 corrigées, 1 en partie, 5 ouvertes) |
 | PARTIAL | 15 | | Informational | 5 (3 ouvertes, 2 constats) |
-| N/A | 7 | | **Corrigées** | **31**, dont 16 attendent le site ou la build 13 |
+| N/A | 7 | | **Corrigées** | **31**, dont 11 attendent la build 13 |
 
 Les 3 échecs restants correspondent à des anomalies ouvertes qui demandent une décision
 ou une validation juridique, pas un correctif de code immédiat :
@@ -43,10 +43,10 @@ ou une validation juridique, pas un correctif de code immédiat :
 - SEC‑013 : pas de supervision ni d'alertes (ANO‑014) ;
 - RGPD‑007 : durées de conservation annoncées mais non appliquées (ANO‑041).
 
-**Décision** (mise à jour du 5 octobre). Les 9 migrations sont en production.
-**NO‑GO maintenu** tant que la build 13 n'est pas livrée : la build 12 garde mot de
-passe et jetons dans son cache (section 3). **GO conditionnel** une fois les trois
-actions restantes de la section 14 réalisées : déployer le site, livrer la build 13 iOS
+**Décision** (mise à jour du 5 octobre). Les 9 migrations sont en production et le
+site est déployé. **NO‑GO maintenu** tant que la build 13 n'est pas livrée : la
+build 12 garde mot de passe et jetons dans son cache (section 3). **GO conditionnel**
+une fois les deux actions restantes de la section 14 réalisées : livrer la build 13 iOS
 et Android, vérifier les protections d'authentification dans le tableau de bord
 Supabase. La mise en ligne publique suppose en outre les validations
 juridiques listées à la section 10.
@@ -103,8 +103,10 @@ publiques était énumérable.
 
 Mise à jour du 5 octobre : les 9 migrations 20261007130000 à 20261007210000 sont en
 production (`supabase migration list` : 74 migrations sur 74), ce qui règle ces trois
-points côté serveur. Le site actuel fonctionne sur la nouvelle base : catalogue, fiche
-et photos publiques vérifiés en visiteur.
+points côté serveur. L'ancien site fonctionnait sur la nouvelle base : catalogue, fiche
+et photos publiques vérifiés en visiteur. Le site a ensuite été déployé le même jour :
+nouvelle version en ligne, branchée sur la base de production, en‑têtes de sécurité
+présents (vérifié en visiteur).
 
 Reste bloquant : l'appli de la build 12 garde mot de passe et jetons dans son cache
 HTTP (ANO‑023). Le correctif est dans la build 13.
@@ -372,7 +374,8 @@ et en conditions réelles au Sénégal.
 
 1. **Pousser les migrations** : fait le 5 octobre (74 migrations sur 74 en production).
    `./scripts/controles.sh` passe, après correction d'ANO‑047.
-2. **Déployer le site** : `./scripts/deployer-site.sh`, désormais précédé des contrôles.
+2. **Déployer le site** : fait le 5 octobre (`./scripts/deployer-site.sh`, contrôles au
+   vert).
 3. **Build 13 iOS et Android** (version 1.0.0). Elle embarque les correctifs ANO‑001,
    023, 024, 027 à 030, 032, 035 et 036.
 4. **Tableau de bord Supabase** : vérifier les limites d'authentification, activer un

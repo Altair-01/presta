@@ -4,7 +4,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-003 — Planning hebdomadaire : enregistrement en deux temps, perte possible
 
-**Gravité** : High · **Plateforme** : Web + Mobile · **Statut** : Corrigée — fonction en production (05/10) ; site à déployer, build 13
+**Gravité** : High · **Plateforme** : Web + Mobile · **Statut** : Corrigée — fonction et site en production (05/10) ; appli : build 13
 
 - **Constat** : Enregistrer le planning supprime toutes les plages puis réinsère celles affichées, en deux requêtes séparées ; et un chargement raté affiche tous les jours fermés.
 - **Reproduction** : Couper le réseau entre la suppression et l'insertion, ou enregistrer après un chargement raté : le planning est vidé.
@@ -170,7 +170,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-035 — Photos des fiches : originaux en vignettes, sans cache
 
-**Gravité** : Medium · **Plateforme** : Web, mobile · **Statut** : Partiellement corrigée — build 13 et site
+**Gravité** : Medium · **Plateforme** : Web, mobile · **Statut** : Partiellement corrigée — site en ligne (05/10) ; appli : build 13
 
 - **Constat** : Les listes téléchargent les photos d'origine (jusqu'à 2 000 px, ~250 Ko) pour des vignettes de 331×145 ; en production elles sont servies avec cache-control: no-cache, donc revalidées et non gardées par le CDN.
 - **Reproduction** : PERF-001, PERF-005 ; en-têtes vérifiés en production (lecture publique).
@@ -182,7 +182,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-036 — Contrastes insuffisants et liens repérables par la seule couleur
 
-**Gravité** : Medium · **Plateforme** : Web, iOS, Android · **Statut** : Corrigée — site à déployer, build 13
+**Gravité** : Medium · **Plateforme** : Web, iOS, Android · **Statut** : Corrigée — site en ligne (05/10) ; appli : build 13
 
 - **Constat** : Le gris des textes tertiaires (#8C8778) atteignait 4,48:1 sur les cartes du site (4,5:1 requis) et 3,52:1 sur les surfaces les plus claires de l'appli ; les liens dans le texte ne se distinguaient du texte que par leur couleur (1,16:1, 3:1 requis, sans soulignement).
 - **Reproduction** : A11Y-001, A11Y-002, A11Y-010 (axe-core, calcul des jetons).
@@ -195,7 +195,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-038 — Erreurs de formulaire non annoncées aux lecteurs d’écran
 
-**Gravité** : Medium · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+**Gravité** : Medium · **Plateforme** : Web · **Statut** : Corrigée — site en ligne (05/10)
 
 - **Constat** : Les messages d'erreur s'affichaient sous les champs sans leur être reliés ni être annoncés : 23 des 38 messages d'erreur du site n'avaient pas role="alert" ; la connexion et l'inscription n'indiquaient pas les champs en erreur.
 - **Reproduction** : A11Y-006 : connexion envoyée vide, aucun aria-invalid ni zone d’alerte.
@@ -233,7 +233,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-046 — Notifications lues affichées trop pâles
 
-**Gravité** : Medium · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+**Gravité** : Medium · **Plateforme** : Web · **Statut** : Corrigée — site en ligne (05/10)
 
 - **Constat** : Les notifications déjà lues étaient rendues à 70 % d'opacité : leur date tombait à 3,27:1 (#706d6d sur #131945), sous le seuil de 4,5:1. Révélé par la campagne complète, où le compte de test a des notifications lues.
 - **Reproduction** : REG-003 puis A11Y-002 : axe-core sur /notifications avec des notifications lues.
@@ -310,7 +310,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-019 — Pièce déposée sans message : impossible à retirer
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — règles en production (05/10) ; ménage des litiges : site à déployer, build 13
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée — règles et site en production (05/10) ; appli : build 13
 
 - **Constat** : Le site et l'appli déposent la pièce puis publient le message (ou la réponse au litige) ; si la publication échoue — contrepartie qui a bloqué l'auteur, réseau, litige clos — ils retirent la pièce. Aucune règle ne permettait ce retrait : il échouait sans erreur.
 - **Reproduction** : UPL-009 : dépôt dans la conversation, puis DELETE par son auteur : la pièce reste.
@@ -438,7 +438,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-034 — Pages connectées du site : le pied de page sautait au chargement
 
-**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — à déployer
+**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site en ligne (05/10)
 
 - **Constat** : Pendant le chargement côté client, le contenu est court : le pied de page s'affichait en haut, puis était repoussé par la liste chargée. CLS 0,11 à 0,22 (seuil Google : 0,1).
 - **Reproduction** : PERF-002 ; diagnostic : décalage du footer.pied.
@@ -451,7 +451,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-037 — Attributs ARIA invalides
 
-**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site en ligne (05/10)
 
 - **Constat** : Les choix « Je réserve / Je suis prestataire » (role=radio) portaient aussi aria-pressed ; la recherche de l'administration portait aria-expanded (interdit sur un champ de recherche) et un aria-controls vers une zone absente.
 - **Reproduction** : A11Y-001, A11Y-002.
@@ -464,7 +464,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-039 — Cookies : deux non annoncés, durée de session supérieure à l’annonce
 
-**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site à déployer
+**Gravité** : Low · **Plateforme** : Web · **Statut** : Corrigée — site en ligne (05/10)
 
 - **Constat** : Le site posait presta-activite et presta-ouverture (limites de session) que la politique ne mentionnait pas, et un cookie de session de 400 jours pour « un an au plus » annoncé.
 - **Reproduction** : RGPD-001.

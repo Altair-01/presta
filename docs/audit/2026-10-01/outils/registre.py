@@ -493,7 +493,7 @@ a('ANO-003', 'Planning hebdomadaire : enregistrement en deux temps, perte possib
   "Deux appels indépendants (delete puis insert) côté client, sans transaction ; erreur de chargement ignorée (ANO-002).",
   "Le prestataire perd ses disponibilités : plus aucune demande possible chez lui, sans qu'il le sache.",
   "Une fonction serveur `enregistrer_semaine` qui remplace le planning dans une seule transaction ; chargement contrôlé avant tout enregistrement.",
-  'Corrigée — fonction en production (05/10) ; site à déployer, build 13',
+  'Corrigée — fonction et site en production (05/10) ; appli : build 13',
   'WEB-021 et WEB-022 passent ; pgTAP 09_planning : une plage invalide fait échouer tout l’enregistrement, l’ancien planning reste. Mobile : même correction, contrôle de types ; à vérifier sur la build 13.',
   references='OWASP A10:2025 (transactions interrompues)', tests='WEB-021, WEB-022')
 a('ANO-004', 'Pages 404 et 500 par défaut de Next.js', 'Low', 'Web',
@@ -587,7 +587,7 @@ a('ANO-019', 'Pièce déposée sans message : impossible à retirer', 'Low', 'AP
   'UPL-009 : dépôt dans la conversation, puis DELETE par son auteur : la pièce reste.', 'Pas de règle de suppression sur les stockages messages et litiges ; litiges : aucun ménage côté client.',
   "Pièce restée lisible dans le dossier de la conversation par l'autre partie, y compris celle qui avait bloqué l'auteur ; stockage consommé.",
   "Règles « retrait d'une pièce non publiée par son auteur » (messages, litiges) ; ménage ajouté au site et à l'appli pour les litiges.",
-  'Corrigée — règles en production (05/10) ; ménage des litiges : site à déployer, build 13', 'UPL-009 : retirée ; pièce publiée toujours intouchable ; pgTAP 13.', 'Mission §13', 'UPL-009')
+  'Corrigée — règles et site en production (05/10) ; appli : build 13', 'UPL-009 : retirée ; pièce publiée toujours intouchable ; pgTAP 13.', 'Mission §13', 'UPL-009')
 a('ANO-020', 'Aucun plafond de dépôt par compte', 'Medium', 'API',
   "Un compte pouvait déposer sans limite (25 Mo par fichier dans la messagerie). Quarante dépôts remplissent l'offre gratuite de Supabase (1 Go) et bloquent les dépôts de tout le monde ; sur l'offre payante, la facture monte.",
   'UPL-010 : dépôts en rafale, aucun refus.', 'Plafonds par fichier seulement, rien par compte (OWASP API4:2023, consommation de ressources).',
@@ -665,33 +665,33 @@ a('ANO-033', 'Déconnexion hors ligne : le téléphone reste inscrit aux notific
 a('ANO-034', 'Pages connectées du site : le pied de page sautait au chargement', 'Low', 'Web',
   "Pendant le chargement côté client, le contenu est court : le pied de page s'affichait en haut, puis était repoussé par la liste chargée. CLS 0,11 à 0,22 (seuil Google : 0,1).",
   'PERF-002 ; diagnostic : décalage du footer.pied.', 'Contenu sans hauteur minimale.', 'Mauvais score Web Vitals, clics manqués.',
-  "Contenu du site à hauteur d'écran au minimum : le pied de page commence sous la ligne de flottaison.", 'Corrigée — à déployer', 'PERF-002 : CLS 0 sur les quatre pages.', 'Web Vitals', 'PERF-002')
+  "Contenu du site à hauteur d'écran au minimum : le pied de page commence sous la ligne de flottaison.", 'Corrigée — site en ligne (05/10)', 'PERF-002 : CLS 0 sur les quatre pages.', 'Web Vitals', 'PERF-002')
 a('ANO-035', 'Photos des fiches : originaux en vignettes, sans cache', 'Medium', 'Web, mobile',
   "Les listes téléchargent les photos d'origine (jusqu'à 2 000 px, ~250 Ko) pour des vignettes de 331×145 ; en production elles sont servies avec cache-control: no-cache, donc revalidées et non gardées par le CDN.",
   'PERF-001, PERF-005 ; en-têtes vérifiés en production (lecture publique).', 'Pas de vignette ; photos envoyées sans durée de cache longue.',
   "Données mobiles et temps d'affichage (LCP 2,5 s en 4G lente sur /recherche), coût de bande passante.",
   "Fait : nouvelles photos de fiche envoyées avec une durée de cache d'un an (noms uniques). À faire : vignettes (transformation d'images de Supabase, offre Pro, ou vignette créée à l'envoi) ; remettre la durée de cache des photos existantes.",
-  'Partiellement corrigée — build 13 et site', '', 'Mission §23', 'PERF-001, PERF-005')
+  'Partiellement corrigée — site en ligne (05/10) ; appli : build 13', '', 'Mission §23', 'PERF-001, PERF-005')
 a('ANO-036', 'Contrastes insuffisants et liens repérables par la seule couleur', 'Medium', 'Web, iOS, Android',
   "Le gris des textes tertiaires (#8C8778) atteignait 4,48:1 sur les cartes du site (4,5:1 requis) et 3,52:1 sur les surfaces les plus claires de l'appli ; les liens dans le texte ne se distinguaient du texte que par leur couleur (1,16:1, 3:1 requis, sans soulignement).",
   'A11Y-001, A11Y-002, A11Y-010 (axe-core, calcul des jetons).', 'Jetons de couleur choisis à l’œil ; liens sans soulignement.',
   'Lecture difficile pour les malvoyants et en plein soleil ; liens invisibles pour les daltoniens.',
   'Site : --creme-3 = #9A9586 (≥ 4,66:1 sur toutes les surfaces), liens soulignés. Appli : texteTertiaire = #A09B8C (≥ 4,55:1).',
-  'Corrigée — site à déployer, build 13', 'A11Y-001, A11Y-002 : 0 violation ; A11Y-010 : ≥ 4,55:1.', 'WCAG 1.4.1, 1.4.3', 'A11Y-001, A11Y-002, A11Y-010')
+  'Corrigée — site en ligne (05/10) ; appli : build 13', 'A11Y-001, A11Y-002 : 0 violation ; A11Y-010 : ≥ 4,55:1.', 'WCAG 1.4.1, 1.4.3', 'A11Y-001, A11Y-002, A11Y-010')
 a('ANO-037', 'Attributs ARIA invalides', 'Low', 'Web',
   "Les choix « Je réserve / Je suis prestataire » (role=radio) portaient aussi aria-pressed ; la recherche de l'administration portait aria-expanded (interdit sur un champ de recherche) et un aria-controls vers une zone absente.",
   'A11Y-001, A11Y-002.', 'Attributs ajoutés sans vérifier le rôle.', 'Annonces incohérentes des lecteurs d’écran.',
-  'aria-pressed retiré, groupe nommé « Type de compte » ; aria-expanded retiré, aria-controls posé seulement quand les résultats existent.', 'Corrigée — site à déployer', 'A11Y-001, A11Y-002 : 0 violation.', 'WCAG 4.1.2', 'A11Y-001, A11Y-002')
+  'aria-pressed retiré, groupe nommé « Type de compte » ; aria-expanded retiré, aria-controls posé seulement quand les résultats existent.', 'Corrigée — site en ligne (05/10)', 'A11Y-001, A11Y-002 : 0 violation.', 'WCAG 4.1.2', 'A11Y-001, A11Y-002')
 a('ANO-038', 'Erreurs de formulaire non annoncées aux lecteurs d’écran', 'Medium', 'Web',
   "Les messages d'erreur s'affichaient sous les champs sans leur être reliés ni être annoncés : 23 des 38 messages d'erreur du site n'avaient pas role=\"alert\" ; la connexion et l'inscription n'indiquaient pas les champs en erreur.",
   'A11Y-006 : connexion envoyée vide, aucun aria-invalid ni zone d’alerte.', 'Messages ajoutés visuellement seulement.',
   "Une personne aveugle ne sait pas pourquoi son envoi échoue.",
   'Connexion et inscription : aria-invalid et aria-describedby sur les champs, role="alert" sur les messages ; role="alert" sur tous les autres messages d’erreur du site.',
-  'Corrigée — site à déployer', 'A11Y-006 : 2 champs signalés, 2 messages annoncés.', 'WCAG 3.3.1, 4.1.3', 'A11Y-006')
+  'Corrigée — site en ligne (05/10)', 'A11Y-006 : 2 champs signalés, 2 messages annoncés.', 'WCAG 3.3.1, 4.1.3', 'A11Y-006')
 a('ANO-039', 'Cookies : deux non annoncés, durée de session supérieure à l’annonce', 'Low', 'Web',
   "Le site posait presta-activite et presta-ouverture (limites de session) que la politique ne mentionnait pas, et un cookie de session de 400 jours pour « un an au plus » annoncé.",
   'RGPD-001.', '@supabase/ssr impose 400 jours ; cookies de limites ajoutés après la rédaction de la politique.', 'Information incomplète des personnes.',
-  'Politique (§11) complétée ; durée des cookies de session ramenée à un an à l’écriture (bornerDuree).', 'Corrigée — site à déployer', 'RGPD-001 : 365 j, cookies tous annoncés.', 'Loi 2008-12, Politique §11', 'RGPD-001')
+  'Politique (§11) complétée ; durée des cookies de session ramenée à un an à l’écriture (bornerDuree).', 'Corrigée — site en ligne (05/10)', 'RGPD-001 : 365 j, cookies tous annoncés.', 'Loi 2008-12, Politique §11', 'RGPD-001')
 a('ANO-040', 'Export des données incomplet', 'Low', 'Serveur',
   "L'export préparé par l'équipe pour une demande d'accès omettait les avis reçus, litiges, devis, signalements, blocages, le dossier de vérification et la liste des fichiers.",
   'RGPD-005.', 'Fonction écrite pour les données principales.', "Réponse incomplète à une demande d'accès.",
@@ -725,7 +725,7 @@ a('ANO-046', 'Notifications lues affichées trop pâles', 'Medium', 'Web',
   "Les notifications déjà lues étaient rendues à 70 % d'opacité : leur date tombait à 3,27:1 (#706d6d sur #131945), sous le seuil de 4,5:1. Révélé par la campagne complète, où le compte de test a des notifications lues.",
   'REG-003 puis A11Y-002 : axe-core sur /notifications avec des notifications lues.', 'Transparence appliquée à toute la ligne pour distinguer lu et non lu.',
   'Texte difficile à lire pour les malvoyants.', "Plus de transparence : une pastille dorée signale les nouvelles notifications (l'annonce « Nouveau » pour les lecteurs d'écran existait déjà).",
-  'Corrigée — site à déployer', 'REG-003 : campagne complète au vert, A11Y-002 sans violation.', 'WCAG 1.4.3', 'A11Y-002, REG-003')
+  'Corrigée — site en ligne (05/10)', 'REG-003 : campagne complète au vert, A11Y-002 sans violation.', 'WCAG 1.4.3', 'A11Y-002, REG-003')
 a('ANO-047', 'Barrière de mise en production inutilisable dans un terminal', 'Low', 'CI/CD',
   "scripts/controles.sh s'arrêtait dès sa première étape sur « SyntaxError: Unexpected end of JSON input » quand on le lançait depuis un terminal : ni déploiement du site ni build possibles par les scripts.",
   "Signalé à l'usage le 05/10 ; reproduit avec env -u AI_AGENT -u CLAUDECODE ./scripts/controles.sh.",
