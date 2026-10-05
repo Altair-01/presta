@@ -227,12 +227,12 @@ journal** (section 18).
 - **Stockage** : compartiment **privé** `verifications` ; seul le prestataire dépose dans
   son dossier ; seule l'équipe habilitée (`providers.read` : Super Admin, Admin,
   Modération, Support, Opérations) peut consulter.
-- **Journal des consultations** : par l'administration du site, chaque pièce s'ouvre à
-  la demande, la consultation est **inscrite au journal** et le lien ne vaut qu'une
-  minute. Le stockage ne l'impose pas encore : un membre de l'équipe habilité peut lire
-  une pièce par un appel direct à l'API sans laisser de trace, et l'écran d'examen de
-  l'appli (jusqu'à la build 12) les affiche ainsi. Correction écrite et testée le
-  5 octobre 2026 (stockage, appli) ; **À IMPLÉMENTER** en production après la build 13.
+- **Journal des consultations** : chaque pièce s'ouvre à la demande, la consultation est
+  **inscrite au journal** (qui, quand, quelle pièce) et le lien ne vaut qu'une minute.
+  Depuis le 5 octobre 2026, le stockage l'impose : sans consultation journalisée, aucun
+  lien n'est délivré, même par un appel direct à l'API. L'écran d'examen de l'appli suit
+  cette règle à partir de la build 13 ; les builds précédentes n'affichent plus les
+  pièces à l'équipe, qui les consulte sur le site.
 - **Qui voit les pièces** : la Modération et le Support ont aujourd'hui accès aux pièces
   d'identité ; les limiter aux rôles qui valident les dossiers est **À DÉCIDER**.
 - **Examen** : dossier « soumis », puis **validé** ou **refusé avec un motif** que le
@@ -336,9 +336,8 @@ ne demande aucun compte.
   **suspension** (fiche retirée, plus de demande ni de conversation, connexion encore
   possible) et **blocage** (en plus, connexion refusée et sessions coupées), toujours avec
   un **motif obligatoire** ; réactivation. Chaque sanction est journalisée. Le motif
-  n'est lisible que par l'équipe (correction du 5 octobre 2026, à appliquer en
-  production : jusque-là, les contreparties de la personne pouvaient le lire par un
-  appel direct à l'API).
+  n'est lisible que par l'équipe (depuis le 5 octobre 2026 ; avant, les contreparties
+  de la personne pouvaient le lire par un appel direct à l'API).
 - **Prestataires** : dossiers à examiner, consultation des pièces (journalisée),
   validation ou refus motivé, retrait du badge.
 - **Réservations** : consultation, recherche, filtres, annulation par l'équipe (motif).
@@ -398,7 +397,7 @@ et le navigateur, dans le journal.
 | Supabase Auth | Adresse e-mail, empreinte du mot de passe, sessions | Serveur seulement |
 | Stockage `fiches` (public) | Photos des fiches | Lecture publique par lien ; écriture par le propriétaire ; la liste du compartiment n'est pas publique |
 | Stockage `messages` (privé) | Pièces jointes des conversations | Les deux participants, par lien signé d'une heure |
-| Stockage `verifications` (privé) | Pièces du dossier | Le prestataire (dépôt) et l'équipe habilitée (consultation journalisée par l'administration ; voir section 11) |
+| Stockage `verifications` (privé) | Pièces du dossier | Le prestataire (dépôt) et l'équipe habilitée (consultation journalisée, imposée par le stockage ; voir section 11) |
 | Stockage `litiges` (privé) | Pièces des litiges | Les parties et l'équipe habilitée |
 | Téléphone (appli) | Session dans le trousseau sécurisé (iOS) ou Keystore (Android), propre à l'appareil ; région, langue, introduction vue | La personne ; rien n'est sauvegardé dans les sauvegardes du téléphone (Android), ni gardé dans un cache réseau |
 | Navigateur (site) | Cookies de la section 22 | Illisibles par les scripts de la page |

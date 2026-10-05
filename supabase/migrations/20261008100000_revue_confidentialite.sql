@@ -1,14 +1,72 @@
--- Revue technique du 05/10/2026 — motif de suspension ou de blocage.
+-- Revue technique du 05/10/2026 : deux écarts de confidentialité.
+-- Appliquée en production le 05/10/2026, les deux parties ensemble (ce fichier
+-- décrit exactement ce qui a été appliqué).
 --
--- Écrit par l'équipe dans `profils`, le motif était lisible par les
--- contreparties de la personne (règle `profils_select_contreparties`, qui ouvre
--- aussi les colonnes de statut) : un client lisait, par un appel direct à
--- l'API, pourquoi son prestataire avait été suspendu. Il est rangé dans
--- `profils_moderation`, sans accès direct : seules les fonctions de
--- l'administration le lisent. Les fonctions qui l'écrivent ne changent pas (un
--- déclencheur le range), les applis non plus : à pousser sans attendre de build.
--- Tests : supabase/tests/15_motif_prive.test.sql.
+-- 1. Pièces d'identité (KYC) : consultation toujours journalisée. La règle
+--    `verifications_lecture` admettait tout membre ayant `providers.read` : il
+--    pouvait lister et signer les pièces sans passer par `admin_consulter_piece`,
+--    donc sans trace. Désormais le stockage ne signe une pièce pour l'équipe que
+--    si sa consultation vient d'être journalisée (deux minutes), et le journal
+--    nomme le fichier consulté. Le site passait déjà par la consultation ;
+--    l'écran d'examen de l'appli y passe à partir de la build 13 — jusque-là, ses
+--    builds n'affichent plus les pièces à l'équipe (consulter sur le site).
+-- 2. Motif de suspension ou de blocage : lisible par les contreparties de la
+--    personne par un appel direct à l'API (règle `profils_select_contreparties`).
+--    Il est rangé dans `profils_moderation`, sans accès direct ; un déclencheur
+--    l'y range, les fonctions de l'administration le lisent là.
+-- Tests : supabase/tests/15_motif_prive.test.sql, 16_pieces_identite.test.sql.
 
+-- ─── 1. Pièces d'identité : journal d'abord, signature ensuite ──────────────
+create or replace function public.admin_consulter_piece(piece uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  pv public.pieces_verification;
+begin
+  perform public.exiger('providers.read');
+  select * into pv from public.pieces_verification where id = piece;
+  if not found then
+    raise exception 'Introuvable' using errcode = 'PT404', hint = 'introuvable';
+  end if;
+  -- Le chemin relie l'entrée du journal au fichier que le stockage signera.
+  perform public.journaliser('document.consulter', 'prestataire', pv.prestataire_id::text, null,
+    jsonb_build_object('piece', pv.type, 'chemin', pv.chemin));
+  return pv.chemin;
+end;
+$$;
+
+-- Vrai si la personne connectée vient de consulter ce fichier (journal, deux minutes).
+create or replace function public.piece_consultee(objet text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.journal_admin j
+    where j.acteur_id = auth.uid()
+      and j.action = 'document.consulter'
+      and j.apres ->> 'chemin' = objet
+      and j.created_at > now() - interval '2 minutes'
+  );
+$$;
+revoke all on function public.piece_consultee(text) from public, anon;
+grant execute on function public.piece_consultee(text) to authenticated;
+
+drop policy if exists verifications_lecture on storage.objects;
+create policy verifications_lecture on storage.objects for select to authenticated using (
+  bucket_id = 'verifications'
+  and (
+    (storage.foldername(name))[1] = (public.ma_fiche())::text
+    or (public.a_la_permission('providers.read') and public.piece_consultee(name))
+  )
+);
+
+-- ─── 2. Motif de suspension : hors de portée des contreparties ─────────────
 create table public.profils_moderation (
   profil_id uuid primary key references public.profils (id) on delete cascade,
   motif text not null check (char_length(motif) <= 1000),

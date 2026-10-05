@@ -132,8 +132,10 @@ try {
   verifier(refuse(await SA.c.rpc('admin_bloquer', { acteur: SA.id, personne: X.id, bloquer: true, raison: 'direct' })) || !!(await SA.c.rpc('admin_bloquer', { acteur: SA.id, personne: X.id, bloquer: true, raison: 'direct' })).error, 'Super Admin : admin_bloquer réservée au serveur');
 
   // ── Validation d'un dossier (Opérations) + journal ──
-  // Consultation tracée d'abord, signature ensuite, comme le site et l'appli
-  // (sans elle, le stockage refuse : voir supabase/en-attente/LISEZ-MOI.md).
+  // Consultation tracée d'abord, signature ensuite, comme le site et l'appli :
+  // sans elle, le stockage refuse (migration 20261008100000).
+  const direct = await OPS.c.storage.from('verifications').createSignedUrl(chemin, 60);
+  verifier(!!direct.error, 'Opérations : aucun lien sur une pièce sans consultation tracée');
   const consult = await OPS.c.rpc('admin_consulter_piece', { piece: piece.id });
   verifier(consult.data === chemin && !!(await journal('document.consulter', fiche.id)), 'consultation d’une pièce journalisée');
   const urlOps = await OPS.c.storage.from('verifications').createSignedUrl(chemin, 60);
