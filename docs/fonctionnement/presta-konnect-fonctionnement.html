@@ -112,7 +112,11 @@ footer { color: var(--encre-3); font-size: 13.5px; display: grid; gap: 4px; max-
 /* Impression et PDF (outils/pdf.mjs) : une colonne, le sommaire en tête sur deux
    colonnes, ni tableau ni schéma coupé en deux. */
 @media print {
-  :root { --fond: #ffffff; }
+  /* Papier blanc : plus aucune zone teintée, des filets à la place ; seules les
+     pastilles d'état gardent leur couleur. */
+  :root { --fond: #ffffff; --surface: #ffffff; }
+  .note { border: 1px solid var(--trait); }
+  th { border-bottom: 1px solid var(--trait); }
   body { font-size: 10.5pt; line-height: 1.5; }
   .cadre { max-width: none; padding: 0; gap: 16px; }
   .corps { display: block; }
