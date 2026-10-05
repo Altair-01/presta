@@ -18,10 +18,15 @@ export function Appareils() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [fermeture, setFermeture] = useState<string | null>(null);
 
+  // Lecture ratée : on le dit, au lieu de cacher la section comme si elle était vide.
+  const [echec, setEchec] = useState(false);
   const charger = useCallback(() => {
     supabaseNavigateur()
       .rpc('mes_sessions')
-      .then(({ data }) => setSessions((data ?? []) as Session[]));
+      .then(({ data, error }) => {
+        setEchec(!!error);
+        if (!error) setSessions((data ?? []) as Session[]);
+      });
   }, []);
   useEffect(charger, [charger]);
 
@@ -41,6 +46,19 @@ export function Appareils() {
     return t('Navigateur, site prestakonnect.com');
   };
 
+  if (echec && !sessions) {
+    return (
+      <section className="pile">
+        <span className="titre-section">{t('Appareils connectés')}</span>
+        <p className="erreur" role="alert">
+          {t('Impossible de charger ces informations.')}{' '}
+          <button type="button" className="lien-compact" onClick={charger}>
+            {t('Réessayer')}
+          </button>
+        </p>
+      </section>
+    );
+  }
   if (!sessions?.length) return null;
   return (
     <section className="pile">

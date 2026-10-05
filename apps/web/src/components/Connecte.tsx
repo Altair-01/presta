@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { useUtilisateur } from '@/lib/client/session';
+import { Chargement } from './Chargement';
 
 /**
  * Réservé aux personnes connectées : sinon, direction la connexion, avec retour
@@ -15,6 +16,6 @@ export function Connecte({ children }: { children: (moi: User) => ReactNode }) {
   useEffect(() => {
     if (moi === null) router.replace(`/connexion?retour=${encodeURIComponent(chemin + window.location.search)}`);
   }, [moi, router, chemin]);
-  if (!moi) return <div className="page" aria-busy="true" />;
+  if (!moi) return <Chargement />;
   return <>{children(moi)}</>;
 }

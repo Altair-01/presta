@@ -8,6 +8,8 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { initiales } from '@/lib/outils';
 import { natureDemande, momentDemande, SELECTION_RESERVATION, type ReservationListee, texteMessage } from '@/lib/reservations';
 import { Connecte } from '@/components/Connecte';
+import { Chargement } from '@/components/Chargement';
+import { ErreurChargement } from '@/components/ErreurChargement';
 import { useOutils } from '@/components/Langue';
 
 type Conversation = {
@@ -34,6 +36,7 @@ function Liste({ moi }: { moi: User }) {
   const { t } = o;
   const [fils, setFils] = useState<Fil[] | null>(null);
   const [toutCharge, setToutCharge] = useState(false);
+  const [echec, setEchec] = useState(false);
   const affichees = useRef(PAGE);
   const supabase = supabaseNavigateur();
 
@@ -67,7 +70,9 @@ function Liste({ moi }: { moi: User }) {
 
   const charger = useCallback(async () => {
     const liste = await lire(Math.min(affichees.current, 100));
-    if (!liste) return;
+    // Liste déjà affichée : on la garde ; sinon, on dit que le chargement a raté.
+    if (!liste) return setEchec(true);
+    setEchec(false);
     setFils(liste);
     setToutCharge(liste.length < affichees.current);
   }, [lire]);
@@ -105,7 +110,9 @@ function Liste({ moi }: { moi: User }) {
   return (
     <div className="page etroite">
       <h1>{t('Messages')}</h1>
-      {fils === null ? null : fils.length === 0 ? (
+      {fils === null ? (
+        echec ? <ErreurChargement onReessayer={charger} /> : <Chargement enLigne />
+      ) : fils.length === 0 ? (
         <div className="vide">
           <h2>{t('Aucune conversation')}</h2>
           <p>{t('La conversation avec un prestataire démarre avec votre demande de réservation.')}</p>

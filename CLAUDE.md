@@ -541,6 +541,13 @@ où finissent photos privées et pièces d'identité), appelée à la déconnexi
 permissions inutiles bloquées dans `app.json` (`blockedPermissions`).
 `pod install` exige `LANG=en_US.UTF-8` (podspecs accentués).
 
+Le module local `modules/mot-de-passe` (iOS seulement) corrige un comportement
+d'iOS : un champ masqué se vide à la première frappe qui suit son masquage.
+Quand un champ de React Native repasse en masqué pendant la saisie (bouton
+Afficher / Masquer de `Champ`), il réinsère son texte comme s'il venait d'être
+tapé ; la frappe suivante s'ajoute (audit UX du 05/10/2026, vérifié au
+simulateur). Ne pas le retirer tant que `Champ` bascule `secureTextEntry`.
+
 Le compte Expo, comme les comptes Apple et Google, doit appartenir à
 l'entreprise et non au développeur — sinon l'identifiant du projet, dont
 dépendent les notifications push, reste attaché à une personne.

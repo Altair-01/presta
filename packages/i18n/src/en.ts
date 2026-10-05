@@ -1846,4 +1846,10 @@ export const en: Record<string, string> = {
   "Comment suis-je payé ?": "How do I get paid?",
   "Montrez votre travail, tenez votre calendrier, recevez des demandes précises.": "Show your work, manage your calendar, receive clear requests.",
   "Sommaire": "Contents",
+  "La connexion est lente. Le chargement continue…": "The connection is slow. Still loading…",
+  "Seul le prestataire de cette réservation peut envoyer un devis.": "Only this booking’s provider can send a quote.",
+  "Retour à la conversation": "Back to the conversation",
+  "Une prestation se rattache à votre fiche prestataire.": "A service belongs to your provider profile.",
+  "Prestation introuvable": "Service not found",
+  "Hors ligne : vérifiez votre connexion.": "Offline: check your connection.",
 };

@@ -8,6 +8,7 @@ import { hhmm } from '@/lib/calendrier';
 import { Calendrier } from '@/components/Calendrier';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
 
 type Jour = { ouvert: boolean; debut: number; fin: number };
 const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
@@ -58,7 +59,7 @@ function Planning({ moi }: { moi: User }) {
       </div>
     );
   }
-  if (fiche === undefined) return <div className="page" aria-busy="true" />;
+  if (fiche === undefined) return <Chargement />;
   if (!fiche) {
     return (
       <div className="page etroite vide">

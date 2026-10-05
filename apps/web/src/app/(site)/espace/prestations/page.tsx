@@ -8,6 +8,7 @@ import { ErreurChargement } from '@/components/ErreurChargement';
 import { dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
 
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
@@ -36,7 +37,7 @@ function Liste({ moi }: { moi: User }) {
       </div>
     );
   }
-  if (!etat) return <div className="page" aria-busy="true" />;
+  if (!etat) return <Chargement />;
   if (!etat.fiche) {
     return (
       <div className="page etroite vide">

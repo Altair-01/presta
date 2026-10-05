@@ -10,6 +10,7 @@ import type { Outils } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { AnnulerDemande } from '@/components/AnnulerDemande';
+import { Chargement } from '@/components/Chargement';
 
 /** La ligne d'état sous chaque réservation, selon le côté où l'on se trouve. */
 function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): string {
@@ -91,7 +92,7 @@ function Liste({ moi }: { moi: User }) {
       </div>
     );
   }
-  if (reservations === null) return <div className="page" aria-busy="true" />;
+  if (reservations === null) return <Chargement />;
   const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
   const aRepondre = (r: ReservationListee) => estPrestataire(r) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
   const triees = [...reservations.filter(aRepondre), ...reservations.filter((r) => !aRepondre(r))];

@@ -9,6 +9,7 @@ import { normaliserImage, verifierPdf, TYPE_PDF } from '@/lib/client/medias';
 import { Connecte } from '@/components/Connecte';
 import { Vignette } from '@/components/Vignette';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
 
 /** Même plafond que le stockage : on refuse avant l'envoi plutôt qu'après. */
 const TAILLE_MAX = 10 * 1024 * 1024;
@@ -60,7 +61,7 @@ function Dossier({ moi }: { moi: User }) {
       </div>
     );
   }
-  if (fiche === undefined) return <div className="page" aria-busy="true" />;
+  if (fiche === undefined) return <Chargement />;
   if (!fiche) {
     return (
       <div className="page etroite vide">

@@ -6,6 +6,8 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { SELECTION_RESERVATION, resumeCreneau, type ReservationListee } from '@/lib/reservations';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
+import { ErreurChargement } from '@/components/ErreurChargement';
 
 function Formulaire({ reservationId, moi }: { reservationId: string; moi: User }) {
   const o = useOutils();
@@ -16,6 +18,8 @@ function Formulaire({ reservationId, moi }: { reservationId: string; moi: User }
   const [commentaire, setCommentaire] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   const libelles = [t('Décevant'), t('Passable'), t('Correct'), t('Très bien'), t('Excellent')];
 
   useEffect(() => {
@@ -24,10 +28,22 @@ function Formulaire({ reservationId, moi }: { reservationId: string; moi: User }
       .select(SELECTION_RESERVATION)
       .eq('id', reservationId)
       .maybeSingle()
-      .then(({ data }) => setR((data as unknown as ReservationListee) ?? null));
-  }, [reservationId]);
+      .then(({ data, error }) => {
+        // Une panne n'est pas une réservation « introuvable ».
+        if (error) return setEchec(true);
+        setEchec(false);
+        setR((data as unknown as ReservationListee) ?? null);
+      });
+  }, [reservationId, essai]);
 
-  if (r === undefined) return <div className="page" aria-busy="true" />;
+  if (r === undefined && echec) {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
+      </div>
+    );
+  }
+  if (r === undefined) return <Chargement />;
   if (r === null) {
     return (
       <div className="page etroite vide">

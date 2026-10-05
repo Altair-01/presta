@@ -10,6 +10,8 @@ import { normaliserImage } from '@/lib/client/medias';
 import { Visionneuse } from '@/components/Visionneuse';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
+import { ErreurChargement } from '@/components/ErreurChargement';
 
 const PHOTOS_MAX = 10;
 const MARQUE = '/object/public/fiches/';
@@ -39,6 +41,10 @@ function Formulaire({ moi }: { moi: User }) {
   const [envoi, setEnvoi] = useState(false);
   const [envoiPhotos, setEnvoiPhotos] = useState<{ fait: number; total: number } | null>(null);
   const [vue, setVue] = useState<number | null>(null);
+  // Lecture ratée : surtout pas le formulaire « Créer ma fiche », qui ferait
+  // croire au prestataire que sa fiche a disparu.
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
   const fichier = useRef<HTMLInputElement>(null);
 
   // Ménage du stockage. Une photo déjà publiée n'est effacée qu'une fois la
@@ -61,6 +67,8 @@ function Formulaire({ moi }: { moi: User }) {
       supabase.from('categories').select('id, label, parent_id').order('sort_order'),
       supabase.from('regions').select('code, nom').order('sort_order'),
     ]).then(([f, c, r]) => {
+      if (f.error || c.error || r.error) return setEchec(true);
+      setEchec(false);
       const p = f.data as Prestataire | null;
       setFiche(p);
       setCategories((c.data ?? []) as Categorie[]);
@@ -78,7 +86,7 @@ function Formulaire({ moi }: { moi: User }) {
         enLigne.current = p.photos ?? [];
       }
     });
-  }, [supabase, moi.id]);
+  }, [supabase, moi.id, essai]);
 
   const familles = useMemo(() => new Map(categories.filter((c) => !c.parent_id).map((c) => [c.id, c.label])), [categories]);
   const metiers = categories.filter((c) => c.parent_id);
@@ -158,7 +166,14 @@ function Formulaire({ moi }: { moi: User }) {
     router.refresh();
   }
 
-  if (fiche === undefined) return <div className="page" aria-busy="true" />;
+  if (fiche === undefined && echec) {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
+      </div>
+    );
+  }
+  if (fiche === undefined) return <Chargement />;
 
   return (
     <div className="page etroite">

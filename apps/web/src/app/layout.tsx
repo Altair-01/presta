@@ -4,6 +4,7 @@ import { FournisseurLangue } from '@/components/Langue';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { INDEXATION_OUVERTE } from '@/lib/indexation';
 import { SurveillanceSession } from '@/components/SurveillanceSession';
+import { HorsLigne } from '@/components/HorsLigne';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -25,6 +26,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
         <FournisseurLangue langue={langue}>
           {children}
           <SurveillanceSession />
+          <HorsLigne />
         </FournisseurLangue>
       </body>
     </html>

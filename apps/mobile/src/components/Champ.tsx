@@ -24,6 +24,8 @@ export function Champ({ libelle, icone, erreur, aide, pilule, style, secureTextE
   const { c } = useTheme();
   const [visible, setVisible] = useState(false);
   const motDePasse = !!secureTextEntry;
+  // iOS viderait le champ à la première frappe après le masquage : le module
+  // local modules/mot-de-passe l'en empêche.
   return (
     <View style={styles.bloc}>
       {libelle ? (

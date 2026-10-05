@@ -7,12 +7,15 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { momentDemande, SELECTION_RESERVATION, type ReservationListee } from '@/lib/reservations';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
+import { ErreurChargement } from '@/components/ErreurChargement';
+import Link from 'next/link';
 
 type Ligne = { libelle: string; montant: string };
 const montantDe = (s: string) => Number(s.replace(/\D/g, '') || 0);
 
 /** Le devis du prestataire : des lignes, un total, une validité. */
-function Formulaire({ reservationId }: { reservationId: string }) {
+function Formulaire({ reservationId, moiId }: { reservationId: string; moiId: string }) {
   const o = useOutils();
   const { t, fcfa } = o;
   const router = useRouter();
@@ -24,12 +27,16 @@ function Formulaire({ reservationId }: { reservationId: string }) {
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [echec, setEchec] = useState(false);
+  const [essai, setEssai] = useState(0);
 
   useEffect(() => {
     Promise.all([
       supabase.from('reservations').select(SELECTION_RESERVATION).eq('id', reservationId).maybeSingle(),
       supabase.from('propositions').select('*').eq('reservation_id', reservationId).eq('statut', 'envoyee').maybeSingle(),
-    ]).then(([{ data: r }, { data: p }]) => {
+    ]).then(([{ data: r, error: e1 }, { data: p, error: e2 }]) => {
+      if (e1 || e2) return setEchec(true);
+      setEchec(false);
       const res = (r as unknown as ReservationListee) ?? null;
       setReservation(res);
       const enCours = p as Proposition | null;
@@ -42,9 +49,37 @@ function Formulaire({ reservationId }: { reservationId: string }) {
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reservationId]);
+  }, [reservationId, essai]);
 
-  if (reservation === undefined) return <div className="page" aria-busy="true" />;
+  if (reservation === undefined && echec) {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
+      </div>
+    );
+  }
+  if (reservation === undefined) return <Chargement />;
+  if (reservation === null) {
+    return (
+      <div className="page etroite vide">
+        <h2>{t('Réservation introuvable')}</h2>
+        <p>{t('Elle a peut-être été supprimée.')}</p>
+      </div>
+    );
+  }
+  // Le devis est l'affaire du prestataire ; le serveur refuserait l'envoi de toute façon.
+  if (reservation.prestataire?.profil_id !== moiId) {
+    return (
+      <div className="page etroite vide">
+        <h2>{t('Seul le prestataire de cette réservation peut envoyer un devis.')}</h2>
+        {reservation.conversation_id ? (
+          <Link className="bouton vide" href={`/messages/${reservation.conversation_id}`}>
+            {t('Retour à la conversation')}
+          </Link>
+        ) : null}
+      </div>
+    );
+  }
   const total = lignes.reduce((s, l) => s + montantDe(l.montant), 0);
   const changer = (i: number, champ: keyof Ligne, v: string) => setLignes((x) => x.map((l, j) => (j === i ? { ...l, [champ]: v } : l)));
 
@@ -135,5 +170,5 @@ function Formulaire({ reservationId }: { reservationId: string }) {
 
 export default function Page({ params }: { params: Promise<{ reservation: string }> }) {
   const { reservation } = use(params);
-  return <Connecte>{() => <Formulaire reservationId={reservation} />}</Connecte>;
+  return <Connecte>{(moi) => <Formulaire reservationId={reservation} moiId={moi.id} />}</Connecte>;
 }

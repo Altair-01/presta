@@ -7,6 +7,9 @@ import { useOutils } from '@/components/Langue';
 import { libelleMotifLitige, libelleStatutLitige } from '@/lib/litiges';
 import { estPdf, normaliserImage, verifierPdf, TYPE_PDF } from '@/lib/client/medias';
 import { Visionneuse } from '@/components/Visionneuse';
+import { Chargement } from '@/components/Chargement';
+import { ErreurChargement } from '@/components/ErreurChargement';
+import { estIntrouvable } from '@/lib/erreurs';
 
 /** Même plafond que le compartiment « litiges ». */
 const TAILLE_MAX = 10 * 1024 * 1024;
@@ -54,6 +57,7 @@ function Fil({ id }: { id: string }) {
   const o = useOutils();
   const { t } = o;
   const [d, setD] = useState<Detail | null | undefined>(undefined);
+  const [echec, setEchec] = useState(false);
   const [texte, setTexte] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -61,6 +65,8 @@ function Fil({ id }: { id: string }) {
 
   const charger = useCallback(async () => {
     const { data, error } = await supabaseNavigateur().rpc('mon_litige', { litige: id });
+    if (error && !estIntrouvable(error)) return setEchec(true);
+    setEchec(false);
     setD(error ? null : (data as Detail));
   }, [id]);
   useEffect(() => {
@@ -112,7 +118,14 @@ function Fil({ id }: { id: string }) {
     void charger();
   }
 
-  if (d === undefined) return <div className="page" aria-busy="true" />;
+  if (d === undefined && echec) {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={charger} />
+      </div>
+    );
+  }
+  if (d === undefined) return <Chargement />;
   if (d === null) {
     return (
       <div className="page etroite vide">

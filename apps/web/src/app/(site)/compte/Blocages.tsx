@@ -17,10 +17,15 @@ export function Blocages({ moi }: { moi: Pick<User, 'id'> }) {
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
+  // Lecture ratée : on le dit, au lieu de cacher la section comme si elle était vide.
+  const [echec, setEchec] = useState(false);
   const charger = useCallback(() => {
     supabaseNavigateur()
       .rpc('mes_blocages')
-      .then(({ data }) => setBlocages((data ?? []) as Blocage[]));
+      .then(({ data, error }) => {
+        setEchec(!!error);
+        if (!error) setBlocages((data ?? []) as Blocage[]);
+      });
   }, []);
   useEffect(charger, [charger]);
 
@@ -33,6 +38,19 @@ export function Blocages({ moi }: { moi: Pick<User, 'id'> }) {
     charger();
   }
 
+  if (echec && !blocages) {
+    return (
+      <section className="pile">
+        <span className="titre-section">{t('Personnes bloquées')}</span>
+        <p className="erreur" role="alert">
+          {t('Impossible de charger ces informations.')}{' '}
+          <button type="button" className="lien-compact" onClick={charger}>
+            {t('Réessayer')}
+          </button>
+        </p>
+      </section>
+    );
+  }
   if (!blocages?.length) return null;
   return (
     <section className="pile">

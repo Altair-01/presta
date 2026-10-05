@@ -8,6 +8,9 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { libelleRegle } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
+import { ErreurChargement } from '@/components/ErreurChargement';
+import Link from 'next/link';
 
 type Option = { id?: string; libelle: string; prix: string };
 const FORMES: FormeTemps[] = ['creneau', 'journee', 'delai'];
@@ -38,16 +41,23 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
   const [idsInitiaux, setIdsInitiaux] = useState<string[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  // Lecture ratée, ou prestation qui n'existe pas : jamais un formulaire vide
+  // qu'on prendrait pour une nouvelle prestation.
+  const [etat, setEtat] = useState<'ok' | 'echec' | 'introuvable'>('ok');
+  const [essai, setEssai] = useState(0);
 
   useEffect(() => {
     (async () => {
-      const { data: fiche } = await supabase.from('prestataires').select('id, category_id').eq('profil_id', moi.id).maybeSingle();
+      setEtat('ok');
+      const { data: fiche, error: eFiche } = await supabase.from('prestataires').select('id, category_id').eq('profil_id', moi.id).maybeSingle();
+      if (eFiche) return setEtat('echec');
       setFicheId(fiche?.id ?? null);
       if (!fiche) return;
       if (!nouvelle) {
-        const { data } = await supabase.from('prestations').select('*, prestation_options(*)').eq('id', id).maybeSingle();
+        const { data, error } = await supabase.from('prestations').select('*, prestation_options(*)').eq('id', id).maybeSingle();
+        if (error) return setEtat('echec');
         const p = data as unknown as PrestationAvecOptions | null;
-        if (!p) return;
+        if (!p) return setEtat('introuvable');
         setTitre(p.titre);
         setDescription(p.description ?? '');
         setMecanique(p.mecanique);
@@ -81,7 +91,7 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
         }
       }
     })();
-  }, [supabase, moi.id, id, nouvelle]);
+  }, [supabase, moi.id, id, nouvelle, essai]);
 
   async function enregistrer() {
     if (!ficheId) return;
@@ -147,7 +157,36 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
     router.push('/espace/prestations');
   }
 
-  if (ficheId === undefined) return <div className="page" aria-busy="true" />;
+  if (etat === 'echec') {
+    return (
+      <div className="page etroite">
+        <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
+      </div>
+    );
+  }
+  if (ficheId === undefined) return <Chargement />;
+  // Sans fiche, « Enregistrer » ne pouvait rien faire : on le dit avant la saisie.
+  if (ficheId === null) {
+    return (
+      <div className="page etroite vide">
+        <h2>{t('Créez d’abord votre fiche')}</h2>
+        <p>{t('Une prestation se rattache à votre fiche prestataire.')}</p>
+        <Link className="bouton vide" href="/espace/fiche">
+          {t('Créer ma fiche')}
+        </Link>
+      </div>
+    );
+  }
+  if (etat === 'introuvable') {
+    return (
+      <div className="page etroite vide">
+        <h2>{t('Prestation introuvable')}</h2>
+        <Link className="bouton vide" href="/espace/prestations">
+          {t('Mes prestations')}
+        </Link>
+      </div>
+    );
+  }
   const mecaniques: { v: Mecanique; l: string; aide: string }[] = [
     { v: 'instantanee', l: t('Directe'), aide: t('Le client choisit un créneau libre et réserve aussitôt, sans attendre votre accord.') },
     { v: 'demande', l: t('Sur demande'), aide: t('Le client propose une date ; vous acceptez ou refusez.') },

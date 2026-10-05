@@ -22,6 +22,7 @@ import { Signaler } from '@/components/Signaler';
 import { Visionneuse } from '@/components/Visionneuse';
 import { AnnulerDemande } from '@/components/AnnulerDemande';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
 
 type Conversation = {
   id: string;
@@ -320,7 +321,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
       </div>
     );
   }
-  if (conversation === undefined || messages === null) return <div className="page" aria-busy="true" />;
+  if (conversation === undefined || messages === null) return <Chargement />;
   if (conversation === null) {
     return (
       <div className="page etroite vide">
