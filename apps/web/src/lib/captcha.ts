@@ -11,7 +11,7 @@
  */
 
 /** Clé du widget de production (Cloudflare → Turnstile). Vide : pas de CAPTCHA. */
-const CLE_PRODUCTION = '';
+const CLE_PRODUCTION = '0x4AAAAAAFOUSmTH_44HrpIw';
 
 /** Clé d'essai de Cloudflare : toujours valide, sur n'importe quel domaine. */
 export const CLE_ESSAI = '1x00000000000000000000AA';

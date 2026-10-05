@@ -13,7 +13,7 @@ import { env } from './env';
  */
 
 /** Clé du widget de production (Cloudflare → Turnstile), la même que le site. Vide : pas de CAPTCHA. */
-const CLE_PRODUCTION = '';
+const CLE_PRODUCTION = '0x4AAAAAAFOUSmTH_44HrpIw';
 
 /** Clé d'essai de Cloudflare : toujours valide, sur n'importe quel domaine. */
 const CLE_ESSAI = '1x00000000000000000000AA';
