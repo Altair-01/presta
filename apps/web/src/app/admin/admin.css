@@ -172,6 +172,12 @@ ul.repartition .chiffres { text-align: right; }
   .admin-nav {
     display: none; position: fixed; inset: 106px 0 0 0; z-index: 25; height: auto; background: var(--nuit);
     border-right: 0; padding: 16px;
+    /* Étiré entre le haut et le bas de l'écran : la règle de bureau (`align-self: start`)
+       lui laissait la hauteur de son contenu, plus grande que l'écran, et il ne
+       défilait plus (Safari d'iOS 26). Il défile seul, sans entraîner la page, et
+       garde de quoi passer au-dessus de la barre de Safari. */
+    align-self: stretch; overscroll-behavior: contain;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
   .menu-ouvert .admin-nav { display: grid; }
   .menu-ouvert .admin-nav-libelle, .menu-ouvert .admin-groupe-titre { display: inline; }
