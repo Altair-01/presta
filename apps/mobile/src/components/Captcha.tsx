@@ -131,9 +131,13 @@ export function ZoneCaptcha({ captcha }: { captcha: ReturnType<typeof useCaptcha
           scrollEnabled={false}
           setSupportMultipleWindows={false}
           style={styles.vue}
-          // Liens du widget (confidentialité de Cloudflare) : dans le navigateur.
           onShouldStartLoadWithRequest={(r) => {
-            const admis = r.url.startsWith(ADRESSE_CAPTCHA) || r.url.startsWith('https://challenges.cloudflare.com') || r.url === 'about:blank';
+            // Cadres du widget (about:blank, about:srcdoc, pages de Cloudflare) :
+            // toujours admis. iOS consulte cette fonction pour chaque cadre, et
+            // bloquer about:srcdoc empêchait Turnstile de rendre un jeton (build 13).
+            if (!r.isTopFrame || r.url.startsWith('about:')) return true;
+            // Liens du widget (confidentialité de Cloudflare) : dans le navigateur.
+            const admis = r.url.startsWith(ADRESSE_CAPTCHA) || r.url.startsWith('https://challenges.cloudflare.com');
             if (!admis && r.navigationType === 'click') void Linking.openURL(r.url);
             return admis;
           }}
