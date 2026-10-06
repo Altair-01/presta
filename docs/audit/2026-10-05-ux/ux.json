@@ -367,12 +367,6 @@
  ],
  "restants": [
   {
-   "id": "R1",
-   "sujet": "Firefox non testé",
-   "pourquoi": "Le navigateur de test de Firefox n'est pas installé ; le télécharger demande votre accord.",
-   "qui": "Équipe technique"
-  },
-  {
    "id": "R2",
    "sujet": "Connexion sous Safari en HTTPS",
    "pourquoi": "WebKit refuse les cookies « Secure » en local (WEB-020) ; à vérifier sur le site en ligne.",

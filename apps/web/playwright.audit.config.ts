@@ -24,6 +24,8 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: /@webkit|@mobile/ },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, grep: /@webkit/ },
+    // Firefox : ce qui dépend du navigateur (affichage, mot de passe, CAPTCHA, connexion).
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grep: /NAV-00|MDP-00[1-4]|CAPTCHA-00|WEB-020/ },
     { name: 'telephone', use: { ...devices['iPhone 13'] }, grep: /@mobile/ },
   ],
   webServer: {

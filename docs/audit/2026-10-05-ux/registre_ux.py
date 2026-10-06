@@ -134,7 +134,6 @@ DENSITE = [
 
 # Ce qui reste, et pourquoi.
 RESTANTS = [
-    ('R1', 'Firefox non testé', "Le navigateur de test de Firefox n'est pas installé ; le télécharger demande votre accord.", 'Équipe technique'),
     ('R2', 'Connexion sous Safari en HTTPS', "WebKit refuse les cookies « Secure » en local (WEB-020) ; à vérifier sur le site en ligne.", 'Équipe'),
     ('R3', 'Essais humains sur téléphones', "VoiceOver, TalkBack, envoi de photos et de PDF, caméra, sur iPhone et Android réels (build 13).", 'Testeurs'),
     ('R4', 'Clavier sur les écrans connectés de l’appli', "Correctif UX-14 vérifié par revue de code ; la connexion au simulateur demande de changer son clavier (accord).", 'Testeurs (build 13)'),

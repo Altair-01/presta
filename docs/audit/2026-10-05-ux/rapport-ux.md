@@ -17,7 +17,7 @@ Les tableaux de problèmes et de restes sont produits par `registre_ux.py` (sour
   un seul (UX-14, clavier sur iPhone) reste à confirmer sur un vrai téléphone.
 - **Aucune règle métier modifiée**, aucune information obligatoire retirée, aucune
   donnée personnelle ajoutée.
-- **Ce qui reste** (section 7) : Firefox, essais sur de vrais téléphones, mode hors
+- **Ce qui reste** (section 7) : essais sur de vrais téléphones, mode hors
   ligne (à décider), et les sujets déjà connus de l'audit du 1er octobre.
 
 - **Tests** : campagne d'audit (145 tests), 30 parcours historiques, balayage de
@@ -554,7 +554,7 @@ au plus, décalages de mise en page (CLS) de 0,1 au plus.
 | Chrome (ordinateur), navigateur d'Android | Chromium | Toute la campagne, plus le balayage, en tailles de téléphone et d'ordinateur |
 | Edge | Chromium | Même moteur que Chrome, non lancé ; son œil intégré est masqué pour n'en garder qu'un |
 | Safari (Mac et iPhone) | WebKit | NAV-001 à 004, WEB-019 : parcours visiteur, mot de passe, CAPTCHA, hors ligne. La connexion se vérifie en HTTPS (R2) |
-| Firefox | Gecko | **Non testé** (R1) |
+| Firefox | Gecko | Testé le 6 octobre : NAV-001 à 004, MDP-001 à 004, CAPTCHA-001 à 004 et la connexion (WEB-020), 13 tests réussis |
 
 ### 5.12 Cohérence du design system
 
@@ -628,6 +628,7 @@ est dans la documentation, sections 11 et 19 à 21.
 |---|---|
 | Campagne d'audit complète : 145 tests (Chromium, WebKit, format téléphone) | 141 réussis, 2 ignorés connus, 2 échecs au premier passage, expliqués ci-dessous puis réussis. Les 2 ignorés : SES-099 (pas de limite de débit en local ; réglage vu dans Supabase) et WEB-020 (WebKit refuse les cookies Secure en HTTP). |
 | Rejeu : PERF-002 et les 7 tests WebKit | 6 réussis, 1 ignoré (WEB-020) |
+| Firefox (6 octobre) : 13 tests | 13 réussis : affichage, mot de passe, CAPTCHA, connexion, hors ligne |
 | Parcours historiques : 30 tests | Premier passage : 29 réussis, 1 échec (la régression UX-24, corrigée). Passage final : **30 réussis sur 30**. |
 | Balayage : 344 mesures | Tous les compteurs à zéro : débordements, éléments hors écran, texte coupé, cibles de moins de 24 px, texte de moins de 12 px, images déformées. Seule erreur de console : la 404 voulue de `/page-inexistante`. |
 | Simulateur iPhone SE, build de production | Mot de passe : afficher, masquer, saisie conservée (« bonjour » → « bonjourb »). Écrans : introduction, accueil, profil, connexion, fiche. |
@@ -660,7 +661,6 @@ est dans la documentation, sections 11 et 19 à 21.
 <!-- restants -->
 | | Sujet | Pourquoi | Qui |
 |---|---|---|---|
-| R1 | Firefox non testé | Le navigateur de test de Firefox n'est pas installé ; le télécharger demande votre accord. | Équipe technique |
 | R2 | Connexion sous Safari en HTTPS | WebKit refuse les cookies « Secure » en local (WEB-020) ; à vérifier sur le site en ligne. | Équipe |
 | R3 | Essais humains sur téléphones | VoiceOver, TalkBack, envoi de photos et de PDF, caméra, sur iPhone et Android réels (build 13). | Testeurs |
 | R4 | Clavier sur les écrans connectés de l’appli | Correctif UX-14 vérifié par revue de code ; la connexion au simulateur demande de changer son clavier (accord). | Testeurs (build 13) |
