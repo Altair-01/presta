@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { bornerDuree, optionsCookies } from './lib/supabase/cookies';
 import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
 import { CLE_CAPTCHA, ORIGINE_TURNSTILE } from './lib/captcha';
+import { estLectureAutomatique, estSiteEnLigne } from './lib/robots';
 
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
 
@@ -100,6 +101,16 @@ function politique(nonce: string) {
  * et pose la politique de sécurité de la page.
  */
 export async function proxy(requete: NextRequest) {
+  // Lecture automatique (robots d'IA, aspirateurs, scripts) : refusée sur le site
+  // en ligne (lib/robots.ts). robots.txt et le plan du site, hors de ce filtre,
+  // restent lisibles : un robot poli y apprend qu'il n'est pas le bienvenu.
+  if (estSiteEnLigne(requete.headers.get('host')) && estLectureAutomatique(requete.headers.get('user-agent'))) {
+    return new NextResponse('Accès automatique refusé.', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    });
+  }
+
   // L'ancienne adresse renvoie vers le domaine, chemin et paramètres compris :
   // liens déjà partagés, favoris, fiches envoyées par message. Seul l'alias de
   // production est concerné ; les aperçus de déploiement gardent leur adresse.
