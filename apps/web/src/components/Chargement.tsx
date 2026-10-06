@@ -23,7 +23,7 @@ export function Chargement({ enLigne }: { enLigne?: boolean } = {}) {
   }, []);
   return (
     <div className={enLigne ? 'chargement' : 'page chargement'} role="status" aria-live="polite" aria-busy="true">
-      {etape >= 1 ? <span className="indicateur" aria-hidden="true" /> : null}
+      {etape >= 1 ? <span className="roue-chargement" aria-hidden="true" /> : null}
       <span className={etape >= 1 ? undefined : 'visuellement-cache'}>{t('Chargement…')}</span>
       {etape >= 2 ? <p className="secondaire">{t('La connexion est lente. Le chargement continue…')}</p> : null}
     </div>

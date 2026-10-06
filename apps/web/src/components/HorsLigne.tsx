@@ -22,7 +22,7 @@ export function HorsLigne() {
   }, []);
   if (!horsLigne) return null;
   return (
-    <p className="bandeau-hors-ligne" role="status">
+    <p className="bandeau-reseau" role="status">
       {t('Hors ligne : vérifiez votre connexion.')}
     </p>
   );

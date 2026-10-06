@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ADRESSE_CONTACT } from '@presta/schemas';
 import { Entete } from '@/components/Entete';
+import { HorsLigne } from '@/components/HorsLigne';
 import { Signe } from '@/components/Signe';
 import { ChoixLangue } from '@/components/ChoixLangue';
 import { SynchroLangue } from '@/components/SynchroLangue';
@@ -15,6 +16,8 @@ export default async function Site({ children }: { children: React.ReactNode }) 
       <Entete moi={moi} />
       <SynchroLangue compte={moi?.id ?? null} />
       <main className="contenu-page">{children}</main>
+      {/* L'administration a son propre bandeau (Coque). */}
+      <HorsLigne />
       <footer className="pied">
         <div className="dedans pied-grille">
           <div className="pile">

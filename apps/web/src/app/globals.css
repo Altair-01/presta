@@ -372,12 +372,14 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 
 /* Chargement d'une page (components/Chargement.tsx). */
 .chargement { display: grid; justify-items: center; align-content: start; gap: 10px; padding-block: 56px; color: var(--creme-2); text-align: center; }
-.indicateur { width: 28px; height: 28px; border: 3px solid var(--trait-fort); border-top-color: var(--laiton); border-radius: 50%; animation: tourner 0.8s linear infinite; }
+/* Nom propre : « .indicateur » désigne déjà les tuiles de chiffres de l'administration. */
+.roue-chargement { width: 28px; height: 28px; border: 3px solid var(--trait-fort); border-top-color: var(--laiton); border-radius: 50%; animation: tourner 0.8s linear infinite; }
 @keyframes tourner { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .indicateur { animation-duration: 2.4s; } }
+@media (prefers-reduced-motion: reduce) { .roue-chargement { animation-duration: 2.4s; } }
 
-/* Hors ligne (components/HorsLigne.tsx) : au-dessus de tout, au-dessus de la barre du téléphone. */
-.bandeau-hors-ligne {
+/* Hors ligne (components/HorsLigne.tsx, site seulement : l'administration a son
+   propre bandeau, .bandeau-hors-ligne) : au-dessus de tout et de la barre du téléphone. */
+.bandeau-reseau {
   position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60;
   max-width: calc(100% - 32px); margin: 0; padding: 10px 18px; border-radius: 999px; font-size: 15px;
   background: var(--surface-haute); color: var(--creme); border: 1px solid var(--trait-fort); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
