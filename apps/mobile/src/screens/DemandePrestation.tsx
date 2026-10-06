@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
-import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, QuestionDemande } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, QuestionDemande } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -291,7 +291,10 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
           {!urgence ? (
             <View style={styles.section}>
-              <Typo niveau="headline">{livraison ? t('Pour quand ?') : rendezVous ? t('Quel jour ?') : t('Quelle date ?')}</Typo>
+              <View style={styles.entete}>
+                <Typo niveau="headline">{livraison ? t('Pour quand ?') : rendezVous ? t('Quel jour ?') : t('Quelle date ?')}</Typo>
+                <Mention requis />
+              </View>
               {!livraison && !rendezVous ? (
                 <Segment
                   options={[
@@ -361,6 +364,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
               {demandeQuantite ? (
                 <Champ
                   libelle={libelleQuantite}
+                  requis
                   value={quantite}
                   onChangeText={(t) => setQuantite(t.replace(/\D/g, ''))}
                   keyboardType="number-pad"
@@ -427,6 +431,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
           <View style={styles.section}>
             <Champ
               libelle={t('Message')}
+              requis={false}
               value={message}
               onChangeText={setMessage}
               placeholder={t('Tout ce qui peut aider le prestataire')}
@@ -469,6 +474,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 }
 
 const styles = StyleSheet.create({
+  entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   plein: { flex: 1 },
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, gap: spacing.md },
   section: { gap: spacing.xs, marginTop: spacing.xs },

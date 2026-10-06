@@ -3,6 +3,7 @@ import type { ChampDemande } from '@presta/types';
 import { Typo } from './Typo';
 import { Champ } from './Champ';
 import { Chip } from './Badge';
+import { Mention } from './Mention';
 import { spacing, useTheme } from '../theme';
 import { t, tm } from '../lib/langue';
 
@@ -23,13 +24,18 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
   // réponse envoyée garde le choix d'origine, que le serveur reconnaît.
   const libelle = tm(champ.libelle);
   const aide = champ.aide ? tm(champ.aide) : null;
-  const indication = champ.requis ? aide ?? undefined : aide ?? t('Facultatif');
+  // « obligatoire » ou « facultatif » est écrit à côté du libellé (Mention) :
+  // l'exemple du champ, qui s'efface à la saisie, n'a plus à le dire.
+  const indication = aide ?? undefined;
 
   switch (champ.type) {
     case 'choix':
       return (
         <View style={styles.bloc}>
-          <Typo niveau="subheadline">{libelle}</Typo>
+          <View style={styles.entete}>
+            <Typo niveau="subheadline">{libelle}</Typo>
+            <Mention requis={champ.requis} />
+          </View>
           <View style={styles.chips}>
             {(champ.choix ?? []).map((choix) => (
               <Chip
@@ -79,6 +85,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
       return (
         <Champ
           libelle={libelle}
+          requis={champ.requis}
           value={valeur}
           onChangeText={(t) => onChange(t.replace(/\D/g, ''))}
           placeholder={indication}
@@ -91,6 +98,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
       return (
         <Champ
           libelle={libelle}
+          requis={champ.requis}
           value={valeur}
           onChangeText={onChange}
           placeholder={indication}
@@ -105,6 +113,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
       return (
         <Champ
           libelle={libelle}
+          requis={champ.requis}
           value={valeur}
           onChangeText={onChange}
           placeholder={champ.type === 'date' ? t('JJ/MM/AAAA') : indication}
@@ -117,6 +126,7 @@ export function QuestionDemande({ champ, valeur, onChange }: QuestionProps) {
 const styles = StyleSheet.create({
   plein: { flex: 1 },
   bloc: { gap: spacing.xs },
+  entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   bascule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   long: { minHeight: 88, textAlignVertical: 'top' },

@@ -73,6 +73,8 @@ export const en: Record<string, string> = {
     'Every provider shown has been verified by our team: there is no filter to switch on.',
   'Voir les résultats': 'Show results',
   'Facultatif': 'Optional',
+  'obligatoire': 'required',
+  'facultatif': 'optional',
   'Vous pourrez joindre vos photos dans la conversation, juste après l’envoi.':
     'You can add your photos in the conversation, right after sending.',
   'JJ/MM/AAAA': 'DD/MM/YYYY',

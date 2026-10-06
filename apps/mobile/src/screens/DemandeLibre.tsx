@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TypeCreneau } from '@presta/types';
 import { demandeReservation } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -198,8 +198,10 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
                   />
                 ))}
               </View>
-              <Typo niveau="headline" style={styles.titreSection}>
-                {t('Heure de début')}</Typo>
+              <View style={[styles.entete, styles.titreSection]}>
+                <Typo niveau="headline">{t('Heure de début')}</Typo>
+                <Mention requis />
+              </View>
               {heures.length > 0 ? (
                 <View style={styles.chips}>
                   {heures.map((h) => (
@@ -216,17 +218,18 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
 
           <View style={styles.section}>
             <Typo niveau="headline">{t('Précisions pour le prestataire')}</Typo>
-            <Champ libelle={t('Lieu')} value={lieu} onChangeText={setLieu} placeholder={t('Quartier, salle, adresse')} maxLength={200} />
+            <Champ libelle={t('Lieu')} requis={false} value={lieu} onChangeText={setLieu} placeholder={t('Quartier, salle, adresse')} maxLength={200} />
             <Champ
               libelle={t('Nombre de personnes')}
+              requis={false}
               value={personnes}
               onChangeText={(t) => setPersonnes(t.replace(/\D/g, ''))}
-              placeholder={t('Facultatif')}
               keyboardType="number-pad"
               maxLength={5}
             />
             <Champ
               libelle={t('Message')}
+              requis={false}
               value={message}
               onChangeText={setMessage}
               placeholder={t('Occasion, attentes, questions…')}
@@ -260,6 +263,7 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
 }
 
 const styles = StyleSheet.create({
+  entete: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   plein: { flex: 1 },
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, gap: spacing.md },
   section: { gap: spacing.xs, marginTop: spacing.xs },

@@ -4,6 +4,7 @@ export { Calendrier } from './Calendrier';
 export { useCaptcha, ZoneCaptcha, messageCaptcha } from './Captcha';
 export { CartePrestataire, IndicateurDispo } from './CartePrestataire';
 export { Champ } from './Champ';
+export { Mention } from './Mention';
 export { ChoixJour, libelleJour, aujourdhui } from './ChoixJour';
 export { ChoixRegion } from './ChoixRegion';
 export { EnTete, BoutonIcone } from './EnTete';

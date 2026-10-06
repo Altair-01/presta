@@ -10,6 +10,22 @@ import { useOutils } from '@/components/Langue';
 
 type Frequence = 'hebdo' | 'bimensuel' | 'mensuel';
 
+/**
+ * « obligatoire » ou « facultatif », écrit à côté d'un libellé : un champ
+ * obligatoire ne se devine pas (retour du 06/10/2026). Le mot et le cadre de
+ * l'obligatoire le disent, pas la couleur seule.
+ */
+function Mention({ requis }: { requis: boolean }) {
+  const { t } = useOutils();
+  // L'espace sépare le mot du libellé pour les lecteurs d'écran (« Lieu obligatoire »).
+  return (
+    <>
+      {' '}
+      <span className={requis ? 'mention mention-requise' : 'mention'}>{requis ? t('obligatoire') : t('facultatif')}</span>
+    </>
+  );
+}
+
 /** Une question du métier, rendue selon son type. */
 function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: string; onChange: (v: string) => void }) {
   // Textes du modèle de métier affichés dans la langue de l'interface ; la
@@ -17,13 +33,16 @@ function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: st
   const { t, modele } = useOutils();
   const libelle = modele(champ.libelle);
   const aide = champ.aide ? modele(champ.aide) : null;
-  const indication = champ.requis ? aide ?? undefined : aide ?? t('Facultatif');
+  // « obligatoire » ou « facultatif » est écrit à côté du libellé (Mention) :
+  // l'exemple du champ, qui s'efface à la saisie, n'a plus à le dire.
+  const indication = aide ?? undefined;
   switch (champ.type) {
     case 'choix':
       return (
         <fieldset className="pile" style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className="petit secondaire" style={{ marginBottom: 6 }}>
             {libelle}
+            <Mention requis={champ.requis} />
           </legend>
           <div className="puces">
             {(champ.choix ?? []).map((c) => (
@@ -54,16 +73,23 @@ function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: st
     case 'texte_long':
       return (
         <label className="champ">
-          {libelle}
-          <textarea value={valeur} maxLength={1000} placeholder={indication} onChange={(e) => onChange(e.target.value)} />
+          <span>
+            {libelle}
+            <Mention requis={champ.requis} />
+          </span>
+          <textarea value={valeur} maxLength={1000} placeholder={indication} aria-required={champ.requis} onChange={(e) => onChange(e.target.value)} />
         </label>
       );
     default:
       return (
         <label className="champ">
-          {libelle}
+          <span>
+            {libelle}
+            <Mention requis={champ.requis} />
+          </span>
           <input
             value={valeur}
+            aria-required={champ.requis}
             inputMode={champ.type === 'nombre' ? 'numeric' : undefined}
             maxLength={champ.type === 'date' ? 10 : 200}
             placeholder={champ.type === 'date' ? t('JJ/MM/AAAA') : indication}
@@ -257,7 +283,10 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
 
         {!urgence ? (
           <section className="pile">
-            <h2>{livraison ? t('Pour quand ?') : rendezVous ? t('Quel jour ?') : t('Quelle date ?')}</h2>
+            <h2>
+              {livraison ? t('Pour quand ?') : rendezVous ? t('Quel jour ?') : t('Quelle date ?')}
+              <Mention requis />
+            </h2>
             {!livraison && !rendezVous ? (
               <div className="puces">
                 {(['journee', 'periode'] as const).map((v) => (
@@ -337,8 +366,11 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
             <h2>{t('Votre besoin')}</h2>
             {demandeQuantite ? (
               <label className="champ">
-                {libelleQuantite}
-                <input inputMode="numeric" maxLength={5} value={quantite} onChange={(e) => setQuantite(e.target.value.replace(/\D/g, ''))} />
+                <span>
+                  {libelleQuantite}
+                  <Mention requis />
+                </span>
+                <input inputMode="numeric" maxLength={5} value={quantite} aria-required onChange={(e) => setQuantite(e.target.value.replace(/\D/g, ''))} />
               </label>
             ) : null}
             {questions.map((q) => (
@@ -385,7 +417,10 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
         ) : null}
 
         <label className="champ">
-          {t('Message')}
+          <span>
+            {t('Message')}
+            <Mention requis={false} />
+          </span>
           <textarea value={message} maxLength={2000} placeholder={t('Tout ce qui peut aider le prestataire')} onChange={(e) => setMessage(e.target.value)} />
         </label>
       </div>

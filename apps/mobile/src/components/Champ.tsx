@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, TextInput, Pressable, StyleSheet, type TextInputProps } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
+import { Mention, texteMention } from './Mention';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { t } from '../lib/langue';
 
@@ -13,6 +14,8 @@ interface ChampProps extends TextInputProps {
   aide?: string;
   /** Recherche en tête d'écran : forme pilule, 48 pt. */
   pilule?: boolean;
+  /** Dans un formulaire qui mêle les deux : « obligatoire » ou « facultatif » à côté du libellé. */
+  requis?: boolean;
 }
 
 /**
@@ -20,18 +23,22 @@ interface ChampProps extends TextInputProps {
  * avec un bouton Afficher / Masquer (retour des testeurs, 05/10/2026) : la
  * valeur ne bouge pas, le clavier reste ouvert.
  */
-export function Champ({ libelle, icone, erreur, aide, pilule, style, secureTextEntry, ...rest }: ChampProps) {
+export function Champ({ libelle, icone, erreur, aide, pilule, requis, style, secureTextEntry, ...rest }: ChampProps) {
   const { c } = useTheme();
   const [visible, setVisible] = useState(false);
   const motDePasse = !!secureTextEntry;
+  const annonce = libelle && requis !== undefined ? `${libelle}, ${texteMention(requis)}` : libelle;
   // iOS viderait le champ à la première frappe après le masquage : le module
   // local modules/mot-de-passe l'en empêche.
   return (
     <View style={styles.bloc}>
       {libelle ? (
-        <Typo niveau="footnote" ton="secondaire">
-          {libelle}
-        </Typo>
+        <View style={styles.libelle}>
+          <Typo niveau="footnote" ton="secondaire">
+            {libelle}
+          </Typo>
+          {requis !== undefined ? <Mention requis={requis} /> : null}
+        </View>
       ) : null}
       <View
         style={[
@@ -45,7 +52,7 @@ export function Champ({ libelle, icone, erreur, aide, pilule, style, secureTextE
         <TextInput
           placeholderTextColor={c.texteTertiaire}
           style={[typeScale.body, styles.saisie, { color: c.texte }, style]}
-          accessibilityLabel={libelle}
+          accessibilityLabel={annonce}
           secureTextEntry={motDePasse && !visible}
           // Affiché en clair, un mot de passe ne doit être ni corrigé ni mis en majuscule.
           {...(motDePasse ? { autoCapitalize: 'none' as const, autoCorrect: false, spellCheck: false } : {})}
@@ -77,6 +84,7 @@ export function Champ({ libelle, icone, erreur, aide, pilule, style, secureTextE
 
 const styles = StyleSheet.create({
   bloc: { gap: spacing.xs },
+  libelle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   champ: {
     flexDirection: 'row',
     alignItems: 'center',
