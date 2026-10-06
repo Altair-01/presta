@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { PieceVerification, TypePiece, Verification } from '@presta/types';
 import { supabase } from './supabase';
+import { useSession } from './useSession';
 import { normaliserImage } from './image';
 import { TYPE_PDF, type DocumentPdf } from './document';
 import { t } from './langue';
@@ -164,15 +165,38 @@ export type DossierAExaminer = {
   nb_pieces: number;
 };
 
-export function useDossiersAExaminer() {
+/** L'équipe, reconnue comme sur le site : membre et permissions (`admin_moi`). */
+export type MonEquipe = { role: string; role_libelle: string; permissions: string[] };
+
+/**
+ * La personne connectée est-elle de l'équipe, et avec quelles permissions ?
+ * L'équipe est `admin_membres` depuis le 01/10/2026, plus `profils.role` :
+ * l'appli s'y tenait encore, et un membre sans ce rôle ne voyait rien.
+ */
+export function useMonEquipe() {
+  const { session } = useSession();
+  const uid = session?.user.id;
+  const [equipe, setEquipe] = useState<MonEquipe | null>(null);
+  const charger = useCallback(() => {
+    if (!uid) return setEquipe(null);
+    supabase.rpc('admin_moi').then(({ data }) => setEquipe((data as MonEquipe | null) ?? null));
+  }, [uid]);
+  useEffect(charger, [charger]);
+  const peut = useCallback((permission: string) => !!equipe?.permissions.includes(permission), [equipe]);
+  return { equipe, peut, recharger: charger };
+}
+
+/** Les dossiers soumis ; `actif` à faux, rien n'est demandé (hors de l'équipe). */
+export function useDossiersAExaminer(actif = true) {
   const [dossiers, setDossiers] = useState<DossierAExaminer[] | null>(null);
   const charger = useCallback(() => {
+    if (!actif) return;
     supabase
       .rpc('dossiers_a_examiner')
       .then(({ data }) =>
         setDossiers(((data ?? []) as DossierAExaminer[]).map((d) => ({ ...d, categorie: d.categorie ? t(d.categorie) : null }))),
       );
-  }, []);
+  }, [actif]);
   useEffect(charger, [charger]);
   return { dossiers, recharger: charger };
 }

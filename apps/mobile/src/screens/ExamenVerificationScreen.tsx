@@ -7,7 +7,7 @@ import { Screen, Typo, Button, EnTete, Chargement, Champ } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useHauteurClavier } from '../lib/clavier';
-import { PIECES, examinerVerification } from '../lib/verification';
+import { PIECES, examinerVerification, useMonEquipe } from '../lib/verification';
 import { Vignette } from './VerificationScreen';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
@@ -31,6 +31,9 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
   const [motif, setMotif] = useState('');
   const [decision, setDecision] = useState<'oui' | 'non' | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Consulter un dossier ne suffit pas pour le trancher (permission providers.validate).
+  const { equipe, peut } = useMonEquipe();
+  const peutDecider = peut('providers.validate');
 
   useEffect(() => {
     Promise.all([
@@ -107,7 +110,12 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
               {erreur}
             </Typo>
           ) : null}
-          <View style={styles.boutons}>
+          {equipe && !peutDecider ? (
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Votre rôle permet de consulter ce dossier, pas de le valider.')}
+            </Typo>
+          ) : null}
+          <View style={[styles.boutons, !peutDecider && { display: 'none' }]}>
             <View style={styles.plein}>
               <Button
                 label={t('Valider')}

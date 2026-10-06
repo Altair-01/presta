@@ -7,7 +7,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { useProfil } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
 import { seDeconnecter } from '../lib/deconnexion';
-import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification } from '../lib/verification';
+import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification, useMonEquipe } from '../lib/verification';
 import { useNav } from '../navigation/hooks';
 import { Avatar } from './MessagesScreen';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
@@ -42,7 +42,11 @@ export function ProfilScreen() {
   const { session, profil, recharger: rechargerProfil } = useProfil();
   const { fiche, recharger } = useMaFiche();
   const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
-  const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer();
+  // L'équipe se reconnaît comme sur le site (admin_moi) : consulter les
+  // prestataires suffit pour voir les dossiers à examiner.
+  const { peut, recharger: rechargerEquipe } = useMonEquipe();
+  const voitDossiers = peut('providers.read');
+  const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer(voitDossiers);
   // Retour de « Ma fiche », du dossier ou des réglages : l'état (fiche créée,
   // dossier soumis, nom changé) doit suivre.
   useFocusEffect(
@@ -50,8 +54,9 @@ export function ProfilScreen() {
       rechargerProfil();
       recharger();
       rechargerVerification();
-      if (profil?.role === 'admin') rechargerDossiers();
-    }, [rechargerProfil, recharger, rechargerVerification, rechargerDossiers, profil?.role]),
+      rechargerEquipe();
+      if (voitDossiers) rechargerDossiers();
+    }, [rechargerProfil, recharger, rechargerVerification, rechargerEquipe, rechargerDossiers, voitDossiers]),
   );
 
   const preferences = (
@@ -138,7 +143,7 @@ export function ProfilScreen() {
         </Groupe>
       ) : null}
 
-      {profil?.role === 'admin' ? (
+      {voitDossiers ? (
         <Groupe titre={t('Équipe')}>
           <Rangee
             titre={t('Dossiers à examiner')}

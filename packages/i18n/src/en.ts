@@ -1925,4 +1925,5 @@ export const en: Record<string, string> = {
   "{n} événements, chacun portant l’empreinte du précédent.": "{n} events, each carrying the fingerprint of the previous one.",
   "Échéance du client": "Client’s deadline",
   "Événement": "Event",
+  "Votre rôle permet de consulter ce dossier, pas de le valider.": "Your role lets you view this file, not approve it.",
 };
