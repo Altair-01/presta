@@ -63,14 +63,24 @@ export function useNotifications() {
 
   const nonLues = notifications?.filter((n) => n.lue_le === null).length ?? 0;
 
-  const toutMarquerLu = useCallback(async () => {
-    if (!uid) return;
-    await supabase
-      .from('notifications')
-      .update({ lue_le: new Date().toISOString() })
-      .is('lue_le', null);
-    charger();
-  }, [uid, charger]);
+  // Lues tout de suite à l'écran (et sur la cloche) ; le serveur suit, et
+  // le temps réel recharge la liste.
+  const lire = useCallback(
+    async (ids: string[] | null) => {
+      if (!uid) return;
+      const maintenant = new Date().toISOString();
+      setNotifications(
+        (liste) => liste?.map((n) => (n.lue_le === null && (!ids || ids.includes(n.id)) ? { ...n, lue_le: maintenant } : n)) ?? liste,
+      );
+      const requete = supabase.from('notifications').update({ lue_le: maintenant }).is('lue_le', null);
+      await (ids ? requete.in('id', ids) : requete);
+    },
+    [uid],
+  );
 
-  return { notifications, nonLues, toutMarquerLu, recharger: charger };
+  /** La notification touchée est lue ; les autres gardent leur pastille. */
+  const marquerLue = useCallback((id: string) => lire([id]), [lire]);
+  const toutMarquerLu = useCallback(() => lire(null), [lire]);
+
+  return { notifications, nonLues, marquerLue, toutMarquerLu, recharger: charger };
 }

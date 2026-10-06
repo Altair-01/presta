@@ -117,23 +117,37 @@ test('prestataire : l’espace s’ouvre', async ({ page }) => {
   await expect(page).toHaveURL(/\/espace\/fiche$/);
 });
 
-test('notifications : ouvrir la page vaut lecture, ce qui était nouveau reste signalé', async ({ page }) => {
+test('notifications : chacune est lue quand on la clique, les autres restent signalées', async ({ page }) => {
   const d = lire();
   const s = service();
   const titres = [`Test lecture A ${Date.now()}`, `Test lecture B ${Date.now()}`];
   const { data: creees, error } = await s
     .from('notifications')
     .insert(titres.map((titre) => ({ destinataire_id: d.comptes.client.id, type: 'reservation_annulee', titre, corps: 'Client #ABCD a annulé sa demande.' })))
-    .select('id');
+    .select('id, titre');
   if (error) throw error;
   const ids = creees!.map((n) => n.id);
+  const idA = creees!.find((n) => n.titre === titres[0])!.id;
+  const nonLues = async () => (await s.from('notifications').select('id').in('id', ids).is('lue_le', null)).data?.map((n) => n.id).sort();
+  // Sans page où mener (pas de réservation), chacune est un bouton.
+  const rangee = (titre: string) => page.getByRole('button', { name: new RegExp(titre) });
   try {
     await seConnecter(page, d.comptes.client, '/notifications');
-    for (const titre of titres) await expect(page.getByText(titre)).toBeVisible();
-    await expect(page.getByText('Nouveau.', { exact: false }).first()).toBeAttached();
-    await expect
-      .poll(async () => (await s.from('notifications').select('id').in('id', ids).is('lue_le', null)).data?.length)
-      .toBe(0);
+    for (const titre of titres) await expect(rangee(titre)).toContainText('Nouveau.');
+    // Ouvrir la page ne lit rien.
+    await page.waitForTimeout(1000);
+    expect(await nonLues()).toEqual([...ids].sort());
+
+    // Cliquer A ne lit que A : B garde sa pastille.
+    await rangee(titres[0]).click();
+    await expect(rangee(titres[0])).not.toContainText('Nouveau.');
+    await expect(rangee(titres[1])).toContainText('Nouveau.');
+    await expect.poll(nonLues).toEqual(ids.filter((id) => id !== idA).sort());
+
+    // « Tout marquer comme lu » solde le reste.
+    await page.getByRole('button', { name: 'Tout marquer comme lu' }).click();
+    await expect(rangee(titres[1])).not.toContainText('Nouveau.');
+    await expect.poll(nonLues).toEqual([]);
   } finally {
     await s.from('notifications').delete().in('id', ids);
   }

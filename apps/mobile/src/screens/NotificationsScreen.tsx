@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
 import type { TypeNotification } from '@presta/types';
-import { Screen, Typo, Etat, Chargement, EnTete, BoutonIcone } from '../components';
+import { Screen, Typo, Etat, Chargement, EnTete, BoutonIcone, Button } from '../components';
 import { radius, spacing, useTheme, type Palette } from '../theme';
 import { useNotifications } from '../lib/notifications';
 import { momentRelatif } from '../lib/format';
@@ -25,25 +23,10 @@ const accent = (type: string, c: Palette) => (accents[type as TypeNotification] 
 export function NotificationsScreen() {
   const navigation = useNav();
   const { c } = useTheme();
-  const { notifications, toutMarquerLu } = useNotifications();
-  const visible = useIsFocused();
-  // Ouvrir l'écran vaut lecture : tout passe en « lu » (la cloche s'éteint),
-  // mais ce qui était nouveau reste signalé tant qu'on reste sur l'écran.
-  const [nouvelles, setNouvelles] = useState<Set<string>>(() => new Set());
-  // Une seule demande par notification, même si l'écriture échoue (hors ligne).
-  const demandees = useRef(new Set<string>());
-  useEffect(() => {
-    if (!visible) {
-      demandees.current.clear();
-      setNouvelles(new Set());
-      return;
-    }
-    const nonLues = (notifications ?? []).filter((n) => n.lue_le === null && !demandees.current.has(n.id)).map((n) => n.id);
-    if (!nonLues.length) return;
-    nonLues.forEach((id) => demandees.current.add(id));
-    setNouvelles((avant) => new Set([...avant, ...nonLues]));
-    void toutMarquerLu();
-  }, [visible, notifications, toutMarquerLu]);
+  // Une notification est lue quand on la touche : les autres gardent leur
+  // pastille (retour du 06/10/2026 — ouvrir l'écran lisait tout, et la
+  // pastille des autres disparaissait au retour).
+  const { notifications, nonLues, marquerLue, toutMarquerLu } = useNotifications();
 
   return (
     <Screen padded={false}>
@@ -64,6 +47,11 @@ export function NotificationsScreen() {
                 />
               }
             />
+            {nonLues > 0 ? (
+              <View style={styles.toutLire}>
+                <Button variante="discret" label={t('Tout marquer comme lu')} onPress={() => void toutMarquerLu()} />
+              </View>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
@@ -78,19 +66,18 @@ export function NotificationsScreen() {
           )
         }
         renderItem={({ item }) => {
-          const nouvelle = item.lue_le === null || nouvelles.has(item.id);
+          const nouvelle = item.lue_le === null;
           return (
             <Pressable
-              disabled={!item.reservation_id}
-              onPress={() =>
-                item.reservation_id &&
-                (item.type === 'prestation_terminee'
-                  ? navigation.navigate('Avis', { reservationId: item.reservation_id })
-                  : item.type === 'litige'
-                    ? navigation.navigate('Litige', { reservationId: item.reservation_id })
-                    : navigation.navigate('Fil', { reservationId: item.reservation_id }))
-              }
-              accessibilityRole={item.reservation_id ? 'button' : undefined}
+              // Sans écran où mener, la toucher suffit à la lire.
+              onPress={() => {
+                if (nouvelle) void marquerLue(item.id);
+                if (!item.reservation_id) return;
+                if (item.type === 'prestation_terminee') navigation.navigate('Avis', { reservationId: item.reservation_id });
+                else if (item.type === 'litige') navigation.navigate('Litige', { reservationId: item.reservation_id });
+                else navigation.navigate('Fil', { reservationId: item.reservation_id });
+              }}
+              accessibilityRole="button"
               accessibilityLabel={`${nouvelle ? t('Nouveau. ') : ''}${t(item.titre)}. ${item.corps}`}
               style={({ pressed }) => [
                 styles.carte,
@@ -125,6 +112,7 @@ export function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   liste: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, flexGrow: 1 },
+  toutLire: { alignItems: 'flex-end', marginBottom: spacing.xs },
   carte: {
     flexDirection: 'row',
     gap: spacing.sm,

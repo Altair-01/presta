@@ -160,9 +160,12 @@ visible dans l'écran. Réglage : Réglages → Notifications dans l'application
 (`ReglagesNotificationsScreen`, avec l'état de l'autorisation du téléphone), et
 « Ce que je reçois sur mon téléphone » en tête de /notifications sur le site.
 
-**Lecture** : ouvrir l'écran (application) ou la page (site) Notifications vaut
-lecture — tout passe en `lue_le` aussitôt, la cloche de l'accueil s'éteint, et
-ce qui était nouveau reste signalé pendant la visite. Les types `reservation_annulee`
+**Lecture** (depuis le 06/10/2026) : une notification est lue quand on la touche
+(application) ou qu'on la clique (site) — `lue_le` de celle-là seule ; les autres
+gardent leur pastille, et la cloche de l'accueil compte celles qui restent.
+« Tout marquer comme lu » solde le reste. Ouvrir l'écran ne lit plus rien : tout
+y passait en lu, et la pastille des autres disparaissait au retour d'une
+notification touchée (`e2e/redirections.spec.ts`). Les types `reservation_annulee`
 et `litige` existent côté serveur : l'écran de l'application a une couleur de
 repli pour tout type inconnu (un type nouveau ne doit jamais le faire tomber).
 

@@ -84,9 +84,6 @@ function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
-  // Ouvrir la page vaut lecture : tout passe en « lu » aussitôt, mais ce qui
-  // était nouveau reste signalé pendant la visite.
-  const [nouvelles, setNouvelles] = useState<Set<string>>(() => new Set());
   const [echec, setEchec] = useState(false);
   const supabase = supabaseNavigateur();
   const charger = useCallback(() => {
@@ -98,21 +95,27 @@ function Liste({ moi }: { moi: User }) {
       .limit(100)
       .then(({ data, error }) => {
         if (error) return setEchec(true);
-        const liste = (data ?? []) as Notification[];
-        setNotifications(liste);
-        const nonLues = liste.filter((n) => !n.lue_le).map((n) => n.id);
-        if (nonLues.length) {
-          setNouvelles((avant) => new Set([...avant, ...nonLues]));
-          // Une requête Supabase ne part qu'une fois attendue : `then` l'envoie.
-          supabase
-            .from('notifications')
-            .update({ lue_le: new Date().toISOString() })
-            .in('id', nonLues)
-            .then(() => undefined);
-        }
+        setNotifications((data ?? []) as Notification[]);
       });
   }, [supabase]);
   useEffect(charger, [charger]);
+
+  // Une notification est lue quand on la clique : les autres gardent leur
+  // pastille (retour du 06/10/2026 — ouvrir la page lisait tout, et la
+  // pastille des autres disparaissait au retour).
+  function lire(ids: string[]) {
+    if (!ids.length) return;
+    const maintenant = new Date().toISOString();
+    setNotifications((liste) => liste?.map((n) => (ids.includes(n.id) && !n.lue_le ? { ...n, lue_le: maintenant } : n)) ?? liste);
+    // Une requête Supabase ne part qu'une fois attendue : `then` l'envoie.
+    supabase
+      .from('notifications')
+      .update({ lue_le: maintenant })
+      .in('id', ids)
+      .is('lue_le', null)
+      .then(() => undefined);
+  }
+  const nonLues = (notifications ?? []).filter((n) => !n.lue_le).map((n) => n.id);
 
   return (
     <div className="page etroite">
@@ -127,9 +130,14 @@ function Liste({ moi }: { moi: User }) {
         </div>
       ) : (
         <div className="pile">
+          {nonLues.length ? (
+            <button type="button" className="bouton discret" style={{ alignSelf: 'flex-end' }} onClick={() => lire(nonLues)}>
+              {t('Tout marquer comme lu')}
+            </button>
+          ) : null}
           {notifications.map((n) => {
             const cible = n.type === 'litige' ? '/litiges' : !n.reservation_id ? null : n.type === 'prestation_terminee' ? `/avis/${n.reservation_id}` : `/reservations`;
-            const nouvelle = !n.lue_le || nouvelles.has(n.id);
+            const nouvelle = !n.lue_le;
             const contenu = (
               <>
                 <span className="plein">
@@ -144,13 +152,14 @@ function Liste({ moi }: { moi: User }) {
               </>
             );
             return cible ? (
-              <Link key={n.id} href={cible} className="rangee">
+              <Link key={n.id} href={cible} className="rangee" onClick={() => lire([n.id])}>
                 {contenu}
               </Link>
             ) : (
-              <div key={n.id} className="rangee">
+              // Sans page où mener, la cliquer suffit à la lire.
+              <button key={n.id} type="button" className="rangee" onClick={() => lire([n.id])}>
                 {contenu}
-              </div>
+              </button>
             );
           })}
         </div>

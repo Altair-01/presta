@@ -263,6 +263,9 @@ a.carte:hover { background: var(--surface-haute); }
 .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-haute); color: var(--laiton-clair); display: grid; place-items: center; font-weight: 600; flex: none; }
 .rangee { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface); border-radius: 14px; text-decoration: none; }
 a.rangee:hover { background: var(--surface-haute); }
+/* Rangée sans lien (une notification sans page où mener) : un bouton qui se lit comme les autres. */
+button.rangee { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.rangee:hover { background: var(--surface-haute); }
 /* Notification nouvelle : une pastille, pas de transparence (qui faisait tomber le contraste des lues). */
 .point-nouveau { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--laiton); margin-right: 8px; vertical-align: middle; }
 .rangee .plein { flex: 1; min-width: 0; }
