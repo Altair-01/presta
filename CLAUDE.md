@@ -126,9 +126,12 @@ il passe par `useTheme()` et ses rôles sémantiques.
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
   hebdomadaire, le prestataire est réputé toujours disponible. Seules les
   réservations confirmées occupent un créneau.
-- **Fin de prestation** : une réservation confirmée passe en terminée toute
-  seule une fois le créneau écoulé (`cloturer_prestations`, cron horaire), et le
-  client reçoit une invitation à laisser son avis.
+- **Fin de prestation** : le prestataire déclare la réservation confirmée
+  terminée, dès le jour de la prestation ; sans signe de lui, elle passe en
+  terminée toute seule trois jours après la fin du créneau (`cloturer_prestations`,
+  cron horaire). Le client reçoit alors une invitation à laisser son avis. Une
+  clôture bilatérale (validation du client, preuves, paiement) est à l'étude :
+  `docs/cloture/analyse.md`.
 - **Avis** : un seul par réservation, uniquement par le client, uniquement
   après une prestation terminée (contrôlé en base). Publics, avec le prénom et
   les initiales de l'auteur (vue `avis_publics`) — jamais le nom complet ni
