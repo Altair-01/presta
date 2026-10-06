@@ -66,3 +66,32 @@ export function texteMessage(o: Outils, contenu: string): string {
   const devis = contenu.match(/^Devis : (.+) FCFA$/);
   return devis ? o.t('Devis : {prix}', { prix: montant(devis[1]) }) : contenu;
 }
+
+// ─── Clôture (docs/cloture/analyse.md) ───────────────────────────────────────
+// Le prestataire déclare la prestation terminée ; le client la confirme, ou
+// signale un problème (litige). Sans réponse avant l'échéance, le serveur la
+// confirme. Mêmes règles que l'application ; les états viennent du serveur.
+
+/** « mer. 9 oct. à 14h00 » : l'échéance donnée au client (heure de Dakar, celle de l'UTC). */
+export function echeanceLue(o: Outils, horodatage: string): string {
+  const d = new Date(horodatage);
+  return o.t('{date} à {heure}', { date: o.dateCourte(d.toISOString()), heure: o.heure(d.getUTCHours() * 60 + d.getUTCMinutes()) });
+}
+
+/** Où en est la fin de la prestation, en une ligne ; null s'il n'y a rien à en dire. */
+export function etatDeFin(o: Outils, r: Reservation, pourLePrestataire: boolean): string | null {
+  if (r.etat_prestation === 'declaree_terminee' && r.validation_echeance) {
+    return pourLePrestataire
+      ? o.t('Déclarée terminée · le client a jusqu’au {echeance} pour confirmer', { echeance: echeanceLue(o, r.validation_echeance) })
+      : o.t('Terminée selon le prestataire · à confirmer avant le {echeance}', { echeance: echeanceLue(o, r.validation_echeance) });
+  }
+  if (r.etat_prestation === 'contestee') return o.t('Contestée · l’équipe Presta Konnect examine le litige');
+  return null;
+}
+
+/** Message lisible d'une déclaration ou d'une confirmation refusée par le serveur. */
+export function erreurCloture(o: Outils, hint: string | undefined): string {
+  if (hint === 'pas_encore_commencee') return o.t('La prestation n’a pas encore eu lieu.');
+  if (hint === 'litige_actif' || hint === 'contestee') return o.t('Un litige est en cours : l’équipe Presta Konnect l’examine.');
+  return o.t('Non enregistré. Vérifiez votre connexion, puis réessayez.');
+}

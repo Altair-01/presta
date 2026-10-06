@@ -21,6 +21,10 @@ import {
   annulerDemande,
   confirmerAnnulation,
   annulableParLeClient,
+  aConfirmer,
+  confirmerConfirmation,
+  confirmerPrestation,
+  etatDeFin,
   type ReservationListee,
 } from '../lib/reservations';
 import { interlocuteur } from '../lib/messagerie';
@@ -30,6 +34,9 @@ import { locale, t } from '../lib/langue';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
 function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
+  // Fin de la prestation : déclarée, à confirmer, ou contestée.
+  const fin = etatDeFin(r, pourLePrestataire);
+  if (fin) return fin;
   // Dates suivantes d'une série : elles suivent la première.
   if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
     const rang = t('Date {rang} sur {total}', { rang: r.serie_rang, total: r.serie_occurrences });
@@ -110,6 +117,14 @@ export function ReservationsScreen() {
     if (!(await confirmerAnnulation(r))) return;
     setReponse({ id: r.id });
     const erreur = await annulerDemande(r.id);
+    setReponse(erreur ? { id: r.id, erreur } : null);
+    recharger();
+  }
+
+  async function confirmer(r: ReservationListee) {
+    if (!(await confirmerConfirmation(r))) return;
+    setReponse({ id: r.id });
+    const erreur = await confirmerPrestation(r.id);
     setReponse(erreur ? { id: r.id, erreur } : null);
     recharger();
   }
@@ -196,6 +211,22 @@ export function ReservationsScreen() {
               <Typo niveau="footnote" ton="tertiaire">
                 {noteDe(item, estLePrestataire(item, uid))}
               </Typo>
+
+              {aConfirmer(item, uid) ? (
+                <View style={styles.actions}>
+                  <View style={styles.plein}>
+                    {/* Écran racine : l'action reste en bouton secondaire (un seul rose, l'onglet). */}
+                    <Button
+                      variante="secondaire"
+                      compact
+                      icone="checkmark-circle-outline"
+                      label={t('Confirmer la prestation')}
+                      loading={reponse?.id === item.id && !reponse.erreur}
+                      onPress={() => confirmer(item)}
+                    />
+                  </View>
+                </View>
+              ) : null}
 
               {item.statut === 'terminee' && !estLePrestataire(item, uid) && !item.avis ? (
                 <View style={styles.actions}>

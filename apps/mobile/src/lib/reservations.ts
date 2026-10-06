@@ -4,7 +4,7 @@ import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { dateCourte } from './format';
-import { heureLue, locale, t } from './langue';
+import { fcfa, heureLue, locale, t, tc } from './langue';
 import { memoireParCompte } from './memoire';
 
 export type ReservationListee = Reservation & {
@@ -205,12 +205,98 @@ export function annulableParLeClient(r: ReservationListee, uid?: string): boolea
   return !!uid && r.client_id === uid && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
 }
 
-/** Le prestataire clôt la prestation ; le client est alors invité à laisser un avis. */
-export async function marquerTerminee(id: string): Promise<string | null> {
-  const { error } = await supabase.from('reservations').update({ statut: 'terminee' }).eq('id', id);
+// ─── Clôture (docs/cloture/analyse.md) ───────────────────────────────────────
+// Le prestataire déclare la prestation terminée ; le client la confirme, ou
+// signale un problème (litige). Sans réponse avant l'échéance, le serveur la
+// confirme. Les états viennent du serveur : l'appli ne fait que demander.
+
+/** Le jour venu, le prestataire peut déclarer la prestation terminée. */
+export function aDeclarer(r: ReservationListee, uid?: string): boolean {
+  return (
+    estLePrestataire(r, uid) &&
+    r.statut === 'confirmee' &&
+    r.etat_prestation === 'a_venir' &&
+    r.date_evenement.slice(0, 10) <= new Date().toISOString().slice(0, 10)
+  );
+}
+
+/** Le client a une prestation déclarée terminée à confirmer. */
+export function aConfirmer(r: ReservationListee, uid?: string): boolean {
+  return !!uid && r.client_id === uid && r.etat_prestation === 'declaree_terminee';
+}
+
+/** « mer. 9 oct. à 14h00 » : l'échéance donnée au client (heure de Dakar, celle de l'UTC). */
+export function echeanceLue(horodatage: string): string {
+  const d = new Date(horodatage);
+  return t('{date} à {heure}', { date: dateCourte(d.toISOString()), heure: heureLue(d.getUTCHours() * 60 + d.getUTCMinutes()) });
+}
+
+/** Confirmation avant de déclarer ; `true` si le prestataire confirme. */
+export function confirmerDeclaration(): Promise<boolean> {
+  return new Promise((resoudre) =>
+    Alert.alert(
+      t('Déclarer la prestation terminée ?'),
+      t('En déclarant la prestation terminée, vous confirmez que les services prévus ont été exécutés conformément à la commande. Le client pourra la confirmer ou signaler un problème.'),
+      [
+        { text: t('Annuler'), style: 'cancel', onPress: () => resoudre(false) },
+        { text: t('Déclarer'), onPress: () => resoudre(true) },
+      ],
+      { cancelable: true, onDismiss: () => resoudre(false) },
+    ),
+  );
+}
+
+/** Le prestataire déclare la prestation terminée. Rejouée, la demande ne change rien. */
+export async function declarerTerminee(id: string): Promise<string | null> {
+  const { error } = await supabase.rpc('declarer_prestation_terminee', { reservation: id });
   if (!error) return null;
   if (error.hint === 'pas_encore_commencee') return t('La prestation n’a pas encore eu lieu.');
   return t('Non enregistré. Vérifiez votre connexion, puis réessayez.');
+}
+
+/** Récapitulatif et engagement, avant que le client confirme ; `true` s'il confirme. */
+export function confirmerConfirmation(r: ReservationListee): Promise<boolean> {
+  const recap = [
+    r.prestataire?.nom_entreprise,
+    r.prestation_titre ? tc(r.prestation_titre) : null,
+    resumeCreneau(r),
+    r.lieu,
+    r.prix_convenu_fcfa !== null ? t('prix convenu : {fcfa}', { fcfa: fcfa(r.prix_convenu_fcfa) }) : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return new Promise((resoudre) =>
+    Alert.alert(
+      t('Confirmer la prestation ?'),
+      `${recap}\n\n${t('En confirmant, vous reconnaissez que la prestation indiquée a été réalisée conformément aux éléments affichés et que cette action sera enregistrée dans l’historique de la réservation.')}`,
+      [
+        { text: t('Annuler'), style: 'cancel', onPress: () => resoudre(false) },
+        { text: t('Confirmer'), onPress: () => resoudre(true) },
+      ],
+      { cancelable: true, onDismiss: () => resoudre(false) },
+    ),
+  );
+}
+
+/** Le client confirme : l'avis s'ouvre et la réservation se clôture. Rejouée, la demande ne change rien. */
+export async function confirmerPrestation(id: string): Promise<string | null> {
+  const { error } = await supabase.rpc('valider_prestation', { reservation: id });
+  if (!error) return null;
+  if (error.hint === 'litige_actif' || error.hint === 'contestee') {
+    return t('Un litige est en cours : l’équipe Presta Konnect l’examine.');
+  }
+  return t('Non enregistré. Vérifiez votre connexion, puis réessayez.');
+}
+
+/** Où en est la fin de la prestation, en une ligne ; null s'il n'y a rien à en dire. */
+export function etatDeFin(r: ReservationListee, pourLePrestataire: boolean): string | null {
+  if (r.etat_prestation === 'declaree_terminee' && r.validation_echeance) {
+    return pourLePrestataire
+      ? t('Déclarée terminée · le client a jusqu’au {echeance} pour confirmer', { echeance: echeanceLue(r.validation_echeance) })
+      : t('Terminée selon le prestataire · à confirmer avant le {echeance}', { echeance: echeanceLue(r.validation_echeance) });
+  }
+  if (r.etat_prestation === 'contestee') return t('Contestée · l’équipe Presta Konnect examine le litige');
+  return null;
 }
 
 /** Vrai si l'utilisateur est le prestataire de cette réservation. */

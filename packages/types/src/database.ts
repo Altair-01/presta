@@ -326,6 +326,50 @@ export type Database = {
           },
         ]
       }
+      clotures: {
+        Row: {
+          cloturee_le: string
+          hash_evenement: string
+          hash_paquet: string
+          identifiant: string
+          issue: string
+          mode: string
+          montant_final_fcfa: number | null
+          paquet: NonNullable<Json>
+          reservation_id: string
+        }
+        Insert: {
+          cloturee_le?: string
+          hash_evenement: string
+          hash_paquet: string
+          identifiant: string
+          issue: string
+          mode: string
+          montant_final_fcfa?: number | null
+          paquet: NonNullable<Json>
+          reservation_id: string
+        }
+        Update: {
+          cloturee_le?: string
+          hash_evenement?: string
+          hash_paquet?: string
+          identifiant?: string
+          issue?: string
+          mode?: string
+          montant_final_fcfa?: number | null
+          paquet?: NonNullable<Json>
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clotures_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           activite_at: string | null
@@ -621,6 +665,66 @@ export type Database = {
             columns: ["destinataire_id"]
             isOneToOne: false
             referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evenements_reservation: {
+        Row: {
+          acteur_id: string | null
+          acteur_role: string
+          agent: string | null
+          cree_le: string
+          donnees: NonNullable<Json>
+          hash: string
+          hash_precedent: string | null
+          id: number
+          ip: string | null
+          methode: string | null
+          rang: number
+          reservation_id: string
+          session_id: string | null
+          type: string
+          empreinte_evenement: string | null
+        }
+        Insert: {
+          acteur_id?: string | null
+          acteur_role: string
+          agent?: string | null
+          cree_le?: string
+          donnees?: NonNullable<Json>
+          hash: string
+          hash_precedent?: string | null
+          id?: never
+          ip?: string | null
+          methode?: string | null
+          rang: number
+          reservation_id: string
+          session_id?: string | null
+          type: string
+        }
+        Update: {
+          acteur_id?: string | null
+          acteur_role?: string
+          agent?: string | null
+          cree_le?: string
+          donnees?: NonNullable<Json>
+          hash?: string
+          hash_precedent?: string | null
+          id?: never
+          ip?: string | null
+          methode?: string | null
+          rang?: number
+          reservation_id?: string
+          session_id?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evenements_reservation_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
             referencedColumns: ["id"]
           },
         ]
@@ -1482,13 +1586,18 @@ export type Database = {
         Row: {
           acompte_statut: string
           client_id: string
+          cloturee_le: string | null
           conversation_id: string | null
           created_at: string
           date_evenement: string
           date_fin: string | null
+          declaree_par: string | null
+          declaree_terminee_le: string | null
           duree_heures: number | null
           estimation_fcfa: number | null
           estimation_max_fcfa: number | null
+          etat_cloture: string
+          etat_prestation: string
           heure_debut: string | null
           hors_calendrier: boolean
           id: string
@@ -1516,22 +1625,34 @@ export type Database = {
           type_creneau: string
           updated_at: string
           urgence: boolean
+          validation_echeance: string | null
+          validation_methode: string | null
+          validation_rappel_le: string | null
+          validee_le: string | null
           vue_le: string | null
+          etat_de_cloture: Json | null
           fin_creneau: string | null
           montant_reservation: number | null
           objet_reservation: string | null
+          raisons_de_ne_pas_cloturer: string[] | null
           resume_creneau: string | null
+          voit_la_reservation: boolean | null
         }
         Insert: {
           acompte_statut?: string
           client_id: string
+          cloturee_le?: string | null
           conversation_id?: string | null
           created_at?: string
           date_evenement: string
           date_fin?: string | null
+          declaree_par?: string | null
+          declaree_terminee_le?: string | null
           duree_heures?: number | null
           estimation_fcfa?: number | null
           estimation_max_fcfa?: number | null
+          etat_cloture?: string
+          etat_prestation?: string
           heure_debut?: string | null
           hors_calendrier?: boolean
           id?: string
@@ -1559,18 +1680,27 @@ export type Database = {
           type_creneau?: string
           updated_at?: string
           urgence?: boolean
+          validation_echeance?: string | null
+          validation_methode?: string | null
+          validation_rappel_le?: string | null
+          validee_le?: string | null
           vue_le?: string | null
         }
         Update: {
           acompte_statut?: string
           client_id?: string
+          cloturee_le?: string | null
           conversation_id?: string | null
           created_at?: string
           date_evenement?: string
           date_fin?: string | null
+          declaree_par?: string | null
+          declaree_terminee_le?: string | null
           duree_heures?: number | null
           estimation_fcfa?: number | null
           estimation_max_fcfa?: number | null
+          etat_cloture?: string
+          etat_prestation?: string
           heure_debut?: string | null
           hors_calendrier?: boolean
           id?: string
@@ -1598,6 +1728,10 @@ export type Database = {
           type_creneau?: string
           updated_at?: string
           urgence?: boolean
+          validation_echeance?: string | null
+          validation_methode?: string | null
+          validation_rappel_le?: string | null
+          validee_le?: string | null
           vue_le?: string | null
         }
         Relationships: [
@@ -1856,6 +1990,10 @@ export type Database = {
         Args: { fiche: string; page?: number; taille?: number }
         Returns: Json
       }
+      admin_cloturer_reservation: {
+        Args: { issue: string; raison: string; reservation: string }
+        Returns: Json
+      }
       admin_consulter_piece: { Args: { piece: string }; Returns: string }
       admin_contact: { Args: { personne: string }; Returns: Json }
       admin_creer_demande_donnees: {
@@ -1988,6 +2126,10 @@ export type Database = {
       }
       admin_recherche: { Args: { q: string }; Returns: Json }
       admin_reservation: { Args: { reservation: string }; Returns: Json }
+      admin_reservation_cloture: {
+        Args: { reservation: string }
+        Returns: Json
+      }
       admin_reservations: {
         Args: {
           acompte?: string
@@ -2071,11 +2213,62 @@ export type Database = {
         }[]
       }
       categorie_notification: { Args: { type: string }; Returns: string }
+      cloturer: {
+        Args: { issue: string; mode: string; reservation: string }
+        Returns: {
+          cloturee_le: string
+          hash_evenement: string
+          hash_paquet: string
+          identifiant: string
+          issue: string
+          mode: string
+          montant_final_fcfa: number | null
+          paquet: NonNullable<Json>
+          reservation_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "clotures"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       cloturer_prestations: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      cloturer_si_possible: { Args: { reservation: string }; Returns: boolean }
       compte_actif: { Args: { personne: string }; Returns: boolean }
+      consigner_evenement: {
+        Args: {
+          donnees?: Json
+          methode?: string
+          reservation: string
+          type: string
+        }
+        Returns: {
+          acteur_id: string | null
+          acteur_role: string
+          agent: string | null
+          cree_le: string
+          donnees: NonNullable<Json>
+          hash: string
+          hash_precedent: string | null
+          id: number
+          ip: string | null
+          methode: string | null
+          rang: number
+          reservation_id: string
+          session_id: string | null
+          type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "evenements_reservation"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       consigner_suppression_compte: {
         Args: { mode: string }
         Returns: undefined
@@ -2100,6 +2293,10 @@ export type Database = {
         Args: { frequence: string; jour: string; rang: number }
         Returns: string
       }
+      declarer_prestation_terminee: {
+        Args: { reservation: string }
+        Returns: Json
+      }
       definir_exception: {
         Args: { disponible?: boolean; jour: string }
         Returns: undefined
@@ -2116,6 +2313,7 @@ export type Database = {
         }
         Returns: string[]
       }
+      dossier_cloture: { Args: { reservation: string }; Returns: Json }
       dossier_modifiable: { Args: { prestataire: string }; Returns: boolean }
       dossier_uuid: { Args: { chemin: string }; Returns: string }
       dossiers_a_examiner: {
@@ -2152,6 +2350,13 @@ export type Database = {
         }
         Returns: string
       }
+      empreinte_evenement: {
+        Args: {
+          e: Database["public"]["Tables"]["evenements_reservation"]["Row"]
+        }
+        Returns: string
+      }
+      empreinte_paquet: { Args: { paquet: Json }; Returns: string }
       enregistrer_semaine: {
         Args: { capacite?: number; plages: Json }
         Returns: undefined
@@ -2180,6 +2385,10 @@ export type Database = {
       est_contrepartie: { Args: { profil: string }; Returns: boolean }
       est_participant: { Args: { reservation: string }; Returns: boolean }
       est_participant_du_chemin: { Args: { chemin: string }; Returns: boolean }
+      etat_de_cloture: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: Json
+      }
       examiner_verification: {
         Args: { motif?: string; prestataire: string; valider: boolean }
         Returns: undefined
@@ -2197,6 +2406,7 @@ export type Database = {
       heure_courte:
         | { Args: { h: string }; Returns: string }
         | { Args: { h: string; langue: string }; Returns: string }
+      historique_reservation: { Args: { reservation: string }; Returns: Json }
       html_echappe: { Args: { t: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       jour_court:
@@ -2229,6 +2439,7 @@ export type Database = {
             Returns: string
           }
       limites_session: { Args: Record<PropertyKey, never>; Returns: Json }
+      litige_actif: { Args: { reservation: string }; Returns: boolean }
       ma_fiche: { Args: Record<PropertyKey, never>; Returns: string }
       mes_blocages: {
         Args: Record<PropertyKey, never>
@@ -2260,13 +2471,18 @@ export type Database = {
         Returns: {
           acompte_statut: string
           client_id: string
+          cloturee_le: string | null
           conversation_id: string | null
           created_at: string
           date_evenement: string
           date_fin: string | null
+          declaree_par: string | null
+          declaree_terminee_le: string | null
           duree_heures: number | null
           estimation_fcfa: number | null
           estimation_max_fcfa: number | null
+          etat_cloture: string
+          etat_prestation: string
           heure_debut: string | null
           hors_calendrier: boolean
           id: string
@@ -2294,6 +2510,10 @@ export type Database = {
           type_creneau: string
           updated_at: string
           urgence: boolean
+          validation_echeance: string | null
+          validation_methode: string | null
+          validation_rappel_le: string | null
+          validee_le: string | null
           vue_le: string | null
         }[]
         SetofOptions: {
@@ -2376,11 +2596,13 @@ export type Database = {
         Args: { permission: string; personne: string }
         Returns: boolean
       }
+      peut_cloturer: { Args: { reservation: string }; Returns: Json }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
       photos_de_sa_fiche: {
         Args: { proprietaire: string; urls: string[] }
         Returns: boolean
       }
+      piece_consultee: { Args: { objet: string }; Returns: boolean }
       piece_publiee: {
         Args: { bucket: string; chemin: string }
         Returns: boolean
@@ -2415,6 +2637,10 @@ export type Database = {
       push_souhaite: {
         Args: { categorie: string; personne: string }
         Returns: boolean
+      }
+      raisons_de_ne_pas_cloturer: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: string[]
       }
       rechercher_prestataires: {
         Args: {
@@ -2462,6 +2688,13 @@ export type Database = {
             }
             Returns: string
           }
+      role_dans_reservation: {
+        Args: {
+          qui: string
+          r: Database["public"]["Tables"]["reservations"]["Row"]
+        }
+        Returns: string
+      }
       sans_accent: { Args: { t: string }; Returns: string }
       saturations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
@@ -2504,7 +2737,17 @@ export type Database = {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean
       }
+      valider_prestation: { Args: { reservation: string }; Returns: Json }
+      verifier_chaine_reservation: {
+        Args: { reservation: string }
+        Returns: Json
+      }
+      verifier_cloture: { Args: { reservation: string }; Returns: Json }
       verifier_session: { Args: Record<PropertyKey, never>; Returns: undefined }
+      voit_la_reservation: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

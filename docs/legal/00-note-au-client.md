@@ -76,6 +76,11 @@ textes et le régime CDP applicable sont à confirmer.
    sur quel fondement elle repose (politique, 2.5) : si le consentement est nécessaire, il
    faudra un choix explicite des visiteurs avant de l'activer. Elle n'est activée qu'après
    sa réponse.
+7. **Clôture des réservations** (6 octobre 2026) : le prestataire déclare la prestation
+   terminée, le client a **72 heures** pour la confirmer ou ouvrir un litige ; sans réponse,
+   elle est confirmée. Chaque étape est inscrite dans un historique infalsifiable. Le délai se
+   règle dans l'administration. L'avocat valide l'acceptation tacite et la valeur de preuve
+   (conditions, article 7).
 
 ## 3. Formalités CDP
 

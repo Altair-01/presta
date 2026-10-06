@@ -131,8 +131,28 @@ parties dans la conversation, et peut donner lieu à un litige (article 10).
 > confirmation (délai au-delà duquel l'acompte reste acquis au Prestataire, annulation par le
 > Prestataire, force majeure) et délai de remboursement, qui dépend de l'opérateur de paiement.
 
-**Fin de prestation.** Une réservation confirmée est réputée terminée une fois son créneau
-écoulé ; le Client est alors invité à laisser un avis.
+**Fin de prestation et clôture.** À partir du jour de la prestation, le Prestataire déclare
+dans les Services la prestation terminée. Le Client dispose alors de **72 heures** (délai en
+vigueur à la date des présentes) pour la confirmer, ou pour signaler un problème en ouvrant un
+litige (article 10). Sans réponse du Client dans ce délai, la prestation est réputée confirmée.
+Si le Prestataire ne déclare rien, la Plateforme constate la fin de la prestation trois jours
+après son créneau, et le même délai court pour le Client.
+
+Une fois la prestation confirmée, et en l'absence de litige en cours, la réservation est
+**clôturée** : la Plateforme fige un dossier de clôture (réservation, prix convenu, étapes,
+litiges éventuels, nombre et empreinte des messages échangés, sans leur contenu) et en calcule
+une empreinte numérique qui permet d'en vérifier l'intégrité. Le Client est invité à laisser
+un avis.
+
+Chaque étape d'une réservation (demande, confirmation, déclaration de fin, confirmation par le
+Client, litige, clôture) est inscrite dans un historique horodaté, que les Utilisateurs ne
+peuvent ni modifier ni supprimer. En confirmant une prestation, le Client reconnaît qu'elle a
+été réalisée conformément aux éléments affichés.
+
+> **À valider par l'avocat** : (1) la clause d'acceptation tacite au terme du délai, au regard du
+> droit de la consommation sénégalais ; (2) la valeur probante de la confirmation électronique et
+> de l'historique horodaté (loi n° 2008-08 sur les transactions électroniques, à vérifier) ;
+> (3) la constatation de fin par la Plateforme quand le Prestataire ne déclare rien.
 
 ## Article 8 — Prix et paiement
 
@@ -168,6 +188,10 @@ Une partie à une réservation peut ouvrir un litige depuis les Services, dans u
 **30 jours** après la prestation (délai en vigueur à la date des présentes). Le litige dispose
 de son propre fil d'échanges entre les parties et l'équipe ; chacun peut y joindre des preuves
 (photos, documents PDF).
+
+Un litige ouvert par le Client avant qu'il ait confirmé la prestation suspend la clôture :
+l'équipe décide alors si la prestation a été réalisée ou non, et clôture la réservation en
+conséquence. Un litige ouvert par le Prestataire suspend la clôture le temps de son examen.
 
 L'équipe examine le dossier et rend une décision motivée, qui peut consister à proposer un
 remboursement. Tant qu'aucun paiement ne transite par la Plateforme, un remboursement proposé

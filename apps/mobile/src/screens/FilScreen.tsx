@@ -22,7 +22,13 @@ import {
   natureDemande,
   momentDemande,
   repondreDemande,
-  marquerTerminee,
+  aDeclarer,
+  aConfirmer,
+  confirmerDeclaration,
+  declarerTerminee,
+  confirmerConfirmation,
+  confirmerPrestation,
+  echeanceLue,
   libelleSerie,
   estLePrestataire,
   annulerDemande,
@@ -391,14 +397,12 @@ export function FilScreen({ route, navigation }: Props) {
     : null;
   // Sur devis, on ne confirme pas sans avoir chiffré.
   const surDevis = aRepondre?.prestation_mecanique === 'devis';
-  // Le jour venu, c'est le prestataire qui dit que c'est fait.
-  const aCloturer =
-    reservations.find(
-      (r) =>
-        r.statut === 'confirmee' &&
-        estLePrestataire(r, uid) &&
-        r.date_evenement.slice(0, 10) <= new Date().toISOString().slice(0, 10),
-    ) ?? null;
+  // Le jour venu, le prestataire déclare la prestation terminée ; le client la
+  // confirme, ou signale un problème (docs/cloture/analyse.md).
+  const aCloturer = reservations.find((r) => aDeclarer(r, uid)) ?? null;
+  const aValider = reservations.find((r) => aConfirmer(r, uid)) ?? null;
+  const declaree = reservations.find((r) => estLePrestataire(r, uid) && r.etat_prestation === 'declaree_terminee') ?? null;
+  const contestee = reservations.find((r) => r.etat_prestation === 'contestee') ?? null;
   const jeSuisClient = !!conversation && conversation.client_id === uid;
   // L'autre personne de la conversation, que l'on peut bloquer.
   const autre = conversation ? (jeSuisClient ? conversation.prestataire?.profil_id : conversation.client_id) : null;
@@ -437,9 +441,17 @@ export function FilScreen({ route, navigation }: Props) {
   }
 
   async function cloturer() {
-    if (!aCloturer) return;
+    if (!aCloturer || !(await confirmerDeclaration())) return;
     setReponse({ encours: true });
-    const erreur = await marquerTerminee(aCloturer.id);
+    const erreur = await declarerTerminee(aCloturer.id);
+    setReponse({ encours: false, erreur: erreur ?? undefined });
+    if (!erreur) recharger();
+  }
+
+  async function valider() {
+    if (!aValider || !(await confirmerConfirmation(aValider))) return;
+    setReponse({ encours: true });
+    const erreur = await confirmerPrestation(aValider.id);
     setReponse({ encours: false, erreur: erreur ?? undefined });
     if (!erreur) recharger();
   }
@@ -644,10 +656,44 @@ export function FilScreen({ route, navigation }: Props) {
               />
             ) : null}
           </View>
+        ) : aValider ? (
+          <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="footnote" ton="secondaire">
+              {aValider.validation_echeance
+                ? t('{nom} indique avoir terminé la prestation. Confirmez-la, ou signalez un problème avant le {echeance} : sans réponse, elle sera confirmée.', {
+                    nom: nomAutre,
+                    echeance: echeanceLue(aValider.validation_echeance),
+                  })
+                : t('{nom} indique avoir terminé la prestation. Confirmez-la, ou signalez un problème.', { nom: nomAutre })}
+            </Typo>
+            {reponse.erreur ? (
+              <Typo niveau="footnote" ton="erreur">
+                {reponse.erreur}
+              </Typo>
+            ) : null}
+            <View style={styles.actions}>
+              <View style={styles.plein}>
+                <Button
+                  label={t('Confirmer la prestation')}
+                  icone="checkmark-circle-outline"
+                  loading={reponse.encours}
+                  onPress={valider}
+                />
+              </View>
+              <View style={styles.plein}>
+                <Button
+                  variante="secondaire"
+                  label={t('Signaler un problème')}
+                  icone="alert-circle-outline"
+                  onPress={() => navigation.navigate('Litige', { reservationId: aValider.id })}
+                />
+              </View>
+            </View>
+          </View>
         ) : aCloturer ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
             <Typo niveau="footnote" ton="secondaire">
-              {t('Prestation faite ? Marquez-la terminée : le client sera invité à laisser un avis.')}</Typo>
+              {t('Prestation faite ? Déclarez-la terminée : le client pourra la confirmer, puis laisser un avis.')}</Typo>
             {reponse.erreur ? (
               <Typo niveau="footnote" ton="erreur">
                 {reponse.erreur}
@@ -655,11 +701,25 @@ export function FilScreen({ route, navigation }: Props) {
             ) : null}
             <Button
               variante="secondaire"
-              label={t('Marquer comme terminée')}
+              label={t('Déclarer la prestation terminée')}
               icone="checkmark-done-outline"
               loading={reponse.encours}
               onPress={cloturer}
             />
+          </View>
+        ) : declaree?.validation_echeance ? (
+          <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Prestation déclarée terminée. Le client a jusqu’au {echeance} pour la confirmer ou signaler un problème.', {
+                echeance: echeanceLue(declaree.validation_echeance),
+              })}
+            </Typo>
+          </View>
+        ) : contestee ? (
+          <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Un litige est en cours sur cette prestation : l’équipe Presta Konnect l’examine.')}
+            </Typo>
           </View>
         ) : null}
 

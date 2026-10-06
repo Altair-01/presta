@@ -85,6 +85,11 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Données** : créneau, lieu de la prestation, nombre de personnes, réponses aux questions du
   métier, options, message, devis (postes, total, validité), statuts et échéances.
 - **Destinataires** : les deux parties ; l'équipe (suivi, litiges) ; Supabase.
+- **Historique et clôture** (06/10/2026) : chaque étape horodatée, avec son auteur et, pour une
+  action faite depuis les Services, l'adresse IP, le navigateur et l'identifiant de session ;
+  chaînage par empreintes SHA-256 ; dossier de clôture figé (sans contenu des messages). Les
+  parties voient les étapes sans adresse IP ; l'équipe habilitée (permission de lecture des
+  réservations) voit l'ensemble. Durée proposée : [3] ans après la clôture.
 - **Durée proposée** : [3] ans après la prestation (preuve) ; anonymisation à la suppression
   du compte.
 - **Fondement** : exécution du contrat.

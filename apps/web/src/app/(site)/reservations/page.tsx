@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { ErreurChargement } from '@/components/ErreurChargement';
-import { libelleStatut, resumeCreneau, SELECTION_RESERVATION, type ReservationListee } from '@/lib/reservations';
+import { etatDeFin, libelleStatut, resumeCreneau, SELECTION_RESERVATION, type ReservationListee } from '@/lib/reservations';
 import type { Outils } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
@@ -16,6 +16,9 @@ import { Chargement } from '@/components/Chargement';
 function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): string {
   const { t, fcfa } = o;
   const date = (d: string) => new Date(d).toLocaleString(o.locale, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  // Fin de la prestation : déclarée, à confirmer, ou contestée.
+  const fin = etatDeFin(o, r, pourLePrestataire);
+  if (fin) return fin;
   if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
     const rang = t('Date {rang} sur {total}', { rang: r.serie_rang, total: r.serie_occurrences });
     if (r.statut === 'en_attente') return t('{rang} · suit la réponse à la première date', { rang });
@@ -131,7 +134,11 @@ function Liste({ moi }: { moi: User }) {
                 <div className="ligne">
                   {r.conversation_id ? (
                     <Link className={`bouton ${aRepondre(r) ? 'plein' : 'vide'} petit`} href={`/messages/${r.conversation_id}`}>
-                      {aRepondre(r) ? t('Confirmer') + ' / ' + t('Refuser') : t('Messages')}
+                      {aRepondre(r)
+                        ? t('Confirmer') + ' / ' + t('Refuser')
+                        : !pro && r.etat_prestation === 'declaree_terminee'
+                          ? t('Confirmer la prestation')
+                          : t('Messages')}
                     </Link>
                   ) : null}
                   {r.statut === 'terminee' && !pro && !r.avis ? (

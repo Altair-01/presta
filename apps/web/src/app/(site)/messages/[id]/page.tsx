@@ -8,10 +8,13 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import { envoyerPieceJointe, useUrlSignee } from '@/lib/client/medias';
 import {
+  echeanceLue,
+  erreurCloture,
   libelleSerie,
   libelleStatut,
   momentDemande,
   natureDemande,
+  resumeCreneau,
   SELECTION_RESERVATION,
   texteMessage,
   type ReservationListee,
@@ -194,6 +197,8 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [action, setAction] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
+  // Déclarer ou confirmer la fin d'une prestation se fait en deux temps : l'engagement, puis l'action.
+  const [etape, setEtape] = useState<'declarer' | 'valider' | null>(null);
   // Blocage de l'autre personne (Apple l'exige des messageries) : seul son auteur le voit.
   const [bloqueParMoi, setBloqueParMoi] = useState(false);
   const [confirmerBlocage, setConfirmerBlocage] = useState(false);
@@ -341,10 +346,26 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const devisEnAttente = aRepondre ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null : null;
   const surDevis = aRepondre?.prestation_mecanique === 'devis';
   const aujourdhui = new Date().toISOString().slice(0, 10);
-  const aCloturer = !jeSuisClient ? reservations.find((r) => r.statut === 'confirmee' && r.date_evenement.slice(0, 10) <= aujourdhui) ?? null : null;
+  // Le jour venu, le prestataire déclare la prestation terminée ; le client la
+  // confirme, ou signale un problème (docs/cloture/analyse.md).
+  const aCloturer = !jeSuisClient
+    ? reservations.find((r) => r.statut === 'confirmee' && r.etat_prestation === 'a_venir' && r.date_evenement.slice(0, 10) <= aujourdhui) ?? null
+    : null;
+  const aValider = jeSuisClient ? reservations.find((r) => r.etat_prestation === 'declaree_terminee') ?? null : null;
+  const declaree = !jeSuisClient ? reservations.find((r) => r.etat_prestation === 'declaree_terminee') ?? null : null;
+  const contestee = reservations.find((r) => r.etat_prestation === 'contestee') ?? null;
   const dernierDeMoi = [...messages].reverse().find((m) => m.auteur_id === moi.id);
 
-  async function changerStatut(reservationId: string, statut: 'confirmee' | 'refusee' | 'terminee') {
+  async function terminer(fonction: 'declarer_prestation_terminee' | 'valider_prestation', reservationId: string) {
+    setAction({ encours: true });
+    const { error } = await supabase.rpc(fonction, { reservation: reservationId });
+    if (error) return setAction({ encours: false, erreur: erreurCloture(o, error.hint) });
+    setAction({ encours: false });
+    setEtape(null);
+    chargerContexte();
+  }
+
+  async function changerStatut(reservationId: string, statut: 'confirmee' | 'refusee') {
     setAction({ encours: true });
     const { error } = await supabase.from('reservations').update({ statut }).eq('id', reservationId);
     if (error) {
@@ -353,9 +374,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         erreur:
           error.hint === 'creneau_indisponible'
             ? t('Ce créneau vient d’être confirmé pour une autre réservation.')
-            : error.hint === 'pas_encore_commencee'
-              ? t('La prestation n’a pas encore eu lieu.')
-              : t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'),
+            : t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'),
       });
     }
     setAction({ encours: false });
@@ -508,14 +527,93 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
               </button>
             </div>
           </div>
+        ) : aValider ? (
+          <div className="carte pile" style={{ padding: 14 }}>
+            {etape === 'valider' ? (
+              <>
+                <strong>{t('Confirmer la prestation ?')}</strong>
+                <p className="secondaire petit">
+                  {[
+                    nom,
+                    aValider.prestation_titre ? o.catalogue(aValider.prestation_titre) : null,
+                    resumeCreneau(o, aValider),
+                    aValider.lieu,
+                    aValider.prix_convenu_fcfa !== null ? t('prix convenu : {fcfa}', { fcfa: o.fcfa(aValider.prix_convenu_fcfa) }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <p className="petit">
+                  {t('En confirmant, vous reconnaissez que la prestation indiquée a été réalisée conformément aux éléments affichés et que cette action sera enregistrée dans l’historique de la réservation.')}
+                </p>
+                {action.erreur ? <p className="erreur" role="alert">{action.erreur}</p> : null}
+                <div className="ligne">
+                  <button className="bouton plein" disabled={action.encours} onClick={() => terminer('valider_prestation', aValider.id)}>
+                    {t('Confirmer')}
+                  </button>
+                  <button className="bouton vide" disabled={action.encours} onClick={() => setEtape(null)}>
+                    {t('Annuler')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="secondaire petit">
+                  {aValider.validation_echeance
+                    ? t('{nom} indique avoir terminé la prestation. Confirmez-la, ou signalez un problème avant le {echeance} : sans réponse, elle sera confirmée.', {
+                        nom,
+                        echeance: echeanceLue(o, aValider.validation_echeance),
+                      })
+                    : t('{nom} indique avoir terminé la prestation. Confirmez-la, ou signalez un problème.', { nom })}
+                </p>
+                <div className="ligne">
+                  <button className="bouton plein" onClick={() => setEtape('valider')}>
+                    {t('Confirmer la prestation')}
+                  </button>
+                  <Link className="bouton vide" href={`/litiges/nouveau?reservation=${aValider.id}`}>
+                    {t('Signaler un problème')}
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
         ) : aCloturer ? (
           <div className="carte pile" style={{ padding: 14 }}>
-            <p className="secondaire petit">{t('Prestation faite ? Marquez-la terminée : le client sera invité à laisser un avis.')}</p>
-            {action.erreur ? <p className="erreur" role="alert">{action.erreur}</p> : null}
-            <button className="bouton vide" disabled={action.encours} onClick={() => changerStatut(aCloturer.id, 'terminee')}>
-              {t('Marquer comme terminée')}
-            </button>
+            {etape === 'declarer' ? (
+              <>
+                <strong>{t('Déclarer la prestation terminée ?')}</strong>
+                <p className="petit">
+                  {t('En déclarant la prestation terminée, vous confirmez que les services prévus ont été exécutés conformément à la commande. Le client pourra la confirmer ou signaler un problème.')}
+                </p>
+                {action.erreur ? <p className="erreur" role="alert">{action.erreur}</p> : null}
+                <div className="ligne">
+                  <button className="bouton plein" disabled={action.encours} onClick={() => terminer('declarer_prestation_terminee', aCloturer.id)}>
+                    {t('Déclarer')}
+                  </button>
+                  <button className="bouton vide" disabled={action.encours} onClick={() => setEtape(null)}>
+                    {t('Annuler')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="secondaire petit">{t('Prestation faite ? Déclarez-la terminée : le client pourra la confirmer, puis laisser un avis.')}</p>
+                <button className="bouton vide" onClick={() => setEtape('declarer')}>
+                  {t('Déclarer la prestation terminée')}
+                </button>
+              </>
+            )}
           </div>
+        ) : declaree?.validation_echeance ? (
+          <p className="carte secondaire petit" role="status" style={{ padding: 14 }}>
+            {t('Prestation déclarée terminée. Le client a jusqu’au {echeance} pour la confirmer ou signaler un problème.', {
+              echeance: echeanceLue(o, declaree.validation_echeance),
+            })}
+          </p>
+        ) : contestee ? (
+          <p className="carte secondaire petit" role="status" style={{ padding: 14 }}>
+            {t('Un litige est en cours sur cette prestation : l’équipe Presta Konnect l’examine.')}
+          </p>
         ) : null}
 
         {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}

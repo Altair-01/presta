@@ -1,5 +1,15 @@
 # Clôture d'une réservation — analyse avant développement
 
+> **État au 6 octobre 2026 : lot A réalisé** (voir `CLAUDE.md`, « Clôture d'une
+> réservation »), avec les recommandations appliquées faute de réponse contraire :
+> D4 (72 h, réglable dans l'admin, rappel à 24 h, acceptation tacite), D5 (avis à la
+> confirmation), D6 (litige existant), D10 (une clôture par date). **D7** : la confirmation
+> exige une étape explicite (récapitulatif et engagement) et consigne la session
+> authentifiée (identifiant de session, adresse IP, navigateur) ; pas de nouveau code par
+> e-mail : Supabase ne vérifie un tel code que pour un changement de mot de passe, et
+> l'acceptation tacite, qui n'en demande aucun, en aurait réduit la portée. **D8** : textes
+> mis à jour, à valider par l'avocat. Lots B et C : en attente de D1, D2 et D3.
+
 > Réponse au cahier des charges « Implémentation du système complet de clôture d'une
 > commande client ↔ prestataire » (06/10/2026), section 31 : présenter l'existant, les
 > écarts et le modèle cible **avant** de coder. Rien n'est implémenté à ce stade. Les

@@ -126,12 +126,13 @@ il passe par `useTheme()` et ses rôles sémantiques.
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
   hebdomadaire, le prestataire est réputé toujours disponible. Seules les
   réservations confirmées occupent un créneau.
-- **Fin de prestation** : le prestataire déclare la réservation confirmée
-  terminée, dès le jour de la prestation ; sans signe de lui, elle passe en
-  terminée toute seule trois jours après la fin du créneau (`cloturer_prestations`,
-  cron horaire). Le client reçoit alors une invitation à laisser son avis. Une
-  clôture bilatérale (validation du client, preuves, paiement) est à l'étude :
-  `docs/cloture/analyse.md`.
+- **Fin de prestation et clôture** (depuis le 06/10/2026, section « Clôture d'une
+  réservation » plus bas) : le prestataire déclare la prestation terminée, dès le
+  jour de la prestation ; le client la confirme, ou signale un problème (litige),
+  sous 72 h (`cloture.delai_validation_heures`) ; sans réponse, elle est confirmée
+  tacitement. Sans déclaration, le serveur la constate trois jours après le
+  créneau. La confirmation passe le statut à `terminee` (l'avis s'ouvre) et
+  clôture la réservation s'il n'y a pas de litige en cours.
 - **Avis** : un seul par réservation, uniquement par le client, uniquement
   après une prestation terminée (contrôlé en base). Publics, avec le prénom et
   les initiales de l'auteur (vue `avis_publics`) — jamais le nom complet ni
@@ -624,6 +625,46 @@ produit du HEIC, illisible ailleurs et inutilement lourd sur une connexion
 mobile. Les **documents PDF** sont admis (`media_type = 'document'`) ; le nom du
 fichier voyage dans `contenu`, et le push les annonce « Document ». Plusieurs
 photos ou vidéos choisies ensemble partent en autant de messages.
+
+## Clôture d'une réservation — depuis le 06/10/2026
+Lot A de `docs/cloture/analyse.md` (migration `20261009100000_cloture_bilaterale.sql`,
+tests `supabase/tests/17_cloture.test.sql` et `e2e/cloture.spec.ts`). Le paiement (lot B)
+n'existe pas encore : la clôture ne porte que sur la prestation.
+- **Deux états posés par le serveur seul**, à côté de `statut` (inchangé pour les builds
+  distribuées) : `etat_prestation` (`a_venir` → `declaree_terminee` → `validee`, ou
+  `contestee`, `annulee`) et `etat_cloture` (`ouverte`, `en_attente`, `contestee`,
+  `cloturee`, `cloturee_avec_litige`, `cloturee_par_equipe`, `annulee`). Le déclencheur
+  `reservations_cloture_etats` refuse toute écriture de ces colonnes par l'API et pose les
+  horodatages ; un passage à `terminee` vaut confirmation (méthode lue dans
+  `presta.validation` : `explicite`, `tacite`, sinon `equipe`).
+- **Actions** : `declarer_prestation_terminee` (prestataire), `valider_prestation` (client),
+  litige par `ouvrir_litige` ; toutes rejouables sans effet. `peut_cloturer` dit ce qui
+  manque (`VALIDATION_CLIENT_REQUISE`, `LITIGE_ACTIF`…). Une build ≤ 15 qui « marque
+  terminée » déclare désormais, sans erreur ; son client, sans bouton de confirmation, est
+  couvert par l'acceptation tacite.
+- **Litige** : ouvert par le client avant la confirmation, la prestation devient
+  `contestee` et l'équipe tranche (`admin_cloturer_reservation`, réalisée ou non, raison au
+  journal, litige clos d'abord) ; ouvert par le prestataire, il suspend seulement.
+- **Historique** `evenements_reservation` : insertion seule par `consigner_evenement`
+  (auteur, rôle, session, IP et navigateur tirés de la requête), chaque événement portant le
+  SHA-256 du précédent ; `verifier_chaine_reservation` repère la première rupture. Ni mise à
+  jour, ni suppression, ni vidage : seule la suppression de la réservation (clé de service)
+  l'emporte. Aucune lecture directe par l'API : `historique_reservation` (parties, sans IP
+  ni navigateur), `admin_reservation_cloture` (équipe, `bookings.read`).
+- **Dossier de clôture** `clotures` : figé une fois (réservation, prix, devis accepté,
+  étapes, litiges, nombre et empreinte des messages sans leur contenu, pièces jointes par
+  leurs métadonnées), empreinte `hash_paquet`, lié à l'événement `cloturee` ;
+  `verifier_cloture`. Identifiant `CL-AAAAMMJJ-` + 12 caractères de l'empreinte de l'UUID.
+- **Tâche `cloturer-prestations`** (horaire) : constat de fin trois jours après le
+  créneau, rappel au client 24 h avant l'échéance (`validation_rappel`), confirmation
+  tacite à l'échéance sans litige.
+- **Écrans** : barre d'action du fil (appli et site : déclarer, confirmer avec
+  récapitulatif et engagement, signaler un problème), ligne d'état et « Confirmer la
+  prestation » dans les listes, section « Clôture » de la réservation dans l'admin
+  (états, dossier, vérification, historique certifié, décision de l'équipe).
+- **Mise en ligne** : pousser la migration **avant** de déployer le site et de livrer la
+  build 16 (le site et la 16 appellent les nouvelles fonctions). Textes juridiques (CGU art.
+  7 et 10, politique 2.3, 3, 4, 7, dossier CDP T4) mis à jour, à valider par l'avocat.
 
 ## Bloquer un utilisateur — exigence d'Apple (règle 1.2)
 Une appli où les gens s'écrivent doit permettre de **signaler** un contenu et de

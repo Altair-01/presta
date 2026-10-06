@@ -12,12 +12,36 @@ export type Prestataire = Tables['prestataires']['Row'];
 export type Disponibilite = Tables['disponibilites']['Row'];
 export type Reservation = Omit<
   Tables['reservations']['Row'],
-  'statut' | 'acompte_statut' | 'type_creneau'
+  'statut' | 'acompte_statut' | 'type_creneau' | 'etat_prestation' | 'etat_cloture' | 'declaree_par' | 'validation_methode'
 > & {
   statut: StatutReservation;
   acompte_statut: StatutAcompte;
   type_creneau: TypeCreneau;
+  etat_prestation: EtatPrestation;
+  etat_cloture: EtatCloture;
+  declaree_par: 'prestataire' | 'systeme' | null;
+  validation_methode: 'explicite' | 'tacite' | 'equipe' | 'reprise' | null;
 };
+
+/** Clôture d'une réservation (docs/cloture/analyse.md) : états posés par le serveur seul. */
+export type EtatPrestation = 'a_venir' | 'declaree_terminee' | 'contestee' | 'validee' | 'annulee';
+export type EtatCloture =
+  | 'ouverte'
+  | 'en_attente'
+  | 'contestee'
+  | 'cloturee'
+  | 'cloturee_avec_litige'
+  | 'cloturee_par_equipe'
+  | 'annulee';
+/** Ce qui manque pour clôturer (peut_cloturer). */
+export type RaisonNonCloture =
+  | 'DEJA_CLOTUREE'
+  | 'RESERVATION_ANNULEE'
+  | 'RESERVATION_NON_CONFIRMEE'
+  | 'PRESTATION_NON_DECLAREE'
+  | 'VALIDATION_CLIENT_REQUISE'
+  | 'CONTESTATION_EN_COURS'
+  | 'LITIGE_ACTIF';
 export type Avis = Tables['avis']['Row'];
 export type Message = Omit<Tables['messages']['Row'], 'type' | 'media_type'> & {
   type: TypeMessage;
@@ -40,7 +64,9 @@ export type TypeNotification =
   | 'prestation_terminee'
   | 'reservation_annulee'
   | 'litige'
-  | 'rappel';
+  | 'rappel'
+  | 'prestation_declaree'
+  | 'validation_rappel';
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */

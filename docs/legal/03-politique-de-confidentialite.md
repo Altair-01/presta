@@ -63,6 +63,19 @@ dossiers, échéance de réponse, accusés de lecture des messages, notification
 vérification d'une fiche, statut du compte (actif, suspendu, bloqué) et son motif, note
 moyenne d'un prestataire.
 
+**Historique de chaque réservation** : ses étapes (demande, confirmation, devis accepté,
+déclaration de fin, confirmation par le client, litige, clôture), avec leur date et leur
+auteur ; pour une action faite depuis les Services, l'adresse IP, le navigateur ou
+l'application et l'identifiant de la session. Chaque étape porte une empreinte numérique de la
+précédente, ce qui rend toute modification décelable. À la clôture, un **dossier de clôture**
+fige la réservation, le prix convenu, les étapes et les litiges ; de la conversation, il ne
+garde que le nombre de messages et leur empreinte, jamais leur contenu.
+
+> **Historique des réservations (06/10/2026), à valider** : il ne se modifie pas, même à la
+> suppression d'un compte (preuve). Sa seule voie d'effacement est la suppression de la
+> réservation, à l'échéance de la durée de conservation (purge à mettre en place). Durée, et
+> conservation après suppression du compte, à confirmer au regard du droit d'effacement.
+
 Si vous activez les notifications sur votre téléphone : **l'identifiant de notification** de
 l'appareil et sa plateforme (iOS ou Android), et un journal technique des envois (date,
 nombre d'appareils, résultat) — sans le texte de la notification.
@@ -128,6 +141,7 @@ Control » ou l'option « Ne pas me pister » : le site ne charge alors aucun de
 | Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail) | Exécution du contrat |
 | Publier et modérer les avis ; traiter les signalements ; appliquer les blocages que vous décidez | Exécution du contrat |
 | Examiner les litiges | Exécution du contrat |
+| Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; [À VALIDER : intérêt de la preuve, ou obligation légale] |
 | Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
 | Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12] |
 | Répondre à vos demandes sur vos données | Obligation légale |
@@ -158,6 +172,9 @@ seulement qu'elle ne peut plus vous écrire ni vous adresser de demande.
 - le **message, l'avis ou la fiche signalés**, et eux seuls : d'une conversation, l'équipe
   ne voit que l'existence et le nombre de messages ;
 - le **fil d'un litige** et ses preuves ;
+- l'**historique complet d'une réservation** (adresse IP et navigateur compris) et son dossier
+  de clôture, pour l'assistance, les litiges et la preuve. Les deux parties d'une réservation
+  en voient les étapes et leur date, sans adresse IP ni navigateur ;
 - les informations de compte nécessaires à l'assistance et à la modération ;
 - pour répondre à **votre propre demande d'accès**, la copie de vos données, messages que
   vous avez écrits compris : cette copie n'est possible que lorsqu'une telle demande est en
@@ -207,6 +224,7 @@ de ces garanties à [donnees@prestakonnect.com].
 | Fiche prestataire | Tant qu'elle est publiée ou que le compte existe |
 | **Pièces du dossier de vérification** | [6] mois après la décision de l'équipe, puis supprimées ; seule la décision est conservée |
 | Réservations, devis et conversations associées | [3] ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte |
+| Historique d'une réservation et dossier de clôture | [3] ans après la clôture, puis supprimés avec la réservation ; conservés tels quels à la suppression du compte, pour la preuve |
 | Avis publiés | Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte |
 | Notifications | [12] mois |
 | Identifiants de notification des appareils | Jusqu'à la déconnexion, ou dès que l'appareil n'est plus joignable |

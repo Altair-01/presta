@@ -9,6 +9,7 @@ import { nombre } from '../../_lib/libelles';
 import { Charge, Garde } from '../../_composants/Etats';
 import { Confirmation } from '../../_composants/Confirmation';
 import { Chronologie, messageErreur, Retour, StatutCompte, type EntreeJournal } from '../../_composants/Elements';
+import { ClotureAdmin } from './Cloture';
 
 type Detail = {
   reservation: {
@@ -179,6 +180,8 @@ export default function ReservationAdmin({ params }: { params: Promise<{ id: str
                       </>
                     ) : null}
                   </section>
+
+                  <ClotureAdmin id={r.id} statut={r.statut} apresDecision={lecture.recharger} />
 
                   {avis ? (
                     <section className="carte">
