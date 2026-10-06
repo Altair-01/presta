@@ -70,6 +70,12 @@ textes et le régime CDP applicable sont à confirmer.
    la CDP.
 5. **Préavis** avant une modification des CGU (nous proposons 15 jours) et **délai de mise en
    demeure** avant suspension d'un compte (nous proposons 8 jours).
+6. **Mesure d'audience du site** (ajoutée le 6 octobre 2026, prête mais **inactive**) :
+   quelles pages sont vues, et à quelle vitesse elles s'affichent, par les outils de Vercel.
+   Sans cookie, adresses réduites à leur modèle, rien d'écrit sur l'appareil. L'avocat dit
+   sur quel fondement elle repose (politique, 2.5) : si le consentement est nécessaire, il
+   faudra un choix explicite des visiteurs avant de l'activer. Elle n'est activée qu'après
+   sa réponse.
 
 ## 3. Formalités CDP
 

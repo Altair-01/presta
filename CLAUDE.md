@@ -319,6 +319,18 @@ ouvrir, puis redéployer ; voir `lib/indexation.ts`). Le plan du site
 (`/sitemap.xml`) liste les pages publiques, les textes juridiques et les fiches
 vérifiées.
 
+Mesure d'audience et de performance (Vercel Web Analytics et Speed Insights,
+06/10/2026) : **prête, inactive** tant que l'avocat n'a pas tranché son
+fondement (politique de confidentialité, 2.5 ; consentement peut-être requis).
+L'activer : `MESURE_AUDIENCE=active` dans les variables du projet Vercel, puis
+redéployer (`lib/mesure.ts`). Sur le site en ligne seulement, pas dans les
+applications ; ni cookie ni stockage ; adresses réduites à leur modèle
+(`/prestataires/[id]`, sans paramètre) par `beforeSend` ; `/admin` exclu ; rien
+n'est chargé si le navigateur envoie Global Privacy Control ou « Ne pas me
+pister ». Scripts et envois passent par `/_vercel/…` (même origine, hors du
+proxy). Plan Hobby : Speed Insights n'affiche que le score global ; la carte
+« First Input Delay — Deprecated » est celle de Vercel (FID remplacé par INP).
+
 Zod tourne en `jitless` (réglé en tête de `@presta/schemas`) : sans cela, il teste
 `new Function` au premier formulaire, la politique de sécurité le refuse, et le
 navigateur l'écrit dans la console à chaque page.

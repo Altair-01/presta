@@ -24,6 +24,7 @@ l'entreprise sont réunies** (section 6).
 | T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
 | **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne. La loi soumet à autorisation les traitements portant sur un identifiant national ; la photo est examinée à l'œil, sans traitement biométrique, ce qu'il faut préciser |
 | **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Hébergement dans l'Union européenne ; notifications par des services américains |
+| **T13 — Mesure d'audience du site** | **Déclaration**, à confirmer | Statistiques de fréquentation et de rapidité, sans cookie ; fondement à trancher avant activation (voir T13) |
 
 > **Question à poser à la CDP** : un dépôt unique couvrant l'ensemble (déclaration avec volet
 > autorisation pour T3 et les transferts), ou des dossiers séparés.
@@ -166,12 +167,30 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 À ajouter à l'ouverture du paiement en ligne : références de transaction Wave / Orange Money,
 montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10] ans.
 
+### T13 — Mesure d'audience et de performance du site *(prête, inactive)*
+
+- **Finalité** : connaître la fréquentation des pages du site et leur rapidité, pour
+  l'améliorer.
+- **Personnes** : visiteurs du site prestakonnect.com (pas des applications), sauf refus
+  exprimé par le navigateur (Global Privacy Control, « Ne pas me pister ») ; l'espace de
+  l'équipe n'est pas mesuré.
+- **Données** : adresse de la page réduite à son modèle (sans identifiant ni paramètre), site
+  de provenance extérieur, pays, région et ville déduits de l'adresse IP, type d'appareil,
+  système, navigateur, qualité de la connexion, temps de chargement et de réaction. Selon
+  Vercel, une visite est reconnue par une empreinte de la requête effacée après 24 heures.
+  Aucun cookie, rien d'écrit sur l'appareil.
+- **Destinataires** : Vercel (Web Analytics et Speed Insights) ; l'équipe, sous forme de
+  statistiques.
+- **Durée proposée** : [À CONFIRMER auprès de Vercel].
+- **Fondement** : [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12 ; voir
+  la politique, 2.5]. La mesure reste inactive tant que ce point n'est pas tranché.
+
 ## 4. Sous-traitants et transferts
 
 | Sous-traitant | Rôle | Pays des données | Garantie à joindre |
 |---|---|---|---|
 | Supabase Inc. | Base, authentification, fichiers | Allemagne (AWS Francfort) | Accord de traitement (DPA) Supabase |
-| Vercel Inc. | Hébergement du site | Allemagne (Francfort) | DPA Vercel |
+| Vercel Inc. | Hébergement du site ; mesure d'audience du site (T13) | Allemagne (Francfort) ; mesures : [LIEU À CONFIRMER] | DPA Vercel |
 | Resend | E-mails de compte et de réservation | Irlande | DPA Resend |
 | IONOS SE | Messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
 | Cloudflare, Inc. | Vérification anti-robot (Turnstile) des formulaires d'identification | États-Unis (réseau mondial) | Conditions et DPA Cloudflare |
@@ -181,6 +200,7 @@ montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10
 Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom
 de l'expéditeur et le début du message (140 caractères au plus) ; pour la vérification
 anti-robot, l'adresse IP et les caractéristiques techniques du navigateur ou du téléphone.
+Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 
 ## 5. Mesures de sécurité (à décrire dans le formulaire)
 

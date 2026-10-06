@@ -48,7 +48,10 @@ export function estLectureAutomatique(agent: string | null): boolean {
   return REFUSES.some((m) => ua.includes(m));
 }
 
-/** Le filtre ne vaut que pour le site en ligne : en local, les tests passent par des scripts. */
+/**
+ * Le site en ligne : le filtre ne vaut que là (en local, les tests passent par
+ * des scripts), comme la mesure d'audience (components/Mesure.tsx).
+ */
 export function estSiteEnLigne(hote: string | null): boolean {
   const h = (hote ?? '').split(':')[0].toLowerCase();
   return h === 'prestakonnect.com' || h.endsWith('.prestakonnect.com') || h.endsWith('.vercel.app');

@@ -34,7 +34,8 @@ Nous ne traitons que ce dont les Services ont besoin pour fonctionner.
 Vous pouvez parcourir le catalogue et les fiches sans compte. Nous n'enregistrons alors
 aucune donnée vous concernant, en dehors des journaux techniques que tiennent nos hébergeurs
 (adresse IP, date, page demandée), conservés quelques jours pour la sécurité et le
-dépannage, et de la préférence de langue décrite à l'article 11.
+dépannage, de la mesure de fréquentation et de rapidité du site, sans cookie (2.5), et de la
+préférence de langue décrite à l'article 11.
 
 ### 2.2 Avec un compte
 
@@ -73,11 +74,48 @@ nombre d'appareils, résultat) — sans le texte de la notification.
 - **Aucun accès** à vos contacts, à votre agenda, à votre position ou à votre micro.
   L'appareil photo et vos photos ne sont ouverts que lorsque vous choisissez d'y prendre ou
   d'y choisir une image ; l'application ne lit que ce que vous sélectionnez.
-- **Aucune publicité, aucun traceur publicitaire, aucun outil de mesure d'audience.**
+- **Aucune publicité, aucun traceur publicitaire.** Seules la fréquentation et la rapidité
+  du site sont mesurées, sans cookie (2.5) ; les applications ne mesurent rien.
 - **Aucune donnée bancaire** : à ce jour, aucun paiement ne transite par les Services.
 - **Aucune vente ni location** de vos données.
 - **Aucune reconnaissance faciale** : la photo de vérification est examinée à l'œil par une
   personne de l'équipe.
+
+### 2.5 Mesure d'audience et de performance du site
+
+Pour savoir quelles pages sont consultées et si elles s'affichent assez vite, notamment sur
+les connexions mobiles, le site prestakonnect.com — pas les applications — utilise deux outils
+de son hébergeur, Vercel : Web Analytics (fréquentation) et Speed Insights (rapidité). À chaque
+page consultée, ils reçoivent :
+
+- l'adresse de la page **réduite à son modèle** (par exemple « /prestataires/[id] ») : jamais
+  l'identifiant d'une fiche, d'une réservation ou d'une conversation, ni le texte d'une
+  recherche ou d'un autre paramètre ;
+- le site d'où vous arrivez, s'il n'est pas Presta Konnect ;
+- votre pays, votre région et votre ville, que Vercel déduit de votre adresse IP ;
+- le type d'appareil (téléphone, tablette, ordinateur), son système et son navigateur, et la
+  qualité de la connexion (« 4G », « 3G »…) ;
+- les temps de chargement et de réaction de la page, avec la désignation technique de
+  l'élément concerné (sa place dans la page, jamais son contenu).
+
+Aucun cookie n'est déposé et rien n'est écrit sur votre appareil. Selon Vercel, une visite est
+reconnue par une empreinte calculée à partir de la requête, effacée au bout de 24 heures : vous
+n'êtes suivi ni d'un jour à l'autre, ni d'un site à l'autre. Les résultats ne sont consultés
+que sous forme de statistiques. L'espace de l'équipe n'est pas mesuré.
+
+**Pour refuser cette mesure**, activez dans votre navigateur le signal « Global Privacy
+Control » ou l'option « Ne pas me pister » : le site ne charge alors aucun de ces outils.
+
+> **À valider avant d'activer la mesure** (variable `MESURE_AUDIENCE` du site, inactive au
+> 6 octobre 2026) :
+> - **fondement** : les autres traitements reposent sur le contrat ou sur une obligation
+>   légale. La loi n° 2008-12 (article 33, à vérifier) admet-elle un fondement comparable à
+>   l'intérêt légitime du RGPD ? Sinon, le consentement est requis : choix explicite du
+>   visiteur avant tout chargement (bandeau), ou renoncement à la mesure ;
+> - **empreinte de visite** de 24 heures : donnée anonyme, ou pseudonyme ?
+> - **lieu de traitement et durée de conservation** chez Vercel, que sa documentation ne
+>   donne pas : le plan Hobby garantit un mois de consultation, et Vercel indique pouvoir
+>   garder les données plus longtemps. À lire dans son DPA, ou à lui demander.
 
 ## 3. Pourquoi, et sur quel fondement
 
@@ -91,6 +129,7 @@ nombre d'appareils, résultat) — sans le texte de la notification.
 | Publier et modérer les avis ; traiter les signalements ; appliquer les blocages que vous décidez | Exécution du contrat |
 | Examiner les litiges | Exécution du contrat |
 | Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
+| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12] |
 | Répondre à vos demandes sur vos données | Obligation légale |
 | Tenir la comptabilité, lorsque des paiements seront ouverts | Obligation légale |
 
@@ -133,7 +172,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 | Destinataire | Rôle | Où sont les données |
 |---|---|---|
 | **Supabase Inc.** | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
-| **Vercel Inc.** | Hébergement du site | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial |
+| **Vercel Inc.** | Hébergement du site ; mesure de sa fréquentation et de sa rapidité, sans cookie (2.5) | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial ; mesures : [LIEU À CONFIRMER] |
 | **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
 | **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
@@ -151,7 +190,9 @@ administratives lorsque la loi l'impose.
 
 Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
 (Allemagne, Irlande). Les notifications, ainsi que la vérification anti-robot des formulaires
-d'identification (Cloudflare), passent par des services situés aux États-Unis.
+d'identification (Cloudflare), passent par des services situés aux États-Unis. Les mesures de
+fréquentation et de rapidité du site (2.5) sont traitées par Vercel, société américaine,
+[LIEU À CONFIRMER].
 
 La loi n° 2008-12 n'autorise le transfert de données vers un État tiers que si cet État
 assure un niveau de protection suffisant ; à défaut, le transfert est soumis à la CDP et
@@ -173,6 +214,7 @@ de ces garanties à [donnees@prestakonnect.com].
 | Demandes d'exercice des droits | [3] ans après la réponse |
 | Journal des actions de l'équipe | [3] ans |
 | Journaux techniques des hébergeurs | Quelques jours, selon l'hébergeur |
+| Mesures de fréquentation et de rapidité du site | Empreinte de visite : 24 heures ; statistiques : [DURÉE À CONFIRMER auprès de Vercel] |
 | Pièces comptables, lorsque des paiements seront ouverts | [10] ans, selon la réglementation comptable |
 
 À l'issue de ces durées, les données sont supprimées ou rendues anonymes.
@@ -236,7 +278,8 @@ aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 | `presta-activite`, `presta-ouverture` | Fermer la session après une période d'inactivité ou au-delà d'une durée maximale fixées par l'équipe (illisibles par les scripts de la page) | 90 jours au plus |
 | `langue` | Retenir la langue choisie (français ou anglais) | Un an |
 
-Aucun cookie tiers, publicitaire ou de mesure d'audience. Ces cookies étant nécessaires au
+Aucun cookie tiers, publicitaire ou de mesure d'audience : la mesure du site (2.5) n'en dépose
+aucun et n'écrit rien sur l'appareil. Ces cookies étant nécessaires au
 service demandé, aucun consentement n'est recueilli ; vous pouvez les effacer dans votre
 navigateur, ce qui vous déconnecte.
 

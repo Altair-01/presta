@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import './globals.css';
 import { FournisseurLangue } from '@/components/Langue';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { INDEXATION_OUVERTE } from '@/lib/indexation';
+import { estSiteEnLigne } from '@/lib/robots';
+import { MESURE_ACTIVE } from '@/lib/mesure';
 import { SurveillanceSession } from '@/components/SurveillanceSession';
+import { Mesure } from '@/components/Mesure';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -19,6 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Racine commune : la plateforme (site) et l'espace administrateur (admin). */
 export default async function Racine({ children }: { children: React.ReactNode }) {
   const langue = await langueServeur();
+  // Mesure d'audience et de performance : une fois activée (lib/mesure.ts), et
+  // sur le site en ligne seulement (en local, Vercel ne sert pas ses scripts).
+  const mesure = MESURE_ACTIVE && estSiteEnLigne((await headers()).get('host'));
   return (
     <html lang={langue}>
       <body>
@@ -26,6 +33,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
           {children}
           <SurveillanceSession />
         </FournisseurLangue>
+        {mesure ? <Mesure /> : null}
       </body>
     </html>
   );

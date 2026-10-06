@@ -53,7 +53,9 @@ test('RGPD-001 cookies : seulement ceux que la politique annonce, protégés', a
   expect(autres.map((c) => c.name), 'cookies non annoncés').toEqual([]);
 });
 
-test('RGPD-002 aucun tiers contacté par les pages publiques (pas de mesure d’audience, pas de police externe) ; Cloudflare seulement pour le CAPTCHA', async ({ page }) => {
+// La mesure d'audience (lib/mesure.ts), propre au site en ligne et inactive tant que
+// la politique n'est pas validée, passe par le site lui-même (/_vercel) : pas un tiers.
+test('RGPD-002 aucun tiers contacté par les pages publiques (pas de police externe) ; Cloudflare seulement pour le CAPTCHA', async ({ page }) => {
   const d = lire();
   const attendus = new Set(['localhost:3400', new URL(base().url).host]);
   async function tiers(chemins: string[], captcha = false) {
