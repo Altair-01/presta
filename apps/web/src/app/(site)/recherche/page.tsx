@@ -49,23 +49,35 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
 
-      <form className="recherche" action="/recherche" method="get" role="search">
-        <label className="champ">
-          {t('Que recherchez-vous ?')}
-          <input name="q" defaultValue={p.q} placeholder={t('Plombier, photographe…')} />
+      <form className="barre-recherche" action="/recherche" method="get" role="search">
+        <label className="segment principal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <line x1="15.8" y1="15.8" x2="20.5" y2="20.5" />
+          </svg>
+          <span className="segment-texte">
+            <span className="segment-titre">{t('Quoi')}</span>
+            <input name="q" defaultValue={p.q} placeholder={t('Métier, famille ou nom')} />
+          </span>
         </label>
-        <label className="champ">
-          {t('Où ?')}
-          <input name="zone" defaultValue={p.zone} placeholder={t('Quartier, ville')} />
+        <label className="segment">
+          <span className="segment-texte">
+            <span className="segment-titre">{t('Où')}</span>
+            <input name="zone" defaultValue={p.zone} placeholder={t('Quartier, ville ou zone')} />
+          </span>
         </label>
-        <label className="champ">
-          {t('Quand ?')}
-          <input type="date" name="jour" defaultValue={jour} min={aujourdhui} />
+        <label className="segment">
+          <span className="segment-texte">
+            <span className="segment-titre">
+              {t('Quand')} <span className="facultatif">· {t('facultatif')}</span>
+            </span>
+            <input type="date" name="jour" defaultValue={jour} min={aujourdhui} />
+          </span>
         </label>
         <button className="bouton plein" type="submit">
           {t('Rechercher')}
         </button>
-        <details style={{ gridColumn: '1 / -1' }}>
+        <details>
           <summary className="lien petit">{t('Filtres')}</summary>
           <div className="ligne" style={{ marginTop: 12, alignItems: 'end' }}>
             <label className="champ">

@@ -8,8 +8,8 @@ test('accueil : recherche, métiers, connexion', async ({ page }) => {
   await expect(page.getByRole('banner').getByRole('link', { name: 'Se connecter' })).toBeVisible();
 
   const recherche = page.getByRole('search', { name: 'Rechercher un prestataire' });
-  await recherche.getByLabel('Quel service ?').fill('Plombier');
-  await recherche.getByLabel('Où ?').fill('Dakar');
+  await recherche.getByLabel('Quoi', { exact: true }).fill('Plombier');
+  await recherche.getByLabel('Où', { exact: true }).fill('Dakar');
   await recherche.getByRole('button', { name: 'Rechercher' }).click();
   await expect(page).toHaveURL(/\/recherche\?q=Plombier&zone=Dakar/);
 
@@ -22,7 +22,7 @@ test('recherche : une date passée ne filtre rien, et la page le dit', async ({ 
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
   await page.goto('/recherche?jour=2020-01-01');
   await expect(page.getByRole('status').filter({ hasText: 'Cette date est passée' })).toBeVisible();
-  const quand = page.getByLabel('Quand ?');
+  const quand = page.getByLabel(/^Quand/);
   await expect(quand).toHaveValue('');
   await expect(quand).toHaveAttribute('min', new Date().toISOString().slice(0, 10));
   await expect(page.getByText(/\d+ vérifiés?/)).toBeVisible();

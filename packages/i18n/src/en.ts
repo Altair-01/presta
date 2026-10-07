@@ -2003,4 +2003,8 @@ export const en: Record<string, string> = {
   "Touchez un jour libre pour faire votre demande à cette date.": "Tap a free day to send your request for that date.",
   "1 avis": "1 review",
   "Note sans commentaire": "Rating without a comment",
+  "Quoi": "What",
+  "Métier, famille ou nom": "Trade, category or name",
+  "Où": "Where",
+  "Quartier, ville ou zone": "Neighbourhood, town or area",
 };

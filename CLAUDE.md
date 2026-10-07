@@ -261,6 +261,13 @@ restent servis sur les deux. Les fonctions serveur tournent à **Francfort**
 européenne, comme l'annonce la politique de confidentialité. La zone DNS est chez IONOS : deux A vers Vercel et un CNAME `www` ;
 les enregistrements « Mail » d'IONOS (MX, SPF, DKIM, DMARC) font vivre
 `contact@prestakonnect.com` et ne se touchent pas.
+**Thème du site : clair « Émeraude »** (07/10/2026, maquette « Web Émeraude » de Claude
+Design) — fond `#F6F8F4` avec un halo émeraude diffus, cartes blanches, texte indigo
+`#0D1133`, action en émeraude `#0F7A5A` (survol `#0B5E45`, liens `--lien`), laiton gardé pour
+la confiance (badge vérifié, tarifs, texte `#8A6B1F`). Les jetons de `globals.css` gardent leurs
+noms du thème sombre (`--nuit` = fond, `--creme` = texte, `--rose` = action). En-tête en verre
+clair (flou, repli opaque) ; barre de recherche en segments Quoi / Où / Quand (`.barre-recherche`,
+accueil et /recherche). L'application, elle, reste sombre.
 Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
 en-tête (recherche et connexion d'abord), un seul pied de page (plan du site,
 choix de langue, mentions). Plan : accueil, `/recherche`, `/categories`

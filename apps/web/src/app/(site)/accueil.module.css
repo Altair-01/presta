@@ -6,38 +6,33 @@
 .accueil p { margin: 0; }
 .accueil section[id] { scroll-margin-top: 84px; }
 
-.oeil { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--laiton-clair); }
+/* Pastille de confiance au-dessus du titre (laiton pâle). */
+.oeil { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 7px 12px; border-radius: 999px; background: var(--laiton-pale); border: 1px solid rgba(201, 160, 75, 0.55); font-size: 13px; font-weight: 600; color: var(--laiton-clair); }
 
 /* Ouverture : la recherche d'abord. */
 .ouverture { padding-block: clamp(40px, 7vw, 88px) clamp(40px, 6vw, 72px); }
 .titre { font-size: clamp(36px, 6.4vw, 68px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 700 !important; margin-block: 16px 18px !important; max-width: 17ch; }
-.titre em { font-style: normal; color: var(--laiton-clair); }
+.titre em { font-style: normal; color: var(--rose); }
 .chapeau { font-size: clamp(17px, 2vw, 20px); color: var(--creme-2); max-width: 56ch; }
 
-.recherche {
-  display: grid; gap: 10px; grid-template-columns: 2fr 1.4fr auto; align-items: end;
-  background: var(--surface); padding: 14px; border-radius: 20px; margin-top: 28px; max-width: 860px;
-  border: 1px solid var(--trait);
-}
-.recherche input { font-size: 16px; }
-@media (max-width: 720px) { .recherche { grid-template-columns: 1fr; } }
+.recherche { margin-top: 28px; max-width: 1040px; }
 
 .populaires { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 .populaires > span { color: var(--creme-3); font-size: 14px; margin-right: 4px; }
 .prestataireLien { margin-top: 20px; color: var(--creme-2); font-size: 15px; }
-.prestataireLien a { color: var(--laiton-clair); font-weight: 600; }
+.prestataireLien a { color: var(--lien); font-weight: 600; }
 
 /* Familles de métiers */
 .bloc { padding-block: clamp(32px, 5vw, 64px) clamp(48px, 7vw, 88px); border-top: 1px solid var(--trait); }
 .titreBloc { font-size: clamp(22px, 3vw, 30px); line-height: 1.15; letter-spacing: -0.015em; }
 .familles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
 .famille {
-  background: var(--surface); border: 1px solid var(--trait); border-radius: 16px; padding: 20px 20px 22px;
-  text-decoration: none; transition: background-color 0.15s ease, border-color 0.15s ease; display: block;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 18px; padding: 18px 18px 20px;
+  text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; display: block;
 }
-.famille:hover { background: var(--surface-haute); border-color: var(--trait-fort); }
-.famille:focus-visible { outline: 2px solid var(--laiton-clair); outline-offset: 2px; }
-.pastille { width: 40px; height: 40px; border-radius: 12px; background: rgba(201, 160, 75, 0.16); color: var(--laiton-clair); display: grid; place-items: center; margin-bottom: 14px; }
+.famille:hover { border-color: rgba(15, 122, 90, 0.45); box-shadow: 0 6px 18px rgba(13, 40, 30, 0.07); }
+.famille:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.pastille { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-haute); color: var(--creme); display: grid; place-items: center; margin-bottom: 14px; border-radius: 14px; }
 .pastille svg { width: 21px; height: 21px; }
 .famille strong { display: block; font-size: 16px; font-weight: 600; margin-bottom: 5px; }
 /* Classe dédiée : un sélecteur « .famille span » visait aussi la pastille et

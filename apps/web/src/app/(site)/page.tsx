@@ -67,14 +67,30 @@ export default async function Accueil() {
           </h1>
           <p className={s.chapeau}>{t('Des professionnels vérifiés par l’équipe, qui répondent sous {heures} heures.', { heures })}</p>
 
-          <form className={s.recherche} action="/recherche" method="get" role="search" aria-label={t('Rechercher un prestataire')}>
-            <label className="champ">
-              {t('Quel service ?')}
-              <input name="q" placeholder={t('Plombier, coiffeuse, traiteur…')} autoComplete="off" enterKeyHint="search" />
+          <form className={`barre-recherche ${s.recherche}`} action="/recherche" method="get" role="search" aria-label={t('Rechercher un prestataire')}>
+            <label className="segment principal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <line x1="15.8" y1="15.8" x2="20.5" y2="20.5" />
+              </svg>
+              <span className="segment-texte">
+                <span className="segment-titre">{t('Quoi')}</span>
+                <input name="q" placeholder={t('Métier, famille ou nom')} autoComplete="off" enterKeyHint="search" />
+              </span>
             </label>
-            <label className="champ">
-              {t('Où ?')}
-              <input name="zone" placeholder={t('Quartier, ville')} autoComplete="off" enterKeyHint="search" />
+            <label className="segment">
+              <span className="segment-texte">
+                <span className="segment-titre">{t('Où')}</span>
+                <input name="zone" placeholder={t('Quartier, ville ou zone')} autoComplete="off" enterKeyHint="search" />
+              </span>
+            </label>
+            <label className="segment">
+              <span className="segment-texte">
+                <span className="segment-titre">
+                  {t('Quand')} <span className="facultatif">· {t('facultatif')}</span>
+                </span>
+                <input type="date" name="jour" min={new Date().toISOString().slice(0, 10)} />
+              </span>
             </label>
             <button className="bouton plein" type="submit">
               {t('Rechercher')}

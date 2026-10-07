@@ -1,36 +1,45 @@
-/* Presta Konnect, plateforme web. Mêmes couleurs que l'application et le site
-   vitrine (packages/design-tokens) ; police du système ; un seul élément rose
-   par écran ; le laiton ne porte que la confiance (badge vérifié, tarif). */
+/* Presta Konnect, plateforme web. Thème clair « Émeraude » depuis le 07/10/2026
+   (l'application reste sombre) ; police du système ; l'émeraude porte l'action,
+   le laiton ne porte que la confiance (badge vérifié, tarif). */
 :root {
-  --nuit: #0d1133;
-  --surface: #161c4c;
-  --surface-haute: #1f2660;
-  --creme: #f4efe3;
-  --creme-2: #bdb5a4;
-  --creme-3: #9a9586; /* ≥ 4,5:1 sur nuit, surface et surface haute (WCAG AA, audit du 01/10/2026) */
-  --rose: #de4f77;
-  --rose-presse: #c84268;
-  --sur-rose: #0d1133;
+  /* Thème « Émeraude » (07/10/2026) : fond clair, texte indigo, émeraude pour
+     l'action, laiton pour la confiance. Les noms des jetons datent du thème
+     sombre (nuit = fond, crème = texte, rose = action) : ils gardent leur rôle. */
+  --nuit: #f6f8f4;
+  --surface: #ffffff;
+  --surface-haute: #ecf1ec;
+  --creme: #0d1133;
+  --creme-2: #4a4f7a;
+  --creme-3: #5d6286; /* ≥ 4,5:1 sur fond, surface et surface haute (WCAG AA) */
+  --rose: #0f7a5a;
+  --rose-presse: #0b5e45;
+  --sur-rose: #ffffff;
+  --lien: #0b5e45;
   --laiton: #c9a04b;
-  --laiton-clair: #e0c084;
-  --trait: rgba(244, 239, 227, 0.14);
-  --trait-fort: rgba(244, 239, 227, 0.26);
-  --succes: #5fbf8b;
-  --erreur: #e08a8a;
+  --laiton-clair: #8a6b1f; /* texte laiton : tarifs, mentions de confiance */
+  --laiton-pale: #f7f0de;
+  --trait: rgba(13, 40, 30, 0.09);
+  --trait-fort: rgba(13, 40, 30, 0.22);
+  --succes: #1f7a4f;
+  --erreur: #b04a4a;
+  --info: #1c6e86;
+  --ombre: 0 1px 2px rgba(13, 40, 30, 0.05), 0 8px 24px rgba(13, 40, 30, 0.06);
+  --ombre-forte: 0 1px 2px rgba(13, 40, 30, 0.05), 0 14px 40px rgba(13, 40, 30, 0.08);
 
-  --police: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --police: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;
   --gouttiere: clamp(16px, 4vw, 48px);
   --large: 1120px;
-  --rayon: 16px;
-  --rayon-champ: 12px;
-  color-scheme: dark;
+  --rayon: 20px;
+  --rayon-champ: 14px;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--nuit);
+  /* Un halo émeraude très diffus en haut de page, sur le fond clair. */
+  background: radial-gradient(80% 50% at 90% -10%, rgba(15, 122, 90, 0.1), transparent 60%) no-repeat, var(--nuit);
   color: var(--creme);
   font-family: var(--police);
   font-size: 16px;
@@ -67,7 +76,9 @@ p { margin: 0; }
 .titre-section { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--creme-2); font-weight: 500; }
 
 /* En-tête */
-.entete { position: sticky; top: 0; z-index: 10; background: var(--nuit); border-bottom: 1px solid var(--trait); }
+/* En-tête en verre clair : le contenu passe dessous, flouté. Repli opaque si le flou n'est pas pris en charge. */
+.entete { position: sticky; top: 0; z-index: 10; background: rgba(246, 248, 244, 0.94); border-bottom: 1px solid rgba(13, 40, 30, 0.08); }
+@supports (backdrop-filter: blur(1px)) { .entete { background: rgba(246, 248, 244, 0.78); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); } }
 .entete .barre { max-width: var(--large); margin: 0 auto; padding: 12px var(--gouttiere); display: flex; align-items: center; gap: 16px; }
 .marque { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
 /* Le signe a 7,5 px de vide à gauche dans son dessin (viewBox 32, barre à x = 8) :
@@ -113,10 +124,10 @@ p { margin: 0; }
 }
 
 /* En-tête : la recherche et la connexion d'abord. */
-.recherche-entete { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--trait-fort); border-radius: 999px; padding-left: 14px; min-height: 38px; }
+.recherche-entete { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--trait); border-radius: 999px; padding-left: 16px; min-height: 42px; box-shadow: 0 1px 2px rgba(13, 40, 30, 0.05); }
 .recherche-entete input { background: none; border: 0; color: var(--creme); font: inherit; font-size: 14px; width: 180px; outline: none; }
 .recherche-entete input::placeholder { color: var(--creme-3); }
-.recherche-entete:focus-within { outline: 2px solid var(--laiton); outline-offset: 1px; }
+.recherche-entete:focus-within { outline: 3px solid var(--rose); outline-offset: 2px; }
 .bouton-icone { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border-radius: 999px; border: 0; background: transparent; color: var(--creme); cursor: pointer; }
 .bouton-icone:hover { background: var(--surface-haute); }
 .recherche-mobile { display: none; border: 1px solid var(--trait-fort); }
@@ -153,13 +164,13 @@ p { margin: 0; }
 .bouton.plein:hover { background: var(--rose-presse); }
 .bouton.vide { border-color: var(--trait-fort); }
 .bouton.vide:hover { border-color: var(--creme-2); }
-.bouton.discret { color: var(--laiton-clair); padding: 0 8px; min-height: 36px; }
+.bouton.discret { color: var(--lien); padding: 0 8px; min-height: 36px; }
 .bouton.discret:hover { text-decoration: underline; }
 .bouton.large { width: 100%; }
 .bouton.petit { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .bouton[disabled] { opacity: 0.45; cursor: default; }
 /* Soulignés : un lien ne se distingue pas du texte par la seule couleur (WCAG 1.4.1). */
-.lien { color: var(--laiton-clair); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.lien { color: var(--lien); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .lien:hover { text-decoration: underline; }
 
 /* Champs */
@@ -213,11 +224,11 @@ a.carte:hover { background: var(--surface-haute); }
 
 /* Statuts */
 .statut { display: inline-block; padding: 2px 12px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 500; white-space: nowrap; }
-.statut.en_attente { background: rgba(201, 160, 75, 0.18); border-color: #c9a04b; color: #e0c084; }
-.statut.confirmee { background: rgba(95, 191, 139, 0.16); border-color: #5fbf8b; color: #5fbf8b; }
-.statut.refusee { background: rgba(224, 138, 138, 0.14); border-color: #e08a8a; color: #e08a8a; }
-.statut.annulee { border-color: rgba(244, 239, 227, 0.3); color: #bdb5a4; }
-.statut.terminee { background: #242c6e; border-color: #343e8e; color: #bdb5a4; }
+.statut.en_attente { background: rgba(201, 160, 75, 0.18); border-color: #c9a04b; color: #8a6b1f; }
+.statut.confirmee { background: rgba(31, 122, 79, 0.1); border-color: #1f7a4f; color: #1f7a4f; }
+.statut.refusee { background: rgba(176, 74, 74, 0.09); border-color: #b04a4a; color: #b04a4a; }
+.statut.annulee { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
+.statut.terminee { background: var(--surface-haute); border-color: var(--trait-fort); color: #4a4f7a; }
 .verifie { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--laiton); color: var(--nuit); font-size: 13px; font-weight: 600; }
 
 /* Fiches dans les listes */
@@ -243,14 +254,14 @@ a.carte:hover { background: var(--surface-haute); }
   color: var(--creme-3); font: inherit; font-size: 15px; cursor: default; font-variant-numeric: tabular-nums;
 }
 .calendrier button.libre { border: 1px solid var(--laiton); color: var(--creme); background: var(--surface-haute); cursor: pointer; }
-.calendrier button.pris { border: 1px solid rgba(224, 138, 138, 0.5); }
+.calendrier button.pris { border: 1px solid rgba(176, 74, 74, 0.5); }
 .calendrier button.choisi { background: var(--rose); border-color: var(--rose); color: var(--sur-rose); font-weight: 600; }
 
 .legende { display: flex; gap: 14px; flex-wrap: wrap; }
 .legende span { display: inline-flex; align-items: center; gap: 6px; }
 .legende span::before { content: ''; width: 12px; height: 12px; border-radius: 4px; border: 1px dashed var(--trait); }
 .legende .libre::before { border: 1px solid var(--laiton); background: var(--surface-haute); }
-.legende .pris::before { border: 1px solid rgba(224, 138, 138, 0.5); }
+.legende .pris::before { border: 1px solid rgba(176, 74, 74, 0.5); }
 
 /* Conversation */
 .fil { display: grid; gap: 10px; }
@@ -267,7 +278,7 @@ a.carte:hover { background: var(--surface-haute); }
 .carte-fil dd { margin: 0; }
 .composeur { position: sticky; bottom: 0; background: var(--nuit); padding: 12px 0; border-top: 1px solid var(--trait); display: grid; gap: 8px; }
 
-.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-haute); color: var(--laiton-clair); display: grid; place-items: center; font-weight: 600; flex: none; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-haute); color: var(--lien); display: grid; place-items: center; font-weight: 600; flex: none; }
 .rangee { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface); border-radius: 14px; text-decoration: none; }
 a.rangee:hover { background: var(--surface-haute); }
 /* Rangée sans lien (une notification sans page où mener) : un bouton qui se lit comme les autres. */
@@ -288,7 +299,7 @@ dialog.dialogue {
   border: 1px solid var(--trait-fort); border-radius: 18px; background: var(--surface); color: var(--creme);
   padding: 24px; width: min(520px, calc(100vw - 32px));
 }
-dialog.dialogue::backdrop { background: rgba(5, 7, 24, 0.7); }
+dialog.dialogue::backdrop { background: rgba(13, 17, 51, 0.4); }
 dialog.dialogue h2 { font-size: 20px; }
 .lien-compact { background: none; border: 0; padding: 0; font: inherit; font-size: inherit; color: var(--creme-3); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .lien-compact:hover { color: var(--creme-2); }
@@ -296,7 +307,7 @@ dialog.dialogue h2 { font-size: 20px; }
 /* Aide : questions dépliables */
 details.question summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
 details.question summary::-webkit-details-marker { display: none; }
-details.question summary::after { content: '+'; color: var(--laiton-clair); font-weight: 400; }
+details.question summary::after { content: '+'; color: var(--lien); font-weight: 400; }
 details.question[open] summary::after { content: '−'; }
 details.question p { margin: 4px 0 0; }
 
@@ -350,17 +361,17 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
 .jour-dispo { min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
 .jour-dispo strong { font-size: 20px; }
 .jour-dispo.libre { background: var(--surface-haute); border-color: var(--laiton); color: var(--creme); }
-a.jour-dispo.libre:hover { background: var(--surface); border-color: var(--laiton-clair); }
+a.jour-dispo.libre:hover { background: var(--surface-haute); border-color: var(--lien); }
 /* Un jour libre se choisit : une flèche le dit, en plus de la phrase sous le titre. */
 a.jour-dispo.libre span:last-child::after { content: ' →' / ''; }
-.jour-dispo.pris { border-color: rgba(224, 138, 138, 0.55); color: var(--erreur); }
+.jour-dispo.pris { border-color: rgba(176, 74, 74, 0.5); color: var(--erreur); }
 
 /* Avertissement avant déconnexion pour inactivité : en bas de l'écran, au-dessus de tout. */
 .alerte-session {
   position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
   bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 32px));
   display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px;
-  background: var(--surface); border: 1px solid var(--trait-fort); box-shadow: 0 12px 40px rgba(5, 7, 24, 0.55);
+  background: var(--surface); border: 1px solid var(--trait-fort); box-shadow: var(--ombre-forte);
 }
 .alerte-session p { margin: 0; }
 
@@ -404,7 +415,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .bandeau-reseau {
   position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60;
   max-width: calc(100% - 32px); margin: 0; padding: 10px 18px; border-radius: 999px; font-size: 15px;
-  background: var(--surface-haute); color: var(--creme); border: 1px solid var(--trait-fort); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  background: var(--surface-haute); color: var(--creme); border: 1px solid var(--trait-fort); box-shadow: var(--ombre-forte);
 }
 
 /* Avis d'une fiche (refonte du 07/10/2026) : la moyenne et sa répartition d'abord, puis
@@ -428,3 +439,28 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .avis-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .avis-texte { margin: 0; color: var(--creme); line-height: 1.55; overflow-wrap: anywhere; }
 .avis-actions { display: flex; justify-content: flex-end; font-size: 13px; }
+
+/* ─── Barre de recherche « Émeraude » (accueil, page Rechercher) ─────────────
+   Un bloc blanc qui flotte, des segments Quoi / Où / Quand sur fond clair,
+   l'intitulé court au-dessus de la saisie, le bouton émeraude. */
+.barre-recherche {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; padding: 8px;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 28px; box-shadow: var(--ombre-forte);
+}
+.barre-recherche .segment {
+  flex: 1 1 170px; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 18px;
+  border-radius: 20px; background: var(--nuit); cursor: text; min-width: 0;
+}
+.barre-recherche .segment.principal { flex: 2 1 260px; }
+.barre-recherche .segment:focus-within { outline: 3px solid var(--rose); outline-offset: 0; background: var(--surface); }
+.barre-recherche .segment svg { flex: none; color: var(--creme); }
+.barre-recherche .segment-texte { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.barre-recherche .segment-titre { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--creme); }
+.barre-recherche .segment-titre .facultatif { font-weight: 400; color: var(--creme-3); }
+.barre-recherche input, .barre-recherche select {
+  border: 0; background: transparent; padding: 0; min-height: 0; width: 100%; outline: none;
+  font: inherit; font-size: 16px; line-height: 20px; color: var(--creme);
+}
+.barre-recherche input::placeholder { color: var(--creme-3); }
+.barre-recherche > .bouton { flex: 1 1 150px; min-height: 60px; border-radius: 20px; font-size: 17px; padding: 0 28px; }
+.barre-recherche > details { flex-basis: 100%; padding: 4px 12px 8px; }
