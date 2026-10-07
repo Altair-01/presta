@@ -54,6 +54,7 @@ export type RootStackParamList = {
   Appareils: undefined;
   Blocages: undefined;
   Reglages: undefined;
+  Adresse: undefined;
   MotDePasseOublie: undefined;
   NouveauMotDePasse: undefined;
   /** `versAccueil` : une fois connecté, ouvrir l'accueil plutôt que revenir en arrière. */

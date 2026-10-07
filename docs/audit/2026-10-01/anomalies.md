@@ -302,13 +302,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-009 — Aucune limite de débit sur les messages
 
-**Gravité** : Low · **Plateforme** : API · **Statut** : Ouverte (recommandation)
+**Gravité** : Low · **Plateforme** : API · **Statut** : Corrigée (07/10) — déclencheur messages_debit, 30 messages par minute (paramètre messagerie.messages_par_minute), hint « trop_vite » traduit sur le site et dans l’appli (build 17)
 
 - **Constat** : Un compte peut envoyer des dizaines de messages par seconde (60 en 147 ms), chacun déclenchant une notification.
 - **Reproduction** : 60 POST simultanés (API-017).
 - **Cause** : Pas de limite par auteur côté base ; Supabase ne limite pas l’API REST.
 - **Impact** : Harcèlement par rafale de messages et de notifications ; atténué par le blocage, la limite de 3 demandes en attente et de conversations ouvertes par jour.
 - **Correctif** : Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».
+- **Retest** : Retest local : 6e message refusé avec une limite à 5 ; l’autre partie écrit normalement ; messages écrits par le serveur non comptés (supabase/tests/21)
 - **Références** : API4:2023
 - **Tests** : API-017
 
@@ -430,13 +431,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-033 — Déconnexion hors ligne : le téléphone reste inscrit aux notifications
 
-**Gravité** : Low · **Plateforme** : iOS, Android · **Statut** : Ouverte
+**Gravité** : Low · **Plateforme** : iOS, Android · **Statut** : Corrigée (07/10) — appareils liés à leur session (appareils.session_id, posé par le serveur) : une session fermée ne reçoit plus rien ; l’appli finit la déconnexion au retour du réseau (build 17)
 
 - **Constat** : La déconnexion retire le jeton de notification avant de fermer la session ; sans réseau, ce retrait échoue et le téléphone continue de recevoir les notifications du compte.
 - **Reproduction** : NOTIF-003 (revue).
 - **Cause** : Retrait possible seulement avec la session ouverte.
 - **Impact** : Notifications du compte visibles par la personne suivante sur le téléphone.
 - **Correctif** : Recommandé : retenir le jeton à libérer et le retirer à la reconnexion au réseau (fonction serveur dédiée), ou lier le jeton à la session et ne plus envoyer quand elle est fermée.
+- **Retest** : Retest local : session ouverte, l’appareil reçoit ; session supprimée, plus rien ; session imposée par le client ignorée (supabase/tests/21). Fin de déconnexion hors ligne : vérification sur téléphone avec la build 17
 - **Références** : Mission §20
 - **Tests** : NOTIF-003
 
@@ -494,13 +496,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-042 — Adresse e-mail non modifiable par la personne
 
-**Gravité** : Low · **Plateforme** : Web, mobile · **Statut** : Ouverte
+**Gravité** : Low · **Plateforme** : Web, mobile · **Statut** : Corrigée (07/10) — Mon compte (site) et Réglages → Adresse e-mail (appli, build 17), mot de passe actuel exigé ; modèle bilingue « Change Email Address » à coller dans Supabase
 
 - **Constat** : Nom, téléphone, fiche et mot de passe se modifient seuls ; l'adresse e-mail non : il faut écrire à l'équipe.
 - **Reproduction** : RGPD-008.
 - **Cause** : Fonction non développée.
 - **Impact** : Rectification plus lente ; charge pour l’équipe.
 - **Correctif** : Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).
+- **Retest** : Retest local (e2e/adresse.spec.ts) : mauvais mot de passe refusé, puis adresse changée par les liens reçus. Constat : Supabase Auth v2.197 en local valide dès le premier lien malgré « Secure email change », d’où le mot de passe exigé
 - **Références** : Loi 2008-12 art. 68
 - **Tests** : RGPD-008
 
@@ -518,13 +521,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-045 — Ni préproduction ni procédure de retour arrière de la base
 
-**Gravité** : Low · **Plateforme** : CI/CD · **Statut** : Ouverte
+**Gravité** : Low · **Plateforme** : CI/CD · **Statut** : Corrigée en partie (07/10) — sauvegarde de la production avant chaque push (scripts/pousser-migrations.sh), procédure écrite (docs/exploitation/retour-arriere.md) ; préproduction : décision de l’entreprise
 
 - **Constat** : Les changements passent de la base locale à la production ; les migrations sont à sens unique, sans sauvegarde systématique avant de les pousser.
 - **Reproduction** : CICD-003.
 - **Cause** : Environnement unique de production.
 - **Impact** : Retour arrière lent en cas de migration fautive.
 - **Correctif** : Projet ou branche Supabase de préproduction ; sauvegarde (pg_dump) avant chaque supabase db push ; procédure écrite de retour arrière (Vercel, base, applis).
+- **Retest** : Dump vérifié sur la base locale
 - **Références** : Mission §29
 - **Tests** : CICD-003
 

@@ -1,0 +1,63 @@
+<!doctype html>
+<!--
+  Modèle « Change Email Address » de Supabase Auth (ANO-042, 07/10/2026).
+  Sujet : Confirmez le changement d’adresse · Confirm your email change
+  Envoyé à l’ancienne adresse et à la nouvelle (« Secure email change ») :
+  l’adresse ne change qu’une fois les deux liens ouverts.
+  À coller dans le tableau de bord (Authentication → Emails → Templates) :
+  les réglages d'authentification distants ne passent pas par config.toml.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Presta Konnect</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f4f2ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0d1133;">
+    <div style="display:none;max-height:0;overflow:hidden;">Confirmez le changement d’adresse e-mail de votre compte Presta Konnect.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ec;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="background:#0d1133;padding:20px 24px;">
+                <span style="color:#f4efe3;font-size:19px;font-weight:600;letter-spacing:-0.01em;">presta konnect</span>
+              </td>
+            </tr>
+            <tr>
+              <td lang="fr" style="padding:28px 24px 8px;">
+                <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;">Changement d’adresse e-mail</h1>
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d4263;">Une demande a été faite pour remplacer l’adresse de votre compte, {{ .Email }}, par {{ .NewEmail }}. Un e-mail part vers chacune des deux adresses : l’adresse ne change qu’une fois les deux liens ouverts.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="background:#de4f77;border-radius:999px;">
+                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 24px;color:#0d1133;font-size:16px;font-weight:600;text-decoration:none;">Confirmer le changement</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:24px 0 0;font-size:14px;line-height:1.55;color:#5c6080;">Ce lien ne sert qu’une fois. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message et changez votre mot de passe : l’adresse ne changera pas sans ce lien.</p>
+              </td>
+            </tr>
+            <tr>
+              <td lang="en" style="padding:24px 24px 8px;">
+                <div style="border-top:1px solid #e6e3da;padding-top:24px;">
+                  <p style="margin:0 0 8px;font-size:17px;font-weight:600;">Email address change</p>
+                  <p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3d4263;">A request was made to replace your account’s address, {{ .Email }}, with {{ .NewEmail }}. An email goes to each address: the address changes only once both links are opened. Use the button above, or <a href="{{ .ConfirmationURL }}" style="color:#b0355a;">this link</a>.</p>
+                  <p style="margin:0;font-size:14px;line-height:1.55;color:#5c6080;">The link works only once. If you did not make this request, ignore this email and change your password: the address will not change without this link.</p>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px 24px 28px;">
+                <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#7a7d95;">Si le bouton ne fonctionne pas · If the button does not work:</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#5c6080;">{{ .ConfirmationURL }}</a></p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#7a7d95;">Envoyé à {{ .Email }} · Presta Konnect · <a href="mailto:contact@prestakonnect.com" style="color:#7a7d95;">contact@prestakonnect.com</a></p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

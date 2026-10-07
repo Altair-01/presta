@@ -16,9 +16,9 @@
   "Informational": 5
  },
  "etats_anomalies": {
-  "corrigée": 35,
-  "ouverte": 9,
+  "corrigée": 39,
   "constat": 2,
+  "ouverte": 5,
   "en partie": 1
  },
  "gravite_etat": {
@@ -31,9 +31,9 @@
    "ouverte": 1
   },
   "Low": {
-   "corrigée": 17,
-   "ouverte": 5,
-   "en partie": 1
+   "corrigée": 21,
+   "en partie": 1,
+   "ouverte": 1
   },
   "Informational": {
    "constat": 2,
@@ -124,12 +124,6 @@
  },
  "ouvertes": [
   {
-   "id": "ANO-009",
-   "titre": "Aucune limite de débit sur les messages",
-   "gravite": "Low",
-   "statut": "Ouverte (recommandation)"
-  },
-  {
    "id": "ANO-021",
    "titre": "Contenu des fichiers non vérifié par le serveur",
    "gravite": "Informational",
@@ -154,32 +148,14 @@
    "statut": "Code prêt — en production (05/10) ; jeton Expo à créer puis activer"
   },
   {
-   "id": "ANO-033",
-   "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications",
-   "gravite": "Low",
-   "statut": "Ouverte"
-  },
-  {
    "id": "ANO-041",
    "titre": "Durées de conservation annoncées mais non appliquées",
    "gravite": "Medium",
    "statut": "Ouverte — validation juridique puis développement"
   },
   {
-   "id": "ANO-042",
-   "titre": "Adresse e-mail non modifiable par la personne",
-   "gravite": "Low",
-   "statut": "Ouverte"
-  },
-  {
    "id": "ANO-044",
    "titre": "Pas de lint ni de tests unitaires JS",
-   "gravite": "Low",
-   "statut": "Ouverte"
-  },
-  {
-   "id": "ANO-045",
-   "titre": "Ni préproduction ni procédure de retour arrière de la base",
    "gravite": "Low",
    "statut": "Ouverte"
   }
@@ -196,6 +172,12 @@
    "titre": "Planning hebdomadaire : enregistrement en deux temps, perte possible",
    "gravite": "High",
    "statut": "Corrigée — fonction et site en production (05/10) ; appli : build 13"
+  },
+  {
+   "id": "ANO-009",
+   "titre": "Aucune limite de débit sur les messages",
+   "gravite": "Low",
+   "statut": "Corrigée (07/10) — déclencheur messages_debit, 30 messages par minute (paramètre messagerie.messages_par_minute), hint « trop_vite » traduit sur le site et dans l’appli (build 17)"
   },
   {
    "id": "ANO-010",
@@ -264,6 +246,12 @@
    "statut": "Corrigée — build 13 (Android)"
   },
   {
+   "id": "ANO-033",
+   "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications",
+   "gravite": "Low",
+   "statut": "Corrigée (07/10) — appareils liés à leur session (appareils.session_id, posé par le serveur) : une session fermée ne reçoit plus rien ; l’appli finit la déconnexion au retour du réseau (build 17)"
+  },
+  {
    "id": "ANO-035",
    "titre": "Photos des fiches : originaux en vignettes, sans cache",
    "gravite": "Medium",
@@ -274,6 +262,18 @@
    "titre": "Contrastes insuffisants et liens repérables par la seule couleur",
    "gravite": "Medium",
    "statut": "Corrigée — site en ligne (05/10) ; appli : build 13"
+  },
+  {
+   "id": "ANO-042",
+   "titre": "Adresse e-mail non modifiable par la personne",
+   "gravite": "Low",
+   "statut": "Corrigée (07/10) — Mon compte (site) et Réglages → Adresse e-mail (appli, build 17), mot de passe actuel exigé ; modèle bilingue « Change Email Address » à coller dans Supabase"
+  },
+  {
+   "id": "ANO-045",
+   "titre": "Ni préproduction ni procédure de retour arrière de la base",
+   "gravite": "Low",
+   "statut": "Corrigée en partie (07/10) — sauvegarde de la production avant chaque push (scripts/pousser-migrations.sh), procédure écrite (docs/exploitation/retour-arriere.md) ; préproduction : décision de l’entreprise"
   }
  ]
 }

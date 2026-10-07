@@ -1,6 +1,7 @@
 'use server';
 import { headers } from 'next/headers';
-import { connexion, motDePasse } from '@presta/schemas';
+import { createClient } from '@supabase/supabase-js';
+import { connexion, motDePasse, nouvelleAdresse } from '@presta/schemas';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { destinationSure } from '@/lib/destination';
 
@@ -117,4 +118,44 @@ export async function supprimerMonCompte(): Promise<'ok' | 'reservations_en_cour
   // La session n'existe plus côté Supabase : on efface les cookies.
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   return 'ok';
+}
+
+/**
+ * Changer d'adresse e-mail (ANO-042), après le mot de passe actuel. Supabase
+ * envoie un lien à l'ancienne adresse et un à la nouvelle. Les liens
+ * reviennent sur le compte.
+ */
+export async function changerAdresse(
+  email: string,
+  motDePasseActuel: string,
+  captchaToken?: string,
+): Promise<'ok' | 'invalide' | 'identique' | 'mot_de_passe' | 'captcha' | 'prise' | 'patienter' | 'erreur'> {
+  const saisie = nouvelleAdresse.safeParse({ email });
+  if (!saisie.success) return 'invalide';
+  const supabase = await supabaseServeur();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) return 'erreur';
+  if (data.user.email.toLowerCase() === saisie.data.email.toLowerCase()) return 'identique';
+  if (typeof motDePasseActuel !== 'string' || !motDePasseActuel) return 'mot_de_passe';
+  // Le mot de passe actuel d'abord : une session volée ne suffit pas à
+  // détourner le compte. Supabase Auth valide le changement dès le premier lien
+  // ouvert (constaté en local, v2.197), même avec « Secure email change ».
+  const verification = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error: eMdp } = await verification.auth.signInWithPassword({
+    email: data.user.email,
+    password: motDePasseActuel,
+    options: { captchaToken },
+  });
+  if (eMdp) return eMdp.code === 'captcha_failed' ? 'captcha' : 'mot_de_passe';
+  await verification.auth.signOut({ scope: 'local' });
+  const { error } = await supabase.auth.updateUser(
+    { email: saisie.data.email },
+    { emailRedirectTo: `${await origine()}/auth/callback?suite=${encodeURIComponent('/compte?adresse=confirmee')}` },
+  );
+  if (!error) return 'ok';
+  if (error.code === 'email_exists') return 'prise';
+  if (error.code === 'over_email_send_rate_limit' || error.status === 429) return 'patienter';
+  return 'erreur';
 }

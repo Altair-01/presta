@@ -388,7 +388,14 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
     setEnvoi(true);
     const { data, error } = await supabase.from('messages').insert({ conversation_id: id, auteur_id: moi.id, contenu }).select().single();
     setEnvoi(false);
-    if (error) return setErreur(error.hint === 'bloque' ? t('Vous ne pouvez plus écrire dans cette conversation.') : t('Message non envoyé. Vérifiez votre connexion.'));
+    if (error)
+      return setErreur(
+        error.hint === 'bloque'
+          ? t('Vous ne pouvez plus écrire dans cette conversation.')
+          : error.hint === 'trop_vite'
+            ? t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.')
+            : t('Message non envoyé. Vérifiez votre connexion.'),
+      );
     // Affiché tout de suite, sans attendre l'écho du temps réel (dédoublonné par id).
     setMessages((l) => (l?.some((m) => m.id === data.id) ? l : [...(l ?? []), data as Message]));
     setErreur(null);
@@ -411,6 +418,8 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
               ? t('Fichier trop lourd : 25 Mo au maximum.')
               : probleme === 'bloque'
                 ? t('Vous ne pouvez plus écrire dans cette conversation.')
+                : probleme === 'trop_vite'
+                  ? t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.')
                 : probleme
                 ? t('Pièce jointe non envoyée. Réessayez.')
                 : null,

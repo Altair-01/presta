@@ -1,6 +1,8 @@
-import { Alert, Linking } from 'react-native';
-import { FunctionsHttpError } from '@supabase/supabase-js';
+import { Alert, AppState, Linking } from 'react-native';
+import { createClient, FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { env } from './env';
+import { secureStorage } from './secureStorage';
 import { viderCacheImages } from '../../modules/sans-cache-http';
 import { jetonAppareil } from './push';
 import { t } from './langue';
@@ -15,10 +17,61 @@ import { t } from './langue';
  */
 export async function seDeconnecter(portee: 'local' | 'global' = 'local') {
   const jeton = jetonAppareil();
-  if (jeton) await supabase.from('appareils').delete().eq('jeton', jeton);
-  await supabase.auth.signOut({ scope: portee });
+  const { data } = await supabase.auth.getSession();
+  const session = data.session;
+  const retrait = jeton ? await supabase.from('appareils').delete().eq('jeton', jeton) : { error: null };
+  const { error } = await supabase.auth.signOut({ scope: portee });
+  // Sans réseau (ANO-033) : la session reste ouverte côté serveur et l'appareil
+  // inscrit. Le téléphone oublie la session ; on finira dès que le réseau revient.
+  if ((retrait.error || error) && session) {
+    const attente: EnAttente = { uid: session.user.id, refresh: session.refresh_token, jeton, portee };
+    await secureStorage.setItem(CLE_EN_ATTENTE, JSON.stringify(attente)).catch(() => {});
+  }
   // Photos des conversations, pièces de litige et d'identité : rien ne reste.
   await viderCacheImages();
+}
+
+const CLE_EN_ATTENTE = 'presta.deconnexion.enattente';
+type EnAttente = { uid: string; refresh: string; jeton: string | null; portee: 'local' | 'global' };
+let enCours = false;
+
+/**
+ * Finit une déconnexion faite sans réseau : avec l'ancienne session, le jeton
+ * de notification est retiré et la session fermée côté serveur. Si le serveur
+ * ne la connaît plus (fermée, expirée), il n'y a plus rien à faire : un
+ * appareil dont la session est fermée ne reçoit plus de notification.
+ */
+export async function finirDeconnexionEnAttente() {
+  if (enCours) return;
+  enCours = true;
+  try {
+    const brut = await secureStorage.getItem(CLE_EN_ATTENTE);
+    if (!brut) return;
+    const attente = JSON.parse(brut) as EnAttente;
+    const c = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data, error } = await c.auth.refreshSession({ refresh_token: attente.refresh });
+    // Toujours hors ligne (pas de réponse du serveur) : on réessaiera.
+    if (error && !(error.status && error.status >= 400 && error.status < 500)) return;
+    if (data.session) {
+      if (attente.jeton) await c.from('appareils').delete().eq('jeton', attente.jeton).eq('profil_id', attente.uid);
+      await c.auth.signOut({ scope: attente.portee });
+    }
+    await secureStorage.removeItem(CLE_EN_ATTENTE);
+  } catch {
+    // On réessaiera au prochain retour de l'application.
+  } finally {
+    enCours = false;
+  }
+}
+
+/** Branchée une fois au démarrage : au lancement, puis à chaque retour au premier plan. */
+export function installerFinDeconnexion() {
+  void finirDeconnexionEnAttente();
+  AppState.addEventListener('change', (etat) => {
+    if (etat === 'active') void finirDeconnexionEnAttente();
+  });
 }
 
 /** Confirmation avant de déconnecter tous les appareils. */

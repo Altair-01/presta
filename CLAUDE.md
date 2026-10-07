@@ -99,7 +99,9 @@ il passe par `useTheme()` et ses rôles sémantiques.
 - **Délai de réponse de 48 h** : passé ce délai, une demande sans réponse est
   signalée au client et aux admins (notification). Elle n'est ni annulée ni
   relancée automatiquement ; l'équipe décide de la suite.
-- **Messagerie** : un fil par réservation (le fil *est* la réservation). Aucune
+- **Messagerie** : au plus `messagerie.messages_par_minute` (30) messages écrits par une
+  personne en une minute (déclencheur `messages_debit`, hint `trop_vite`, ANO-009).
+  Un fil par réservation (le fil *est* la réservation). Aucune
   conversation sans créneau : c'est la demande qui ouvre le fil, et son premier
   message (type `demande`, écrit par le trigger) récapitule créneau, lieu,
   nombre de personnes et message du client. Le fil passe en lecture seule quand
@@ -145,7 +147,10 @@ il passe par `useTheme()` et ses rôles sémantiques.
 Les notifications partent de la base : un trigger sur `notifications` appelle
 l'API push d'Expo (pg_net) pour tous les appareils du destinataire, table
 `appareils` (RLS propriétaire). Une tâche horaire purge les jetons qu'Expo
-signale comme morts (`DeviceNotRegistered`).
+signale comme morts (`DeviceNotRegistered`). Chaque appareil est lié à la session qui
+l'a enregistré (`appareils.session_id`, posé par le serveur, 07/10/2026, ANO-033) : une
+session fermée ou expirée ne reçoit plus rien (`appareil_actif`), et l'appli finit au
+retour du réseau une déconnexion faite hors ligne (`finirDeconnexionEnAttente`).
 
 **Limite connue** : le jeton exige le `projectId` EAS (dans `app.json` depuis le
 30/09/2026), et Expo Go ne reçoit plus de push distant depuis le SDK 53 : la
@@ -307,6 +312,11 @@ depuis `apps/web` casse la résolution des paquets du monorepo) :
 
 Retirer le fichier de développement le temps de la compilation n'est pas une
 précaution : Next le lirait sinon, et la production pointerait la base locale.
+
+**Migrations en production : `./scripts/pousser-migrations.sh`** plutôt que `supabase db push`
+(07/10/2026, ANO-045) : sauvegarde de la production (schéma, puis données de `public` et `auth`)
+dans `~/Developer/presta-cles/sauvegardes/<date>/`, puis `db push`. Retour arrière (site, base,
+fonctions, applis) : `docs/exploitation/retour-arriere.md`.
 
 **Un push sur `main` ne déploie pas** (07/10/2026) : `apps/web/vercel.json`,
 `git.deploymentEnabled.main = false`. Le projet Vercel est relié au dépôt GitHub,
@@ -875,6 +885,13 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
     vérificateur PKCE) ou `raison=lien` (déjà servi, expiré).
   En local, `config.toml` autorise les retours vers les sites de développement (3100) et de test (3300).
 - **Mobile en PKCE** (`flowType: 'pkce'`) : un lien e-mail ne s'échange que sur l'appareil demandeur.
+- **Changer d'adresse e-mail** (07/10/2026, ANO-042) : Mon compte (site, action `changerAdresse`) et
+  Réglages → Adresse e-mail (appli), **mot de passe actuel exigé** (vérifié sur une session à part,
+  CAPTCHA compris, aussitôt refermée), puis liens vers l'ancienne et la nouvelle adresse, qui
+  reviennent sur `/compte?adresse=confirmee`. Constat local : Supabase Auth v2.197 valide le
+  changement dès le premier lien, même avec « Secure email change » (`double_confirm_changes`) —
+  d'où le mot de passe. Modèle `supabase/templates/email_change.html` (« Change Email Address ») à
+  coller dans le tableau de bord. Test : `e2e/adresse.spec.ts`.
 - **Suppression de compte** : fonction Supabase `supprimer-compte` (clé de service côté serveur). Sans
   réservation : suppression ; avec historique : anonymisation ; réservation en cours : refus (409).
   Déploiement : `supabase functions deploy supprimer-compte`. Test local : `supabase functions serve`

@@ -35,6 +35,7 @@ export default function Parametres() {
       'reservation.demandes_en_attente_max': t('Demandes en attente d’un même client chez un même prestataire'),
       'cloture.delai_validation_heures': t('Délai laissé au client pour confirmer une prestation déclarée terminée (heures)'),
       'moderation.signalements_par_jour': t('Signalements par personne et par jour'),
+      'messagerie.messages_par_minute': t('Messages qu’une personne peut envoyer par minute'),
       'litiges.delai_ouverture_jours': t('Délai pour ouvrir un litige après la prestation (jours)'),
       'donnees.echeance_jours': t('Échéance interne de traitement d’une demande sur les données (jours)'),
       'session.inactivite_minutes': t('Déconnexion après inactivité sur le site (minutes)'),

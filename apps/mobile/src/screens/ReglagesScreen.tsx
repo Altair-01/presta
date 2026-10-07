@@ -70,7 +70,7 @@ export function ReglagesScreen() {
               </View>
             </View>
           )}
-          <Rangee titre={t('Adresse e-mail')} valeur={session?.user.email ?? '—'} />
+          <Rangee titre={t('Adresse e-mail')} valeur={session?.user.email ?? '—'} onPress={() => navigation.navigate('Adresse')} />
           <Rangee
             titre={t('Mot de passe')}
             valeur={t('Modifier')}

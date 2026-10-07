@@ -62,7 +62,7 @@ export async function verifierPdf(fichier: File, tailleMax: number): Promise<'ta
   return String.fromCharCode(...entete) === '%PDF-' ? null : 'pdf';
 }
 
-export type ErreurEnvoi = 'video' | 'image' | 'pdf' | 'taille' | 'envoi' | 'message' | 'bloque';
+export type ErreurEnvoi = 'video' | 'image' | 'pdf' | 'taille' | 'envoi' | 'message' | 'bloque' | 'trop_vite';
 
 /**
  * Dépose la pièce dans le dossier de la conversation, puis publie le message.
@@ -104,7 +104,7 @@ export async function envoyerPieceJointe(fichier: File, conversationId: string, 
   });
   if (error) {
     await supabase.storage.from('messages').remove([chemin]);
-    return error.hint === 'bloque' ? 'bloque' : 'message';
+    return error.hint === 'bloque' ? 'bloque' : error.hint === 'trop_vite' ? 'trop_vite' : 'message';
   }
   return null;
 }

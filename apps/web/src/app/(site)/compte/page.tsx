@@ -8,6 +8,7 @@ import { BoutonDeconnexion } from './BoutonDeconnexion';
 import { ChoixLangue } from './ChoixLangue';
 import { SuppressionCompte } from './SuppressionCompte';
 import { NomCompte } from './NomCompte';
+import { AdresseCompte } from './AdresseCompte';
 import { Appareils } from './Appareils';
 import { Blocages } from './Blocages';
 
@@ -16,10 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('Mon compte') };
 }
 
-export default async function Compte() {
+export default async function Compte({ searchParams }: { searchParams: Promise<{ adresse?: string }> }) {
   const moi = await moiServeur();
   if (!moi) return versConnexion('/compte');
-  const [t, langue] = await Promise.all([tServeur(), langueServeur()]);
+  const [t, langue, { adresse }] = await Promise.all([tServeur(), langueServeur(), searchParams]);
   const role = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') }[moi.role];
 
   return (
@@ -48,6 +49,7 @@ export default async function Compte() {
       <section className="pile">
         <span className="titre-section">{t('Compte')}</span>
         <NomCompte id={moi.id} nom={moi.nom} />
+        <AdresseCompte email={moi.email} nouvelle={moi.nouvelleAdresse} confirmee={adresse === 'confirmee'} />
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
         <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>
         <Link className="rangee" href="/notifications">{t('Notifications')}</Link>

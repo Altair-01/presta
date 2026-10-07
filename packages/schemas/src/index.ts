@@ -280,6 +280,9 @@ export const TYPES_DEMANDE_DONNEES = ['acces', 'export', 'rectification', 'suppr
 
 const courriel = z.string().trim().max(254, 'Adresse e-mail invalide').pipe(z.email('Adresse e-mail invalide'));
 
+/** Nouvelle adresse e-mail du compte (ANO-042), confirmée sur l'ancienne et la nouvelle. */
+export const nouvelleAdresse = z.object({ email: courriel });
+
 /** Raison d'une action sensible, conservée au journal d'audit. */
 export const raisonAdmin = z
   .string()

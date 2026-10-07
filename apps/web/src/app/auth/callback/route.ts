@@ -30,6 +30,9 @@ export async function GET(requete: NextRequest) {
     if (error) echec = 'confirmee';
   }
   if (!echec) return vers(destination);
+  // Changement d'adresse : le lien a confirmé côté Supabase, même si le code ne
+  // s'échange pas ici (autre navigateur, ou ouvert depuis l'appli).
+  if (chemin === '/compte' && echec === 'confirmee') return vers(destination);
   if (reinitialisation) return vers(`/mot-de-passe-oublie?erreur=lien&retour=${encodeURIComponent(retour)}`);
   return vers(`/connexion?raison=${echec}&retour=${encodeURIComponent(destination)}`);
 }

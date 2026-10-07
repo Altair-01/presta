@@ -176,6 +176,7 @@ export type Database = {
           jeton: string
           plateforme: string
           profil_id: string
+          session_id: string | null
           updated_at: string
         }
         Insert: {
@@ -183,6 +184,7 @@ export type Database = {
           jeton: string
           plateforme: string
           profil_id: string
+          session_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -190,6 +192,7 @@ export type Database = {
           jeton?: string
           plateforme?: string
           profil_id?: string
+          session_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2289,6 +2292,7 @@ export type Database = {
         Returns: undefined
       }
       anonymiser_compte: { Args: { personne: string }; Returns: undefined }
+      appareil_actif: { Args: { session: string }; Returns: boolean }
       bloque_entre: { Args: { a: string; b: string }; Returns: boolean }
       calendrier_prestataire: {
         Args: { au: string; du: string; presta: string }

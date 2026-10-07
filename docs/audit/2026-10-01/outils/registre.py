@@ -530,7 +530,7 @@ a('ANO-009', 'Aucune limite de débit sur les messages', 'Low', 'API',
   "Un compte peut envoyer des dizaines de messages par seconde (60 en 147 ms), chacun déclenchant une notification.",
   '60 POST simultanés (API-017).', 'Pas de limite par auteur côté base ; Supabase ne limite pas l’API REST.',
   'Harcèlement par rafale de messages et de notifications ; atténué par le blocage, la limite de 3 demandes en attente et de conversations ouvertes par jour.',
-  'Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».', 'Ouverte (recommandation)', '', 'API4:2023', 'API-017')
+  'Limiter par auteur (ex. 30 messages par minute) dans un déclencheur, indice « trop_vite ».', 'Corrigée (07/10) — déclencheur messages_debit, 30 messages par minute (paramètre messagerie.messages_par_minute), hint « trop_vite » traduit sur le site et dans l’appli (build 17)', 'Retest local : 6e message refusé avec une limite à 5 ; l’autre partie écrit normalement ; messages écrits par le serveur non comptés (supabase/tests/21)', 'API4:2023', 'API-017')
 
 a('ANO-010', 'Pas de double authentification pour l’équipe', 'High', 'Web (administration)',
   "Les comptes de l'équipe (dont le Super Admin) se connectent avec un mot de passe seul ; l'administration donne accès aux pièces d'identité, aux comptes et aux décisions.",
@@ -665,7 +665,7 @@ a('ANO-033', 'Déconnexion hors ligne : le téléphone reste inscrit aux notific
   "La déconnexion retire le jeton de notification avant de fermer la session ; sans réseau, ce retrait échoue et le téléphone continue de recevoir les notifications du compte.",
   'NOTIF-003 (revue).', 'Retrait possible seulement avec la session ouverte.', 'Notifications du compte visibles par la personne suivante sur le téléphone.',
   "Recommandé : retenir le jeton à libérer et le retirer à la reconnexion au réseau (fonction serveur dédiée), ou lier le jeton à la session et ne plus envoyer quand elle est fermée.",
-  'Ouverte', '', 'Mission §20', 'NOTIF-003')
+  'Corrigée (07/10) — appareils liés à leur session (appareils.session_id, posé par le serveur) : une session fermée ne reçoit plus rien ; l’appli finit la déconnexion au retour du réseau (build 17)', 'Retest local : session ouverte, l’appareil reçoit ; session supprimée, plus rien ; session imposée par le client ignorée (supabase/tests/21). Fin de déconnexion hors ligne : vérification sur téléphone avec la build 17', 'Mission §20', 'NOTIF-003')
 a('ANO-034', 'Pages connectées du site : le pied de page sautait au chargement', 'Low', 'Web',
   "Pendant le chargement côté client, le contenu est court : le pied de page s'affichait en haut, puis était repoussé par la liste chargée. CLS 0,11 à 0,22 (seuil Google : 0,1).",
   'PERF-002 ; diagnostic : décalage du footer.pied.', 'Contenu sans hauteur minimale.', 'Mauvais score Web Vitals, clics manqués.',
@@ -711,7 +711,7 @@ a('ANO-041', 'Durées de conservation annoncées mais non appliquées', 'Medium'
   'Ouverte — validation juridique puis développement', '', 'Loi 2008-12 art. 35', 'RGPD-007')
 a('ANO-042', 'Adresse e-mail non modifiable par la personne', 'Low', 'Web, mobile',
   "Nom, téléphone, fiche et mot de passe se modifient seuls ; l'adresse e-mail non : il faut écrire à l'équipe.", 'RGPD-008.', 'Fonction non développée.',
-  'Rectification plus lente ; charge pour l’équipe.', 'Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).', 'Ouverte', '', 'Loi 2008-12 art. 68', 'RGPD-008')
+  'Rectification plus lente ; charge pour l’équipe.', 'Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).', 'Corrigée (07/10) — Mon compte (site) et Réglages → Adresse e-mail (appli, build 17), mot de passe actuel exigé ; modèle bilingue « Change Email Address » à coller dans Supabase', 'Retest local (e2e/adresse.spec.ts) : mauvais mot de passe refusé, puis adresse changée par les liens reçus. Constat : Supabase Auth v2.197 en local valide dès le premier lien malgré « Secure email change », d’où le mot de passe exigé', 'Loi 2008-12 art. 68', 'RGPD-008')
 a('ANO-043', 'Aucune barrière avant mise en production', 'Medium', 'CI/CD',
   "Le site se déployait et les applis se compilaient sans aucun contrôle : ni tests, ni vérification que les migrations étaient en production. Un site appelant des fonctions absentes de la base pouvait partir — c'est l'état actuel : 9 migrations locales manquent en production.",
   'CICD-001 : lecture des scripts ; scripts/controles.sh bloque sur les 9 migrations.', 'Pas d’intégration continue ; scripts de déploiement sans étape de contrôle.',
@@ -726,7 +726,7 @@ a('ANO-045', 'Ni préproduction ni procédure de retour arrière de la base', 'L
   "Les changements passent de la base locale à la production ; les migrations sont à sens unique, sans sauvegarde systématique avant de les pousser.",
   'CICD-003.', 'Environnement unique de production.', 'Retour arrière lent en cas de migration fautive.',
   "Projet ou branche Supabase de préproduction ; sauvegarde (pg_dump) avant chaque supabase db push ; procédure écrite de retour arrière (Vercel, base, applis).",
-  'Ouverte', '', 'Mission §29', 'CICD-003')
+  'Corrigée en partie (07/10) — sauvegarde de la production avant chaque push (scripts/pousser-migrations.sh), procédure écrite (docs/exploitation/retour-arriere.md) ; préproduction : décision de l’entreprise', 'Dump vérifié sur la base locale', 'Mission §29', 'CICD-003')
 a('ANO-046', 'Notifications lues affichées trop pâles', 'Medium', 'Web',
   "Les notifications déjà lues étaient rendues à 70 % d'opacité : leur date tombait à 3,27:1 (#706d6d sur #131945), sous le seuil de 4,5:1. Révélé par la campagne complète, où le compte de test a des notifications lues.",
   'REG-003 puis A11Y-002 : axe-core sur /notifications avec des notifications lues.', 'Transparence appliquée à toute la ligne pour distinguer lu et non lu.',

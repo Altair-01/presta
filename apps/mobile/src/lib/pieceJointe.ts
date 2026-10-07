@@ -162,7 +162,11 @@ export async function envoyerPieceJointe(piece: PieceChoisie, conversationId: st
   if (error) {
     // Le fichier est déposé mais le message n'est pas parti : on nettoie.
     await supabase.storage.from(BUCKET).remove([chemin]);
-    return error.hint === 'bloque' ? t('Vous ne pouvez plus écrire dans cette conversation.') : t('Pièce jointe non envoyée. Réessayez.');
+    return error.hint === 'bloque'
+      ? t('Vous ne pouvez plus écrire dans cette conversation.')
+      : error.hint === 'trop_vite'
+        ? t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.')
+        : t('Pièce jointe non envoyée. Réessayez.');
   }
   return null;
 }

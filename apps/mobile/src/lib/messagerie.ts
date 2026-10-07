@@ -358,6 +358,7 @@ export function useFil(conversationId: string | null) {
         .select()
         .single();
       if (error?.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
+      if (error?.hint === 'trop_vite') return t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.');
       if (error) return t('Message non envoyé. Vérifiez votre connexion.');
       // Ajout immédiat, sans attendre l'écho du temps réel (dédoublonné par id).
       setMessages((courants) =>

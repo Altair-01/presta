@@ -269,6 +269,10 @@ content_path = "./supabase/templates/recovery.html"
 subject = "Votre code de confirmation · Your confirmation code"
 content_path = "./supabase/templates/reauthentication.html"
 
+[auth.email.template.email_change]
+subject = "Confirmez le changement d’adresse · Confirm your email change"
+content_path = "./supabase/templates/email_change.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true
