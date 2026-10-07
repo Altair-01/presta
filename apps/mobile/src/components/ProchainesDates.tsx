@@ -32,6 +32,7 @@ export function ProchainesDates({ prestataireId, onChoisir }: { prestataireId: s
           : libres === 1
             ? t('Un jour libre sur les deux prochaines semaines.')
           : t('Aucun jour libre sur les deux prochaines semaines : écrivez au prestataire.')}
+        {libres && onChoisir ? ` ${t('Touchez un jour libre pour faire votre demande à cette date.')}` : ''}
       </Typo>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilement} contentContainerStyle={styles.jours}>
         {jours.map((j) => {
@@ -59,7 +60,7 @@ export function ProchainesDates({ prestataireId, onChoisir }: { prestataireId: s
                 {d.getDate()}
               </Typo>
               <Typo niveau="caption2" style={{ color: couleurs.texte }}>
-                {libelle}
+                {actif ? `${libelle} ›` : libelle}
               </Typo>
             </Pressable>
           );

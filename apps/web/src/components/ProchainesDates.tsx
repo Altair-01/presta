@@ -21,6 +21,7 @@ export function ProchainesDates({ jours, lien, o }: { jours: JourCalendrier[]; l
           : libres === 1
             ? t('Un jour libre sur les deux prochaines semaines.')
           : t('Aucun jour libre sur les deux prochaines semaines : écrivez au prestataire.')}
+        {libres && lien ? ` ${t('Choisissez un jour libre pour faire votre demande à cette date.')}` : ''}
       </p>
       <div className="prochaines-dates">
         {jours.map((j) => {
