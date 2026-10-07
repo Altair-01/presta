@@ -1,5 +1,6 @@
 import { baseLocale, ecrire, service, type Donnees } from './local';
 import { createClient } from '@supabase/supabase-js';
+import { facteurEquipe } from './totp';
 
 /**
  * Données jetables : un Super Admin, un Admin, un membre « Opérations », un client et un
@@ -25,6 +26,13 @@ export default async function preparation() {
     { profil_id: comptes.admin.id, role_cle: 'admin' },
     { profil_id: comptes.ops.id, role_cle: 'operations' },
   ]);
+  // Second facteur de l'équipe (ANO-010) : chaque membre a son facteur TOTP ;
+  // seConnecter() saisit le code à l'entrée de l'administration.
+  for (const cle of ['super', 'admin', 'ops'] as const) {
+    const c = createClient(b.url, b.anon, { auth: { persistSession: false } });
+    await c.auth.signInWithPassword({ email: comptes[cle].email, password: comptes[cle].motDePasse });
+    comptes[cle].totp = await facteurEquipe(c);
+  }
 
   const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
   const nomFiche = `Atelier E2E ${suffixe}`;

@@ -44,7 +44,8 @@ export function ProfilScreen() {
   const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
   // L'équipe se reconnaît comme sur le site (admin_moi) : consulter les
   // prestataires suffit pour voir les dossiers à examiner.
-  const { peut, recharger: rechargerEquipe } = useMonEquipe();
+  const { equipe, peut, recharger: rechargerEquipe } = useMonEquipe();
+  const facteurAValider = equipe?.second_facteur && equipe.second_facteur !== 'valide' ? equipe.second_facteur : null;
   const voitDossiers = peut('providers.read');
   const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer(voitDossiers);
   // Retour de « Ma fiche », du dossier ou des réglages : l'état (fiche créée,
@@ -143,7 +144,15 @@ export function ProfilScreen() {
         </Groupe>
       ) : null}
 
-      {voitDossiers ? (
+      {facteurAValider ? (
+        <Groupe titre={t('Équipe')}>
+          <Rangee
+            titre={t('Second facteur')}
+            detail={facteurAValider === 'a_verifier' ? t('Code à saisir pour agir au nom de l’équipe') : t('À configurer sur le site')}
+            onPress={() => navigation.navigate('SecondFacteur', { etat: facteurAValider })}
+          />
+        </Groupe>
+      ) : voitDossiers ? (
         <Groupe titre={t('Équipe')}>
           <Rangee
             titre={t('Dossiers à examiner')}

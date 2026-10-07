@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { connecte, lire, rest, rpc, type Compte } from './outils';
+import { connecte, lire, rest, rpc, type Compte, codeSiDemande } from './outils';
 
 // Phase 13 — performance : chargement des pages (site en mode production, base
 // locale), sur réseau local puis bridé comme une 4G lente, et latence des
@@ -62,6 +62,7 @@ async function seConnecter(page: Page, compte: Compte, retour: string) {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/connexion'));
+  await codeSiDemande(page, compte);
 }
 
 for (const reseau of ['local', '4G lente'] as const) {

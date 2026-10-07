@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { base, connecte, jour, lire, PNG, rpc, service, type Compte } from './outils';
+import { base, connecte, jour, lire, PNG, rpc, service, type Compte, codeSiDemande } from './outils';
 
 // Phase 15 — confidentialité : ce que le site dépose et contacte, droit à
 // l'effacement (suppression complète ou anonymisation), droit d'accès
@@ -12,6 +12,7 @@ async function seConnecter(page: Page, compte: Compte) {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/connexion'));
+  await codeSiDemande(page, compte);
 }
 
 async function compteJetable(prefixe: string, role: 'client' | 'prestataire'): Promise<Compte> {

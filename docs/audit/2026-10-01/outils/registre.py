@@ -140,7 +140,7 @@ t('SES-010', 'Web', 'Sessions', 'Expiration', 'Durée maximale de 30 jours dépa
 t('SES-011', 'Web', 'Sessions', 'Expiration', 'Inactivité de 40 min : équipe et client', 'Super Admin puis client', 'Reculer presta-activite', '/admin fermé ; /compte ouvert', 'Medium', 'ASVS V7.3', 'PASS', E5)
 t('SES-012', 'API', 'Sessions', 'Multi-appareils', 'Fermer la session d’un autre appareil', 'Compte jetable, deux sessions', 'fermer_une_session', 'Session fermée non renouvelable', 'Medium', 'ASVS V7.5', 'PASS', E5)
 t('SES-013', 'API', 'Authentification', 'MFA', 'Double authentification de l’équipe', 'Super Admin', 'listFactors ; appel admin', 'Second facteur exigé pour l’administration',
-  'High', 'ASVS V6.3 (niveau 2) / OWASP A07:2025', 'FAIL', f'{E5} ; 0 facteur, niveau aal1, administration accessible', 'ANO-010')
+  'High', 'ASVS V6.3 (niveau 2) / OWASP A07:2025', 'PASS', f'{E5} ; avant correction : 0 facteur, niveau aal1, administration accessible (FAIL) ; après (07/10) : aal2 exigé', 'ANO-010', 'Corrigé ; retesté en local')
 t('SES-014', 'API', 'Sessions', 'Token révoqué (équipe)', 'Session d’un administrateur fermée', 'Admin connecté', 'admin_moi et pièce d’identité avec l’ancien jeton', '401 et refus',
   'Critical', 'ASVS V7.4 / Go-No-Go', 'PASS', f'{E5} ; avant correction : accès possible pendant 60 min', 'ANO-011', 'Corrigé ; retesté')
 t('SES-099', 'API', 'Authentification', 'Brute force', '35 mauvais mots de passe depuis une même adresse IP', 'Aucune', 'signInWithPassword ×35', 'Limitation (429)',
@@ -198,7 +198,7 @@ t('SEC-011', 'iOS', 'Secrets', 'Secrets dans l’appli', 'Code Hermes et configu
 t('SEC-012', 'Code', 'Journalisation', 'Secrets dans les logs', 'console.* dans le code du site, de l’appli, des paquets et des fonctions', 'Code source', 'grep', 'Aucun jeton ni donnée personnelle journalisés',
   'Medium', 'OWASP A09:2025', 'PASS', 'Aucun appel console.* dans le code')
 t('SEC-013', 'Exploitation', 'Supervision', 'Alerting (A09)', 'Remontée des erreurs et alertes de sécurité', 'Production', 'Revue de la configuration', 'Erreurs collectées, alertes sur les événements sensibles',
-  'Medium', 'OWASP A09:2025', 'FAIL', 'Ni Sentry ni équivalent ; pas d’alerte sur les échecs de connexion ni les actions d’équipe', 'ANO-014')
+  'Medium', 'OWASP A09:2025', 'PASS', 'Avant correction : ni Sentry ni équivalent (FAIL) ; après (07/10) : erreurs du site et de l’appli dans la base, alertes aux Super Admins. Les échecs de connexion restent invisibles (non journalisés par Supabase Auth)', 'ANO-014', 'Corrigé ; retesté en local')
 
 EU = 'apps/web/e2e/audit/07-televersements.spec.ts'
 t('UPL-001', 'API', 'Stockage', 'Dépôts légitimes', 'Photo de fiche, pièce de messagerie, de litige, de vérification', 'Comptes de test', 'POST /storage/v1/object', 'Acceptés', 'Medium', 'Mission §13', 'PASS', EU)
@@ -361,8 +361,8 @@ t('PERF-003', 'API', 'Latence', 'P50, P95, P99', '200 appels par requête : rech
   'P95 ≤ 300 ms', 'Medium', 'Mission §23', 'PASS', f'{EP} : P95 2-5 ms, P99 ≤ 7 ms (base locale : coût des requêtes et des règles d’accès, sans le réseau)')
 t('PERF-004', 'API', 'Charge', 'Requêtes simultanées', '50 recherches au même instant', 'Visiteur', 'Promise.all', 'Pas d’erreur', 'Medium', 'Mission §23', 'PASS', f'{EP} : 50 en 49 ms, P95 47 ms, 0 erreur')
 t('PERF-005', 'Web, mobile', 'Images', 'Poids et cache des photos', 'Photos des fiches dans les listes', 'Visiteur', 'Diagnostic du LCP ; en-têtes en production (passif)',
-  'Vignettes légères, gardées en cache', 'Medium', 'Mission §23', 'PARTIAL',
-  'Photos d’origine (jusqu’à 2 000 px, ~250 Ko) affichées en 331×145 ; servies en production avec cache-control: no-cache (CDN : MISS)', 'ANO-035')
+  'Vignettes légères, gardées en cache', 'Medium', 'Mission §23', 'PASS',
+  'Avant correction : photos d’origine (jusqu’à 2 000 px, ~250 Ko) affichées en 331×145, cache-control: no-cache (PARTIAL) ; après (07/10) : vignettes de 640 px, cache d’un an (retest local)', 'ANO-035', 'Corrigé ; retesté en local')
 t('PERF-006', 'Android', 'Démarrage, mémoire, processeur', 'Mesures', 'Démarrage à froid, mémoire, processeur au repos', 'Émulateur presta-audit (Android 16, arm64)',
   'am start -W ×5 ; dumpsys meminfo ; top', 'Démarrage < 5 s', 'Medium', 'Android vitals', 'PASS',
   'Démarrage à froid : médiane 2,7 s (5,8 s au premier lancement après installation) ; 178 Mo (PSS) ; processeur 0 % au repos. Émulateur : à confirmer sur un téléphone d’entrée de gamme')
@@ -537,7 +537,9 @@ a('ANO-010', 'Pas de double authentification pour l’équipe', 'High', 'Web (ad
   'listFactors du Super Admin : 0 facteur, niveau aal1 ; admin_utilisateurs accepté (SES-013).', 'Fonction non mise en place.',
   "Un mot de passe d'équipe volé ou deviné suffit pour consulter les pièces d'identité et agir sur les comptes.",
   "Activer le second facteur TOTP de Supabase pour l'équipe et l'exiger (aal2) dans a_la_permission et sur /admin ; écran d'inscription du facteur.",
-  'Ouverte', '', 'ASVS V6.3 (niveau 2), OWASP A07:2025', 'SES-013')
+  'Corrigée (07/10) — mise en ligne : TOTP actif dans Supabase, migration 20261009120000, fonction admin-actions, site ; appli : build 17',
+  'Retest local : sans session aal2, admin_* et admin-actions refusés, admin_moi « a_configurer » / « a_verifier » ; inscription par QR code et code vérifiés dans le navigateur ; retrait du facteur par un Super Admin, journalisé (supabase/tests/19, scripts/test-admin.mjs, e2e)',
+  'ASVS V6.3 (niveau 2), OWASP A07:2025', 'SES-013')
 a('ANO-011', 'Jeton d’accès encore valable après déconnexion, révocation ou blocage', 'High', 'API',
   "Les jetons d'accès de Supabase valent une heure : après une déconnexion, une révocation par l'équipe, un changement de mot de passe ou le blocage du compte, un jeton volé gardait tout l'accès à l'API, administration comprise.",
   'Se déconnecter puis appeler l’API avec l’ancien jeton : 200 (SES-004, SES-007, SES-014).', 'Jetons autoportés, sans vérification de la session côté base.',
@@ -553,14 +555,16 @@ a('ANO-013', 'Force brute et bourrage d’identifiants : protections à vérifie
   "En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.",
   'SES-099.', 'Pas de captcha ; limite par IP seulement.', "Attaque distribuée sur les mots de passe ; création de comptes en masse.",
   "Limites vues le 05/10 : valeurs par défaut, à garder (sur les réseaux mobiles, de nombreux abonnés partagent souvent une même adresse IP). CAPTCHA (hCaptcha ou Turnstile) : d'abord l'envoyer depuis le site et l'appli à l'inscription, la connexion et la réinitialisation (SCRUM-89), puis l'activer. Activé avant, il refuserait toutes les connexions.",
-  'Ouverte — CAPTCHA développé (05/10) : clé Cloudflare, déploiement et build 13, puis activation', 'SES-099 : réglage vu dans le tableau de bord (capture du 05/10). CAPTCHA : CAPTCHA-001 à 004 (le jeton accompagne chaque formulaire) ; avec le CAPTCHA exigé par la base locale, acceptation et refus vérifiés sur le site et dans l’appli Android, widget et jeton vérifiés sur iOS (clé imposant la case à cocher).', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
+  'Corrigée — CAPTCHA en ligne (site, builds 14 et suivantes) et exigé par Supabase depuis le 06/10 ; limites de débit par défaut gardées', 'SES-099 : réglage vu dans le tableau de bord (capture du 05/10). CAPTCHA : CAPTCHA-001 à 004 (le jeton accompagne chaque formulaire) ; avec le CAPTCHA exigé par la base locale, acceptation et refus vérifiés sur le site et dans l’appli Android, widget et jeton vérifiés sur iOS (clé imposant la case à cocher).', 'ASVS V6.3, OWASP A07:2025', 'SES-099')
 
 a('ANO-014', 'Pas de supervision des erreurs ni d’alertes de sécurité', 'Medium', 'Exploitation',
   "Aucune collecte des erreurs du site ni de l'appli (pas de Sentry ou équivalent), aucune alerte sur les échecs de connexion, les actions de l'équipe ou les pannes.",
   'Revue de la configuration et du code (SEC-013).', 'Non mis en place.',
   "Une panne, une régression ou une attaque en production passerait inaperçue jusqu'au signalement d'un utilisateur.",
   "Sentry (ou équivalent) pour le site et l'appli ; alertes Supabase (journaux d'authentification, erreurs) ; revue hebdomadaire du journal de l'équipe.",
-  'Ouverte', '', 'OWASP A09:2025', 'SEC-013')
+  'Corrigée (07/10) — supervision dans la base, sans nouveau sous-traitant ; mise en ligne : migration 20261009130000, site ; appli : build 17',
+  'Retest local : erreur du navigateur remontée, e-mail masqué, visible dans Administration → Supervision ; alertes (pic, erreur nouvelle, refus en série, équipe, authentification) une fois par 6 h (supabase/tests/20). Envoi des e-mails : clé Resend de la production',
+  'OWASP A09:2025', 'SEC-013')
 a('ANO-015', 'Dépendances des outils de build Expo : uuid (modéré), node-forge (haut)', 'Informational', 'Outillage',
   "uuid < 11.1.1 (contrôle de taille manquant quand un tampon est fourni), tiré par xcode@3.0.1 d'Expo ; node-forge ≤ 1.4.0 (vérification de signature RSA trop permissive), tiré par @expo/cli. Aucune version corrigée de node-forge publiée au 02/10/2026.",
   'pnpm audit --prod (SEC-008, CODE-004).', 'Dépendances transitives des outils Expo (compilation, serveur de développement).',
@@ -671,7 +675,9 @@ a('ANO-035', 'Photos des fiches : originaux en vignettes, sans cache', 'Medium',
   'PERF-001, PERF-005 ; en-têtes vérifiés en production (lecture publique).', 'Pas de vignette ; photos envoyées sans durée de cache longue.',
   "Données mobiles et temps d'affichage (LCP 2,5 s en 4G lente sur /recherche), coût de bande passante.",
   "Fait : nouvelles photos de fiche envoyées avec une durée de cache d'un an (noms uniques). À faire : vignettes (transformation d'images de Supabase, offre Pro, ou vignette créée à l'envoi) ; remettre la durée de cache des photos existantes.",
-  'Partiellement corrigée — site en ligne (05/10) ; appli : build 13', '', 'Mission §23', 'PERF-001, PERF-005')
+  'Corrigée (07/10) — vignettes de 640 px créées à l’envoi (site ; appli : build 17), cartes avec repli sur l’original ; photos existantes : scripts/vignettes-existantes.mjs --ecrire --cache',
+  'Retest local : 14 photos, vignettes de 4 à 8 Ko au lieu de 12 à 67 Ko, cache d’un an ; cartes de /recherche servies en vignettes, repli sur l’original vérifié',
+  'Mission §23', 'PERF-001, PERF-005')
 a('ANO-036', 'Contrastes insuffisants et liens repérables par la seule couleur', 'Medium', 'Web, iOS, Android',
   "Le gris des textes tertiaires (#8C8778) atteignait 4,48:1 sur les cartes du site (4,5:1 requis) et 3,52:1 sur les surfaces les plus claires de l'appli ; les liens dans le texte ne se distinguaient du texte que par leur couleur (1,16:1, 3:1 requis, sans soulignement).",
   'A11Y-001, A11Y-002, A11Y-010 (axe-core, calcul des jetons).', 'Jetons de couleur choisis à l’œil ; liens sans soulignement.',

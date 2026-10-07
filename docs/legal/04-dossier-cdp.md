@@ -166,6 +166,13 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Destinataires** : l'équipe dirigeante (Super Admin).
 - **Durée proposée** : [3] ans.
 - **Fondement** : obligation de sécurité du responsable du traitement.
+- **Second facteur de l'équipe** (07/10/2026) : la clé du code d'authentification de chaque
+  membre est conservée par Supabase, liée à son compte, jusqu'à son retrait.
+- **Erreurs techniques** (07/10/2026) : message d'erreur, page ou écran, version, type
+  d'appareil, compte connecté le cas échéant ; ni IP ni contenu saisi, e-mails, numéros,
+  identifiants et jetons masqués. 30 jours. Alertes par e-mail aux Super Admins (pics
+  d'erreurs, refus de permission en série, changements dans l'équipe, réinitialisations ou
+  connexions suspectes), sans adresse e-mail ni IP dans le message.
 
 ### T12 — Paiement de l'acompte *(à venir)*
 
@@ -212,8 +219,11 @@ Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 - Chiffrement des échanges (HTTPS) ; hébergement dans des centres de données certifiés.
 - Contrôle d'accès dans la base (Row Level Security) sur chaque table : une personne n'obtient
   que ses données ; tests automatisés de ces règles.
-- Équipe : rôles et permissions, refus par défaut, journal inaltérable, clé de service jamais
-  exposée aux navigateurs.
+- Équipe : rôles et permissions, refus par défaut, second facteur exigé (code d'une
+  application d'authentification), journal inaltérable, clé de service jamais exposée aux
+  navigateurs.
+- Supervision : erreurs du site et de l'application regroupées, alertes de sécurité par e-mail
+  à la direction.
 - Fichiers privés (conversations, vérification, litiges) : accès par liens signés de courte
   durée.
 - Mots de passe en empreinte ; sessions dans le trousseau sécurisé des téléphones et en

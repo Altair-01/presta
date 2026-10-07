@@ -18,7 +18,7 @@ select throws_ok($$ insert into public.admin_role_permissions (role_cle, permiss
   '23514', null, 'la base refuse de rendre settings.write à un autre rôle');
 
 -- L'Admin lit les paramètres, ne les modifie pas.
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated", "aal": "aal2"}', true);
 set local role authenticated;
 select ok(jsonb_array_length(public.admin_parametres()) > 0, 'l’Admin lit les paramètres');
 select throws_ok($$ select public.admin_modifier_parametre('reservation.delai_reponse_heures', 24, 'Essai par un Admin') $$,
@@ -28,7 +28,7 @@ select is((select valeur from public.parametres where cle = 'reservation.delai_r
   'le paramètre n’a pas bougé');
 
 -- Le Super Admin les modifie.
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000001", "role": "authenticated", "aal": "aal2"}', true);
 set local role authenticated;
 select lives_ok($$ select public.admin_modifier_parametre('reservation.delai_reponse_heures', 24, 'Essai par le Super Admin') $$,
   'le Super Admin modifie un paramètre');

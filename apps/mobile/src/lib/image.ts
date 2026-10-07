@@ -17,9 +17,9 @@ export type SourceImage = 'appareil' | 'galerie';
  * navigateurs n'en veulent, et une photo d'appareil pèse plusieurs
  * méga-octets pour rien sur une connexion mobile.
  */
-export async function normaliserImage(uri: string): Promise<{ octets: Uint8Array; type: string }> {
+export async function normaliserImage(uri: string, cote = COTE_MAX, compression = 0.8): Promise<{ octets: Uint8Array; type: string }> {
   const brute = await ImageManipulator.manipulate(uri).renderAsync();
-  const echelle = Math.min(1, COTE_MAX / Math.max(brute.width, brute.height));
+  const echelle = Math.min(1, cote / Math.max(brute.width, brute.height));
   const image =
     echelle < 1
       ? await ImageManipulator.manipulate(brute)
@@ -27,7 +27,7 @@ export async function normaliserImage(uri: string): Promise<{ octets: Uint8Array
           .renderAsync()
       : brute;
   try {
-    const rendu = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+    const rendu = await image.saveAsync({ format: SaveFormat.JPEG, compress: compression });
     const octets = await new File(rendu.uri).bytes();
     return { octets, type: 'image/jpeg' };
   } finally {

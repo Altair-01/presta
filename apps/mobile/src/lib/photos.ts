@@ -7,11 +7,31 @@ const BUCKET = 'fiches';
 const TAILLE_MAX = 5 * 1024 * 1024;
 export const PHOTOS_MAX = 10;
 
+/** Plus grand côté des vignettes : de quoi remplir une carte sur un grand écran (ANO-035). */
+const COTE_VIGNETTE = 640;
+
 /** « …/object/public/fiches/<uid>/<fichier> » → « <uid>/<fichier> ». */
 export function cheminDepuisUrl(url: string): string | null {
   const marque = `/object/public/${BUCKET}/`;
   const i = url.indexOf(marque);
   return i === -1 ? null : url.slice(i + marque.length);
+}
+
+/** « <uid>/<fichier> » → « <uid>/vignettes/<fichier> ». */
+function cheminVignette(chemin: string): string | null {
+  const [uid, fichier, ...reste] = chemin.split('/');
+  return uid && fichier && !reste.length ? `${uid}/vignettes/${fichier}` : null;
+}
+
+/**
+ * La vignette d'une photo de fiche (même nom, dossier « vignettes ») : pour
+ * les cartes, au lieu de l'original de 2000 px. Une photo envoyée par une
+ * version antérieure n'en a pas : l'image retombe alors sur l'original (onError).
+ */
+export function vignette(url: string): string {
+  const chemin = cheminDepuisUrl(url);
+  const petite = chemin ? cheminVignette(chemin) : null;
+  return petite ? url.slice(0, url.length - chemin!.length) + petite : url;
 }
 
 /**
@@ -34,11 +54,21 @@ export async function envoyerPhoto(uri: string, uid: string): Promise<{ url: str
   });
   if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
 
+  // La vignette des cartes ; sans elle, les cartes montrent l'original.
+  const petite = await normaliserImage(uri, COTE_VIGNETTE, 0.75).catch(() => null);
+  if (petite) {
+    await supabase.storage
+      .from(BUCKET)
+      .upload(cheminVignette(chemin)!, petite.octets, { contentType: petite.type, upsert: false, cacheControl: '31536000' })
+      .catch(() => undefined);
+  }
+
   return { url: supabase.storage.from(BUCKET).getPublicUrl(chemin).data.publicUrl };
 }
 
 /** Retire des fichiers du stockage. Silencieux : c'est du ménage. */
 export async function supprimerPhotos(urls: string[]): Promise<void> {
   const chemins = urls.map(cheminDepuisUrl).filter((c): c is string => !!c);
-  if (chemins.length) await supabase.storage.from(BUCKET).remove(chemins);
+  const vignettes = chemins.map(cheminVignette).filter((c): c is string => !!c);
+  if (chemins.length) await supabase.storage.from(BUCKET).remove([...chemins, ...vignettes]);
 }

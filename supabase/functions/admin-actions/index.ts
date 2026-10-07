@@ -1,5 +1,6 @@
 // Actions d'administration qui touchent à l'authentification : bloquer ou
-// débloquer la connexion d'un compte.
+// débloquer la connexion d'un compte ; retirer le second facteur d'un membre
+// de l'équipe qui a perdu son téléphone.
 //
 // L'administrateur est identifié par son jeton, jamais par le corps de la
 // requête. La base vérifie sa permission et journalise (admin_bloquer) ;
@@ -19,6 +20,16 @@ function reponse(statut: number, corps: Record<string, unknown>) {
   });
 }
 
+/** Niveau d'authentification porté par le jeton (déjà validé par getUser). */
+function niveau(jeton: string): string | null {
+  try {
+    const charge = jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(charge.padEnd(Math.ceil(charge.length / 4) * 4, '='))) as { aal?: string }).aal ?? null;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (requete) => {
   if (requete.method !== 'POST') return reponse(405, { erreur: 'methode' });
   const jeton = requete.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
@@ -28,6 +39,8 @@ Deno.serve(async (requete) => {
   const { data: lu, error: eSession } = await admin.auth.getUser(jeton);
   const acteur = lu?.user;
   if (eSession || !acteur) return reponse(401, { erreur: 'session' });
+  // Second facteur exigé de l'équipe (ANO-010) : le jeton doit être aal2.
+  if (niveau(jeton) !== 'aal2') return reponse(403, { erreur: 'second_facteur' });
 
   let corps: { action?: string; personne?: string; raison?: string };
   try {
@@ -36,12 +49,35 @@ Deno.serve(async (requete) => {
     return reponse(400, { erreur: 'corps' });
   }
   const { action, personne, raison } = corps;
-  if ((action !== 'bloquer' && action !== 'debloquer') || typeof personne !== 'string' || !UUID.test(personne)) {
+  if ((action !== 'bloquer' && action !== 'debloquer' && action !== 'retirer_facteur') || typeof personne !== 'string' || !UUID.test(personne)) {
     return reponse(400, { erreur: 'parametres' });
   }
-  const bloquer = action === 'bloquer';
   const ip = requete.headers.get('cf-connecting-ip') ?? requete.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
   const agent = requete.headers.get('user-agent');
+
+  if (action === 'retirer_facteur') {
+    const motif = typeof raison === 'string' ? raison : null;
+    const { data, error } = await admin.rpc('admin_retirer_facteur', { acteur: acteur.id, personne, raison: motif, ip, agent });
+    if (error) return reponse(500, { erreur: 'base' });
+    const resultat = data as { erreur?: string };
+    if (resultat.erreur) {
+      const statut = resultat.erreur === 'permission_refusee' ? 403 : resultat.erreur === 'introuvable' ? 404 : 422;
+      return reponse(statut, { erreur: resultat.erreur });
+    }
+    const { data: liste, error: eListe } = await admin.auth.admin.mfa.listFactors({ userId: personne });
+    let echec = !!eListe;
+    for (const f of liste?.factors ?? []) {
+      const { error: eF } = await admin.auth.admin.mfa.deleteFactor({ userId: personne, id: f.id });
+      if (eF) echec = true;
+    }
+    if (echec) {
+      await admin.rpc('admin_retirer_facteur', { acteur: acteur.id, personne, raison: motif, ip, agent, echec: true });
+      return reponse(502, { erreur: 'authentification' });
+    }
+    return reponse(200, { resultat: 'facteur_retire' });
+  }
+
+  const bloquer = action === 'bloquer';
 
   const { data, error } = await admin.rpc('admin_bloquer', {
     acteur: acteur.id, personne, bloquer, raison: typeof raison === 'string' ? raison : null, ip, agent,

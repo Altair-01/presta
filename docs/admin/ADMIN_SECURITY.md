@@ -3,13 +3,21 @@
 ## Barrières
 
 1. Proxy : `Cache-Control: private, no-store` sur `/admin`, CSP à nonce.
-2. Mise en page serveur : session obligatoire, appartenance à l'équipe obligatoire.
+2. Mise en page serveur : session obligatoire, appartenance à l'équipe obligatoire, second facteur
+   validé (sinon l'écran « Second facteur » remplace l'administration).
 3. **Base de données** : chaque fonction `admin_*` exige sa permission ; les tables d'administration
    n'ont aucune règle d'accès (lecture et écriture directes impossibles, même pour un Super Admin).
 4. Stockage : pièces de vérification lisibles avec `providers.read` seulement ; pièces des litiges
    (`litiges`, privé) déposées et lues par les deux parties du litige, lues par `disputes.read`.
 5. Clé de service : uniquement dans les fonctions serveur Supabase (`admin-actions`,
    `supprimer-compte`), jamais dans le navigateur ni le dépôt.
+6. **Second facteur** (07/10/2026, ANO-010) : `a_la_permission()` et `is_admin()` exigent une
+   session `aal2` (code TOTP) ; `admin-actions` refuse un jeton `aal1`. Un facteur perdu est retiré
+   par un Super Admin (`admin_retirer_facteur`, journalisé : `equipe.retirer_facteur`).
+7. **Supervision** (ANO-014) : refus de permission en série, changements dans l'équipe,
+   réinitialisations répétées et comptes multiples sur une même adresse IP déclenchent un e-mail aux
+   Super Admins (tâche `supervision`, toutes les 15 min) ; erreurs du site et de l'appli regroupées
+   dans Administration → Supervision.
 
 ## Ce qui n'est jamais exposé
 
@@ -106,8 +114,12 @@ tables d'administration et les litiges restent illisibles.
 - Un compte bloqué, ou dont les sessions sont révoquées, garde son jeton d'accès déjà délivré
   jusqu'à son expiration (1 h au plus).
 - Les tentatives de connexion échouées ne sont pas journalisées par Supabase Auth : le tableau de
-  sécurité ne peut pas détecter une attaque par force brute. Les alertes sont calculées à
-  l'affichage de la page, sans notification.
+  sécurité ne peut pas détecter une attaque par force brute (le CAPTCHA et les limites de débit de
+  Supabase la freinent). Les alertes de la page Sécurité sont aussi envoyées par e-mail aux Super
+  Admins depuis le 07/10/2026 (tâche `supervision`), une fois par 6 h au plus.
+- Un membre qui perd son téléphone ne peut plus entrer dans l'administration tant qu'un Super Admin
+  n'a pas retiré son facteur ; si c'est le seul Super Admin, il faut retirer le facteur dans le
+  tableau de bord Supabase (Authentication → Users → le compte → facteurs).
 - L'export des données d'une personne est un fichier téléchargé par un membre de l'équipe ; sa
   transmission à la personne se fait hors de la plateforme.
 - Une pièce jointe de litige est déposée avant l'envoi du message : si l'envoi échoue, le fichier

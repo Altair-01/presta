@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Outils } from '@/lib/outils';
+import { Couverture } from './Couverture';
 
 export type FicheListee = {
   id: string;
@@ -24,11 +25,9 @@ export function CarteFiche({ p, o }: { p: FicheListee; o: Outils }) {
   return (
     <Link href={`/prestataires/${p.id}`} className="fiche-carte">
       {/* La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné. */}
-      <div className="couverture" style={p.photo ? ({ '--photo': `url(${p.photo})` } as React.CSSProperties) : undefined}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {p.photo ? <img src={p.photo} alt="" loading="lazy" /> : null}
+      <Couverture photo={p.photo}>
         <span className="verifie">✓ {o.t('Vérifié')}</span>
-      </div>
+      </Couverture>
       <div className="corps">
         <div className="ligne entre">
           <h3 className="coupe">{p.nom_entreprise}</h3>

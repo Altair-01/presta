@@ -43,6 +43,7 @@ export type RootStackParamList = {
   Verification: undefined;
   Favoris: undefined;
   Verifications: undefined;
+  SecondFacteur: { etat: 'a_configurer' | 'a_verifier' } | undefined;
   ExamenVerification: { prestataireId: string };
   Avis: { reservationId: string };
   Litiges: undefined;

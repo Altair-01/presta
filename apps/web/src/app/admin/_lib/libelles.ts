@@ -72,6 +72,7 @@ export function libelleAction(o: Outils, cle: string): string {
       'equipe.ajouter': t('Membre ajouté à l’équipe'),
       'equipe.changer_role': t('Rôle modifié'),
       'equipe.retirer': t('Membre retiré de l’équipe'),
+      'equipe.retirer_facteur': t('Second facteur retiré'),
       'signalement.consulter': t('Signalement consulté'),
       'signalement.ouvert': t('Signalement rouvert'),
       'signalement.en_cours': t('Signalement pris en charge'),

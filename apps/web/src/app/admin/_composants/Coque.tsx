@@ -85,6 +85,7 @@ export function Coque({ children }: { children: ReactNode }) {
         { href: '/admin/litiges', libelle: t('Litiges'), icone: 'balance', permission: 'disputes.read' },
         { href: '/admin/donnees', libelle: t('Données personnelles'), icone: 'dossier', permission: 'privacy.read' },
         { href: '/admin/securite', libelle: t('Sécurité'), icone: 'cadenas', permission: 'security.read' },
+        { href: '/admin/supervision', libelle: t('Supervision'), icone: 'pouls', permission: 'security.read' },
         { href: '/admin/journal', libelle: t('Journal d’audit'), icone: 'liste', permission: 'audit.read' },
       ],
     },

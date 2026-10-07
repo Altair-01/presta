@@ -1,12 +1,22 @@
 import { expect, type Page } from '@playwright/test';
 import type { Donnees } from './local';
+import { codeTotp } from './totp';
 
-export async function seConnecter(page: Page, compte: { email: string; motDePasse: string }, retour = '/admin') {
+export async function seConnecter(page: Page, compte: { email: string; motDePasse: string; totp?: string }, retour = '/admin') {
   await page.goto(`/connexion?retour=${encodeURIComponent(retour)}`);
   await page.getByPlaceholder('vous@exemple.sn').fill(compte.email);
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(new RegExp(retour.replace(/[/?]/g, '\\$&')));
+  // Équipe : le second facteur à l'entrée de l'administration (ANO-010).
+  if (compte.totp && retour.startsWith('/admin')) await saisirCode(page, compte.totp);
+}
+
+/** Saisit le code du second facteur, et attend que l'administration s'ouvre. */
+export async function saisirCode(page: Page, secret: string) {
+  await page.getByLabel('Code à 6 chiffres').fill(codeTotp(secret));
+  await page.getByRole('button', { name: 'Vérifier le code' }).click();
+  await expect(page.getByRole('heading', { name: 'Second facteur' })).toHaveCount(0);
 }
 
 /** Les pages de l'administration et leur titre (h1), vues par un Super Admin. */
@@ -30,6 +40,7 @@ export function pagesAdmin(d: Donnees): [string, string][] {
     ['/admin/litiges', 'Litiges'],
     ['/admin/donnees', 'Données personnelles'],
     ['/admin/securite', 'Sécurité'],
+    ['/admin/supervision', 'Supervision'],
     ['/admin/parametres', 'Paramètres'],
     [`/admin/prestataires/${d.fiche}?onglet=prestations`, d.nomFiche],
     [`/admin/utilisateurs/${d.comptes.client.id}`, `E2E client ${d.suffixe}`],

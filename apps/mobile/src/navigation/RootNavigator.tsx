@@ -29,6 +29,7 @@ import { VerificationScreen } from '../screens/VerificationScreen';
 import { FavorisScreen } from '../screens/FavorisScreen';
 import { ExamenVerificationsScreen } from '../screens/ExamenVerificationsScreen';
 import { ExamenVerificationScreen } from '../screens/ExamenVerificationScreen';
+import { SecondFacteurScreen } from '../screens/SecondFacteurScreen';
 import { AvisScreen } from '../screens/AvisScreen';
 import { LitigesScreen } from '../screens/LitigesScreen';
 import { LitigeScreen } from '../screens/LitigeScreen';
@@ -152,6 +153,7 @@ export function RootNavigator() {
         <Stack.Screen name="Favoris" component={FavorisScreen} />
         <Stack.Screen name="Verifications" component={ExamenVerificationsScreen} />
         <Stack.Screen name="ExamenVerification" component={ExamenVerificationScreen} />
+        <Stack.Screen name="SecondFacteur" component={SecondFacteurScreen} />
         <Stack.Screen name="Avis" component={AvisScreen} />
         <Stack.Screen name="Litiges" component={LitigesScreen} />
         <Stack.Screen name="Litige" component={LitigeScreen} />

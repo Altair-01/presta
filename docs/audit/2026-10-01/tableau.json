@@ -1,10 +1,10 @@
 {
  "tests": {
   "total": 199,
-  "PASS": 168,
-  "FAIL": 3,
+  "PASS": 171,
+  "FAIL": 1,
   "BLOCKED": 5,
-  "PARTIAL": 16,
+  "PARTIAL": 15,
   "N/A": 7
  },
  "anomalies": {
@@ -16,21 +16,19 @@
   "Informational": 5
  },
  "etats_anomalies": {
-  "corrigée": 31,
-  "ouverte": 12,
+  "corrigée": 35,
+  "ouverte": 9,
   "constat": 2,
-  "en partie": 2
+  "en partie": 1
  },
  "gravite_etat": {
   "Critical": {},
   "High": {
-   "corrigée": 4,
-   "ouverte": 1
+   "corrigée": 5
   },
   "Medium": {
-   "corrigée": 10,
-   "ouverte": 3,
-   "en partie": 1
+   "corrigée": 13,
+   "ouverte": 1
   },
   "Low": {
    "corrigée": 17,
@@ -76,34 +74,34 @@
    "total": 29
   },
   "Admin": {
-   "PASS": 20,
-   "FAIL": 2,
+   "PASS": 22,
+   "FAIL": 0,
    "BLOCKED": 0,
    "PARTIAL": 1,
    "N/A": 0,
    "total": 23
   },
   "E2E": {
-   "PASS": 119,
-   "FAIL": 1,
+   "PASS": 120,
+   "FAIL": 0,
    "BLOCKED": 0,
    "PARTIAL": 5,
    "N/A": 0,
    "total": 125
   },
   "Security": {
-   "PASS": 65,
-   "FAIL": 2,
+   "PASS": 67,
+   "FAIL": 0,
    "BLOCKED": 0,
    "PARTIAL": 1,
    "N/A": 2,
    "total": 70
   },
   "Performance": {
-   "PASS": 8,
+   "PASS": 9,
    "FAIL": 0,
    "BLOCKED": 1,
-   "PARTIAL": 1,
+   "PARTIAL": 0,
    "N/A": 0,
    "total": 10
   },
@@ -130,24 +128,6 @@
    "titre": "Aucune limite de débit sur les messages",
    "gravite": "Low",
    "statut": "Ouverte (recommandation)"
-  },
-  {
-   "id": "ANO-010",
-   "titre": "Pas de double authentification pour l’équipe",
-   "gravite": "High",
-   "statut": "Ouverte"
-  },
-  {
-   "id": "ANO-013",
-   "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production",
-   "gravite": "Medium",
-   "statut": "Ouverte — CAPTCHA développé (05/10) : clé Cloudflare, déploiement et build 13, puis activation"
-  },
-  {
-   "id": "ANO-014",
-   "titre": "Pas de supervision des erreurs ni d’alertes de sécurité",
-   "gravite": "Medium",
-   "statut": "Ouverte"
   },
   {
    "id": "ANO-021",
@@ -178,12 +158,6 @@
    "titre": "Déconnexion hors ligne : le téléphone reste inscrit aux notifications",
    "gravite": "Low",
    "statut": "Ouverte"
-  },
-  {
-   "id": "ANO-035",
-   "titre": "Photos des fiches : originaux en vignettes, sans cache",
-   "gravite": "Medium",
-   "statut": "Partiellement corrigée — site en ligne (05/10) ; appli : build 13"
   },
   {
    "id": "ANO-041",
@@ -222,6 +196,24 @@
    "titre": "Planning hebdomadaire : enregistrement en deux temps, perte possible",
    "gravite": "High",
    "statut": "Corrigée — fonction et site en production (05/10) ; appli : build 13"
+  },
+  {
+   "id": "ANO-010",
+   "titre": "Pas de double authentification pour l’équipe",
+   "gravite": "High",
+   "statut": "Corrigée (07/10) — mise en ligne : TOTP actif dans Supabase, migration 20261009120000, fonction admin-actions, site ; appli : build 17"
+  },
+  {
+   "id": "ANO-013",
+   "titre": "Force brute et bourrage d’identifiants : protections à vérifier en production",
+   "gravite": "Medium",
+   "statut": "Corrigée — CAPTCHA en ligne (site, builds 14 et suivantes) et exigé par Supabase depuis le 06/10 ; limites de débit par défaut gardées"
+  },
+  {
+   "id": "ANO-014",
+   "titre": "Pas de supervision des erreurs ni d’alertes de sécurité",
+   "gravite": "Medium",
+   "statut": "Corrigée (07/10) — supervision dans la base, sans nouveau sous-traitant ; mise en ligne : migration 20261009130000, site ; appli : build 17"
   },
   {
    "id": "ANO-019",
@@ -270,6 +262,12 @@
    "titre": "Extrait des messages sur l’écran verrouillé (Android)",
    "gravite": "Low",
    "statut": "Corrigée — build 13 (Android)"
+  },
+  {
+   "id": "ANO-035",
+   "titre": "Photos des fiches : originaux en vignettes, sans cache",
+   "gravite": "Medium",
+   "statut": "Corrigée (07/10) — vignettes de 640 px créées à l’envoi (site ; appli : build 17), cartes avec repli sur l’original ; photos existantes : scripts/vignettes-existantes.mjs --ecrire --cache"
   },
   {
    "id": "ANO-036",

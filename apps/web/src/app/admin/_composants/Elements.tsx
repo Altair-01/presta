@@ -70,6 +70,7 @@ export function messageErreur(o: ReturnType<typeof useOutils>, erreur: { code?: 
     motif_requis: t('Indiquez au prestataire ce qu’il doit corriger.'),
     pas_bloque: t('Ce compte n’est pas bloqué.'),
     introuvable: t('Introuvable : l’élément a peut-être été supprimé.'),
+    second_facteur: t('Validez d’abord votre second facteur : rechargez la page.'),
   };
   if (hint && connus[hint]) return connus[hint];
   if (typeof erreur !== 'string' && probleme(erreur) === 'reseau') return t('Connexion perdue. Réessayez.');

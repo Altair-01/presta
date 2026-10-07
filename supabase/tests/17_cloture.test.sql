@@ -163,14 +163,14 @@ select is(
   (select etat_prestation || '/' || etat_cloture from public.reservations where id = 'c0000000-0000-4000-8000-000000000004'),
   'contestee/contestee', 'l’échéance ne confirme pas une prestation contestée');
 
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2"}', true);
 set local role authenticated;
 select throws_ok(
   $$ select public.admin_cloturer_reservation('c0000000-0000-4000-8000-000000000004', 'realisee', 'Décision après examen') $$,
   'P0001', null, 'l’équipe tranche le litige avant de clôturer');
 reset role;
 update public.litiges set statut = 'resolu' where reservation_id = 'c0000000-0000-4000-8000-000000000004';
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2"}', true);
 set local role authenticated;
 select is(
   public.admin_cloturer_reservation('c0000000-0000-4000-8000-000000000004', 'non_realisee', 'Prestation non conforme, constatée sur pièces') ->> 'etat_cloture',

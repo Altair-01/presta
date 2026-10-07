@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { anonyme, base, connecte, lire, rest, service, type Compte } from './outils';
+import { anonyme, base, connecte, lire, rest, service, type Compte, codeSiDemande } from './outils';
 
 // Phase 5 — authentification, sessions et jetons, sur la base locale.
 // Les connexions sont comptées (30 par 5 minutes et par adresse IP) : chaque
@@ -11,6 +11,7 @@ async function seConnecter(page: Page, compte: Compte, retour = '/') {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(new RegExp(retour === '/' ? '/$' : retour.replace(/[/?]/g, '\\$&')));
+  await codeSiDemande(page, compte);
 }
 
 /** La session rangée par le serveur dans les cookies sb-* (éventuellement en morceaux). */

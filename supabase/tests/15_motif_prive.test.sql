@@ -48,7 +48,7 @@ select throws_ok($$ select motif from public.profils_moderation $$, '42501', nul
 select throws_ok($$ update public.profils set statut_motif = 'Écrit par moi' where id = 'a0000000-0000-4000-8000-000000000001' $$,
   '42501', 'Statut du compte réservé à l''équipe', 'personne n’écrit son propre motif');
 
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2"}', true);
 select is(public.admin_utilisateur('a0000000-0000-4000-8000-000000000002') ->> 'statut_motif', 'Motif interne de test',
   'l’équipe lit le motif par l’administration');
 reset role;

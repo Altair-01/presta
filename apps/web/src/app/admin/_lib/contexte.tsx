@@ -7,6 +7,8 @@ export type MoiAdmin = {
   nom: string | null;
   role: string;
   role_libelle: string;
+  /** Second facteur (ANO-010) : sans « valide », aucune permission n'est donnée. */
+  second_facteur?: 'a_configurer' | 'a_verifier' | 'valide';
   permissions: string[];
 };
 

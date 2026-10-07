@@ -80,6 +80,17 @@ Si vous activez les notifications sur votre téléphone : **l'identifiant de not
 l'appareil et sa plateforme (iOS ou Android), et un journal technique des envois (date,
 nombre d'appareils, résultat) — sans le texte de la notification.
 
+**Erreurs techniques** : quand une page du site ou un écran de l'application rencontre une
+erreur, nous en conservons le message technique, la page ou l'écran, la version et le type
+d'appareil (site, iPhone, Android), et, si vous êtes connecté, l'identifiant de votre compte.
+Ni adresse IP, ni contenu saisi ; les adresses e-mail, numéros, identifiants et jetons qui
+figureraient dans le message sont masqués avant l'enregistrement.
+
+> **Supervision des erreurs (07/10/2026), à valider** : tenue dans notre base (Supabase), sans
+> nouveau sous-traitant ; elle sert à détecter pannes et attaques (alertes à l'équipe). Les membres
+> de l'équipe d'administration ont en outre un **second facteur** (code d'une application
+> d'authentification) : Supabase conserve la clé de ce facteur, liée à leur compte.
+
 ### 2.4 Ce que nous ne faisons pas
 
 - **Aucune géolocalisation** : la région de l'accueil est un choix que vous faites, gardé sur
@@ -142,7 +153,7 @@ Control » ou l'option « Ne pas me pister » : le site ne charge alors aucun de
 | Publier et modérer les avis ; traiter les signalements ; appliquer les blocages que vous décidez | Exécution du contrat |
 | Examiner les litiges | Exécution du contrat |
 | Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; [À VALIDER : intérêt de la preuve, ou obligation légale] |
-| Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
+| Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe, détecter les erreurs et les pannes | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
 | Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12] |
 | Répondre à vos demandes sur vos données | Obligation légale |
 | Tenir la comptabilité, lorsque des paiements seront ouverts | Obligation légale |
@@ -232,6 +243,7 @@ de ces garanties à [donnees@prestakonnect.com].
 | Demandes d'exercice des droits | [3] ans après la réponse |
 | Journal des actions de l'équipe | [3] ans |
 | Journaux techniques des hébergeurs | Quelques jours, selon l'hébergeur |
+| Erreurs techniques du site et de l'application | 30 jours |
 | Mesures de fréquentation et de rapidité du site | Empreinte de visite : 24 heures ; statistiques : [DURÉE À CONFIRMER auprès de Vercel] |
 | Pièces comptables, lorsque des paiements seront ouverts | [10] ans, selon la réglementation comptable |
 

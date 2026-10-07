@@ -6,6 +6,7 @@ import { versConnexion } from '@/lib/connexion-serveur';
 import { tServeur } from '@/lib/langue-serveur';
 import { FournisseurAdmin, type MoiAdmin } from './_lib/contexte';
 import { Coque } from './_composants/Coque';
+import { SecondFacteur } from './_composants/SecondFacteur';
 import { SynchroLangue } from '@/components/SynchroLangue';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,6 +38,16 @@ export default async function Admin({ children }: { children: React.ReactNode })
           {t('Retour à la plateforme')}
         </Link>
       </main>
+    );
+  }
+  // Second facteur pas encore validé dans cette session : la base ne donne
+  // aucune permission, l'écran du code remplace l'administration.
+  if (moi.second_facteur && moi.second_facteur !== 'valide') {
+    return (
+      <>
+        <SynchroLangue compte={user.id} />
+        <SecondFacteur etat={moi.second_facteur} />
+      </>
     );
   }
   return (

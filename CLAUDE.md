@@ -726,6 +726,13 @@ enregistrée : effacée aussitôt) ; rien ne s'efface en quittant l'écran — u
 rechargement de code en développement l'a montré, il ne doit jamais coûter une
 photo.
 
+**Vignettes** (07/10/2026, ANO-035) : à l'envoi, une vignette de 640 px (JPEG 0,75)
+part dans `fiches/<profil_id>/vignettes/<même nom>`, cache d'un an comme l'original ;
+elle s'efface avec lui. Les cartes (`Couverture` sur le site, `CartePrestataire` dans
+l'appli) l'affichent et retombent sur l'original si elle manque (photo d'avant, ou
+envoyée par une build ≤ 16). Photos déjà en ligne : `scripts/vignettes-existantes.mjs`
+(compte sans `--ecrire` ; `--cache` remet aussi le cache d'un an des originaux).
+
 ## Couverture géographique
 Les 14 régions du Sénégal (table `regions`), pas seulement Dakar. Chaque fiche
 est rattachée à une région ; le quartier et la ville la précisent. La pastille
@@ -900,6 +907,24 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
   la base sont vérifiés par `python3 scripts/audit-securite.py`.
 - Tests : `node scripts/test-admin.mjs` et `pnpm --filter web test:e2e` (base locale ; arrêter le
   serveur de développement avant, Next refuse deux `next dev` sur le même projet).
+- **Second facteur de l'équipe** (07/10/2026, ANO-010) : `a_la_permission()` et `is_admin()` exigent
+  une session `aal2` (code TOTP d'une application d'authentification) ; sans elle, aucune
+  permission, et `admin_moi()` dit `second_facteur` : `a_configurer`, `a_verifier` ou `valide`.
+  Site : l'écran « Second facteur » remplace l'administration (QR code à la première fois, code
+  ensuite ; actions serveur `app/actions/second-facteur.ts`). Appli : Profil → Équipe → Second
+  facteur (le code ; la configuration se fait sur le site). `admin-actions` refuse un jeton qui
+  n'est pas `aal2`. Téléphone perdu : un Super Admin retire le facteur (Administrateurs →
+  « Retirer », raison au journal). Il faut le TOTP activé dans Supabase (Authentication →
+  Multi-Factor) **avant** de pousser la migration, sinon l'équipe ne peut plus entrer. Tests :
+  comptes d'équipe avec facteur (`scripts/totp.mjs`, `e2e/totp.ts`), `supabase/tests/19`.
+- **Supervision** (07/10/2026, ANO-014) : erreurs du site (navigateur : `instrumentation-client.ts`,
+  serveur : `instrumentation.ts`) et de l'appli (`lib/remontee.ts`) vers `signaler_erreur()`, qui
+  masque e-mails, numéros, identifiants et jetons et borne les rafales ; table
+  `erreurs_applicatives` (30 jours, ni IP ni contenu saisi). Tâche `supervision` (15 min) : e-mail
+  aux Super Admins sur pic d'erreurs (paramètre `supervision.seuil_erreurs_heure`), erreur
+  nouvelle, refus de permission en série, changement dans l'équipe, réinitialisations ou comptes
+  multiples suspects ; une même alerte au plus toutes les 6 h. Page Administration → Supervision
+  (`security.read`). Aucun nouveau sous-traitant.
 
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.

@@ -1,3 +1,4 @@
+import { codeTotp } from '../totp';
 import { createHmac } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +30,7 @@ function lireBase(): Base {
   return { url: env.API_URL as string, anon: env.ANON_KEY as string, service: env.SERVICE_ROLE_KEY as string, secret: env.JWT_SECRET as string };
 }
 
-export type Compte = { id: string; email: string; motDePasse: string };
+export type Compte = { id: string; email: string; motDePasse: string; totp?: string };
 export type CleCompte =
   | 'clientA' | 'clientB' | 'prestaA' | 'prestaB' | 'prestaN' | 'suspendu' | 'bloque'
   | 'super' | 'admin' | 'moderation' | 'support' | 'finance' | 'operations';
@@ -68,6 +69,15 @@ export async function connecte(compte: Compte) {
   const client = anonyme();
   const { data, error } = await client.auth.signInWithPassword({ email: compte.email, password: compte.motDePasse });
   if (error || !data.session) throw new Error(`Connexion impossible (${compte.email}) : ${error?.message}`);
+  // Équipe : second facteur (ANO-010), sans lequel la base ne donne aucune permission.
+  if (compte.totp) {
+    const { data: f } = await client.auth.mfa.listFactors();
+    const id = f?.totp.find((x) => x.status === 'verified')?.id;
+    const { data: v, error: e } = await client.auth.mfa.challengeAndVerify({ factorId: id!, code: codeTotp(compte.totp) });
+    if (e || !v) throw new Error(`Second facteur refusé (${compte.email}) : ${e?.message}`);
+    const { data: s } = await client.auth.getSession();
+    return { client, session: s.session! };
+  }
   return { client, session: data.session };
 }
 
@@ -117,3 +127,16 @@ export const PNG = Uint8Array.from(
   atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='),
   (c) => c.charCodeAt(0),
 );
+
+/**
+ * Après la connexion d'un membre de l'équipe dans le navigateur : le code du
+ * second facteur, si l'on est entré dans l'administration (ANO-010).
+ */
+export async function codeSiDemande(page: import('@playwright/test').Page, compte: Compte) {
+  if (!compte.totp || !new URL(page.url()).pathname.startsWith('/admin')) return;
+  const champ = page.getByLabel('Code à 6 chiffres');
+  await champ.waitFor();
+  await champ.fill(codeTotp(compte.totp));
+  await page.getByRole('button', { name: 'Vérifier le code' }).click();
+  await page.getByRole('heading', { name: 'Second facteur' }).waitFor({ state: 'detached' });
+}

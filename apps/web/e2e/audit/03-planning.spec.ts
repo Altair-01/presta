@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lire, service, type Compte } from './outils';
+import { lire, service, type Compte, codeSiDemande } from './outils';
 
 // ANO-003 : le planning hebdomadaire d'un prestataire ne doit jamais se perdre,
 // ni quand l'enregistrement est interrompu, ni après un chargement raté.
@@ -10,6 +10,7 @@ async function seConnecter(page: Page, compte: Compte, retour: string) {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(new RegExp(retour.replace(/[/?]/g, '\\$&')));
+  await codeSiDemande(page, compte);
 }
 
 const plages = async (fiche: string) =>

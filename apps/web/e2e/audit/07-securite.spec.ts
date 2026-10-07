@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { base, connecte, lire, rest, rpc, service, type Compte } from './outils';
+import { base, connecte, lire, rest, rpc, service, type Compte, codeSiDemande } from './outils';
 
 // Phase 7 — sécurité web (OWASP Top 10:2025, ASVS 5.0), site en mode
 // production sur la base locale. Charges de test non destructives.
@@ -12,6 +12,7 @@ async function seConnecter(page: Page, compte: Compte, retour = '/') {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForLoadState('networkidle');
+  await codeSiDemande(page, compte);
 }
 
 const XSS = `<img src=x onerror="window.__xss=1"><script>window.__xss=2</script>"><svg onload="window.__xss=3">{{7*7}}`;

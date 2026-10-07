@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { lire, service, type Compte } from './outils';
+import { lire, service, type Compte, codeSiDemande } from './outils';
 
 // Audit UX/UI du 05/10/2026 — ce que chaque rôle de l'équipe voit (menu et
 // pages), et les états des écrans : vide, serveur indisponible, hors ligne.
@@ -33,6 +33,7 @@ async function seConnecter(page: Page, compte: Compte, retour = '/compte') {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/connexion'), { timeout: 30_000 });
+  await codeSiDemande(page, compte);
 }
 
 /** Ce que montre la page une fois chargée : refus, contenu, ou rien. */

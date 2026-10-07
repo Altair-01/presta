@@ -1,4 +1,5 @@
-import { base, connecte, ecrire, jour, PNG, service, type CleCompte, type Compte } from './outils';
+import { anonyme, base, connecte, ecrire, jour, PNG, service, type CleCompte, type Compte } from './outils';
+import { facteurEquipe } from '../totp';
 
 /**
  * Données jetables de l'audit, sur la base LOCALE : deux clients, deux
@@ -30,6 +31,11 @@ export default async function preparation() {
   const equipe = [['super', 'super_admin'], ['admin', 'admin'], ['moderation', 'moderation'], ['support', 'support'], ['finance', 'finance'], ['operations', 'operations']] as const;
   const { error: eEq } = await s.from('admin_membres').insert(equipe.map(([cle, role]) => ({ profil_id: comptes[cle].id, role_cle: role })));
   if (eEq) throw eEq;
+  for (const [cle] of equipe) {
+    const c = anonyme();
+    await c.auth.signInWithPassword({ email: comptes[cle].email, password: comptes[cle].motDePasse });
+    comptes[cle].totp = await facteurEquipe(c);
+  }
 
   // ─── Fiches ────────────────────────────────────────────────────────────
   const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();

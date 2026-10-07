@@ -146,6 +146,30 @@ export type Database = {
         }
         Relationships: []
       }
+      alertes_supervision: {
+        Row: {
+          cle: string
+          cree_le: string
+          id: number
+          resume: string
+          type: string
+        }
+        Insert: {
+          cle: string
+          cree_le?: string
+          id?: never
+          resume: string
+          type: string
+        }
+        Update: {
+          cle?: string
+          cree_le?: string
+          id?: never
+          resume?: string
+          type?: string
+        }
+        Relationships: []
+      }
       appareils: {
         Row: {
           created_at: string
@@ -663,6 +687,53 @@ export type Database = {
           {
             foreignKeyName: "envois_push_destinataire_id_fkey"
             columns: ["destinataire_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erreurs_applicatives: {
+        Row: {
+          adresse: string | null
+          cree_le: string
+          empreinte: string
+          id: number
+          message: string
+          pile: string | null
+          plateforme: string | null
+          profil_id: string | null
+          source: string
+          version: string | null
+        }
+        Insert: {
+          adresse?: string | null
+          cree_le?: string
+          empreinte: string
+          id?: never
+          message: string
+          pile?: string | null
+          plateforme?: string | null
+          profil_id?: string | null
+          source: string
+          version?: string | null
+        }
+        Update: {
+          adresse?: string | null
+          cree_le?: string
+          empreinte?: string
+          id?: never
+          message?: string
+          pile?: string | null
+          plateforme?: string | null
+          profil_id?: string | null
+          source?: string
+          version?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erreurs_applicatives_profil_id_fkey"
+            columns: ["profil_id"]
             isOneToOne: false
             referencedRelation: "profils"
             referencedColumns: ["id"]
@@ -2149,6 +2220,17 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_retirer_facteur: {
+        Args: {
+          acteur: string
+          agent?: string
+          echec?: boolean
+          ip?: string
+          personne: string
+          raison: string
+        }
+        Returns: Json
+      }
       admin_retirer_membre: { Args: { personne: string }; Returns: undefined }
       admin_revoquer_sessions: {
         Args: { personne: string; raison?: string; session?: string }
@@ -2172,6 +2254,7 @@ export type Database = {
         Returns: Json
       }
       admin_statistiques: { Args: { au: string; du: string }; Returns: Json }
+      admin_supervision: { Args: { jours?: number }; Returns: Json }
       admin_tableau_de_bord: { Args: { au: string; du: string }; Returns: Json }
       admin_traiter_demande_donnees: {
         Args: { demande: string; reponse?: string; statut: string }
@@ -2201,6 +2284,10 @@ export type Database = {
       }
       admin_zones: { Args: Record<PropertyKey, never>; Returns: Json }
       adresse_site: { Args: Record<PropertyKey, never>; Returns: string }
+      alerter: {
+        Args: { cle: string; resume: string; titre: string; type: string }
+        Returns: undefined
+      }
       anonymiser_compte: { Args: { personne: string }; Returns: undefined }
       bloque_entre: { Args: { a: string; b: string }; Returns: boolean }
       calendrier_prestataire: {
@@ -2703,6 +2790,10 @@ export type Database = {
           fin: number
         }[]
       }
+      second_facteur_valide: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       selon_langue: {
         Args: { en: string; fr: string; langue: string }
         Returns: string
@@ -2721,6 +2812,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      signaler_erreur: {
+        Args: {
+          adresse?: string
+          message: string
+          pile?: string
+          plateforme?: string
+          source: string
+          version?: string
+        }
+        Returns: undefined
+      }
       signature_avis: {
         Args: { avis: string }
         Returns: {
@@ -2733,6 +2835,11 @@ export type Database = {
         Returns: undefined
       }
       suivre_envois_push: { Args: Record<PropertyKey, never>; Returns: number }
+      superviser: { Args: Record<PropertyKey, never>; Returns: undefined }
+      texte_erreur_masque: {
+        Args: { longueur: number; t: string }
+        Returns: string
+      }
       textes_bornes: {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean

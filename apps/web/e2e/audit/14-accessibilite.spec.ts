@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { lire, type Compte } from './outils';
+import { lire, type Compte, codeSiDemande } from './outils';
 
 // Phase 14 — accessibilité du site (WCAG 2.1 AA) : analyse automatique axe-core,
 // clavier et focus, affichage étroit (zoom), formulaires, repères et titres.
@@ -27,6 +27,7 @@ async function seConnecter(page: Page, compte: Compte, retour: string) {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/connexion'));
+  await codeSiDemande(page, compte);
 }
 
 /** Analyse une liste de pages ; échoue sur toute violation grave ou critique. */

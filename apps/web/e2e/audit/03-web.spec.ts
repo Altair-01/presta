@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lire, service, type Compte } from './outils';
+import { lire, service, type Compte, codeSiDemande } from './outils';
 
 // Phase 3 — tests fonctionnels du site, en mode production, sur la base locale.
 // Chaque test porte l'identifiant de la matrice (docs/audit/2026-10-01).
@@ -10,6 +10,7 @@ async function seConnecter(page: Page, compte: Compte, retour = '/') {
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(new RegExp(retour === '/' ? '/$' : retour.replace(/[/?]/g, '\\$&')));
+  await codeSiDemande(page, compte);
 }
 
 /** Rien de technique ne doit fuiter dans une page d'erreur. */

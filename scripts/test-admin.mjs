@@ -2,6 +2,7 @@
 // Base LOCALE uniquement ; le blocage de connexion demande `supabase functions serve`.
 //   set -a; eval "$(supabase status -o env)"; set +a; node scripts/test-admin.mjs
 import { createClient } from '@supabase/supabase-js';
+import { facteurEquipe } from './totp.mjs';
 
 const { API_URL, ANON_KEY, SERVICE_ROLE_KEY } = process.env;
 if (!API_URL?.startsWith('http://127.0.0.1')) throw new Error('Base locale uniquement');
@@ -35,6 +36,8 @@ async function compte(nom, role = 'client') {
 async function membre(personne, role) {
   const { error } = await service.from('admin_membres').insert({ profil_id: personne.id, role_cle: role });
   if (error) throw error;
+  // Second facteur exigé de l'équipe (ANO-010) : la session passe en aal2.
+  personne.totp = await facteurEquipe(personne.c);
 }
 async function journal(action, ressourceId) {
   const { data } = await service.from('journal_admin').select('*').eq('action', action).eq('ressource_id', ressourceId).order('id', { ascending: false }).limit(1);
@@ -200,6 +203,22 @@ try {
     verifier(!(await client().auth.signInWithPassword({ email: X.email, password: X.motDePasse })).error, 'débloqué : connexion de nouveau possible');
     const usurpation = await bloquer(X, 'bloquer', SA.id, 'usurpation');
     verifier(usurpation.statut === 403, 'un utilisateur ne peut pas bloquer un administrateur');
+
+    // ── Second facteur (ANO-010) ──
+    const SA1 = { c: client() };
+    await SA1.c.auth.signInWithPassword({ email: SA.email, password: SA.motDePasse });
+    verifier(refuse(await SA1.c.rpc('admin_equipe')), 'Super Admin sans second facteur : refusé par la base');
+    verifier((await SA1.c.rpc('admin_moi')).data?.second_facteur === 'a_verifier', 'Super Admin sans second facteur : code à saisir');
+    const sansFacteur = await bloquer(SA1, 'bloquer', X.id, 'Essai sans second facteur');
+    verifier(sansFacteur.statut === 403 && sansFacteur.corps.erreur === 'second_facteur', 'admin-actions exige le second facteur');
+    verifier((await bloquer(FIN, 'retirer_facteur', MOD.id, 'Téléphone perdu')).statut === 403, 'Finance ne retire pas un facteur');
+    verifier((await bloquer(SA, 'retirer_facteur', MOD.id, 'Téléphone perdu')).statut === 200, 'Super Admin retire le facteur d’un membre');
+    const { data: facteursMod } = await service.auth.admin.mfa.listFactors({ userId: MOD.id });
+    verifier((facteursMod?.factors ?? []).length === 0, 'facteur effacé côté authentification');
+    verifier(!!(await journal('equipe.retirer_facteur', MOD.id)), 'retrait du facteur journalisé');
+    const MOD2 = { c: client() };
+    await MOD2.c.auth.signInWithPassword({ email: MOD.email, password: MOD.motDePasse });
+    verifier((await MOD2.c.rpc('admin_moi')).data?.second_facteur === 'a_configurer', 'le membre configurera un nouveau facteur');
   }
 
   // ── Annulation d'une réservation ──

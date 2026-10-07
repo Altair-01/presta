@@ -7,6 +7,7 @@ import type { Prestataire } from '@presta/types';
 import { fichePrestataire } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { normaliserImage } from '@/lib/client/medias';
+import { cheminVignette, COTE_VIGNETTE } from '@/lib/vignettes';
 import { Visionneuse } from '@/components/Visionneuse';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
@@ -56,7 +57,8 @@ function Formulaire({ moi }: { moi: User }) {
   const effacer = useCallback(
     (urls: string[]) => {
       const chemins = urls.map(cheminDe).filter((c): c is string => !!c);
-      if (chemins.length) void supabase.storage.from('fiches').remove(chemins);
+      const vignettes = chemins.map(cheminVignette).filter((c): c is string => !!c);
+      if (chemins.length) void supabase.storage.from('fiches').remove([...chemins, ...vignettes]);
     },
     [supabase],
   );
@@ -103,6 +105,14 @@ function Formulaire({ moi }: { moi: User }) {
     // Nom unique, jamais réécrit : le navigateur et le CDN peuvent la garder un an.
     const { error } = await supabase.storage.from('fiches').upload(chemin, image, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
     if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
+    // La vignette des cartes (ANO-035) ; sans elle, les cartes montrent l'original.
+    const petite = await normaliserImage(f, COTE_VIGNETTE, 0.75).catch(() => null);
+    if (petite) {
+      await supabase.storage
+        .from('fiches')
+        .upload(cheminVignette(chemin)!, petite, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' })
+        .catch(() => undefined);
+    }
     return { url: supabase.storage.from('fiches').getPublicUrl(chemin).data.publicUrl };
   }
 

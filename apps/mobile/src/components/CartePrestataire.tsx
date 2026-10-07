@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, Image, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
@@ -7,6 +8,7 @@ import { radius, spacing, useTheme } from '../theme';
 import { fcfa } from '../lib/format';
 import type { EtatJour, ResultatRecherche } from '../lib/recherche';
 import { locale, t } from '../lib/langue';
+import { vignette } from '../lib/photos';
 
 /**
  * Disponibilité d'un jour donné : point plein, point creux ou mot barré —
@@ -61,6 +63,9 @@ interface CarteProps {
  */
 export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur, aujourdhui = false }: CarteProps) {
   const { c } = useTheme();
+  // La vignette (ANO-035) ; l'original si elle manque (photo d'une version antérieure).
+  const [original, setOriginal] = useState(false);
+  const image = p.photo ? (original ? p.photo : vignette(p.photo)) : undefined;
   const lieu = [p.quartier, p.ville].filter(Boolean).join(', ');
   const note =
     p.note_moyenne !== null && p.nb_avis > 0
@@ -84,9 +89,14 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
         {p.photo ? (
           // La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné.
           <>
-            <Image source={{ uri: p.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={16} />
+            <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={16} />
             <View style={[StyleSheet.absoluteFill, styles.voile, { backgroundColor: c.fond }]} />
-            <Image source={{ uri: p.photo }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+            <Image
+              source={{ uri: image }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="contain"
+              onError={() => p.photo && image !== p.photo && setOriginal(true)}
+            />
           </>
         ) : (
           <Icone nom="image-outline" taille={22} couleur={c.texteDesactive} />

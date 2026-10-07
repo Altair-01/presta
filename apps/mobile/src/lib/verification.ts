@@ -166,7 +166,13 @@ export type DossierAExaminer = {
 };
 
 /** L'équipe, reconnue comme sur le site : membre et permissions (`admin_moi`). */
-export type MonEquipe = { role: string; role_libelle: string; permissions: string[] };
+export type MonEquipe = {
+  role: string;
+  role_libelle: string;
+  /** Second facteur (ANO-010) : sans « valide », aucune permission n'est donnée. */
+  second_facteur?: 'a_configurer' | 'a_verifier' | 'valide';
+  permissions: string[];
+};
 
 /**
  * La personne connectée est-elle de l'équipe, et avec quelles permissions ?

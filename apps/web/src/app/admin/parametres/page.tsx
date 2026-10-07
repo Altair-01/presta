@@ -40,6 +40,7 @@ export default function Parametres() {
       'session.inactivite_minutes': t('Déconnexion après inactivité sur le site (minutes)'),
       'session.inactivite_equipe_minutes': t('Déconnexion après inactivité dans l’espace d’administration (minutes)'),
       'session.duree_max_jours': t('Durée maximale d’une session sur le site (jours)'),
+      'supervision.seuil_erreurs_heure': t('Erreurs en une heure au-delà desquelles l’équipe est alertée'),
     })[cle] ?? defaut;
 
   return (

@@ -38,15 +38,15 @@ export function estPdf(chemin: string | null | undefined): boolean {
  * facture. Échoue sur un format que le navigateur ne sait pas lire (HEIC
  * hors Safari).
  */
-export async function normaliserImage(fichier: File): Promise<Blob> {
+export async function normaliserImage(fichier: File, cote = COTE_MAX, qualite = 0.82): Promise<Blob> {
   const image = await createImageBitmap(fichier, { imageOrientation: 'from-image' });
   try {
-    const echelle = Math.min(1, COTE_MAX / Math.max(image.width, image.height));
+    const echelle = Math.min(1, cote / Math.max(image.width, image.height));
     const toile = document.createElement('canvas');
     toile.width = Math.round(image.width * echelle);
     toile.height = Math.round(image.height * echelle);
     toile.getContext('2d')!.drawImage(image, 0, 0, toile.width, toile.height);
-    return await new Promise((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error('conversion'))), 'image/jpeg', 0.82));
+    return await new Promise((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error('conversion'))), 'image/jpeg', qualite));
   } finally {
     image.close();
   }

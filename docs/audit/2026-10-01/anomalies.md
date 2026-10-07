@@ -17,13 +17,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-010 — Pas de double authentification pour l’équipe
 
-**Gravité** : High · **Plateforme** : Web (administration) · **Statut** : Ouverte
+**Gravité** : High · **Plateforme** : Web (administration) · **Statut** : Corrigée (07/10) — mise en ligne : TOTP actif dans Supabase, migration 20261009120000, fonction admin-actions, site ; appli : build 17
 
 - **Constat** : Les comptes de l'équipe (dont le Super Admin) se connectent avec un mot de passe seul ; l'administration donne accès aux pièces d'identité, aux comptes et aux décisions.
 - **Reproduction** : listFactors du Super Admin : 0 facteur, niveau aal1 ; admin_utilisateurs accepté (SES-013).
 - **Cause** : Fonction non mise en place.
 - **Impact** : Un mot de passe d'équipe volé ou deviné suffit pour consulter les pièces d'identité et agir sur les comptes.
 - **Correctif** : Activer le second facteur TOTP de Supabase pour l'équipe et l'exiger (aal2) dans a_la_permission et sur /admin ; écran d'inscription du facteur.
+- **Retest** : Retest local : sans session aal2, admin_* et admin-actions refusés, admin_moi « a_configurer » / « a_verifier » ; inscription par QR code et code vérifiés dans le navigateur ; retrait du facteur par un Super Admin, journalisé (supabase/tests/19, scripts/test-admin.mjs, e2e)
 - **Références** : ASVS V6.3 (niveau 2), OWASP A07:2025
 - **Tests** : SES-013
 
@@ -107,7 +108,7 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-013 — Force brute et bourrage d’identifiants : protections à vérifier en production
 
-**Gravité** : Medium · **Plateforme** : API (GoTrue) · **Statut** : Ouverte — CAPTCHA développé (05/10) : clé Cloudflare, déploiement et build 13, puis activation
+**Gravité** : Medium · **Plateforme** : API (GoTrue) · **Statut** : Corrigée — CAPTCHA en ligne (site, builds 14 et suivantes) et exigé par Supabase depuis le 06/10 ; limites de débit par défaut gardées
 
 - **Constat** : En local, aucune limite sur 35 mauvais mots de passe ; en production, seule la limite par adresse IP de Supabase s'applique. Pas de captcha (SCRUM-89), pas de verrouillage du compte.
 - **Reproduction** : SES-099.
@@ -120,13 +121,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-014 — Pas de supervision des erreurs ni d’alertes de sécurité
 
-**Gravité** : Medium · **Plateforme** : Exploitation · **Statut** : Ouverte
+**Gravité** : Medium · **Plateforme** : Exploitation · **Statut** : Corrigée (07/10) — supervision dans la base, sans nouveau sous-traitant ; mise en ligne : migration 20261009130000, site ; appli : build 17
 
 - **Constat** : Aucune collecte des erreurs du site ni de l'appli (pas de Sentry ou équivalent), aucune alerte sur les échecs de connexion, les actions de l'équipe ou les pannes.
 - **Reproduction** : Revue de la configuration et du code (SEC-013).
 - **Cause** : Non mis en place.
 - **Impact** : Une panne, une régression ou une attaque en production passerait inaperçue jusqu'au signalement d'un utilisateur.
 - **Correctif** : Sentry (ou équivalent) pour le site et l'appli ; alertes Supabase (journaux d'authentification, erreurs) ; revue hebdomadaire du journal de l'équipe.
+- **Retest** : Retest local : erreur du navigateur remontée, e-mail masqué, visible dans Administration → Supervision ; alertes (pic, erreur nouvelle, refus en série, équipe, authentification) une fois par 6 h (supabase/tests/20). Envoi des e-mails : clé Resend de la production
 - **Références** : OWASP A09:2025
 - **Tests** : SEC-013
 
@@ -171,13 +173,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-035 — Photos des fiches : originaux en vignettes, sans cache
 
-**Gravité** : Medium · **Plateforme** : Web, mobile · **Statut** : Partiellement corrigée — site en ligne (05/10) ; appli : build 13
+**Gravité** : Medium · **Plateforme** : Web, mobile · **Statut** : Corrigée (07/10) — vignettes de 640 px créées à l’envoi (site ; appli : build 17), cartes avec repli sur l’original ; photos existantes : scripts/vignettes-existantes.mjs --ecrire --cache
 
 - **Constat** : Les listes téléchargent les photos d'origine (jusqu'à 2 000 px, ~250 Ko) pour des vignettes de 331×145 ; en production elles sont servies avec cache-control: no-cache, donc revalidées et non gardées par le CDN.
 - **Reproduction** : PERF-001, PERF-005 ; en-têtes vérifiés en production (lecture publique).
 - **Cause** : Pas de vignette ; photos envoyées sans durée de cache longue.
 - **Impact** : Données mobiles et temps d'affichage (LCP 2,5 s en 4G lente sur /recherche), coût de bande passante.
 - **Correctif** : Fait : nouvelles photos de fiche envoyées avec une durée de cache d'un an (noms uniques). À faire : vignettes (transformation d'images de Supabase, offre Pro, ou vignette créée à l'envoi) ; remettre la durée de cache des photos existantes.
+- **Retest** : Retest local : 14 photos, vignettes de 4 à 8 Ko au lieu de 12 à 67 Ko, cache d’un an ; cartes de /recherche servies en vignettes, repli sur l’original vérifié
 - **Références** : Mission §23
 - **Tests** : PERF-001, PERF-005
 

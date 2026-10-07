@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { FunctionsHttpError } from '@supabase/supabase-js';
+import { supabaseNavigateur } from '@/lib/supabase/client';
 import { membreEquipe } from '@presta/schemas';
 import { useOutils } from '@/components/Langue';
 import { appeler, useLecture } from '../_lib/rpc';
@@ -12,7 +14,7 @@ import { messageErreur, StatutCompte } from '../_composants/Elements';
 
 type Membre = {
   id: string; nom: string | null; email: string; role: string; role_libelle: string; ajoute_par: string | null;
-  ajoute_le: string; derniere_connexion: string | null; statut: string;
+  ajoute_le: string; derniere_connexion: string | null; statut: string; second_facteur?: boolean;
 };
 type Roles = {
   roles: { cle: string; libelle: string; description: string; permissions: string[] }[];
@@ -31,6 +33,7 @@ export default function Equipe() {
   const [erreurAjout, setErreurAjout] = useState<string | null>(null);
   const [changement, setChangement] = useState<{ membre: Membre; role: string } | null>(null);
   const [retrait, setRetrait] = useState<Membre | null>(null);
+  const [facteur, setFacteur] = useState<Membre | null>(null);
   const cles = roles.donnees?.roles.map((r) => r.cle) ?? [];
 
   return (
@@ -87,6 +90,7 @@ export default function Equipe() {
                   <th scope="col">{t('Membre')}</th>
                   <th scope="col">{t('Rôle')}</th>
                   <th scope="col">{t('Compte')}</th>
+                  <th scope="col">{t('Second facteur')}</th>
                   <th scope="col">{t('Ajouté')}</th>
                   <th scope="col">{t('Dernière connexion')}</th>
                   <th scope="col">
@@ -124,6 +128,16 @@ export default function Equipe() {
                     </td>
                     <td data-label={t('Compte')}>
                       <StatutCompte statut={m.statut} />
+                    </td>
+                    <td data-label={t('Second facteur')}>
+                      {m.second_facteur ? t('Configuré') : <span className="tertiaire">{t('Pas encore configuré')}</span>}
+                      {m.second_facteur && m.id !== moi.id ? (
+                        <div>
+                          <button className="lien-compact" onClick={() => setFacteur(m)}>
+                            {t('Retirer (téléphone perdu)')}
+                          </button>
+                        </div>
+                      ) : null}
                     </td>
                     <td data-label={t('Ajouté')}>
                       {o.dateCourte(m.ajoute_le)}
@@ -213,6 +227,33 @@ export default function Equipe() {
           if (!retrait) return null;
           const { error } = await appeler('admin_retirer_membre', { personne: retrait.id });
           if (error) return messageErreur(o, error);
+          equipe.recharger();
+          return null;
+        }}
+      />
+      <Confirmation
+        ouverte={!!facteur}
+        titre={t('Retirer le second facteur ?')}
+        texte={
+          facteur
+            ? t('{nom} devra configurer un nouveau second facteur à sa prochaine connexion à l’administration. À faire seulement si le téléphone a été perdu ou changé.', {
+                nom: facteur.nom ?? facteur.email,
+              })
+            : ''
+        }
+        libelleConfirmer={t('Retirer le facteur')}
+        raison="obligatoire"
+        danger
+        fermer={() => setFacteur(null)}
+        executer={async (raison) => {
+          if (!facteur) return null;
+          const { error } = await supabaseNavigateur().functions.invoke('admin-actions', {
+            body: { action: 'retirer_facteur', personne: facteur.id, raison },
+          });
+          if (error) {
+            const corps = error instanceof FunctionsHttpError ? await (error.context as Response).json().catch(() => null) : null;
+            return messageErreur(o, (corps as { erreur?: string } | null)?.erreur ?? null);
+          }
           equipe.recharger();
           return null;
         }}

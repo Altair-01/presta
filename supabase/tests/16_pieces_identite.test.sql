@@ -36,7 +36,7 @@ select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000
 select is((select count(*)::int from storage.objects where bucket_id = 'verifications'), 1,
   'le prestataire voit sa propre pièce');
 
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated", "aal": "aal2"}', true);
 select is((select count(*)::int from storage.objects where bucket_id = 'verifications'), 0,
   'l’équipe ne lit ni ne liste une pièce sans consultation journalisée');
 select is(public.admin_consulter_piece('d0000000-0000-4000-8000-000000000001'),
