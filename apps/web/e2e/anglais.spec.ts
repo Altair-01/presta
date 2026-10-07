@@ -35,3 +35,24 @@ test('réservation en anglais : modèle de métier, durée et heures', async ({ 
   await expect(heures.first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^\d{1,2}h\d{2}$/ })).toHaveCount(0);
 });
+
+/**
+ * En anglais, chaque paramètre de l'admin a son libellé anglais : la base n'en
+ * garde qu'un, en français, et la page le remplace par clé. Le délai de
+ * confirmation de la clôture s'est affiché en français (07/10/2026).
+ */
+test('paramètres de l’admin en anglais : aucun libellé resté en français', async ({ page, baseURL }) => {
+  const d = lire();
+  await seConnecter(page, d.comptes.super, '/admin/parametres');
+  await page.context().addCookies([{ name: 'langue', value: 'en', url: baseURL! }]);
+  await page.reload();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  for (const libelle of [
+    'Provider response time to a request (hours)',
+    'Pending requests from one customer to one provider',
+    'Time for the customer to confirm a service declared completed (hours)',
+  ])
+    await expect(page.getByLabel(libelle)).toBeVisible();
+  await expect(page.locator('label.champ', { hasText: /Délai|Demandes|Déconnexion|Durée|Échéance|Signalements/ })).toHaveCount(0);
+});

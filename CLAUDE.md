@@ -267,7 +267,9 @@ comme dans l'application.
 
 Langues : le français sert de clé, `packages/i18n/src/en.ts` répond en anglais,
 partagé avec l'application. `pnpm --filter @presta/i18n verifier` liste les
-textes sans traduction ; il doit rester à zéro. Sur le web, la langue suit le
+textes sans traduction ; il doit rester à zéro. Il signale aussi un paramètre de
+l'admin sans libellé dans `admin/parametres/page.tsx` (la base n'en garde qu'un,
+en français). Sur le web, la langue suit le
 navigateur (`Accept-Language`) ; le choix manuel, en bas de page, vit dans un
 cookie `langue` (`/en` le règle sur l'anglais puis ramène à l'accueil). Pas de
 bouton de langue dans l'en-tête. Dans l'application : le trousseau, et changer

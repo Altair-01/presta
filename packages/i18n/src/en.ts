@@ -1445,6 +1445,7 @@ export const en: Record<string, string> = {
   'Décisions de litige de la période — déclaratif, rien n’est payé par la plateforme': 'Dispute decisions in the period — declared, nothing is paid by the platform',
   'Délai de réponse d’un prestataire à une demande (heures)': 'Provider response time to a request (hours)',
   'Demandes en attente d’un même client chez un même prestataire': 'Pending requests from one customer to one provider',
+  'Délai laissé au client pour confirmer une prestation déclarée terminée (heures)': 'Time for the customer to confirm a service declared completed (hours)',
   'Signalements par personne et par jour': 'Reports per person per day',
   'Délai pour ouvrir un litige après la prestation (jours)': 'Time to open a dispute after the service (days)',
   'Échéance interne de traitement d’une demande sur les données (jours)': 'Internal deadline to handle a data request (days)',

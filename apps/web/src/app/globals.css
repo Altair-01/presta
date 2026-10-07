@@ -170,6 +170,13 @@ label.champ { display: grid; gap: 6px; font-size: 14px; color: var(--creme-2); }
   font: inherit; font-size: 16px;
 }
 .champ textarea, textarea.saisie { min-height: 110px; resize: vertical; }
+/* Champ rempli par le trousseau ou un gestionnaire de mots de passe : le navigateur
+   impose un fond jaune pâle et un texte noir (règle !important, qu'on ne remplace
+   pas), qui jurent sur le thème sombre. Une ombre intérieure recouvre ce fond. */
+.champ input:-webkit-autofill, input.saisie:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset; box-shadow: 0 0 0 1000px var(--surface) inset;
+  -webkit-text-fill-color: var(--creme); caret-color: var(--creme);
+}
 /* « obligatoire » / « facultatif » à côté du libellé (retour du 06/10/2026) : un mot,
    et un cadre pour l'obligatoire — jamais la couleur seule. */
 .mention { display: inline-block; margin-left: 4px; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--creme-3); vertical-align: middle; }

@@ -55,7 +55,7 @@ function Formulaire() {
       ) : (
         <>
           {lienPerime ? (
-            <p className="carte" role="status">
+            <p className="carte cadre" role="status">
               {t('Ce lien ne fonctionne plus : il a déjà servi, il a expiré, ou il a été ouvert dans un autre navigateur que celui de la demande. Demandez-en un nouveau ci-dessous.')}
             </p>
           ) : null}

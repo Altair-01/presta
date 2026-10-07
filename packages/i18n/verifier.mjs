@@ -61,6 +61,28 @@ for (const d of dossiers) {
   }
 }
 
+// Paramètres de l'admin : le libellé écrit en base est en français, la page en
+// donne un par clé, passé à t(). Une clé sans libellé s'y affiche en français
+// sur le site en anglais (clôture, 07/10/2026).
+{
+  const page = readFileSync(join(racine, 'apps/web/src/app/admin/parametres/page.tsx'), 'utf8');
+  const migrations = join(racine, 'supabase/migrations');
+  const oublis = [];
+  for (const f of readdirSync(migrations).filter((f) => f.endsWith('.sql')).sort()) {
+    const sql = readFileSync(join(migrations, f), 'utf8');
+    for (const insertion of sql.matchAll(/insert into public\.parametres\b[\s\S]*?;/gi)) {
+      for (const c of insertion[0].matchAll(/\(\s*'([a-z_]+\.[a-z_]+)'/g)) {
+        if (!page.includes(`'${c[1]}':`)) oublis.push(`supabase/migrations/${f}\t${c[1]}`);
+      }
+    }
+  }
+  for (const o of oublis) console.log(o);
+  if (oublis.length) {
+    console.log(`\n${oublis.length} paramètre(s) sans libellé traduit (apps/web/src/app/admin/parametres/page.tsx).`);
+    process.exitCode = 1;
+  }
+}
+
 if (process.argv.includes('--tous')) {
   console.log(JSON.stringify([...textes.keys()], null, 1));
 } else {

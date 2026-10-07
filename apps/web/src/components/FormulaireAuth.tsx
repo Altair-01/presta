@@ -127,7 +127,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         <p className="secondaire">{t('Les meilleurs prestataires du Sénégal, au bon moment.')}</p>
       </div>
       {sessionFermee && !estInscription ? (
-        <p className="carte" role="status">
+        <p className="carte cadre" role="status">
           {sessionFermee}
         </p>
       ) : null}
