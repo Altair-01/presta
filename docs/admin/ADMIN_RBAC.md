@@ -30,7 +30,7 @@ décision consignée, pas un paiement.
 | Rôle | Permissions |
 |---|---|
 | Super Admin | toutes |
-| Admin | toutes sauf `admins.manage` |
+| Admin | toutes sauf `admins.manage` et `settings.write` (les paramètres se lisent, ne se modifient pas) |
 | Modération | tableau de bord, lecture utilisateurs / prestataires / réservations, avis, signalements, lecture des litiges |
 | Support | tableau de bord, utilisateurs (lecture, suspension), prestataires (lecture), réservations (lecture, annulation), litiges, notifications, données personnelles, sécurité (lecture) |
 | Finance | tableau de bord, statistiques, réservations (lecture), paiements, exports |
@@ -47,6 +47,9 @@ changement de rôle (`users.write`). Un membre « Finance » ne voit donc aucune
 
 - Personne ne s'ajoute à l'équipe, ne change son rôle ni ne se retire lui-même.
 - L'équipe garde toujours au moins un Super Admin.
+- Les paramètres ne se modifient que par un Super Admin (07/10/2026) : `settings.write` n'appartient
+  qu'à ce rôle, et une contrainte de `admin_role_permissions` (`parametres_super_admin_seul`) refuse
+  de la donner à un autre.
 - Un compte de l'équipe ne peut être sanctionné que par qui détient `admins.manage` ; de même pour
   la révocation de ses sessions.
 - Personne ne révoque ses propres sessions depuis l'administration.

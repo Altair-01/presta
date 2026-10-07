@@ -2,7 +2,7 @@ import { baseLocale, ecrire, service, type Donnees } from './local';
 import { createClient } from '@supabase/supabase-js';
 
 /**
- * Données jetables : un Super Admin, un membre « Opérations », un client et un
+ * Données jetables : un Super Admin, un Admin, un membre « Opérations », un client et un
  * prestataire au dossier soumis ; une demande créée par le client lui-même
  * (règles d'accès comprises).
  */
@@ -11,7 +11,7 @@ export default async function preparation() {
   const b = baseLocale();
   const suffixe = String(Date.now());
   const comptes = {} as Donnees['comptes'];
-  for (const [cle, role] of [['super', 'client'], ['ops', 'client'], ['client', 'client'], ['presta', 'prestataire'], ['presta2', 'prestataire']] as const) {
+  for (const [cle, role] of [['super', 'client'], ['admin', 'client'], ['ops', 'client'], ['client', 'client'], ['presta', 'prestataire'], ['presta2', 'prestataire']] as const) {
     const email = `e2e-${cle}-${suffixe}@audit.test`;
     const motDePasse = `E2e-${crypto.randomUUID()}A1`;
     const { data, error } = await s.auth.admin.createUser({
@@ -22,6 +22,7 @@ export default async function preparation() {
   }
   await s.from('admin_membres').insert([
     { profil_id: comptes.super.id, role_cle: 'super_admin' },
+    { profil_id: comptes.admin.id, role_cle: 'admin' },
     { profil_id: comptes.ops.id, role_cle: 'operations' },
   ]);
 

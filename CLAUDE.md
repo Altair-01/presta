@@ -880,6 +880,8 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
 - Paramètres : une règle métier lit sa valeur par `parametre_entier(clé, défaut)`. Cette fonction
   reste exécutable par `anon` et `authenticated` : des déclencheurs aux droits de l'utilisateur
   l'appellent (sans ce droit, plus aucune demande de réservation ne passe).
+  **Seul le Super Admin les modifie** (07/10/2026) : `settings.write` n'appartient qu'à son rôle,
+  contrainte `parametres_super_admin_seul` comprise ; l'Admin les lit (« Lecture seule »).
 - Litiges : fil propre (`litige_messages`), jamais la conversation privée des parties ; les notes
   internes ne sortent pas vers les parties ; un « remboursement proposé » est consigné, pas payé.
 - Une nouvelle fonction appelée par une règle d'accès ou un déclencheur *invoker* doit être

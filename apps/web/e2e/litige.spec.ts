@@ -22,7 +22,9 @@ test('litige : ouverture, examen, décision', async ({ page, browser }) => {
   const admin = await contexte.newPage();
   await seConnecter(admin, d.comptes.super);
   await admin.getByRole('link', { name: /Litiges à traiter/ }).click();
-  await admin.getByRole('link', { name: 'Qualité insuffisante' }).first().click();
+  // Le lien de ce litige-ci : la liste montre les plus anciens d'abord, et un
+  // litige resté d'une autre campagne passerait devant.
+  await admin.locator(`a[href="/admin/litiges/${adresse.split('/').pop()}"]`).click();
   await expect(admin.getByText('Prestation incomplète, finitions absentes (E2E)')).toBeVisible();
   await admin.getByLabel('Note interne seulement').check();
   await admin.getByLabel('Note interne (invisible des parties)').fill('Vérifier le devis (note interne E2E)');

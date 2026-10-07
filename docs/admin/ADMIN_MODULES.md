@@ -70,7 +70,7 @@ conversations.
 | Sécurité | `/admin/securite` | `security.read` | `admin_securite(du, au)` |
 | Sessions (fiche utilisateur) | `/admin/utilisateurs/[id]` | `security.read` (révoquer : `sessions.revoke`) | `admin_sessions(id)`, `admin_revoquer_sessions(id, session, raison)` |
 | Statistiques | `/admin/statistiques` | `analytics.read` | `admin_statistiques(du, au)` |
-| Paramètres | `/admin/parametres` | `settings.read` (modifier : `settings.write`) | `admin_parametres()`, `admin_modifier_parametre(clé, valeur, raison)` |
+| Paramètres | `/admin/parametres` | `settings.read` (modifier : `settings.write`, Super Admin seul) | `admin_parametres()`, `admin_modifier_parametre(clé, valeur, raison)` |
 | Exports CSV | listes utilisateurs, prestataires, réservations, journal | `exports.run` **et** la lecture du type (`users.read`, `providers.read`, `bookings.read` ou `payments.read`, `audit.read`) | `admin_exporter(type, du, au)` |
 
 Côté utilisateurs : `ouvrir_litige(réservation, motif, description)`, `mes_litiges()`,

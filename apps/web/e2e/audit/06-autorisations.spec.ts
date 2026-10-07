@@ -218,6 +218,8 @@ test('AUTHZ-011 chaque rôle d’équipe : refus hors de ses permissions', async
     ['admin', 'admin_ajouter_membre', { email: d.comptes.clientB.email, role: 'admin' }],
     ['admin', 'admin_retirer_membre', { personne: d.comptes.moderation.id }],
     ['admin', 'admin_changer_statut_compte', { personne: d.comptes.super.id, statut: 'suspendu', raison: 'Audit : refus attendu' }],
+    // Paramètres : Super Admin seul (07/10/2026).
+    ['admin', 'admin_modifier_parametre', { cle: 'session.inactivite_minutes', valeur: 5, raison: 'Audit : refus attendu' }],
   ];
   const acceptes: string[] = [];
   for (const [role, fonction, args] of cas) {

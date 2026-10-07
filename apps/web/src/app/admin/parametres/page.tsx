@@ -48,6 +48,7 @@ export default function Parametres() {
         <div className="pile">
           <h1>{t('Paramètres')}</h1>
           <p className="secondaire">{t('Règles de fonctionnement appliquées par la base de données. Toute modification est motivée et inscrite au journal.')}</p>
+          {peut('settings.write') ? null : <p className="tertiaire">{t('Lecture seule : seul un Super Admin modifie les paramètres.')}</p>}
         </div>
       </div>
       <Charge {...lecture}>

@@ -26,6 +26,14 @@ test('le rôle Opérations ne voit que ses modules', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Accès refusé' })).toBeVisible();
 });
 
+test('l’Admin lit les paramètres sans pouvoir les modifier (Super Admin seul)', async ({ page }) => {
+  const { comptes } = lire();
+  await seConnecter(page, comptes.admin, '/admin/parametres');
+  await expect(page.getByText('Lecture seule : seul un Super Admin modifie les paramètres.')).toBeVisible();
+  await expect(page.getByLabel('Délai de réponse d’un prestataire à une demande (heures)')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0);
+});
+
 test('la session reste hors de portée des scripts de la page', async ({ page }) => {
   const { comptes } = lire();
   await seConnecter(page, comptes.super);

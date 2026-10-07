@@ -1450,6 +1450,7 @@ export const en: Record<string, string> = {
   'Délai pour ouvrir un litige après la prestation (jours)': 'Time to open a dispute after the service (days)',
   'Échéance interne de traitement d’une demande sur les données (jours)': 'Internal deadline to handle a data request (days)',
   'Règles de fonctionnement appliquées par la base de données. Toute modification est motivée et inscrite au journal.': 'Operating rules enforced by the database. Every change is justified and written to the audit log.',
+  'Lecture seule : seul un Super Admin modifie les paramètres.': 'Read only: only a Super Admin can change settings.',
   'Entre {min} et {max}': 'Between {min} and {max}',
   'modifié par {nom} le {date}': 'changed by {nom} on {date}',
   'Non paramétrable ici': 'Not configurable here',
