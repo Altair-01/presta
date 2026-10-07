@@ -1982,4 +1982,5 @@ export const en: Record<string, string> = {
   "Voir la pile": "Show the stack",
   "« Personnes » : comptes connectés qui l’ont rencontrée ; les visiteurs ne sont pas comptés. Une même erreur est notée 20 fois au plus par 10 minutes.": "“People”: signed-in accounts that hit it; visitors are not counted. The same error is recorded at most 20 times per 10 minutes.",
   "Vérifier le code": "Verify the code",
+  "Parcourir par métier": "Browse by trade",
 };

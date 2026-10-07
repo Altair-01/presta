@@ -31,9 +31,11 @@ const PICTOS: Record<string, ReactNode> = {
 const PICTO_NEUTRE = <><circle cx="12" cy="12" r="7.5" /><path d="M12 8.5v7M8.5 12h7" /></>;
 
 /**
- * Accueil de la plateforme. La recherche passe en premier ; familles, métiers et
- * délai de réponse viennent de la base (ce que l'équipe a activé et réglé),
- * jamais d'un texte figé.
+ * Accueil de la plateforme, réduit à l'essentiel (retour du 07/10/2026) : la
+ * recherche, puis les familles de métiers. Familles, métiers et délai de
+ * réponse viennent de la base (ce que l'équipe a activé et réglé), jamais d'un
+ * texte figé. L'aide, le fonctionnement et l'espace prestataire restent dans
+ * l'en-tête et le pied de page.
  */
 export default async function Accueil() {
   const o = await outilsServeur();
@@ -96,28 +98,9 @@ export default async function Accueil() {
         </div>
       </section>
 
-      <div className={s.promesses}>
-        <div className={s.promesse}>
-          <span className={s.numero}>01</span>
-          <h3>{t('Un badge qui se mérite')}</h3>
-          <p>{t('Identité et réalisations contrôlées avant toute publication.')}</p>
-        </div>
-        <div className={s.promesse}>
-          <span className={s.numero}>02</span>
-          <h3>{t('Une réponse sous {heures} heures', { heures })}</h3>
-          <p>{t('Sans réponse dans ce délai, l’équipe est prévenue.')}</p>
-        </div>
-        <div className={s.promesse}>
-          <span className={s.numero}>03</span>
-          <h3>{t('Tout se dit au même endroit')}</h3>
-          <p>{t('Messages, photos et précisions restent avec la réservation.')}</p>
-        </div>
-      </div>
-
       <section className={s.bloc} id="metiers">
         <div className={s.dedans}>
-          <p className={s.oeil}>{t('{n} familles de métiers', { n: familles.length })}</p>
-          <h2 className={s.titreBloc}>{t('Ce qu’on cherche vraiment, un jour de semaine')}</h2>
+          <h2 className={s.titreBloc}>{t('Parcourir par métier')}</h2>
           <div className={s.familles}>
             {familles.map((f) => (
               <Link key={f.id} className={s.famille} href={`/categories#${f.key}`}>
@@ -130,99 +113,6 @@ export default async function Accueil() {
                 <span className={s.metiers}>{apercu(f.id)}</span>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={`${s.bloc} ${s.demarche}`} id="demarche">
-        <div className={`${s.dedans} ${s.demarcheGrille}`}>
-          <div>
-            <p className={s.oeil}>{t('Comment ça marche')}</p>
-            <h2 className={s.titreBloc}>{t('Trois gestes, du besoin au rendez-vous')}</h2>
-            <div className={s.etapes}>
-              <div className={s.etape}>
-                <b>01</b>
-                <p>
-                  <strong>{t('Vous cherchez.')}</strong> {t('Sans compte, par métier, quartier ou date, tarifs affichés.')}
-                </p>
-              </div>
-              <div className={s.etape}>
-                <b>02</b>
-                <p>
-                  <strong>{t('Vous demandez une date.')}</strong> {t('Seulement parmi les créneaux ouverts du prestataire.')}
-                </p>
-              </div>
-              <div className={s.etape}>
-                <b>03</b>
-                <p>
-                  <strong>{t('Vous échangez, puis vous notez.')}</strong> {t('L’avis n’est possible qu’après la prestation.')}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className={s.encart}>
-            <h3>{t('Une question ?')}</h3>
-            <p>{t('Réservation, paiement, vérification, litige : les réponses pratiques sont dans l’aide.')}</p>
-            <p>
-              <Link className="bouton vide petit" href="/aide">
-                {t('Voir l’aide')}
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className={s.bloc} id="prestataires">
-        <div className={s.dedans}>
-          <p className={s.oeil}>{t('Deux façons d’y entrer')}</p>
-          <h2 className={s.titreBloc}>{t('Client ou prestataire, la même exigence')}</h2>
-          <div className={s.publics}>
-            <div className={s.public}>
-              <h3>{t('Vous cherchez quelqu’un')}</h3>
-              <p>{t('Comparez les tarifs en FCFA, réservez, échangez, puis notez.')}</p>
-              <Link className="bouton vide" href="/categories">
-                {t('Voir les métiers')}
-              </Link>
-            </div>
-            <div className={`${s.public} ${s.miseEnAvant}`}>
-              <h3>{t('Vous êtes prestataire')}</h3>
-              <p>{t('Vos réalisations, vos tarifs et votre calendrier, pour des demandes qualifiées.')}</p>
-              <p className="petit">{t('Prévoyez une pièce d’identité et quelques photos de votre travail.')}</p>
-              <Link className="bouton plein" href="/devenir-prestataire">
-                {t('Devenir prestataire')}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className={s.telecharger}>
-        <div className={s.dedans}>
-          <h2>{t('Sur iPhone et sur Android')}</h2>
-          <p>{t('Gratuite, en français et en anglais.')}</p>
-          {/* Pas de liens tant que les applications ne sont pas publiées : un état annoncé vaut mieux qu'un lien mort. */}
-          <div className={s.boutiques} role="group" aria-label={t('Applications mobiles')}>
-            <span className={s.boutique}>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z" />
-              </svg>
-              <span>
-                <small>{t('Bientôt sur')}</small>
-                <b>{t('l’App Store')}</b>
-              </span>
-            </span>
-            <span className={s.boutique}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#34A853" d="M16.81 15.12 6.05 21.34l8.49-8.49 2.27 2.27Z" />
-                <path fill="#4285F4" d="M3 20.5V3.5c0-.59.34-1.11.84-1.35L13.69 12 3.84 21.85C3.34 21.6 3 21.09 3 20.5Z" />
-                <path fill="#FBBC04" d="M20.16 10.81c.34.27.59.69.59 1.19s-.22.9-.57 1.18l-2.29 1.32L15.39 12l2.5-2.5 2.27 1.31Z" />
-                <path fill="#EA4335" d="M6.05 2.66 16.81 8.88l-2.27 2.27L6.05 2.66Z" />
-              </svg>
-              <span>
-                <small>{t('Bientôt sur')}</small>
-                <b>Google Play</b>
-              </span>
-            </span>
           </div>
         </div>
       </section>
