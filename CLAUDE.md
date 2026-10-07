@@ -308,6 +308,13 @@ depuis `apps/web` casse la résolution des paquets du monorepo) :
 Retirer le fichier de développement le temps de la compilation n'est pas une
 précaution : Next le lirait sinon, et la production pointerait la base locale.
 
+**Un push sur `main` ne déploie pas** (07/10/2026) : `apps/web/vercel.json`,
+`git.deploymentEnabled.main = false`. Le projet Vercel est relié au dépôt GitHub,
+et jusque-là chaque push partait en production dans la minute, sans les contrôles
+du script (`scripts/controles.sh` : migrations en production, traductions, types,
+tests de la base) et parfois avant la migration dont le code dépendait. Le site ne
+passe en ligne que par `./scripts/deployer-site.sh`.
+
 Les liens envoyés par e-mail (mot de passe oublié, confirmation) reviennent
 sur `/auth/callback`. Supabase n'y renvoie que si
 `https://prestakonnect.com/**` (et `https://presta-konnect.vercel.app/**`, tant
