@@ -340,8 +340,14 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
 .juridique tr:last-child td { border-bottom: 0; }
 
 /* Prochaines dates d'un prestataire, sur sa fiche : l'état se lit en mot autant qu'en couleur. */
-.prochaines-dates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-.jour-dispo { flex: none; width: 68px; min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
+/* Deux semaines, sept colonnes égales : tout se voit sans défiler (une souris ne fait pas
+   défiler une bande horizontale, retour du 07/10/2026). Sur téléphone, une bande qui défile au doigt. */
+.prochaines-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) {
+  .prochaines-dates { display: flex; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  .prochaines-dates .jour-dispo { flex: none; width: 68px; scroll-snap-align: start; }
+}
+.jour-dispo { min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
 .jour-dispo strong { font-size: 20px; }
 .jour-dispo.libre { background: var(--surface-haute); border-color: var(--laiton); color: var(--creme); }
 a.jour-dispo.libre:hover { background: var(--surface); }

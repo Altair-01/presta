@@ -143,6 +143,7 @@ export async function proxy(requete: NextRequest) {
   );
   const {
     data: { user },
+    error: erreurSession,
   } = await clientSession.auth.getUser();
 
   const chemin = requete.nextUrl.pathname;
@@ -176,10 +177,23 @@ export async function proxy(requete: NextRequest) {
         reponse.cookies.set(COOKIE_ACTIVITE, String(maintenant), OPTIONS_TEMOINS);
       }
     }
-  } else if (requete.cookies.has(COOKIE_ACTIVITE) || requete.cookies.has(COOKIE_OUVERTURE)) {
-    // Plus de session : on repart de zéro à la prochaine connexion.
-    reponse.cookies.delete(COOKIE_ACTIVITE);
-    reponse.cookies.delete(COOKIE_OUVERTURE);
+  } else {
+    // Session refusée par l'authentification (compte supprimé, session fermée) :
+    // ses cookies restaient, et la base refusait toute requête de la page, publique
+    // comprise (« Cette page n'a pas pu s'afficher »). On les efface. Une panne
+    // réseau (pas de statut 401/403) ne coûte jamais la session.
+    const statut = (erreurSession as { status?: number } | null)?.status;
+    const perimes = statut === 401 || statut === 403 ? requete.cookies.getAll().filter((c) => c.name.startsWith('sb-')) : [];
+    if (perimes.length) {
+      perimes.forEach((c) => requete.cookies.delete(c.name));
+      reponse = NextResponse.next({ request: requete });
+      perimes.forEach((c) => reponse.cookies.delete(c.name));
+    }
+    if (requete.cookies.has(COOKIE_ACTIVITE) || requete.cookies.has(COOKIE_OUVERTURE)) {
+      // Plus de session : on repart de zéro à la prochaine connexion.
+      reponse.cookies.delete(COOKIE_ACTIVITE);
+      reponse.cookies.delete(COOKIE_OUVERTURE);
+    }
   }
 
   reponse.headers.set('Content-Security-Policy', csp);
