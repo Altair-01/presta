@@ -148,24 +148,56 @@ export default async function Fiche({ params }: Params) {
               // « Nouveau sur Presta Konnect » est déjà dit sous le nom : ici, le fait précis.
               <p className="secondaire">{t('Aucun avis')}</p>
             ) : (
-              avis.map((a) => (
-                <article key={a.id} className="carte">
-                  <div className="ligne entre">
-                    <strong>
-                      {a.prenom} {a.initiales}
-                    </strong>
-                    <span className="laiton" aria-label={t('{note} sur 5', { note: a.note })}>
-                      {'★'.repeat(a.note)}
-                      <span className="tertiaire">{'★'.repeat(5 - a.note)}</span>
-                    </span>
+              <>
+                <div className="avis-resume">
+                  <div className="avis-moyenne">
+                    <strong className="chiffres">{Number(notes?.note_moyenne ?? 0).toLocaleString(o.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+                    <Etoiles note={Math.round(Number(notes?.note_moyenne ?? 0))} libelle={t('{note} sur 5', { note: Number(notes?.note_moyenne ?? 0).toLocaleString(o.locale, { maximumFractionDigits: 1 }) })} />
+                    <span className="tertiaire petit">{nbAvis > 1 ? t('{n} avis', { n: nbAvis }) : t('1 avis')}</span>
                   </div>
-                  <span className="tertiaire">{t('{date} · prestation réalisée', { date: o.dateCourte(a.created_at) })}</span>
-                  {a.commentaire ? <p className="secondaire">{a.commentaire}</p> : null}
-                  <div>
-                    <Signaler cible="avis" id={a.id} libelle={t('Signaler cet avis')} />
-                  </div>
-                </article>
-              ))
+                  {/* La répartition se calcule sur les avis affichés : seulement quand ce sont tous les avis. */}
+                  {avis.length >= nbAvis ? (
+                    <div className="avis-repartition" aria-hidden="true">
+                      {[5, 4, 3, 2, 1].map((n) => {
+                        const part = Math.round((avis.filter((x) => x.note === n).length / avis.length) * 100);
+                        return (
+                          <div key={n} className="avis-barre">
+                            <span className="chiffres">{n}</span>
+                            <span className="jauge">
+                              <span style={{ width: `${part}%` }} />
+                            </span>
+                            <span className="tertiaire chiffres">{part} %</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+                <ul className="avis-liste">
+                  {avis.map((a) => (
+                    <li key={a.id} className="avis-item">
+                      <span className="avis-avatar" aria-hidden="true">
+                        {(a.prenom?.[0] ?? '') + (a.initiales?.[a.initiales.length - 1] ?? '')}
+                      </span>
+                      <div className="avis-corps">
+                        <div className="avis-entete">
+                          <div>
+                            <strong>
+                              {a.prenom} {a.initiales}
+                            </strong>
+                            <div className="tertiaire petit">{t('{date} · prestation réalisée', { date: o.dateCourte(a.created_at) })}</div>
+                          </div>
+                          <Etoiles note={a.note} libelle={t('{note} sur 5', { note: a.note })} />
+                        </div>
+                        {a.commentaire ? <p className="avis-texte">{a.commentaire}</p> : <p className="tertiaire petit">{t('Note sans commentaire')}</p>}
+                        <div className="avis-actions">
+                          <Signaler cible="avis" id={a.id} libelle={t('Signaler cet avis')} compact />
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </section>
         </div>
@@ -189,5 +221,18 @@ export default async function Fiche({ params }: Params) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Cinq étoiles, pleines selon la note ; la note se lit aussi en mots (lecteurs d'écran). */
+function Etoiles({ note, libelle }: { note: number; libelle: string }) {
+  return (
+    <span className="etoiles" role="img" aria-label={libelle}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={i <= note ? 'etoile-pleine' : 'etoile-vide'} aria-hidden="true">
+          ★
+        </span>
+      ))}
+    </span>
   );
 }

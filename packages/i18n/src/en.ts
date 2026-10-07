@@ -2001,4 +2001,6 @@ export const en: Record<string, string> = {
   "Lien confirmé. Ouvrez aussi celui envoyé à l’autre adresse pour terminer le changement vers {adresse}.": "Link confirmed. Also open the one sent to the other address to finish the change to {adresse}.",
   "Choisissez un jour libre pour faire votre demande à cette date.": "Pick a free day to send your request for that date.",
   "Touchez un jour libre pour faire votre demande à cette date.": "Tap a free day to send your request for that date.",
+  "1 avis": "1 review",
+  "Note sans commentaire": "Rating without a comment",
 };

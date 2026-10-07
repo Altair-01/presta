@@ -406,3 +406,25 @@ input::-ms-reveal, input::-ms-clear { display: none; }
   max-width: calc(100% - 32px); margin: 0; padding: 10px 18px; border-radius: 999px; font-size: 15px;
   background: var(--surface-haute); color: var(--creme); border: 1px solid var(--trait-fort); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+
+/* Avis d'une fiche (refonte du 07/10/2026) : la moyenne et sa répartition d'abord, puis
+   une liste aérée — pas une carte par avis. Les étoiles se lisent aussi en mots. */
+.avis-resume { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 20px; background: var(--surface); border-radius: var(--rayon); }
+.avis-moyenne { display: grid; justify-items: start; gap: 4px; }
+.avis-moyenne strong { font-size: 44px; line-height: 1; font-weight: 700; }
+.avis-repartition { display: grid; gap: 6px; max-width: 360px; width: 100%; }
+.avis-barre { display: grid; grid-template-columns: 14px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; color: var(--creme-2); }
+.avis-barre .jauge { height: 6px; border-radius: 999px; background: var(--surface-haute); overflow: hidden; }
+.avis-barre .jauge span { display: block; height: 100%; background: var(--laiton); border-radius: inherit; }
+@media (max-width: 520px) { .avis-resume { grid-template-columns: 1fr; gap: 16px; } }
+.etoiles { display: inline-flex; gap: 2px; font-size: 15px; letter-spacing: 0; }
+.etoile-pleine { color: var(--laiton); }
+.etoile-vide { color: var(--trait-fort); }
+.avis-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+.avis-item { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding-block: 18px; border-bottom: 1px solid var(--trait); }
+.avis-item:last-child { border-bottom: 0; }
+.avis-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-haute); color: var(--creme-2); font-size: 14px; font-weight: 600; text-transform: uppercase; }
+.avis-corps { display: grid; gap: 8px; min-width: 0; }
+.avis-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.avis-texte { margin: 0; color: var(--creme); line-height: 1.55; overflow-wrap: anywhere; }
+.avis-actions { display: flex; justify-content: flex-end; font-size: 13px; }
