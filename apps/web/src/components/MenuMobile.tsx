@@ -92,7 +92,7 @@ export function MenuMobile({ liens, visiteur }: { liens: { href: string; libelle
         {visiteur ? (
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Link href="/connexion" className="bouton plein">
-              {t('Se connecter')}
+              {t('Connexion')}
             </Link>
             <Link href="/inscription" className="bouton vide">
               {t('Créer un compte')}

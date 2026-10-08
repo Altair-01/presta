@@ -2023,4 +2023,5 @@ export const en: Record<string, string> = {
   "Confidentialité": "Privacy",
   "Navigation": "Navigation",
   "Fermer le menu": "Close the menu",
+  "Connexion": "Sign in",
 };

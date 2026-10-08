@@ -5,7 +5,7 @@ test('accueil : recherche, métiers, connexion', async ({ page }) => {
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Le bon prestataire');
-  await expect(page.getByRole('banner').getByRole('link', { name: 'Se connecter' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Connexion' })).toBeVisible();
 
   const recherche = page.getByRole('search', { name: 'Rechercher un prestataire' });
   await recherche.getByLabel('Quoi', { exact: true }).fill('Plombier');
