@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import './globals.css';
+import './tailwind.css';
 import { FournisseurLangue } from '@/components/Langue';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { INDEXATION_OUVERTE } from '@/lib/indexation';

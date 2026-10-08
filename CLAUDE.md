@@ -266,6 +266,14 @@ restent servis sur les deux. Les fonctions serveur tournent à **Francfort**
 européenne, comme l'annonce la politique de confidentialité. La zone DNS est chez IONOS : deux A vers Vercel et un CNAME `www` ;
 les enregistrements « Mail » d'IONOS (MX, SPF, DKIM, DMARC) font vivre
 `contact@prestakonnect.com` et ne se touchent pas.
+**Tailwind CSS v4** (08/10/2026), pour les composants de 21st.dev / shadcn : entrée
+`app/tailwind.css` (importée par le layout), sans « preflight » (la remise à zéro casserait les
+listes, boutons et titres du site) ; `globals.css` y est chargé dans la couche `presta`, sous les
+utilitaires, pour qu'une classe Tailwind l'emporte. Les couleurs shadcn (`primary`, `muted`,
+`border`, `ring`…) pointent vers nos jetons ; `cn()` dans `lib/utils.ts` ; `components.json`
+pour `npx shadcn add <lien 21st.dev>`. Un composant importé : textes par `t()`, accessibilité et
+politique de sécurité à vérifier, dépendances (Motion, Radix) seulement si l'effet le vaut.
+
 **Thème du site : clair « Émeraude »** (07/10/2026, maquette « Web Émeraude » de Claude
 Design) — fond `#F6F8F4` avec un halo émeraude diffus, cartes blanches, texte indigo
 `#0D1133`, action en émeraude `#0F7A5A` (survol `#0B5E45`, liens `--lien`), laiton gardé pour

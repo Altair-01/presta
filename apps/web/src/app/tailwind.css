@@ -1,0 +1,45 @@
+/*
+ * Feuille d'entrée du site (08/10/2026) : Tailwind v4 + nos styles.
+ *
+ * - Pas de « preflight » (la remise à zéro de Tailwind) : elle retirerait les
+ *   puces des listes, le style des boutons, des titres… de tout le site.
+ * - Nos styles (globals.css) passent dans la couche « presta », sous les
+ *   utilitaires : une classe Tailwind posée sur un élément l'emporte, comme le
+ *   supposent les composants de 21st.dev.
+ * - Les couleurs de Tailwind/shadcn (primary, muted, border…) pointent vers nos
+ *   jetons « Émeraude » : un composant importé prend nos couleurs sans retouche.
+ */
+@layer theme, base, presta, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import './globals.css' layer(presta);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source '../';
+
+@theme inline {
+  --color-background: var(--nuit);
+  --color-foreground: var(--creme);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--creme);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--creme);
+  --color-primary: var(--rose);
+  --color-primary-foreground: var(--sur-rose);
+  --color-secondary: var(--surface-haute);
+  --color-secondary-foreground: var(--creme);
+  --color-muted: var(--surface-haute);
+  --color-muted-foreground: var(--creme-2);
+  --color-accent: var(--surface-haute);
+  --color-accent-foreground: var(--creme);
+  --color-destructive: var(--erreur);
+  --color-border: var(--trait);
+  --color-input: var(--trait-fort);
+  --color-ring: var(--rose);
+  --color-laiton: var(--laiton);
+  --color-laiton-texte: var(--laiton-clair);
+  --radius-sm: 10px;
+  --radius-md: var(--rayon-champ);
+  --radius-lg: var(--rayon);
+  --radius-xl: 28px;
+  --font-sans: var(--police);
+}
