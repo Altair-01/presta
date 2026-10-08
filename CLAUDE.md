@@ -962,6 +962,9 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
   nouvelle, refus de permission en série, changement dans l'équipe, réinitialisations ou comptes
   multiples suspects ; une même alerte au plus toutes les 6 h. Page Administration → Supervision
   (`security.read`). Aucun nouveau sous-traitant.
+  La page dit aussi si la clé Resend est posée dans Vault (jamais sa valeur), combien d'e-mails
+  sont partis et ce que Resend en a dit (`etat_emails`, 08/10/2026) : sans clé, rien ne part,
+  alertes comprises, et rien d'autre ne le signale.
 
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.

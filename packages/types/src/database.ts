@@ -2480,6 +2480,7 @@ export type Database = {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
         Returns: Json
       }
+      etat_emails: { Args: { depuis: string }; Returns: Json }
       examiner_verification: {
         Args: { motif?: string; prestataire: string; valider: boolean }
         Returns: undefined

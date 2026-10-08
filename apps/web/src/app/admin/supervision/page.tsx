@@ -18,10 +18,21 @@ type Groupe = {
   premiere: string;
   derniere: string;
 };
+type Emails = {
+  cle: boolean;
+  destinataires_alertes: number;
+  envoyes: number;
+  acceptes: number;
+  refuses: number;
+  sans_reponse: number;
+  dernier_envoi: string | null;
+  derniere_erreur: { le: string; statut: number | null; message: string | null } | null;
+};
 type Supervision = {
   total: number;
   derniere_heure: number;
   seuil: number;
+  emails: Emails;
   erreurs: Groupe[];
   alertes: { type: string; resume: string; le: string }[];
 };
@@ -82,6 +93,47 @@ export default function PageSupervision() {
                 <span className="nom">{t('Erreurs différentes')}</span>
               </div>
             </div>
+
+            <section className="pile" aria-labelledby="titre-emails">
+              <h2 id="titre-emails">{t('Envoi des e-mails')}</h2>
+              {!d.emails.cle ? (
+                <p className="bandeau-erreur" role="alert">
+                  {t('Clé Resend absente : aucun e-mail ne part, ni les alertes ci-dessous, ni les e-mails de réservation. La poser dans l’éditeur SQL de Supabase :')}{' '}
+                  <code>{"select vault.create_secret('<clé>', 'resend_api_key');"}</code>
+                </p>
+              ) : d.emails.destinataires_alertes === 0 ? (
+                <p className="bandeau-erreur" role="alert">{t('Aucun Super Admin n’a d’adresse qui reçoit les alertes.')}</p>
+              ) : d.emails.refuses > 0 ? (
+                <p className="bandeau-erreur" role="alert">{t('Resend a refusé des e-mails sur la période : voir la dernière erreur.')}</p>
+              ) : (
+                <p className="bandeau-info" role="status">{t('Clé Resend posée. Les alertes partent vers {n} Super Admin(s).', { n: d.emails.destinataires_alertes })}</p>
+              )}
+              <dl className="proprietes">
+                <dt>{t('Envoyés')}</dt>
+                <dd>{nombre(o, d.emails.envoyes)}</dd>
+                <dt>{t('Acceptés par Resend')}</dt>
+                <dd>{nombre(o, d.emails.acceptes)}</dd>
+                <dt>{t('Refusés')}</dt>
+                <dd>{nombre(o, d.emails.refuses)}</dd>
+                <dt>{t('Sans réponse connue')}</dt>
+                <dd>{nombre(o, d.emails.sans_reponse)}</dd>
+                <dt>{t('Dernier envoi')}</dt>
+                <dd>{d.emails.dernier_envoi ? o.dateHeure(d.emails.dernier_envoi) : t('Aucun')}</dd>
+                {d.emails.derniere_erreur ? (
+                  <>
+                    <dt>{t('Dernière erreur')}</dt>
+                    <dd>
+                      {o.dateHeure(d.emails.derniere_erreur.le)}
+                      {d.emails.derniere_erreur.statut ? ` · ${d.emails.derniere_erreur.statut}` : ''}
+                      <div className="secondaire" style={{ wordBreak: 'break-word' }}>{d.emails.derniere_erreur.message}</div>
+                    </dd>
+                  </>
+                ) : null}
+              </dl>
+              <p className="note-source">
+                {t('La valeur de la clé ne s’affiche jamais. Les réponses de Resend ne sont gardées que quelques heures : au-delà, un envoi est « sans réponse connue ».')}
+              </p>
+            </section>
 
             <section className="pile">
               <h2>{t('Alertes envoyées')}</h2>

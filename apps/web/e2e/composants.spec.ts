@@ -69,3 +69,12 @@ test('vignette absente : la carte affiche l’original', async ({ page }) => {
   await expect(image).toHaveAttribute('src', /\/fiches\/[^/]+\/(?!vignettes)/);
   await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 });
+
+test('supervision : l’absence de clé Resend est signalée', async ({ page }) => {
+  // En local, aucune clé dans Vault : aucun e-mail ne part, la page le dit.
+  const d = lire();
+  await seConnecter(page, d.comptes.super, '/admin/supervision');
+  await expect(page.getByRole('heading', { name: 'Envoi des e-mails' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Clé Resend absente' })).toBeVisible();
+  await expect(page.getByText("select vault.create_secret('<clé>', 'resend_api_key');")).toBeVisible();
+});
