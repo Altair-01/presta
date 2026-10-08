@@ -28,9 +28,12 @@
 .familles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
 .famille {
   background: var(--surface); border: 1px solid var(--trait); border-radius: 18px; padding: 18px 18px 20px;
-  text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; display: block;
+  text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease; display: block;
 }
-.famille:hover { border-color: rgba(15, 122, 90, 0.45); box-shadow: 0 6px 18px rgba(13, 40, 30, 0.07); }
+.famille:hover { border-color: rgba(15, 122, 90, 0.45); box-shadow: 0 10px 24px rgba(13, 40, 30, 0.09); transform: translateY(-2px); }
+.famille:hover .pastille { background: var(--rose); color: var(--sur-rose); }
+.pastille { transition: background-color 0.2s ease, color 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .famille:hover { transform: none; } }
 .famille:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
 .pastille { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-haute); color: var(--creme); display: grid; place-items: center; margin-bottom: 14px; border-radius: 14px; }
 .pastille svg { width: 21px; height: 21px; }

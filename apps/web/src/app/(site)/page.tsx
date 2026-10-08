@@ -4,6 +4,9 @@ import type { ReactNode } from 'react';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import s from './accueil.module.css';
+import { ChampSuggestions } from '@/components/ChampSuggestions';
+import { Carrousel, CaseCarrousel } from '@/components/Carrousel';
+import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await outilsServeur();
@@ -41,10 +44,13 @@ export default async function Accueil() {
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
-  const [{ data: lignes }, { data: delai }] = await Promise.all([
+  const [{ data: lignes }, { data: delai }, { data: tete }] = await Promise.all([
     supabase.from('categories').select('id, key, label, parent_id, prestataires(count)').order('sort_order'),
     supabase.rpc('parametre_entier', { cle: 'reservation.delai_reponse_heures', defaut: 48 }),
+    // Prestataires vérifiés, disponibles d'abord puis les mieux notés (même ordre que la recherche).
+    supabase.rpc('rechercher_prestataires', { limite: 10 }),
   ]);
+  const vedettes = (tete ?? []) as FicheListee[];
   const toutes = (lignes ?? []) as Ligne[];
   const familles = toutes.filter((l) => l.parent_id === null);
   const metiers = toutes.filter((l) => l.parent_id !== null);
@@ -52,6 +58,12 @@ export default async function Accueil() {
   const nombre = (l: Ligne) => l.prestataires?.[0]?.count ?? 0;
   // Les métiers qui ont le plus de prestataires vérifiés ; au tout début, les premiers du catalogue.
   const populaires = [...metiers].sort((a, b) => nombre(b) - nombre(a)).slice(0, 6);
+  // Suggestions du champ « Quoi » : familles et métiers du catalogue, dans la langue de la page.
+  const nomFamille = new Map(familles.map((f) => [f.id, o.catalogue(f.label)]));
+  const suggestions = [
+    ...familles.map((f) => ({ libelle: o.catalogue(f.label) })),
+    ...metiers.map((m) => ({ libelle: o.catalogue(m.label), famille: nomFamille.get(m.parent_id ?? '') })),
+  ];
   const apercu = (famille: string) => {
     const liste = metiers.filter((m) => m.parent_id === famille).map((m) => o.catalogue(m.label));
     return liste.slice(0, 3).join(', ') + (liste.length > 3 ? '…' : '');
@@ -75,7 +87,7 @@ export default async function Accueil() {
               </svg>
               <span className="segment-texte">
                 <span className="segment-titre">{t('Quoi')}</span>
-                <input name="q" placeholder={t('Métier, famille ou nom')} autoComplete="off" enterKeyHint="search" />
+                <ChampSuggestions name="q" placeholder={t('Métier, famille ou nom')} suggestions={suggestions} />
               </span>
             </label>
             <label className="segment">
@@ -113,6 +125,28 @@ export default async function Accueil() {
           </p>
         </div>
       </section>
+
+      {vedettes.length ? (
+        <section className={s.bloc}>
+          <div className={s.dedans}>
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className={s.titreBloc}>
+                {t('Prestataires populaires')}
+              </h2>
+              <Link href="/recherche" className="font-semibold text-[var(--lien)] underline-offset-4 hover:underline">
+                {t('Tout voir')}
+              </Link>
+            </div>
+            <Carrousel libelle={t('Prestataires populaires')}>
+              {vedettes.map((p) => (
+                <CaseCarrousel key={p.id}>
+                  <CarteFiche p={p} o={o} />
+                </CaseCarrousel>
+              ))}
+            </Carrousel>
+          </div>
+        </section>
+      ) : null}
 
       <section className={s.bloc} id="metiers">
         <div className={s.dedans}>

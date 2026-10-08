@@ -5,6 +5,7 @@ import { useOutils } from '@/components/Langue';
 import { messageCaptcha, useCaptcha, ZoneCaptcha } from '@/components/Captcha';
 import { ChampMotDePasse } from '@/components/ChampMotDePasse';
 import { changerAdresse } from '@/app/actions/compte';
+import { useToast } from '@/components/Toasts';
 
 /**
  * L'adresse e-mail du compte, modifiable par la personne (ANO-042), avec son
@@ -54,6 +55,7 @@ function FormulaireAdresse({ fermer }: { fermer: () => void }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const captcha = useCaptcha();
+  const toast = useToast();
 
   async function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,6 +82,7 @@ function FormulaireAdresse({ fermer }: { fermer: () => void }) {
         }[r],
       );
     }
+    toast(t('Liens envoyés à vos deux adresses'));
     fermer();
     router.refresh();
   }

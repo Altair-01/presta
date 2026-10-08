@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { nomComplet } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { useOutils } from '@/components/Langue';
+import { useToast } from '@/components/Toasts';
 
 /**
  * Le nom affiché aux autres (conversations, avis, demandes), modifiable sur
@@ -13,6 +14,7 @@ import { useOutils } from '@/components/Langue';
 export function NomCompte({ id, nom }: { id: string; nom: string | null }) {
   const { t } = useOutils();
   const router = useRouter();
+  const toast = useToast();
   const [saisie, setSaisie] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -27,6 +29,7 @@ export function NomCompte({ id, nom }: { id: string; nom: string | null }) {
     if (error) return setErreur(t('Nom non enregistré. Vérifiez votre connexion, puis réessayez.'));
     setSaisie(null);
     setErreur(null);
+    toast(t('Nom enregistré'));
     router.refresh();
   }
 

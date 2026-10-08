@@ -16,6 +16,11 @@
 
 @source '../';
 
+@keyframes entree-toast {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
 @theme inline {
   --color-background: var(--nuit);
   --color-foreground: var(--creme);

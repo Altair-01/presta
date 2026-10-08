@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Signe } from './Signe';
 import { Navigation } from './Navigation';
+import { MenuCompte } from './MenuCompte';
 import { tServeur } from '@/lib/langue-serveur';
 import type { Moi } from '@/lib/session-serveur';
 
@@ -47,9 +48,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
             <Loupe />
           </Link>
           {moi ? (
-            <Link className="bouton vide petit" href="/compte">
-              {t('Mon compte')}
-            </Link>
+            <MenuCompte nom={moi.nom} />
           ) : (
             <Link className="bouton plein petit" href="/connexion">
               {t('Se connecter')}

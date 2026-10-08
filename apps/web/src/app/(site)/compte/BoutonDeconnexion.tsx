@@ -25,7 +25,7 @@ export function BoutonDeconnexion({ libelle, libellePartout, confirmation }: { l
     <div className="ligne">
       <button
         className="bouton vide"
-        style={{ color: 'var(--erreur)', borderColor: 'rgba(224,138,138,0.5)' }}
+        style={{ color: 'var(--erreur)', borderColor: 'rgba(176,74,74,0.5)' }}
         onClick={() => sortir('local')}
         disabled={enCours}
         aria-busy={enCours}

@@ -69,7 +69,7 @@ export default async function Fiche({ params }: Params) {
 
   return (
     <div className="page">
-      <Galerie photos={photos} hauteur={240} />
+      <Galerie photos={photos} />
       <div className="deux-colonnes">
         <div className="pile large">
           <div className="pile">

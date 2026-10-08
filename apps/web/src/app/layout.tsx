@@ -7,6 +7,7 @@ import { INDEXATION_OUVERTE } from '@/lib/indexation';
 import { estSiteEnLigne } from '@/lib/robots';
 import { MESURE_ACTIVE } from '@/lib/mesure';
 import { SurveillanceSession } from '@/components/SurveillanceSession';
+import { FournisseurToasts } from '@/components/Toasts';
 import { Mesure } from '@/components/Mesure';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,8 +31,10 @@ export default async function Racine({ children }: { children: React.ReactNode }
     <html lang={langue}>
       <body>
         <FournisseurLangue langue={langue}>
-          {children}
-          <SurveillanceSession />
+          <FournisseurToasts>
+            {children}
+            <SurveillanceSession />
+          </FournisseurToasts>
         </FournisseurLangue>
         {mesure ? <Mesure /> : null}
       </body>

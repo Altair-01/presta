@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { useUtilisateur } from '@/lib/client/session';
 import { useT } from '@/components/Langue';
+import { useToast } from '@/components/Toasts';
 
 /** Favori, « Écrire » et bouton de réservation : ce qui demande un compte. */
 export function ActionsFiche({
@@ -19,6 +20,7 @@ export function ActionsFiche({
   prestationUnique: string | null;
 }) {
   const t = useT();
+  const toast = useToast();
   const router = useRouter();
   const moi = useUtilisateur();
   const [favori, setFavori] = useState(false);
@@ -53,7 +55,10 @@ export function ActionsFiche({
     const { error } = avant
       ? await supabase.from('favoris').delete().eq('profil_id', moi.id).eq('prestataire_id', prestataireId)
       : await supabase.from('favoris').insert({ profil_id: moi.id, prestataire_id: prestataireId });
-    if (error) setFavori(avant);
+    if (error) {
+      setFavori(avant);
+      toast(t('Favori non enregistré. Vérifiez votre connexion.'), 'erreur');
+    } else toast(avant ? t('Retiré de vos favoris') : t('Ajouté à vos favoris'));
   }
 
   async function ecrire() {

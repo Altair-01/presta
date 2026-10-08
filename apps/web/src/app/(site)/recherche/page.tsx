@@ -4,6 +4,7 @@ import { termeDeRecherche } from '@presta/i18n';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { ChampSuggestions } from '@/components/ChampSuggestions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -23,8 +24,9 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   const datePassee = Boolean(p.jour && /^\d{4}-\d{2}-\d{2}$/.test(p.jour) && p.jour < aujourdhui);
   const jour = datePassee ? undefined : p.jour || undefined;
 
-  const [{ data: regions }, { data, error }] = await Promise.all([
+  const [{ data: regions }, { data: categories }, { data, error }] = await Promise.all([
     supabase.from('regions').select('code, nom').order('sort_order'),
+    supabase.from('categories').select('id, label, parent_id').order('sort_order'),
     supabase.rpc('rechercher_prestataires', {
       terme: p.q?.trim() ? termeDeRecherche(o.langue, p.q.trim()) : undefined,
       zone: p.zone?.trim() || undefined,
@@ -39,6 +41,12 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   // Un critère mal formé (date, nombre) ne trouve rien ; une vraie panne s'affiche comme telle.
   if (error && !error.code?.startsWith('22')) throw new Error('Recherche impossible');
   const resultats = (data ?? []) as FicheListee[];
+  // Suggestions du champ « Quoi » : familles et métiers du catalogue.
+  const familles = new Map((categories ?? []).filter((c) => !c.parent_id).map((c) => [c.id, o.catalogue(c.label)]));
+  const suggestions = (categories ?? []).map((c) => ({
+    libelle: o.catalogue(c.label),
+    famille: c.parent_id ? familles.get(c.parent_id) : undefined,
+  }));
   const criteres = Boolean(p.q || p.zone || p.region || p.jour || p.urgence || p.budget || p.note);
 
   return (
@@ -58,7 +66,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
           </svg>
           <span className="segment-texte">
             <span className="segment-titre">{t('Quoi')}</span>
-            <input name="q" defaultValue={p.q} placeholder={t('Métier, famille ou nom')} />
+            <ChampSuggestions name="q" defaultValue={p.q} placeholder={t('Métier, famille ou nom')} suggestions={suggestions} />
           </span>
         </label>
         <label className="segment">

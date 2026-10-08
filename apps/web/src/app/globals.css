@@ -35,6 +35,9 @@
 }
 
 * { box-sizing: border-box; }
+/* L'attribut hidden l'emporte toujours, même sur une classe Tailwind de mise en page (grid, flex) :
+   sans cela, un menu « caché » restait affiché et bloquait les clics (08/10/2026). */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -313,10 +316,6 @@ details.question p { margin: 4px 0 0; }
 
 /* Photos entières : une rangée qui défile, dont chaque photo garde ses
    proportions ; au clic, la visionneuse les montre en grand, sans rien rogner. */
-.galerie { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
-.galerie-photo { flex: none; padding: 0; border: 0; border-radius: var(--rayon-champ); overflow: hidden; background: var(--surface); cursor: zoom-in; scroll-snap-align: start; }
-.galerie-photo img { display: block; height: 100%; width: auto; max-width: 80vw; object-fit: contain; }
-.galerie-photo:focus-visible { outline: 2px solid var(--laiton); outline-offset: 2px; }
 dialog.visionneuse { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--creme); }
 dialog.visionneuse[open] { display: grid; place-items: center; }
 dialog.visionneuse::backdrop { background: rgba(5, 7, 24, 0.94); }
@@ -449,7 +448,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 .barre-recherche .segment {
   flex: 1 1 170px; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 18px;
-  border-radius: 20px; background: var(--nuit); cursor: text; min-width: 0;
+  border-radius: 20px; background: var(--nuit); cursor: text; min-width: 0; position: relative;
 }
 .barre-recherche .segment.principal { flex: 2 1 260px; }
 .barre-recherche .segment:focus-within { outline: 3px solid var(--rose); outline-offset: 0; background: var(--surface); }

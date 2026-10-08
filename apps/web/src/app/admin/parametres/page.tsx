@@ -7,6 +7,7 @@ import { usePeut } from '../_lib/contexte';
 import { Charge, Garde } from '../_composants/Etats';
 import { Confirmation } from '../_composants/Confirmation';
 import { messageErreur } from '../_composants/Elements';
+import { useToast } from '@/components/Toasts';
 
 type Parametre = { cle: string; valeur: number; libelle: string; section: string; minimum: number | null; maximum: number | null; maj_le: string; maj_par: string | null };
 
@@ -18,6 +19,7 @@ export default function Parametres() {
   const o = useOutils();
   const { t } = o;
   const peut = usePeut();
+  const toast = useToast();
   const lecture = useLecture<Parametre[]>('admin_parametres', {});
   const [saisies, setSaisies] = useState<Record<string, string>>({});
   const [cible, setCible] = useState<{ p: Parametre; valeur: number } | null>(null);
@@ -140,6 +142,7 @@ export default function Parametres() {
               return n;
             });
             lecture.recharger();
+            toast(t('Paramètre modifié'));
             return null;
           }}
         />
