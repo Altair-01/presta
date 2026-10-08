@@ -3,10 +3,18 @@ import Link from 'next/link';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 import { moiServeur } from '@/lib/session-serveur';
+import { metadonnees } from '@/lib/seo';
+import { langueServeur } from '@/lib/langue-serveur';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await tServeur();
-  return { title: t('Devenir prestataire') };
+  const [t, langue] = await Promise.all([tServeur(), langueServeur()]);
+  return metadonnees({
+    langue,
+    fr: '/devenir-prestataire',
+    sansJumeau: true,
+    titre: t('Devenir prestataire'),
+    description: t('Vous êtes prestataire au Sénégal ? Créez votre fiche gratuitement, faites vérifier votre identité et recevez des demandes de réservation de clients de votre région.'),
+  });
 }
 
 /** Pour les professionnels : ce qu'ils y gagnent, comment se passe l'inscription, ce qui est contrôlé. */

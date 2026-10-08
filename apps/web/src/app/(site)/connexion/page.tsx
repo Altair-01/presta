@@ -1,3 +1,4 @@
+import { NON_INDEXEE } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
@@ -8,7 +9,7 @@ import { destinationSure } from '@/lib/destination';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
-  return { title: t('Se connecter') };
+  return { title: t('Se connecter'), robots: NON_INDEXEE };
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ retour?: string | string[] }> }) {

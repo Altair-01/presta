@@ -5,7 +5,7 @@ import { mentions } from '@/contenu/juridique';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
-  return { title: t('Mentions légales') };
+  return { title: t('Mentions légales'), alternates: { canonical: '/mentions-legales' } };
 }
 
 export default async function MentionsLegales() {

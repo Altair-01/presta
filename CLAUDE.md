@@ -296,8 +296,15 @@ textes sans traduction ; il doit rester à zéro. Il signale aussi un paramètre
 l'admin sans libellé dans `admin/parametres/page.tsx` (la base n'en garde qu'un,
 en français). Sur le web, la langue suit le
 navigateur (`Accept-Language`) ; le choix manuel, en bas de page, vit dans un
-cookie `langue` (`/en` le règle sur l'anglais puis ramène à l'accueil). Pas de
-bouton de langue dans l'en-tête. Dans l'application : le trousseau, et changer
+cookie `langue`. Pas de bouton de langue dans l'en-tête. **Pages publiques en
+deux adresses** (08/10/2026, référencement) : accueil, `/services…`, régions,
+fiches et `/aide` ont leur version anglaise sous `/en/…`, et leur langue suit
+l'adresse, jamais le cookie (`lib/seo.ts`, en-tête `x-langue-url` posé par le
+proxy). Un visiteur qui a choisi l'anglais, ou dont le navigateur le demande sans
+choix fait, passe de la version française à `/en` (307) — jamais un moteur de
+recherche ; arriver sur une page `/en` sans choix retient l'anglais. Changer de
+langue sur ces pages recharge l'autre adresse (une navigation interne garderait
+l'en-tête dans l'ancienne langue). Dans l'application : le trousseau, et changer
 de langue relance l'app.
 
 Textes venus des données, pas du code :
@@ -366,9 +373,43 @@ l'application : seule page statique du site.
 
 Référencement fermé tant que le lancement n'est pas décidé : `robots.txt`
 (`app/robots.ts`) et `noindex` suivent la variable `INDEXATION` (`ouverte` pour
-ouvrir, puis redéployer ; voir `lib/indexation.ts`). Le plan du site
-(`/sitemap.xml`) liste les pages publiques, les textes juridiques et les fiches
-vérifiées.
+ouvrir, puis redéployer ; voir `lib/indexation.ts`). **Avant d'ouvrir** : retirer
+les fiches de démonstration de la production (8 au 08/10/2026), sinon Google
+indexe des entreprises fictives.
+
+**Référencement (08/10/2026)** — rapport : `docs/seo/rapport-2026-10-08.md`.
+- **Une page n'est pas indexée par défaut** (layout racine) : seules celles qui
+  passent par `metadonnees()` (`lib/seo.ts`) le déclarent — titre, description,
+  canonique, `hreflang` fr / en / x-default, Open Graph, Twitter. Recherche
+  interne, connexion, inscription, demande de réservation : `noindex, follow`.
+- **Architecture** : `/services` (catalogue), `/services/<slug>` (famille ou
+  métier), `/<region>` (les 14 codes de `regions`), `/<region>/<métier>`, et
+  `/prestataires/<slug>`. Pages communes dans `app/(site)/_seo/pages.tsx`, les
+  adresses `/en/…` les réexportent. `/categories` redirige vers `/services`.
+- **Seuils** (`SEUILS`) : une page de service ou de région n'est indexable et dans
+  le plan du site qu'avec assez de fiches publiques (famille 1, métier 2, région 2,
+  métier × région 3) ; en dessous elle existe, en `noindex`. Ils se lèvent
+  d'eux-mêmes quand des fiches arrivent.
+- **Slugs** (migration `20261009160000_seo.sql`) : `categories.slug` (stable,
+  choisi à la main pour le catalogue actuel) ; le slug anglais se tire du libellé
+  traduit. `prestataires.slug` posé par le serveur (nom + région), recalculé si
+  l'un change ; les anciens restent dans `slugs_prestataires` et redirigent (308),
+  aucune adresse ne passe à une autre fiche. Un identifiant (UUID) redirige aussi :
+  liens déjà partagés, applications et e-mails continuent de marcher.
+  `rechercher_prestataires` rend le slug et filtre par `categorie` ; `seo_fiches()`
+  liste les fiches publiques pour le plan du site.
+- **Données structurées** (`components/JsonLd.tsx`, texte échappé) : Organization
+  et WebSite (accueil), CollectionPage + ItemList + BreadcrumbList (services,
+  régions), LocalBusiness (fiche : note et avis seulement s'il y en a, jamais de
+  téléphone ni d'adresse précise), FAQPage (`/aide`). Rien qui ne soit affiché.
+- **Images de partage** : `app/opengraph-image.tsx` (site), une par fiche
+  (`prestataires/[id]/opengraph-image.tsx` : photo, nom, métier, ville, tarif).
+- **Search Console** : vérification DNS (TXT chez IONOS) ou jeton dans la
+  variable `GOOGLE_SITE_VERIFICATION`. Pas de Google Analytics (cookies, transfert,
+  consentement) : les événements de parcours (`lib/evenements.ts`) passent par la
+  mesure Vercel, inactive tant que l'avocat n'a pas tranché ; ni texte saisi ni
+  identifiant, et Vercel ne garde ces événements que sur l'offre Pro.
+- Tests : `e2e/seo.spec.ts`, `supabase/tests/23_seo.test.sql`, `lib/seo.test.ts`.
 
 Mesure d'audience et de performance (Vercel Web Analytics et Speed Insights,
 06/10/2026) : **prête, inactive** tant que l'avocat n'a pas tranché son
@@ -376,7 +417,7 @@ fondement (politique de confidentialité, 2.5 ; consentement peut-être requis).
 L'activer : `MESURE_AUDIENCE=active` dans les variables du projet Vercel, puis
 redéployer (`lib/mesure.ts`). Sur le site en ligne seulement, pas dans les
 applications ; ni cookie ni stockage ; adresses réduites à leur modèle
-(`/prestataires/[id]`, sans paramètre) par `beforeSend` ; `/admin` exclu ; rien
+(`/prestataires/[id]` ou `[fiche]`, sans paramètre ni slug) par `beforeSend` ; `/admin` exclu ; rien
 n'est chargé si le navigateur envoie Global Privacy Control ou « Ne pas me
 pister ». Scripts et envois passent par `/_vercel/…` (même origine, hors du
 proxy). Plan Hobby : Speed Insights n'affiche que le score global ; la carte

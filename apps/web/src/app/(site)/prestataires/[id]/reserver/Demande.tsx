@@ -1,4 +1,5 @@
 'use client';
+import { evenement } from '@/lib/evenements';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ChampDemande, JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
@@ -257,6 +258,7 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
       };
       return setErreur((error.hint && erreurs[error.hint]) || t('Demande non envoyée. Vérifiez votre connexion, puis réessayez.'));
     }
+    evenement('reservation_envoyee');
     router.push(`/messages/${data.conversation_id}`);
   }
 

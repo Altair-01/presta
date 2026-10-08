@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { bornerDuree, optionsCookies } from './lib/supabase/cookies';
 import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
 import { CLE_CAPTCHA, ORIGINE_TURNSTILE } from './lib/captcha';
-import { estLectureAutomatique, estSiteEnLigne } from './lib/robots';
+import { estLectureAutomatique, estRobotAdmis, estSiteEnLigne } from './lib/robots';
+import { langueDeLAdresse, versionDans } from './lib/seo';
 
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
 
@@ -123,6 +124,22 @@ export async function proxy(requete: NextRequest) {
     return NextResponse.redirect(new URL(requete.nextUrl.pathname + requete.nextUrl.search, ADRESSE_SITE), 308);
   }
 
+  // Pages publiques en deux langues (lib/seo.ts) : la langue suit l'adresse. Qui a
+  // choisi l'anglais (cookie), ou dont le navigateur le demande sans choix fait,
+  // passe sur la version /en ; jamais un moteur de recherche, qui doit voir
+  // chaque version à sa place.
+  const langueUrl = langueDeLAdresse(requete.nextUrl.pathname);
+  if (langueUrl === 'fr' && requete.method === 'GET' && !requete.headers.has('rsc') && !estRobotAdmis(requete.headers.get('user-agent'))) {
+    const choix = requete.cookies.get('langue')?.value;
+    const navigateur = (requete.headers.get('accept-language') ?? '').trim().toLowerCase().startsWith('en');
+    if (choix === 'en' || (!choix && navigateur)) {
+      const anglais = new URL(versionDans('en', requete.nextUrl.pathname) + requete.nextUrl.search, requete.nextUrl);
+      return NextResponse.redirect(anglais, 307);
+    }
+  }
+  if (langueUrl) requete.headers.set('x-langue-url', langueUrl);
+  else requete.headers.delete('x-langue-url');
+
   const nonce = btoa(crypto.randomUUID());
   const csp = politique(nonce);
   requete.headers.set('x-nonce', nonce);
@@ -202,6 +219,12 @@ export async function proxy(requete: NextRequest) {
   }
 
   reponse.headers.set('Content-Security-Policy', csp);
+  // Arrivé sur une page anglaise sans avoir choisi de langue (depuis un moteur de
+  // recherche, un lien partagé) : l'anglais est retenu, pour que la connexion, la
+  // demande de réservation et le reste du site le gardent.
+  if (langueUrl === 'en' && !requete.cookies.has('langue') && !estRobotAdmis(requete.headers.get('user-agent'))) {
+    reponse.cookies.set('langue', 'en', { path: '/', maxAge: 31536000, sameSite: 'lax', secure: requete.nextUrl.protocol === 'https:' });
+  }
   // Pages privées : jamais en cache partagé (CDN, proxy), ni rejouées depuis le cache.
   if (PRIVEES.test(chemin)) {
     reponse.headers.set('Cache-Control', 'private, no-store, max-age=0');

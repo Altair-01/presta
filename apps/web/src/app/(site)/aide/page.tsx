@@ -2,11 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ADRESSE_CONTACT } from '@presta/schemas';
 import { supabaseServeur } from '@/lib/supabase/serveur';
-import { outilsServeur, tServeur } from '@/lib/langue-serveur';
+import { outilsServeur } from '@/lib/langue-serveur';
+import { lien, metadonnees } from '@/lib/seo';
+import { ADRESSE_SITE } from '@/lib/indexation';
+import { JsonLd } from '@/components/JsonLd';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await tServeur();
-  return { title: t('Aide') };
+  const o = await outilsServeur();
+  return metadonnees({
+    langue: o.langue,
+    fr: '/aide',
+    titre: o.t('Aide et questions fréquentes'),
+    description: o.t('Réserver un prestataire, délai de réponse, paiement, vérification des profils, avis, litiges : les réponses aux questions les plus fréquentes sur Presta Konnect.'),
+  });
 }
 
 /** Questions pratiques. Chaque réponse décrit ce que la plateforme fait réellement. */
@@ -16,7 +24,7 @@ export default async function Aide() {
   const { data: delai } = await supabase.rpc('parametre_entier', { cle: 'reservation.delai_reponse_heures', defaut: 48 });
   const heures = typeof delai === 'number' ? delai : 48;
 
-  const rubriques: { titre: string; questions: [string, React.ReactNode][] }[] = [
+  const rubriques: { titre: string; questions: [string, React.ReactNode, string?][] }[] = [
     {
       titre: t('Chercher et réserver'),
       questions: [
@@ -38,7 +46,11 @@ export default async function Aide() {
     {
       titre: t('Prestataires'),
       questions: [
-        [t('Comment devenir prestataire ?'), <>{t('Créez un compte prestataire, remplissez votre fiche, puis envoyez votre dossier de vérification.')} <Link className="lien" href="/devenir-prestataire">{t('Voir les étapes')}</Link></>],
+        [
+          t('Comment devenir prestataire ?'),
+          <>{t('Créez un compte prestataire, remplissez votre fiche, puis envoyez votre dossier de vérification.')} <Link className="lien" href="/devenir-prestataire">{t('Voir les étapes')}</Link></>,
+          t('Créez un compte prestataire, remplissez votre fiche, puis envoyez votre dossier de vérification.'),
+        ],
         [t('Mon dossier a été refusé'), t('L’équipe indique ce qu’il faut corriger. Complétez le dossier et renvoyez-le depuis votre espace prestataire.')],
       ],
     },
@@ -52,8 +64,23 @@ export default async function Aide() {
     },
   ];
 
+  // La FAQ en schema.org : les questions et réponses telles qu'affichées.
+  const faq = {
+    '@type': 'FAQPage',
+    inLanguage: o.langue,
+    url: `${ADRESSE_SITE}${lien(o.langue, '/aide')}`,
+    mainEntity: rubriques.flatMap((r) =>
+      r.questions.map(([question, reponse, texte]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: texte ?? (typeof reponse === 'string' ? reponse : '') },
+      })),
+    ),
+  };
+
   return (
     <div className="page etroite">
+      <JsonLd donnees={faq} />
       <div className="pile">
         <h1>{t('Aide')}</h1>
         <p className="secondaire">{t('Les réponses aux questions qu’on nous pose le plus.')}</p>

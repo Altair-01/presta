@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import type { Outils } from '@/lib/outils';
+import { lien } from '@/lib/seo';
 import { Couverture } from './Couverture';
 
 export type FicheListee = {
   id: string;
+  /** Adresse de la fiche (08/10/2026) ; à défaut, l'identifiant, qui y redirige. */
+  slug?: string | null;
   nom_entreprise: string;
   quartier: string | null;
   ville: string | null;
@@ -23,7 +26,7 @@ export function CarteFiche({ p, o }: { p: FicheListee; o: Outils }) {
       ? Number(p.note_moyenne).toLocaleString(o.locale, { minimumFractionDigits: 1 })
       : null;
   return (
-    <Link href={`/prestataires/${p.id}`} className="fiche-carte">
+    <Link href={lien(o.langue, `/prestataires/${p.slug ?? p.id}`)} className="fiche-carte">
       {/* La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné. */}
       <Couverture photo={p.photo}>
         <span className="verifie">✓ {o.t('Vérifié')}</span>

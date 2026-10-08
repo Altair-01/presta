@@ -23,7 +23,8 @@ export function adresseMesuree(adresse: string): string | null {
   try {
     const { origin, pathname } = new URL(adresse);
     if (/^\/admin(\/|$)/.test(pathname)) return null;
-    return origin + pathname.replace(IDENTIFIANT, '/[id]');
+    // Une fiche a désormais une adresse lisible, tirée de son nom (08/10/2026) : réduite elle aussi.
+    return origin + pathname.replace(IDENTIFIANT, '/[id]').replace(/^((?:\/en)?\/prestataires)\/(?!\[id\])[^/]+/, '$1/[fiche]');
   } catch {
     return null;
   }

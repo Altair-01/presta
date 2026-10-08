@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { outils } from '@/lib/outils';
 import { useRouter } from 'next/navigation';
+import { langueDeLAdresse, versionDans } from '@/lib/seo';
 import { libelleCatalogue, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
 
 const Contexte = createContext<Langue>('fr');
@@ -43,7 +44,12 @@ export function useChangerLangue() {
     } catch {
       // Stockage bloqué : le cookie suffit à la plateforme.
     }
-    router.refresh();
+    // Page publique en deux langues : l'autre version a sa propre adresse (lib/seo.ts).
+    // Chargement complet : une navigation dans l'application garderait l'en-tête et le
+    // pied de page (mises en page partagées) dans l'ancienne langue.
+    const chemin = location.pathname;
+    if (langueDeLAdresse(chemin)) location.assign(versionDans(l, chemin) + location.search);
+    else router.refresh();
   };
 }
 

@@ -5,7 +5,7 @@ import { confidentialite } from '@/contenu/juridique';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
-  return { title: t('Politique de confidentialité') };
+  return { title: t('Politique de confidentialité'), alternates: { canonical: '/confidentialite' } };
 }
 
 export default async function Confidentialite() {

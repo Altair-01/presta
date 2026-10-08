@@ -319,6 +319,7 @@ export type Database = {
           key: string
           label: string
           parent_id: string | null
+          slug: string
           sort_order: number
         }
         Insert: {
@@ -330,6 +331,7 @@ export type Database = {
           key: string
           label: string
           parent_id?: string | null
+          slug: string
           sort_order?: number
         }
         Update: {
@@ -341,6 +343,7 @@ export type Database = {
           key?: string
           label?: string
           parent_id?: string | null
+          slug?: string
           sort_order?: number
         }
         Relationships: [
@@ -1270,6 +1273,7 @@ export type Database = {
           recherche_texte: string | null
           recherche_zone: string | null
           region: string
+          slug: string
           updated_at: string
           verifie: boolean
           verifie_at: string | null
@@ -1291,6 +1295,7 @@ export type Database = {
           recherche_texte?: string | null
           recherche_zone?: string | null
           region?: string
+          slug?: string
           updated_at?: string
           verifie?: boolean
           verifie_at?: string | null
@@ -1312,6 +1317,7 @@ export type Database = {
           recherche_texte?: string | null
           recherche_zone?: string | null
           region?: string
+          slug?: string
           updated_at?: string
           verifie?: boolean
           verifie_at?: string | null
@@ -1909,6 +1915,39 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profils"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      slugs_prestataires: {
+        Row: {
+          cree_le: string
+          prestataire_id: string
+          slug: string
+        }
+        Insert: {
+          cree_le?: string
+          prestataire_id: string
+          slug: string
+        }
+        Update: {
+          cree_le?: string
+          prestataire_id?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "slugs_prestataires_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "slugs_prestataires_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: false
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
           },
         ]
       }
@@ -2737,6 +2776,7 @@ export type Database = {
       rechercher_prestataires: {
         Args: {
           budget_max?: number
+          categorie?: string
           dispo_seulement?: boolean
           jour?: string
           limite?: number
@@ -2757,6 +2797,7 @@ export type Database = {
           photo: string
           quartier: string
           region: string
+          slug: string
           ville: string
         }[]
       }
@@ -2803,6 +2844,16 @@ export type Database = {
         Args: { en: string; fr: string; langue: string }
         Returns: string
       }
+      seo_fiches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          famille: string
+          maj: string
+          metier: string
+          region: string
+          slug: string
+        }[]
+      }
       session_ouverte: { Args: Record<PropertyKey, never>; Returns: boolean }
       signaler: {
         Args: {
@@ -2835,6 +2886,11 @@ export type Database = {
           prenom: string
         }[]
       }
+      slug_fiche_libre: {
+        Args: { fiche: string; nom: string; region: string }
+        Returns: string
+      }
+      slugifier: { Args: { t: string }; Returns: string }
       soumettre_verification: {
         Args: Record<PropertyKey, never>
         Returns: undefined

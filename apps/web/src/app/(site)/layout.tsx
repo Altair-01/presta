@@ -5,12 +5,13 @@ import { HorsLigne } from '@/components/HorsLigne';
 import { Signe } from '@/components/Signe';
 import { ChoixLangue } from '@/components/ChoixLangue';
 import { SynchroLangue } from '@/components/SynchroLangue';
-import { tServeur } from '@/lib/langue-serveur';
+import { langueServeur, tServeur } from '@/lib/langue-serveur';
+import { lien } from '@/lib/seo';
 import { moiServeur } from '@/lib/session-serveur';
 
 /** La plateforme : en-tête, contenu, pied de page (aide, textes juridiques, contact, langue). */
 export default async function Site({ children }: { children: React.ReactNode }) {
-  const [moi, t] = await Promise.all([moiServeur(), tServeur()]);
+  const [moi, t, langue] = await Promise.all([moiServeur(), tServeur(), langueServeur()]);
   return (
     <>
       <Entete moi={moi} />
@@ -22,12 +23,13 @@ export default async function Site({ children }: { children: React.ReactNode }) 
           langue), puis une ligne discrète. La navigation reste dans l'en-tête. */}
       <footer className="pied border-t border-border bg-card">
         <div className="mx-auto flex max-w-[var(--large)] flex-wrap items-center gap-x-7 gap-y-3 px-[var(--gouttiere)] py-6 text-[14px] text-muted-foreground">
-          <Link className="marque !text-[17px]" href="/">
+          <Link className="marque !text-[17px]" href={lien(langue, '/')}>
             <Signe />
             <span>presta konnect</span>
           </Link>
           <nav aria-label={t('Liens utiles')} className="flex flex-wrap gap-x-5 gap-y-1">
-            <Link href="/aide" className="hover:text-foreground">{t('Aide')}</Link>
+            <Link href={lien(langue, '/services')} className="hover:text-foreground">{t('Services')}</Link>
+            <Link href={lien(langue, '/aide')} className="hover:text-foreground">{t('Aide')}</Link>
             <Link href="/conditions" className="hover:text-foreground">{t('Conditions')}</Link>
             <Link href="/confidentialite" className="hover:text-foreground">{t('Confidentialité')}</Link>
             <Link href="/mentions-legales" className="hover:text-foreground">{t('Mentions légales')}</Link>

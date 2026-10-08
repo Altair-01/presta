@@ -1,4 +1,5 @@
 'use client';
+import { evenement } from '@/lib/evenements';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -111,6 +112,7 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         general: t('Inscription impossible pour le moment. Vérifiez votre adresse, ou connectez-vous si vous avez déjà un compte.'),
       });
     }
+    evenement(role === 'prestataire' ? 'inscription_prestataire' : 'inscription');
     if (data.session && (await ouvrirSession(data.session.access_token, data.session.refresh_token))) {
       await sessionChangee();
       router.replace(role === 'prestataire' ? '/espace/fiche' : retour);

@@ -7,13 +7,19 @@ import s from './accueil.module.css';
 import { ChampSuggestions } from '@/components/ChampSuggestions';
 import { Carrousel, CaseCarrousel } from '@/components/Carrousel';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { JsonLd } from '@/components/JsonLd';
+import { donneesSeo } from '@/lib/seo-serveur';
+import { lien, metadonnees, organisation } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await outilsServeur();
-  return {
-    title: { absolute: 'Presta Konnect' },
-    description: t('Des prestataires vérifiés partout au Sénégal : recherchez, écrivez, réservez.'),
-  };
+  const o = await outilsServeur();
+  return metadonnees({
+    langue: o.langue,
+    fr: '/',
+    titre: o.t('Presta Konnect : prestataires vérifiés au Sénégal'),
+    titreAbsolu: true,
+    description: o.t('Trouvez et réservez des prestataires vérifiés partout au Sénégal : beauté, événementiel, photo, maison, services à domicile… Comparez les tarifs indicatifs et les avis, puis demandez une date.'),
+  });
 }
 
 type Ligne = { id: string; key: string; label: string; parent_id: string | null; prestataires: { count: number }[] | null };
@@ -44,20 +50,27 @@ export default async function Accueil() {
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
-  const [{ data: lignes }, { data: delai }, { data: tete }] = await Promise.all([
+  const [{ data: lignes }, { data: delai }, { data: tete }, d] = await Promise.all([
     supabase.from('categories').select('id, key, label, parent_id, prestataires(count)').order('sort_order'),
     supabase.rpc('parametre_entier', { cle: 'reservation.delai_reponse_heures', defaut: 48 }),
     // Prestataires vérifiés, disponibles d'abord puis les mieux notés (même ordre que la recherche).
     supabase.rpc('rechercher_prestataires', { limite: 10 }),
+    donneesSeo(),
   ]);
   const vedettes = (tete ?? []) as FicheListee[];
   const toutes = (lignes ?? []) as Ligne[];
   const familles = toutes.filter((l) => l.parent_id === null);
   const metiers = toutes.filter((l) => l.parent_id !== null);
   const heures = typeof delai === 'number' ? delai : 48;
-  const nombre = (l: Ligne) => l.prestataires?.[0]?.count ?? 0;
-  // Les métiers qui ont le plus de prestataires vérifiés ; au tout début, les premiers du catalogue.
-  const populaires = [...metiers].sort((a, b) => nombre(b) - nombre(a)).slice(0, 6);
+  // Les métiers qui ont le plus de prestataires publiés ; au tout début, les premiers du catalogue.
+  const populaires = [...d.metiers].sort((a, b) => d.nbService(b) - d.nbService(a)).slice(0, 6);
+  const versService = (id: string) => {
+    const x = d.services.find((c) => c.id === id);
+    return x ? lien(o.langue, `/services/${d.slug(x, o.langue)}`) : lien(o.langue, '/services');
+  };
+  // Les régions où des prestataires sont publiés ; les autres sont nommées, sans lien vers une page vide.
+  const regionsActives = d.regions.filter((r) => d.nbRegion(r.code) > 0);
+  const regionsAVenir = d.regions.filter((r) => d.nbRegion(r.code) === 0);
   // Suggestions du champ « Quoi » : familles et métiers du catalogue, dans la langue de la page.
   const nomFamille = new Map(familles.map((f) => [f.id, o.catalogue(f.label)]));
   const suggestions = [
@@ -71,6 +84,7 @@ export default async function Accueil() {
 
   return (
     <div className={s.accueil}>
+      <JsonLd donnees={organisation(o.langue)} />
       <section className={s.ouverture}>
         <div className={s.dedans}>
           <p className={s.oeil}>{t('Partout au Sénégal')}</p>
@@ -113,7 +127,7 @@ export default async function Accueil() {
             <div className={s.populaires}>
               <span>{t('Souvent demandés :')}</span>
               {populaires.map((m) => (
-                <Link key={m.id} className="puce" href={`/recherche?q=${encodeURIComponent(o.catalogue(m.label))}`}>
+                <Link key={m.id} className="puce" href={versService(m.id)}>
                   {o.catalogue(m.label)}
                 </Link>
               ))}
@@ -153,7 +167,7 @@ export default async function Accueil() {
           <h2 className={s.titreBloc}>{t('Parcourir par métier')}</h2>
           <div className={s.familles}>
             {familles.map((f) => (
-              <Link key={f.id} className={s.famille} href={`/categories#${f.key}`}>
+              <Link key={f.id} className={s.famille} href={versService(f.id)}>
                 <span className={s.pastille} aria-hidden="true">
                   <svg viewBox="0 0 24 24" {...trace}>
                     {PICTOS[f.key] ?? PICTO_NEUTRE}
@@ -163,6 +177,54 @@ export default async function Accueil() {
                 <span className={s.metiers}>{apercu(f.id)}</span>
               </Link>
             ))}
+          </div>
+          <p className="mt-5">
+            <Link href={lien(o.langue, '/services')} className="font-semibold text-[var(--lien)] underline-offset-4 hover:underline">
+              {t('Tous les services')}
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {regionsActives.length ? (
+        <section className={s.bloc} id="regions" aria-labelledby="titre-regions">
+          <div className={s.dedans}>
+            <h2 className={s.titreBloc} id="titre-regions">{t('Par région')}</h2>
+            <div className="liens-voisins mt-5">
+              {regionsActives.map((r) => (
+                <Link key={r.code} className="puce" href={lien(o.langue, `/${r.code}`)}>
+                  {r.nom}
+                  <span className="nombre">{d.nbRegion(r.code)}</span>
+                </Link>
+              ))}
+            </div>
+            {regionsAVenir.length ? (
+              <p className="secondaire mt-4">
+                {t('Bientôt aussi : {regions}.', { regions: regionsAVenir.map((r) => r.nom).join(', ') })}
+              </p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      <section className={s.bloc} id="questions" aria-labelledby="titre-questions">
+        <div className={s.dedans}>
+          <h2 className={s.titreBloc} id="titre-questions">{t('Questions fréquentes')}</h2>
+          <div className="pile mt-5" style={{ maxWidth: 760 }}>
+            {[
+              [t('Comment réserver ?'), t('Sur la fiche, choisissez une prestation, puis une date (et une heure si elle se réserve au créneau). Selon la prestation, la réservation est directe, attend l’accord du prestataire, ou passe par un devis.')],
+              [t('Que veut dire « vérifié » ?'), t('L’équipe a contrôlé la pièce d’identité du prestataire et une photo de lui avec cette pièce, avant de publier sa fiche. Le badge tombe si le nom, le métier ou la région de la fiche change, le temps d’un nouveau contrôle.')],
+              [t('Combien de temps pour une réponse ?'), t('Le prestataire a {heures} heures pour répondre. Passé ce délai, la demande est signalée à l’équipe, qui revient vers vous.', { heures })],
+              [t('Comment se passe le paiement ?'), t('Aucun paiement ne passe encore par Presta Konnect : vous réglez le prestataire directement, selon ce que vous avez convenu ensemble.')],
+            ].map(([question, reponse]) => (
+              <details key={question} className="carte question">
+                <summary>{question}</summary>
+                <p className="secondaire">{reponse}</p>
+              </details>
+            ))}
+            <Link href={lien(o.langue, '/aide')} className="font-semibold text-[var(--lien)] underline-offset-4 hover:underline">
+              {t('Toutes les questions')}
+            </Link>
           </div>
         </div>
       </section>

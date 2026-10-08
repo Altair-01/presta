@@ -5,10 +5,14 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { ChampSuggestions } from '@/components/ChampSuggestions';
+import { NON_INDEXEE } from '@/lib/seo';
+import { Evenement } from '@/components/Evenement';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
-  return { title: t('Rechercher') };
+  // Résultats de recherche interne : chaque combinaison de filtres serait une page ; aucune n'est
+  // proposée aux moteurs (les pages de service et de région le sont, lib/seo.ts).
+  return { title: t('Rechercher'), robots: NON_INDEXEE };
 }
 
 type Parametres = { q?: string; zone?: string; region?: string; jour?: string; urgence?: string; budget?: string; note?: string };
@@ -52,6 +56,10 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   return (
     <div className="page">
       <h1>{criteres ? t('Prestataires') : t('Trouvez le bon prestataire')}</h1>
+      {criteres ? (
+        // Ni le texte cherché ni le lieu saisi : seulement ce qui ne dit rien de la personne.
+        <Evenement nom="recherche" proprietes={{ region: p.region ?? null, date: Boolean(jour), resultats: resultats.length }} />
+      ) : null}
       {datePassee ? (
         <p className="carte" role="status">
           {t('Cette date est passée : choisissez un jour à venir.')}
@@ -136,7 +144,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
         <div className="vide">
           <h2>{p.q ? t('Aucun « {terme} » {ou}', { terme: p.q, ou: t('au Sénégal') }) : t('Aucun résultat avec ces filtres')}</h2>
           <p>{t('Élargissez la zone, ou essayez un métier proche.')}</p>
-          <Link className="bouton vide" href="/categories">
+          <Link className="bouton vide" href="/services">
             {t('Voir les catégories')}
           </Link>
         </div>

@@ -7,7 +7,9 @@ export async function seConnecter(page: Page, compte: { email: string; motDePass
   await page.getByPlaceholder('vous@exemple.sn').fill(compte.email);
   await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(new RegExp(retour.replace(/[/?]/g, '\\$&')));
+  // Une fiche visée par son identifiant redirige vers son adresse lisible (08/10/2026).
+  const fiche = /^\/prestataires\/[0-9a-f-]{36}$/.test(retour);
+  await expect(page).toHaveURL(fiche ? /\/prestataires\/[a-z0-9-]+$/ : new RegExp(retour.replace(/[/?]/g, '\\$&')));
   // Équipe : le second facteur à l'entrée de l'administration (ANO-010).
   if (compte.totp && retour.startsWith('/admin')) await saisirCode(page, compte.totp);
 }

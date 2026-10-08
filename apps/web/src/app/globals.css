@@ -462,3 +462,33 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .barre-recherche input::placeholder { color: var(--creme-3); }
 .barre-recherche > .bouton { flex: 1 1 150px; min-height: 60px; border-radius: 20px; font-size: 17px; padding: 0 28px; }
 .barre-recherche > details { flex-basis: 100%; padding: 4px 12px 8px; }
+
+/* Fil d'Ariane des pages publiques (référencement, 08/10/2026). */
+.fil-ariane ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--creme-3); }
+.fil-ariane li { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; }
+.fil-ariane li + li::before { content: '›'; color: var(--creme-3); }
+.fil-ariane a { color: var(--creme-2); text-decoration: none; }
+.fil-ariane a:hover { color: var(--lien); text-decoration: underline; }
+.fil-ariane [aria-current] { color: var(--creme); font-weight: 600; }
+
+/* Pages de service et de région : texte de présentation et liens vers les pages voisines. */
+.introduction { max-width: 68ch; color: var(--creme-2); font-size: 17px; line-height: 1.6; }
+.liens-voisins { display: flex; flex-wrap: wrap; gap: 8px; }
+.liens-voisins .puce { text-decoration: none; }
+.liens-voisins .nombre { color: var(--creme-3); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.etapes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: etape; padding: 0; margin: 0; list-style: none; }
+.etapes li { counter-increment: etape; }
+.etapes li::before { content: counter(etape); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-haute); font-weight: 700; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+
+/* Performances (référencement, 08/10/2026). Les flous coûtent cher aux téléphones modestes,
+   au défilement surtout (INP) : rayon réduit sur petit écran, flou retiré quand le
+   système demande moins de transparence (repli opaque, comme dans l'application). Les
+   longues listes de fiches ne dessinent que ce qui est à l'écran. */
+@media (max-width: 720px) {
+  @supports (backdrop-filter: blur(1px)) { .entete { backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); } }
+  .fiche-carte .couverture::before { filter: blur(10px) brightness(0.65); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .entete { background: var(--nuit) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+.grille > .fiche-carte { content-visibility: auto; contain-intrinsic-size: auto 340px; }

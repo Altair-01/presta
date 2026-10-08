@@ -76,7 +76,7 @@ export function Visionneuse({ photos, index, onFermer }: { photos: string[]; ind
  * reste entière (posée sur un fond flouté tiré d'elle-même : rien n'est rogné)
  * et s'ouvre dans la visionneuse au toucher.
  */
-export function Galerie({ photos }: { photos: string[] }) {
+export function Galerie({ photos, nom }: { photos: string[]; nom?: string }) {
   const { t } = useOutils();
   const [vue, setVue] = useState<number | null>(null);
   if (!photos.length) return null;
@@ -97,7 +97,7 @@ export function Galerie({ photos }: { photos: string[] }) {
         grande ? 'col-span-2 row-span-2 max-sm:col-span-4 max-sm:aspect-[4/3]' : 'max-sm:hidden',
       )}
     >
-      <ImageTuile url={url} grande={grande} lazy={i > 2} />
+      <ImageTuile url={url} grande={grande} lazy={i > 2} alt={nom ? t('{nom}, photo {n}', { nom, n: i + 1 }) : ''} />
       {plus ? (
         <span className="absolute inset-0 grid place-items-center bg-[rgba(13,17,51,0.45)] text-lg font-semibold text-white">+{plus}</span>
       ) : null}
@@ -125,7 +125,7 @@ export function Galerie({ photos }: { photos: string[] }) {
 }
 
 /** Image d'une tuile : l'original pour la grande, la vignette (ou l'original à défaut) pour les autres. */
-function ImageTuile({ url, grande, lazy }: { url: string; grande: boolean; lazy: boolean }) {
+function ImageTuile({ url, grande, lazy, alt }: { url: string; grande: boolean; lazy: boolean; alt: string }) {
   const v = useVignette(grande ? null : url);
   const src = grande ? url : (v.src ?? url);
   return (
@@ -136,8 +136,9 @@ function ImageTuile({ url, grande, lazy }: { url: string; grande: boolean; lazy:
       <img
         ref={grande ? undefined : v.ref}
         src={src}
-        alt=""
+        alt={alt}
         loading={lazy ? 'lazy' : undefined}
+        fetchPriority={grande ? 'high' : undefined}
         onError={grande ? undefined : v.onError}
         className="relative h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />

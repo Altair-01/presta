@@ -103,3 +103,17 @@ export function termeDeRecherche(langue: Langue, terme: string): string {
   const trouve = Object.entries(catalogueEn).find(([, anglais]) => sansAccent(anglais).includes(saisie));
   return trouve ? trouve[0] : terme;
 }
+
+/**
+ * Adresse lisible tirée d'un texte : minuscules, sans accent, mots reliés par
+ * des tirets (« Décorateur / décoratrice » → « decorateur-decoratrice »). Même
+ * règle que `public.slugifier` en base.
+ */
+export function slugifier(texte: string): string {
+  return sansAccent(texte)
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+}

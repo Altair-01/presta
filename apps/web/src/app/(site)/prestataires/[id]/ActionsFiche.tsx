@@ -1,4 +1,5 @@
 'use client';
+import { evenement } from '@/lib/evenements';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -82,7 +83,7 @@ export function ActionsFiche({
   const reserver = `/prestataires/${prestataireId}/reserver${prestationUnique ? `?prestation=${prestationUnique}` : ''}`;
   return (
     <div className="pile">
-      <Link className="bouton plein large" href={moi ? reserver : `/connexion?retour=${encodeURIComponent(reserver)}`}>
+      <Link className="bouton plein large" href={moi ? reserver : `/connexion?retour=${encodeURIComponent(reserver)}`} onClick={() => evenement('clic_reserver', { connecte: Boolean(moi) })}>
         {action}
       </Link>
       <div className="ligne">

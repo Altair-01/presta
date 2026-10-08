@@ -3,7 +3,8 @@ import { Signe } from './Signe';
 import { Navigation } from './Navigation';
 import { MenuCompte } from './MenuCompte';
 import { MenuMobile } from './MenuMobile';
-import { tServeur } from '@/lib/langue-serveur';
+import { langueServeur, tServeur } from '@/lib/langue-serveur';
+import { lien } from '@/lib/seo';
 import type { Moi } from '@/lib/session-serveur';
 
 /**
@@ -11,10 +12,10 @@ import type { Moi } from '@/lib/session-serveur';
  * langue suit le navigateur ; son choix manuel est en bas de page.
  */
 export async function Entete({ moi }: { moi: Moi | null }) {
-  const t = await tServeur();
+  const [t, langue] = await Promise.all([tServeur(), langueServeur()]);
   const liens = [
     { href: '/recherche', libelle: t('Rechercher') },
-    { href: '/categories', libelle: t('Métiers') },
+    { href: lien(langue, '/services'), libelle: t('Métiers') },
     ...(moi
       ? [
           { href: '/messages', libelle: t('Messages') },
@@ -30,7 +31,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
   return (
     <header className={liens.length > 3 ? 'entete entete-deux-lignes' : 'entete'}>
       <div className="barre">
-        <Link className="marque" href="/">
+        <Link className="marque" href={lien(langue, '/')}>
           <Signe />
           <span>presta konnect</span>
         </Link>

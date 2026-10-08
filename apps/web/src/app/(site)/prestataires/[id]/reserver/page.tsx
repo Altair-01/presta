@@ -1,3 +1,5 @@
+import { NON_INDEXEE } from '@/lib/seo';
+import { Evenement } from '@/components/Evenement';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -12,7 +14,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ prestati
 
 export async function generateMetadata(): Promise<Metadata> {
   const o = await outilsServeur();
-  return { title: o.t('Votre demande') };
+  return { title: o.t('Votre demande'), robots: NON_INDEXEE };
 }
 
 export default async function Reserver({ params, searchParams }: Props) {
@@ -39,6 +41,7 @@ export default async function Reserver({ params, searchParams }: Props) {
 
   return (
     <div className="page">
+      {choisie ? <Evenement nom="reservation_commencee" /> : null}
       <Link className="lien petit" href={`/prestataires/${id}`}>
         ← {fiche.nom_entreprise}
       </Link>

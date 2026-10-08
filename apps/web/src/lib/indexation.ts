@@ -14,3 +14,6 @@ export const CHEMINS_PRIVES = [
   '/admin', '/compte', '/messages', '/reservations', '/favoris', '/notifications', '/espace', '/devis', '/avis',
   '/litiges', '/nouveau-mot-de-passe', '/api', '/auth',
 ];
+// Connexion, inscription, recherche interne et demande de réservation ne sont pas bloquées
+// ici : liées de partout, elles doivent pouvoir être lues pour que leur `noindex` soit vu
+// (une page bloquée peut être indexée sans son contenu, sur la foi des liens).

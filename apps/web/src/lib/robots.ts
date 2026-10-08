@@ -39,6 +39,12 @@ const ADMIS = [
 
 const REFUSES = [...ROBOTS_IA.map((r) => r.toLowerCase()), ...OUTILS];
 
+/** Moteur de recherche ou aperçu de lien : jamais redirigé selon la langue du navigateur. */
+export function estRobotAdmis(agent: string | null): boolean {
+  const ua = (agent ?? '').toLowerCase();
+  return ADMIS.some((m) => ua.includes(m)) || /bot|crawler|spider/.test(ua);
+}
+
 /** Vrai si la requête vient d'un robot ou d'un outil de lecture automatisée. */
 export function estLectureAutomatique(agent: string | null): boolean {
   const ua = (agent ?? '').trim().toLowerCase();

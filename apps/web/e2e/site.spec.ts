@@ -15,7 +15,7 @@ test('accueil : recherche, métiers, connexion', async ({ page }) => {
 
   await page.goto('/');
   await page.locator('#metiers a').first().click();
-  await expect(page).toHaveURL(/\/categories#\w+/);
+  await expect(page).toHaveURL(/\/services\/[a-z-]+$/);
 });
 
 test('recherche : une date passée ne filtre rien, et la page le dit', async ({ page }) => {
@@ -47,9 +47,9 @@ test('langue : automatique, puis au choix en bas de page', async ({ page, browse
   await page.getByRole('contentinfo').getByRole('button', { name: 'Français' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Aide' })).toBeVisible();
 
-  // L'ancienne adresse anglaise retient l'anglais et ramène à l'accueil.
+  // /en est l'accueil anglais (08/10/2026), quelle que soit la langue choisie.
   await page.goto('/en');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('The right professional');
 });
 
@@ -68,7 +68,7 @@ test('contact : pied de page et aide', async ({ page }) => {
 
 test('pages publiques, robots et plan du site', async ({ page, request }) => {
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
-  for (const [adresse, titre] of [['/devenir-prestataire', 'Devenir prestataire'], ['/aide', 'Aide'], ['/categories', 'Métiers']]) {
+  for (const [adresse, titre] of [['/devenir-prestataire', 'Devenir prestataire'], ['/aide', 'Aide'], ['/categories', 'Tous les services']]) {
     await page.goto(adresse);
     await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible();
   }
