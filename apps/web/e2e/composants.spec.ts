@@ -78,3 +78,12 @@ test('supervision : l’absence de clé Resend est signalée', async ({ page }) 
   await expect(page.getByRole('alert').filter({ hasText: 'Clé Resend absente' })).toBeVisible();
   await expect(page.getByText("select vault.create_secret('<clé>', 'resend_api_key');")).toBeVisible();
 });
+
+test('sonde de disponibilité : /api/sante dit l’état du site et de la base, sans donnée', async ({ request }) => {
+  const r = await request.get('/api/sante', { headers: { 'User-Agent': 'curl/8.7.1' } });
+  expect(r.status()).toBe(200);
+  expect(r.headers()['cache-control']).toContain('no-store');
+  const corps = await r.json();
+  expect(corps).toMatchObject({ site: 'ok', base: 'ok' });
+  expect(Object.keys(corps).sort()).toEqual(['base', 'ms', 'site']);
+});

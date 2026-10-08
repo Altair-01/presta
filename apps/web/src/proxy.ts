@@ -104,7 +104,12 @@ export async function proxy(requete: NextRequest) {
   // Lecture automatique (robots d'IA, aspirateurs, scripts) : refusée sur le site
   // en ligne (lib/robots.ts). robots.txt et le plan du site, hors de ce filtre,
   // restent lisibles : un robot poli y apprend qu'il n'est pas le bienvenu.
-  if (estSiteEnLigne(requete.headers.get('host')) && estLectureAutomatique(requete.headers.get('user-agent'))) {
+  // La sonde de disponibilité (/api/sante) en est une, par nature : elle passe.
+  if (
+    requete.nextUrl.pathname !== '/api/sante' &&
+    estSiteEnLigne(requete.headers.get('host')) &&
+    estLectureAutomatique(requete.headers.get('user-agent'))
+  ) {
     return new NextResponse('Accès automatique refusé.', {
       status: 403,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },

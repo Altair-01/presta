@@ -356,6 +356,11 @@ seulement (plus le code d'amorçage de Next), connexions vers Supabase
 uniquement, aucun cadre. `eval` n'est autorisé qu'en développement, pour les
 outils de React.
 
+**Sonde de disponibilité** (08/10/2026) : `GET /api/sante` répond 200 `{site, base, ms}` si le site
+et la base répondent (lecture d'une région avec la clé anon), 503 sinon ; aucune donnée, `no-store`.
+Seule adresse exemptée du filtre des lectures automatiques du proxy. Un service de surveillance
+externe l'appelle toutes les quelques minutes et prévient par e-mail.
+
 `confirme.html` reste la page d'arrivée des confirmations d'adresse de
 l'application : seule page statique du site.
 
