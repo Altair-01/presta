@@ -5,3 +5,23 @@ packages:
 # Requis pour Expo / React Native en monorepo pnpm :
 # Metro attend un node_modules à plat, comme npm/yarn.
 nodeLinker: hoisted
+
+# Correctifs de sécurité (pnpm audit du 08/10/2026), dans la même version majeure
+# que celle demandée par le paquet parent : surtout les outils vercel et eas-cli,
+# en retard sur leurs dépendances, et sharp (optimiseur d'images de Next).
+# À retirer quand les parents les embarquent d'eux-mêmes (pnpm audit le dira).
+overrides:
+  tar@7: ^7.5.22
+  shell-quote@1: ^1.12.0
+  undici@5: ^5.29.0
+  minimatch@10: ^10.2.6
+  minimatch@5: ^5.1.9
+  smol-toml@1: ^1.9.0
+  path-to-regexp@8: ^8.4.2
+  joi@17: ^17.13.8
+  js-yaml@4: ^4.3.2
+  nanoid@3: ^3.3.20
+  source-map-js@1: ^1.2.2
+  sharp@0.35: ^0.35.5
+  ajv@8: ^8.20.0
+  yaml@2: ^2.9.1
