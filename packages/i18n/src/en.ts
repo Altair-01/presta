@@ -2018,4 +2018,7 @@ export const en: Record<string, string> = {
   "Suggestions": "Suggestions",
   "Photo {n} sur {total}, et {plus} autres : voir en grand": "Photo {n} of {total}, and {plus} more: view large",
   "Voir les {n} photos": "See all {n} photos",
+  "Liens utiles": "Useful links",
+  "Conditions": "Terms",
+  "Confidentialité": "Privacy",
 };

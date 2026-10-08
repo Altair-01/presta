@@ -141,16 +141,8 @@ p { margin: 0; }
    flottaison et ne saute plus quand une liste finit de charger (CLS, audit du
    01/10/2026). */
 .contenu-page { min-height: 100dvh; }
-.pied { border-top: 1px solid var(--trait); color: var(--creme-3); font-size: 14px; }
-.pied .dedans { max-width: var(--large); margin: 0 auto; padding: 24px var(--gouttiere); display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
-.pied a { text-decoration: none; }
-.pied-grille { align-items: flex-start; }
-.pied-grille p { max-width: 36ch; }
-.pied-liens { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.pied-liens a { color: var(--creme-2); }
-.pied-liens a:hover { color: var(--creme); }
-.pied .pied-mentions { display: grid; gap: 6px; padding-top: 0; font-size: 13px; }
-.pied-mentions p { max-width: 80ch; }
+.pied a:not(.lien) { color: inherit; }
+.pied a:not(.lien) { text-decoration: none; }
 .choix-langue { display: flex; gap: 6px; }
 .choix-langue button { background: none; border: 1px solid var(--trait); color: var(--creme-2); border-radius: 999px; padding: 5px 13px; font: inherit; font-size: 14px; cursor: pointer; }
 .choix-langue button:hover { color: var(--creme); }
@@ -328,9 +320,6 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
 .piece-document { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--rayon-champ); background: var(--surface-haute); text-decoration: none; }
 
 /* Textes juridiques : lisibles d'abord. Les champs encore à compléter sont surlignés. */
-.pied-juridique { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.pied-juridique a { color: var(--creme-2); }
-.pied-juridique a:hover { color: var(--creme); }
 .juridique { display: grid; gap: 14px; max-width: 76ch; }
 .juridique h1 { margin-top: 8px; }
 .juridique h2 { font-size: 21px; margin-top: 18px; }
@@ -398,7 +387,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
    page dès qu'on touche le champ). */
 @media (pointer: coarse) {
   input[type='checkbox'] { width: 24px; height: 24px; }
-  .pied-liens a, .pied-juridique a, .lien-compact, a.lien.petit, summary, .sommaire li a { display: inline-block; padding-block: 4px; }
+  .pied nav a, .lien-compact, a.lien.petit, summary, .sommaire li a { display: inline-block; padding-block: 4px; }
   .recherche-entete input { font-size: 16px; }
 }
 

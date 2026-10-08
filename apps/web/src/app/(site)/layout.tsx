@@ -8,7 +8,7 @@ import { SynchroLangue } from '@/components/SynchroLangue';
 import { tServeur } from '@/lib/langue-serveur';
 import { moiServeur } from '@/lib/session-serveur';
 
-/** La plateforme : en-tête, contenu, pied de page (plan du site, langue, mentions). */
+/** La plateforme : en-tête, contenu, pied de page (aide, textes juridiques, contact, langue). */
 export default async function Site({ children }: { children: React.ReactNode }) {
   const [moi, t] = await Promise.all([moiServeur(), tServeur()]);
   return (
@@ -18,39 +18,30 @@ export default async function Site({ children }: { children: React.ReactNode }) 
       <main className="contenu-page">{children}</main>
       {/* L'administration a son propre bandeau (Coque). */}
       <HorsLigne />
-      <footer className="pied">
-        <div className="dedans pied-grille">
-          <div className="pile">
-            <Link className="marque" href="/">
-              <Signe />
-              <span>presta konnect</span>
-            </Link>
-            <p>{t('Des prestataires vérifiés partout au Sénégal.')}</p>
-            <p>
-              {t('Une question ?')}{' '}
-              <a className="lien" href={`mailto:${ADRESSE_CONTACT}`}>
-                {ADRESSE_CONTACT}
-              </a>
-            </p>
-          </div>
-          <nav className="pied-liens" aria-label={t('Plan du site')}>
-            <Link href="/">{t('Accueil')}</Link>
-            <Link href="/recherche">{t('Rechercher')}</Link>
-            <Link href="/categories">{t('Métiers')}</Link>
-            <Link href="/devenir-prestataire">{t('Devenir prestataire')}</Link>
-            <Link href="/aide">{t('Aide')}</Link>
+      {/* Pied de page allégé (08/10/2026) : une rangée (marque, aide et textes juridiques, contact,
+          langue), puis une ligne discrète. La navigation reste dans l'en-tête. */}
+      <footer className="pied border-t border-border bg-card">
+        <div className="mx-auto flex max-w-[var(--large)] flex-wrap items-center gap-x-7 gap-y-3 px-[var(--gouttiere)] py-6 text-[14px] text-muted-foreground">
+          <Link className="marque !text-[17px]" href="/">
+            <Signe />
+            <span>presta konnect</span>
+          </Link>
+          <nav aria-label={t('Liens utiles')} className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/aide" className="hover:text-foreground">{t('Aide')}</Link>
+            <Link href="/conditions" className="hover:text-foreground">{t('Conditions')}</Link>
+            <Link href="/confidentialite" className="hover:text-foreground">{t('Confidentialité')}</Link>
+            <Link href="/mentions-legales" className="hover:text-foreground">{t('Mentions légales')}</Link>
           </nav>
+          <span className="flex-1 max-sm:hidden" />
+          <a className="lien" href={`mailto:${ADRESSE_CONTACT}`}>
+            {ADRESSE_CONTACT}
+          </a>
           <ChoixLangue />
         </div>
-        <div className="dedans pied-mentions">
-          <p className="pied-juridique">
-            <Link href="/mentions-legales">{t('Mentions légales')}</Link>
-            <Link href="/conditions">{t('Conditions d’utilisation')}</Link>
-            <Link href="/confidentialite">{t('Politique de confidentialité')}</Link>
-          </p>
-          <p>{t('Presta Konnect met en relation des clients et des prestataires indépendants ; elle n’exécute pas les prestations et n’emploie pas les professionnels inscrits.')}</p>
-          <p>© {new Date().getFullYear()} Presta Konnect</p>
-        </div>
+        <p className="mx-auto max-w-[var(--large)] px-[var(--gouttiere)] pb-6 text-[13px] leading-relaxed text-muted-foreground">
+          {t('Presta Konnect met en relation des clients et des prestataires indépendants ; elle n’exécute pas les prestations et n’emploie pas les professionnels inscrits.')}{' '}
+          © {new Date().getFullYear()} Presta Konnect
+        </p>
       </footer>
     </>
   );
