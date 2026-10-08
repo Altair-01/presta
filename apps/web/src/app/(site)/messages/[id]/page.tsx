@@ -168,6 +168,8 @@ function PieceJointe({ m, o }: { m: Message; o: Outils }) {
     );
   }
   if (m.media_type === 'video') {
+    // Vidéo filmée par une personne : il n'existe pas de sous-titres à joindre.
+    // oxlint-disable-next-line jsx-a11y/media-has-caption
     return <video src={url} controls preload="metadata" aria-label={o.t('Vidéo envoyée dans la conversation')} />;
   }
   return (

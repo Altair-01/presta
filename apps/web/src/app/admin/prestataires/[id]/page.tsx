@@ -64,6 +64,8 @@ function Piece({ piece }: { piece: Detail['pieces'][number] }) {
           {t('Document PDF : ouvrir')} ↗
         </a>
       ) : url ? (
+        // URL signée d'une heure : pas d'optimiseur d'images pour une pièce privée.
+        // oxlint-disable-next-line nextjs/no-img-element
         <img src={url} alt={libellePiece(o, piece.type)} style={{ borderRadius: 12, maxHeight: 520, maxWidth: '100%', objectFit: 'contain' }} />
       ) : (
         <button className="bouton vide petit" onClick={ouvrir}>
@@ -319,6 +321,7 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                   {d.fiche.photos.length ? (
                     <div className="grille">
                       {d.fiche.photos.map((p) => (
+                                        // oxlint-disable-next-line nextjs/no-img-element
                                         <img key={p} src={p} alt="" style={{ borderRadius: 12, aspectRatio: '4 / 3', objectFit: 'contain', background: 'var(--surface-haute)', width: '100%' }} />
                       ))}
                     </div>

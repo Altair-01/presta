@@ -41,7 +41,11 @@ for (const chemin of chemins) {
   const { data: liste } = await s.storage.from('fiches').list(`${uid}/vignettes`, { search: fichier });
   const existe = (liste ?? []).some((o) => o.name === fichier);
   if (existe && !cache) { deja += 1; continue; }
-  if (!ecrire) { existe ? deja++ : faites++; continue; }
+  if (!ecrire) {
+    if (existe) deja += 1;
+    else faites += 1;
+    continue;
+  }
   const { data: original, error: e } = await s.storage.from('fiches').download(chemin);
   if (e || !original) { echecs += 1; console.log(`ÉCHEC  lecture ${chemin}`); continue; }
   const octets = Buffer.from(await original.arrayBuffer());

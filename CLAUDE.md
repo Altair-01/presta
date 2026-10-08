@@ -51,6 +51,11 @@ presta/
   régénère les types après une migration (et les passe à `prettier --no-semi` :
   la CLI 2.119 ne les met plus en forme, et le diff réécrirait les 4 000 lignes).
   Ne jamais lancer `supabase config push`.
+- **Lint et tests unitaires** (08/10/2026, ANO-044) : `pnpm lint` (oxlint, `.oxlintrc.json` :
+  TypeScript, hooks React, accessibilité, Next ; aucune erreur tolérée) et `pnpm test` (Vitest,
+  `*.test.ts` des paquets et de `apps/web/src`, fonctions pures). Tous deux dans
+  `scripts/controles.sh`. Pas d'ESLint : le dépôt compile avec TypeScript 7, sans l'API JavaScript
+  que demande typescript-eslint ; oxlint n'en a pas besoin.
 - **Campagne d'audit** : `pnpm --filter web test:audit` construit le site en mode
   production **sur la base locale** (port 3400) — `.env.local` visant la
   production, les variables sont imposées et la build est refusée si un fichier

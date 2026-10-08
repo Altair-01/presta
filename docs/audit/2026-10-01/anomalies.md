@@ -509,13 +509,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-044 — Pas de lint ni de tests unitaires JS
 
-**Gravité** : Low · **Plateforme** : Code · **Statut** : Ouverte
+**Gravité** : Low · **Plateforme** : Code · **Statut** : Corrigée (08/10) — oxlint (TypeScript, hooks, accessibilité, Next ; 0 erreur, 17 avertissements) et Vitest (14 tests des schémas et utilitaires), dans scripts/controles.sh avant chaque mise en production
 
 - **Constat** : Aucune configuration ESLint ; aucun test unitaire des schémas, utilitaires et règles côté client. Les tests reposent sur la base (pgTAP) et le bout en bout.
 - **Reproduction** : CODE-002, CODE-003.
 - **Cause** : Outillage non mis en place.
 - **Impact** : Défauts simples détectés tard.
 - **Correctif** : ESLint (règles React, hooks, accessibilité) ; Vitest pour les schémas et utilitaires partagés.
+- **Retest** : Corrections apportées : 2 liens internes, 2 appels fetch, 3 scripts ; exceptions justifiées en commentaire
 - **Références** : Mission §28
 - **Tests** : CODE-002, CODE-003
 

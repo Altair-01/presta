@@ -52,7 +52,7 @@ async function appel(jwt, methode, chemin, corps) {
   const r = await fetch(API + chemin, {
     method: methode,
     headers: { Authorization: `Bearer ${jwt}`, ...(corps ? { 'Content-Type': 'application/json' } : {}) },
-    body: corps ? JSON.stringify(corps) : undefined,
+    ...(corps ? { body: JSON.stringify(corps) } : {}),
   });
   const texte = await r.text();
   if (!r.ok) throw new Error(`${methode} ${chemin} → ${r.status}\n${texte.slice(0, 700)}`);

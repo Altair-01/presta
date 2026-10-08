@@ -6,7 +6,9 @@
 #      l'appli appelleraient des fonctions qui n'y existent pas encore.
 #   2. Aucun texte sans traduction anglaise.
 #   3. Aucune erreur de type, ni sur le site, ni dans l'appli.
-#   4. Les tests de la base (pgTAP) passent, sur la base locale.
+#   4. Le lint ne relève aucune erreur (oxlint), et les tests unitaires
+#      passent (Vitest) — ANO-044.
+#   5. Les tests de la base (pgTAP) passent, sur la base locale.
 #
 # Appelé par deployer-site.sh, build-ios.sh et build-android.sh.
 # PRESTA_SANS_TESTS_BASE=1 saute seulement l'étape 4, quand la base locale
@@ -46,6 +48,10 @@ node packages/i18n/verifier.mjs >/dev/null 2>&1 || { node packages/i18n/verifier
 echo "  · Types (site, appli)"
 (cd apps/web && npx tsc --noEmit -p .)
 (cd apps/mobile && npx tsc --noEmit -p .)
+
+echo "  · Lint et tests unitaires"
+npx oxlint --quiet apps packages scripts >/dev/null 2>&1 || { npx oxlint --quiet apps packages scripts; exit 1; }
+npx vitest run >/dev/null 2>&1 || { npx vitest run; exit 1; }
 
 echo "  · Tests de la base"
 if supabase status >/dev/null 2>&1; then

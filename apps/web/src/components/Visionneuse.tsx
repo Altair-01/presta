@@ -27,6 +27,8 @@ export function Visionneuse({ photos, index, onFermer }: { photos: string[]; ind
   const libelle = t('Photo {n} sur {total}', { n: courante + 1, total: photos.length });
 
   return (
+    // Un clic sur le fond (le dialog lui-même) ferme ; Échap et les boutons font de même au clavier.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={boite}
       className="visionneuse"

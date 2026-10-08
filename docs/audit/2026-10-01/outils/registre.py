@@ -721,7 +721,7 @@ a('ANO-043', 'Aucune barrière avant mise en production', 'Medium', 'CI/CD',
 a('ANO-044', 'Pas de lint ni de tests unitaires JS', 'Low', 'Code',
   "Aucune configuration ESLint ; aucun test unitaire des schémas, utilitaires et règles côté client. Les tests reposent sur la base (pgTAP) et le bout en bout.",
   'CODE-002, CODE-003.', 'Outillage non mis en place.', 'Défauts simples détectés tard.',
-  'ESLint (règles React, hooks, accessibilité) ; Vitest pour les schémas et utilitaires partagés.', 'Ouverte', '', 'Mission §28', 'CODE-002, CODE-003')
+  'ESLint (règles React, hooks, accessibilité) ; Vitest pour les schémas et utilitaires partagés.', 'Corrigée (08/10) — oxlint (TypeScript, hooks, accessibilité, Next ; 0 erreur, 17 avertissements) et Vitest (14 tests des schémas et utilitaires), dans scripts/controles.sh avant chaque mise en production', 'Corrections apportées : 2 liens internes, 2 appels fetch, 3 scripts ; exceptions justifiées en commentaire', 'Mission §28', 'CODE-002, CODE-003')
 a('ANO-045', 'Ni préproduction ni procédure de retour arrière de la base', 'Low', 'CI/CD',
   "Les changements passent de la base locale à la production ; les migrations sont à sens unique, sans sauvegarde systématique avant de les pousser.",
   'CICD-003.', 'Environnement unique de production.', 'Retour arrière lent en cas de migration fautive.',

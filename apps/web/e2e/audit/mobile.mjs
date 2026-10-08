@@ -59,7 +59,7 @@ async function preparer() {
   if (eP) throw eP;
   await P.client.from('messages').insert({ conversation_id: RC.conversation_id, auteur_id: P.id, contenu: '', type: 'media', media_chemin: photo, media_type: 'image' });
   await X.client.from('messages').insert({ conversation_id: RX.conversation_id, auteur_id: X.id, contenu: 'Message privé de X : C ne doit pas le voir' });
-  const sans = ({ client, ...reste }) => reste;
+  const sans = ({ client: _client, ...reste }) => reste;
   writeFileSync(FICHIER, JSON.stringify({ C: sans(C), X: sans(X), P: sans(P), fiche: fiche.id, reservations: { C: RC.id, X: RX.id }, conversations: { C: RC.conversation_id, X: RX.conversation_id }, photo }, null, 1));
   console.log('Prêt : identifiants dans e2e/audit/.mobile.json (non versionné).');
 }

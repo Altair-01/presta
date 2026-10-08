@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { termeDeRecherche } from '@presta/i18n';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
@@ -127,9 +128,9 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
         <div className="vide">
           <h2>{p.q ? t('Aucun « {terme} » {ou}', { terme: p.q, ou: t('au Sénégal') }) : t('Aucun résultat avec ces filtres')}</h2>
           <p>{t('Élargissez la zone, ou essayez un métier proche.')}</p>
-          <a className="bouton vide" href="/categories">
+          <Link className="bouton vide" href="/categories">
             {t('Voir les catégories')}
-          </a>
+          </Link>
         </div>
       ) : (
         <>

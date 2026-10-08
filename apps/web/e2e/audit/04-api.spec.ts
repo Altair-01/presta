@@ -159,7 +159,7 @@ test('API-013 action serveur appelée depuis un autre site : refusée', async ({
 
 test('API-014 Edge Functions : méthode, jeton, corps et permission vérifiés', async () => {
   const b = base();
-  const appel = (nom: string, init: RequestInit) => fetch(`${b.url}/functions/v1/${nom}`, { ...init, headers: { apikey: b.anon, ...(init.headers ?? {}) } });
+  const appel = (nom: string, init: RequestInit) => fetch(`${b.url}/functions/v1/${nom}`, { ...init, headers: { apikey: b.anon, ...init.headers } });
   expect((await appel('supprimer-compte', { method: 'GET', headers: { Authorization: `Bearer ${jetonA}` } })).status).toBe(405);
   expect((await appel('supprimer-compte', { method: 'POST' })).status).toBe(401);
   expect((await appel('supprimer-compte', { method: 'POST', headers: { Authorization: `Bearer ${b.anon}` } })).status).toBe(401);

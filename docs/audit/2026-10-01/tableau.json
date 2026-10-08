@@ -16,9 +16,9 @@
   "Informational": 5
  },
  "etats_anomalies": {
-  "corrigée": 39,
+  "corrigée": 40,
   "constat": 2,
-  "ouverte": 5,
+  "ouverte": 4,
   "en partie": 1
  },
  "gravite_etat": {
@@ -31,9 +31,8 @@
    "ouverte": 1
   },
   "Low": {
-   "corrigée": 21,
-   "en partie": 1,
-   "ouverte": 1
+   "corrigée": 22,
+   "en partie": 1
   },
   "Informational": {
    "constat": 2,
@@ -152,12 +151,6 @@
    "titre": "Durées de conservation annoncées mais non appliquées",
    "gravite": "Medium",
    "statut": "Ouverte — validation juridique puis développement"
-  },
-  {
-   "id": "ANO-044",
-   "titre": "Pas de lint ni de tests unitaires JS",
-   "gravite": "Low",
-   "statut": "Ouverte"
   }
  ],
  "a_deployer": [

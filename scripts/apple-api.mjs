@@ -66,7 +66,7 @@ async function appel(jwt, methode, chemin, corps) {
       Authorization: `Bearer ${jwt}`,
       ...(corps ? { 'Content-Type': 'application/json' } : {}),
     },
-    body: corps ? JSON.stringify(corps) : undefined,
+    ...(corps ? { body: JSON.stringify(corps) } : {}),
   });
   const texte = await reponse.text();
   if (!reponse.ok) {

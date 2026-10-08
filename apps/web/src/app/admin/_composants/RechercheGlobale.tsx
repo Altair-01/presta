@@ -53,6 +53,8 @@ export function RechercheGlobale() {
   };
 
   return (
+    // Échap ferme les résultats, que le focus soit dans le champ ou dans la liste.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="recherche-globale" ref={zone} onKeyDown={(e) => e.key === 'Escape' && setOuvert(false)}>
       <label htmlFor={`${id}-q`} className="visuellement-cache">
         {t('Rechercher dans l’administration')}
