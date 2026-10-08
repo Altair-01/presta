@@ -113,14 +113,22 @@ p { margin: 0; }
   .entete .barre { flex-wrap: wrap; row-gap: 0; }
   .entete .barre > nav { order: 3; flex-basis: 100%; margin-left: -12px; }
 }
-/* Téléphone (08/10/2026) : une seule rangée — marque, recherche, compte, bouton Menu ;
-   les liens passent dans le panneau du menu (components/MenuMobile.tsx). */
+/* Téléphone (08/10/2026) : trois zones, comme les grands sites — le menu (☰) à gauche, la
+   marque au centre, la connexion ou le compte à droite. La recherche est dans le menu et
+   sur l'accueil ; les liens dans le panneau du menu (components/MenuMobile.tsx). */
 @media (max-width: 720px) {
-  .entete .barre { position: relative; gap: 8px; padding-block: 10px; }
+  .entete .barre { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-block: 10px; }
   .entete > .barre > nav { display: none; }
-  .entete .compte .bouton { padding: 0 14px; }
+  .entete .compte { display: contents; }
+  .entete .compte > :last-child { grid-column: 1; grid-row: 1; justify-self: start; }
+  .entete .marque { grid-column: 2; grid-row: 1; justify-self: center; }
+  .entete .compte > :not(:last-child) { grid-column: 3; grid-row: 1; justify-self: end; }
+  .entete .recherche-entete, .entete .recherche-mobile { display: none !important; }
+  .entete .marque svg { margin-left: 0; width: 26px; height: 26px; }
+  .entete .marque { font-size: 17px; gap: 6px; }
+  .entete .compte .bouton { white-space: nowrap; padding: 0 14px; }
 }
-@media (max-width: 420px) {
+@media (max-width: 340px) {
   .entete .marque span { display: none; }
 }
 

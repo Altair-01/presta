@@ -51,7 +51,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
           {moi ? (
             <MenuCompte nom={moi.nom} />
           ) : (
-            <Link className="bouton plein petit" href="/connexion">
+            <Link className="bouton vide petit" href="/connexion">
               {t('Se connecter')}
             </Link>
           )}
