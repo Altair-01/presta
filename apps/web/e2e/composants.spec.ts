@@ -44,8 +44,14 @@ test('menu du compte et confirmation d’un favori', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: /favoris/ })).toBeVisible();
 
   const menu = page.getByRole('button', { name: /Mon compte/ });
+  // À la souris, le menu s'ouvre sans prendre le focus ; au clavier, il le prend.
   await menu.click();
   await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Mon compte' })).not.toBeFocused();
+  await menu.click();
+  await expect(page.getByRole('menu')).toBeHidden();
+  await menu.focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem', { name: 'Mon compte' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Notifications' })).toBeFocused();

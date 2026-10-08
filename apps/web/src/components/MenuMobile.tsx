@@ -19,13 +19,16 @@ export function MenuMobile({ liens, visiteur }: { liens: { href: string; libelle
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const panneau = useRef<HTMLDivElement>(null);
+  // Ouvert au clavier : le focus entre dans le panneau. Au toucher, non (sinon le
+  // téléphone encadre le premier lien comme pour une navigation au clavier).
+  const auClavier = useRef(false);
 
   // Une page ouverte depuis le panneau le referme.
   useEffect(() => setOuvert(false), [chemin]);
 
   useEffect(() => {
     if (!ouvert) return;
-    panneau.current?.querySelector<HTMLElement>('a')?.focus();
+    if (auClavier.current) panneau.current?.querySelector<HTMLElement>('a')?.focus();
     const touche = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOuvert(false);
@@ -51,7 +54,10 @@ export function MenuMobile({ liens, visiteur }: { liens: { href: string; libelle
         aria-expanded={ouvert}
         aria-controls={`${id}-panneau`}
         aria-label={ouvert ? t('Fermer le menu') : t('Menu')}
-        onClick={() => setOuvert((o) => !o)}
+        onClick={(e) => {
+          auClavier.current = e.detail === 0;
+          setOuvert((o) => !o);
+        }}
         className="grid size-11 place-items-center rounded-full border border-input bg-card text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

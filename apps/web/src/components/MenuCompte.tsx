@@ -16,6 +16,8 @@ export function MenuCompte({ nom }: { nom: string | null }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  // Ouvert au clavier : le focus va au premier choix ; au toucher ou à la souris, non.
+  const auClavier = useRef(false);
 
   const elements = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
   const fermer = (rendreLeFocus = false) => {
@@ -25,7 +27,7 @@ export function MenuCompte({ nom }: { nom: string | null }) {
 
   useEffect(() => {
     if (!ouvert) return;
-    elements()[0]?.focus();
+    if (auClavier.current) elements()[0]?.focus();
     const dehors = (e: PointerEvent) => {
       if (!menu.current?.contains(e.target as Node) && !bouton.current?.contains(e.target as Node)) fermer();
     };
@@ -47,7 +49,10 @@ export function MenuCompte({ nom }: { nom: string | null }) {
         aria-haspopup="menu"
         aria-expanded={ouvert}
         aria-controls={`${id}-menu`}
-        onClick={() => setOuvert((o) => !o)}
+        onClick={(e) => {
+          auClavier.current = e.detail === 0;
+          setOuvert((o) => !o);
+        }}
         className="flex min-h-10 items-center gap-2 rounded-full border border-input bg-card py-1 pl-1 pr-3 text-[15px] font-semibold text-foreground hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary text-sm font-bold uppercase text-primary-foreground">
