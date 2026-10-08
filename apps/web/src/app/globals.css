@@ -100,6 +100,7 @@ p { margin: 0; }
 .entete .compte { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 /* Le compte à la hauteur de la recherche (40 px), pour une ligne régulière. */
 .entete .compte .bouton { min-height: 40px; }
+.bouton-connexion svg { flex: none; }
 .pastille-compteur { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--laiton); color: var(--nuit); font-size: 12px; font-weight: 600; text-align: center; line-height: 18px; }
 /* Navigation sur sa propre ligne, sous la marque, la recherche et le compte :
    toujours pour une personne connectée (ses 5 à 7 liens ne tiennent pas à côté
@@ -127,6 +128,9 @@ p { margin: 0; }
   .entete .marque svg { margin-left: 0; width: 26px; height: 26px; }
   .entete .marque { font-size: 17px; gap: 6px; }
   .entete .compte .bouton { white-space: nowrap; padding: 0 14px; }
+  /* Connexion : l'icône seule, dans un rond de 44 px comme le bouton Menu. */
+  .entete .compte .bouton-connexion { width: 44px; min-height: 44px; padding: 0; }
+  .entete .bouton-connexion .libelle-connexion { display: none; }
 }
 @media (max-width: 340px) {
   .entete .marque span { display: none; }

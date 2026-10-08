@@ -51,8 +51,13 @@ export async function Entete({ moi }: { moi: Moi | null }) {
           {moi ? (
             <MenuCompte nom={moi.nom} />
           ) : (
-            <Link className="bouton vide petit" href="/connexion">
-              {t('Connexion')}
+            // Sur téléphone, une icône ronde (comme le bouton Menu) ; le mot reste lu par les lecteurs d'écran.
+            <Link className="bouton vide petit bouton-connexion" href="/connexion" aria-label={t('Connexion')} title={t('Connexion')}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+              </svg>
+              <span className="libelle-connexion">{t('Connexion')}</span>
             </Link>
           )}
           <MenuMobile liens={liens} visiteur={!moi} />
