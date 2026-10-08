@@ -59,3 +59,13 @@ test('menu du compte et confirmation d’un favori', async ({ page }) => {
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(menu).toBeFocused();
 });
+
+test('vignette absente : la carte affiche l’original', async ({ page }) => {
+  // En production, les photos d'avant ANO-035 n'ont pas de vignette (400) ;
+  // l'échec arrive souvent avant que React ne s'attache à la page.
+  await page.route('**/fiches/*/vignettes/**', (r) => r.fulfill({ status: 400, body: '' }));
+  await page.goto('/recherche');
+  const image = page.locator('.couverture img').first();
+  await expect(image).toHaveAttribute('src', /\/fiches\/[^/]+\/(?!vignettes)/);
+  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+});

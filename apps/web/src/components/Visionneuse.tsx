@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutils } from './Langue';
 import { cn } from '@/lib/utils';
-import { vignette } from '@/lib/vignettes';
+import { useVignette } from './Couverture';
 
 /**
  * Visionneuse : les photos en entier, par-dessus la page. Flèches (clavier ou
@@ -97,15 +97,7 @@ export function Galerie({ photos }: { photos: string[] }) {
         grande ? 'col-span-2 row-span-2 max-sm:col-span-4 max-sm:aspect-[4/3]' : 'max-sm:hidden',
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={grande ? url : vignette(url)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={grande ? url : vignette(url)}
-        alt=""
-        loading={i > 2 ? 'lazy' : undefined}
-        className="relative h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      />
+      <ImageTuile url={url} grande={grande} lazy={i > 2} />
       {plus ? (
         <span className="absolute inset-0 grid place-items-center bg-[rgba(13,17,51,0.45)] text-lg font-semibold text-white">+{plus}</span>
       ) : null}
@@ -128,6 +120,27 @@ export function Galerie({ photos }: { photos: string[] }) {
         </button>
       ) : null}
       <Visionneuse photos={photos} index={vue} onFermer={() => setVue(null)} />
+    </>
+  );
+}
+
+/** Image d'une tuile : l'original pour la grande, la vignette (ou l'original à défaut) pour les autres. */
+function ImageTuile({ url, grande, lazy }: { url: string; grande: boolean; lazy: boolean }) {
+  const v = useVignette(grande ? null : url);
+  const src = grande ? url : (v.src ?? url);
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={grande ? undefined : v.ref}
+        src={src}
+        alt=""
+        loading={lazy ? 'lazy' : undefined}
+        onError={grande ? undefined : v.onError}
+        className="relative h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      />
     </>
   );
 }
