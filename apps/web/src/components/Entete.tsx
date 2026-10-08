@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Signe } from './Signe';
 import { Navigation } from './Navigation';
 import { MenuCompte } from './MenuCompte';
+import { MenuMobile } from './MenuMobile';
 import { tServeur } from '@/lib/langue-serveur';
 import type { Moi } from '@/lib/session-serveur';
 
@@ -54,6 +55,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
               {t('Se connecter')}
             </Link>
           )}
+          <MenuMobile liens={liens} visiteur={!moi} />
         </div>
       </div>
     </header>

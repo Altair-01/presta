@@ -2021,4 +2021,6 @@ export const en: Record<string, string> = {
   "Liens utiles": "Useful links",
   "Conditions": "Terms",
   "Confidentialité": "Privacy",
+  "Navigation": "Navigation",
+  "Fermer le menu": "Close the menu",
 };

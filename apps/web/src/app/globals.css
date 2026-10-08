@@ -38,6 +38,8 @@
 /* L'attribut hidden l'emporte toujours, même sur une classe Tailwind de mise en page (grid, flex) :
    sans cela, un menu « caché » restait affiché et bloquait les clics (08/10/2026). */
 [hidden] { display: none !important; }
+/* Focus au clavier : un contour émeraude partout (le navigateur en dessinait un par défaut, d'une autre couleur). */
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -90,11 +92,11 @@ p { margin: 0; }
 /* Sur ordinateur, la navigation ne cache jamais de lien : faute de place, elle
    passe à la ligne. Avant, elle rétrécissait et cachait ses derniers liens
    (« Espace prestataire », « Administration ») sous un défilement invisible. */
-.entete nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
-.entete nav::-webkit-scrollbar { display: none; }
-.entete nav a { text-decoration: none; color: var(--creme-2); padding: 8px 12px; border-radius: 999px; white-space: nowrap; font-size: 15px; }
-.entete nav a:hover { color: var(--creme); }
-.entete nav a[aria-current='page'] { color: var(--creme); background: var(--surface); }
+.entete .barre > nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.entete .barre > nav::-webkit-scrollbar { display: none; }
+.entete .barre > nav a { text-decoration: none; color: var(--creme-2); padding: 8px 12px; border-radius: 999px; white-space: nowrap; font-size: 15px; }
+.entete .barre > nav a:hover { color: var(--creme); }
+.entete .barre > nav a[aria-current='page'] { color: var(--creme); background: var(--surface); }
 .entete .compte { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 /* Le compte à la hauteur de la recherche (40 px), pour une ligne régulière. */
 .entete .compte .bouton { min-height: 40px; }
@@ -105,25 +107,21 @@ p { margin: 0; }
    des liens s'aligne sur le bord du contenu ; leur pastille déborde. */
 @media (min-width: 721px) {
   .entete-deux-lignes .barre { flex-wrap: wrap; row-gap: 0; }
-  .entete-deux-lignes nav { order: 3; flex-basis: 100%; margin-left: -12px; }
+  .entete-deux-lignes .barre > nav { order: 3; flex-basis: 100%; margin-left: -12px; }
 }
 @media (min-width: 721px) and (max-width: 999px) {
   .entete .barre { flex-wrap: wrap; row-gap: 0; }
-  .entete nav { order: 3; flex-basis: 100%; margin-left: -12px; }
+  .entete .barre > nav { order: 3; flex-basis: 100%; margin-left: -12px; }
 }
-/* Téléphone : une ligne de liens qui défile ; un fondu à droite signale les
-   suivants (connecté, ou visiteur sur un très petit écran). */
+/* Téléphone (08/10/2026) : une seule rangée — marque, recherche, compte, bouton Menu ;
+   les liens passent dans le panneau du menu (components/MenuMobile.tsx). */
 @media (max-width: 720px) {
-  .entete .barre { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
-  .entete nav { order: 3; flex-basis: 100%; margin-left: -12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .entete .marque span { display: none; }
-  .entete .compte .bouton { padding: 0 10px; }
-  .entete-deux-lignes nav { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
-  .entete-deux-lignes nav::after { content: ''; flex: none; width: 24px; }
+  .entete .barre { position: relative; gap: 8px; padding-block: 10px; }
+  .entete > .barre > nav { display: none; }
+  .entete .compte .bouton { padding: 0 14px; }
 }
-@media (max-width: 359px) {
-  .entete nav { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
-  .entete nav::after { content: ''; flex: none; width: 24px; }
+@media (max-width: 420px) {
+  .entete .marque span { display: none; }
 }
 
 /* En-tête : la recherche et la connexion d'abord. */
@@ -187,7 +185,7 @@ label.champ { display: grid; gap: 6px; font-size: 14px; color: var(--creme-2); }
    et un cadre pour l'obligatoire — jamais la couleur seule. */
 .mention { display: inline-block; margin-left: 4px; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--creme-3); vertical-align: middle; }
 .mention-requise { padding: 0 8px; border: 1px solid var(--trait-fort); border-radius: 999px; color: var(--creme); }
-.champ input:focus, .champ textarea:focus, .champ select:focus, .saisie:focus { outline: 2px solid var(--laiton); outline-offset: 1px; }
+.champ input:focus, .champ textarea:focus, .champ select:focus, .saisie:focus { outline: 3px solid var(--rose); outline-offset: 1px; }
 input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--laiton); }
 .bascule { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .bascule > div { flex: 1; }
@@ -374,7 +372,7 @@ div.champ { display: grid; gap: 6px; font-size: 14px; color: var(--creme-2); }
   border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0;
 }
 .mot-de-passe .oeil:hover { color: var(--creme); }
-.mot-de-passe .oeil:focus-visible { outline: 2px solid var(--laiton); outline-offset: -2px; }
+.mot-de-passe .oeil:focus-visible { outline: 3px solid var(--rose); outline-offset: -2px; }
 .mot-de-passe .oeil svg { width: 22px; height: 22px; }
 /* Edge ajoute son propre œil aux champs de mot de passe : un seul suffit. */
 input::-ms-reveal, input::-ms-clear { display: none; }
