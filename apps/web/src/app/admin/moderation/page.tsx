@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useOutils } from '@/components/Langue';
 import { useLecture, type Page } from '../_lib/rpc';
 import { useFiltres, ouNull } from '../_lib/url';
-import { libelleCible, libelleGravite, libelleMotif, libelleStatutSignalement } from '../_lib/libelles';
+import { libelleCible, libelleGravite, libelleMotif, libelleRoleMarche, libelleStatutSignalement, nombre } from '../_lib/libelles';
 import { Charge, Garde, Vide } from '../_composants/Etats';
 import { Pagination } from '../_composants/Pagination';
 import { StatutCompte } from '../_composants/Elements';
@@ -124,6 +124,62 @@ export default function Moderation() {
           )
         }
       </Charge>
+      <Tentatives />
     </Garde>
+  );
+}
+
+type Tentative = { profil_id: string | null; nom: string; role: string | null; nombre: number; conversations: number; derniere: string };
+
+/**
+ * Coordonnées masquées (09/10/2026) : le serveur retire numéros, e-mails et réseaux
+ * sociaux des conversations tant qu'aucune réservation n'est confirmée, et note
+ * chaque masquage (sans le texte). Beaucoup de tentatives d'une même personne
+ * signalent un contournement de la plateforme.
+ */
+function Tentatives() {
+  const o = useOutils();
+  const { t } = o;
+  const lecture = useLecture<{ total: number; personnes: Tentative[] }>('admin_coordonnees_masquees', { jours: 30 });
+  return (
+    <section className="pile" aria-labelledby="titre-tentatives" style={{ marginTop: 32 }}>
+      <h2 id="titre-tentatives">{t('Coordonnées masquées')}</h2>
+      <p className="secondaire">
+        {t('Numéros, e-mails et réseaux sociaux retirés des conversations avant toute réservation confirmée, sur 30 jours. Le texte n’est pas gardé.')}
+      </p>
+      <Charge {...lecture}>
+        {(d) =>
+          d.personnes.length === 0 ? (
+            <Vide titre={t('Aucune tentative sur la période.')} />
+          ) : (
+            <div className="tableau-conteneur">
+              <table className="tableau">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('Personne')}</th>
+                    <th scope="col">{t('Masquages')}</th>
+                    <th scope="col">{t('Conversations')}</th>
+                    <th scope="col">{t('Dernier')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.personnes.map((x) => (
+                    <tr key={x.profil_id ?? 'inconnu'}>
+                      <td className="principal" data-label={t('Personne')}>
+                        {x.profil_id ? <Link href={`/admin/utilisateurs/${x.profil_id}`}>{x.nom || t('Sans nom')}</Link> : t('Compte supprimé')}
+                        {x.role ? <div className="tertiaire">{libelleRoleMarche(o, x.role)}</div> : null}
+                      </td>
+                      <td data-label={t('Masquages')}>{nombre(o, x.nombre)}</td>
+                      <td data-label={t('Conversations')}>{nombre(o, x.conversations)}</td>
+                      <td data-label={t('Dernier')}>{o.dateHeure(x.derniere)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
+      </Charge>
+    </section>
   );
 }

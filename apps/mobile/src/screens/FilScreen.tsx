@@ -742,6 +742,13 @@ export function FilScreen({ route, navigation }: Props) {
               {erreur}
             </Typo>
           ) : null}
+          {/* Contre le contournement (09/10/2026) : le serveur masque les coordonnées
+              tant qu'aucune réservation n'est confirmée ; on le dit avant qu'on écrive. */}
+          {!reservations.some((r) => r.statut === 'confirmee' || r.statut === 'terminee') ? (
+            <Typo niveau="caption1" ton="tertiaire" style={styles.erreur}>
+              {t('Numéros, e-mails et réseaux sociaux sont masqués jusqu’à la confirmation d’une réservation : réservez ici pour être protégé.')}
+            </Typo>
+          ) : null}
           <View style={styles.ligneSaisie}>
             <Pressable
               onPress={joindre}

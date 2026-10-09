@@ -106,6 +106,16 @@ il passe par `useTheme()` et ses rôles sémantiques.
   relancée automatiquement ; l'équipe décide de la suite.
 - **Messagerie** : au plus `messagerie.messages_par_minute` (30) messages écrits par une
   personne en une minute (déclencheur `messages_debit`, hint `trop_vite`, ANO-009).
+  **Coordonnées masquées** (09/10/2026, contre le contournement) : tant qu'aucune
+  réservation n'est confirmée dans la conversation, le serveur remplace numéros
+  (sénégalais ou avec indicatif), e-mails, liens WhatsApp / Telegram / réseaux sociaux
+  et `@pseudos` par « [coordonnées masquées] » — messages, message de la demande, message
+  d'un devis (`sans_coordonnees`, déclencheurs `*_coordonnees`). Le texte d'origine
+  n'est pas gardé ; chaque masquage est noté sans texte (`coordonnees_masquees`) et la
+  Modération liste les personnes qui tentent le plus (`admin_coordonnees_masquees`).
+  La règle tient dans `coordonnees_autorisees()` : au lot B, la passer à « acompte
+  payé ». Le fil l'annonce au-dessus de la saisie (site et appli). Tests :
+  `supabase/tests/24_coordonnees.test.sql`.
   Un fil par réservation (le fil *est* la réservation). Aucune
   conversation sans créneau : c'est la demande qui ouvre le fil, et son premier
   message (type `demande`, écrit par le trigger) récapitule créneau, lieu,

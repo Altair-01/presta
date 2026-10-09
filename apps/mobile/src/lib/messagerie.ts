@@ -56,7 +56,9 @@ export function texteMessage(contenu: string): string {
       : t('Devis de {prix} refusé.', { prix: montant(reponse[1]) });
   }
   const devis = contenu.match(/^Devis : (.+) FCFA$/);
-  return devis ? t('Devis : {prix}', { prix: montant(devis[1]) }) : contenu;
+  if (devis) return t('Devis : {prix}', { prix: montant(devis[1]) });
+  // Coordonnées retirées par le serveur avant toute réservation confirmée (09/10/2026).
+  return contenu.replaceAll('[coordonnées masquées]', t('[coordonnées masquées]'));
 }
 
 export async function chargerConversation(id: string): Promise<ConversationListee | null> {

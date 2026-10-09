@@ -452,6 +452,38 @@ export type Database = {
           },
         ]
       }
+      coordonnees_masquees: {
+        Row: {
+          auteur_id: string | null
+          conversation_id: string | null
+          cree_le: string
+          id: number
+          source: string
+        }
+        Insert: {
+          auteur_id?: string | null
+          conversation_id?: string | null
+          cree_le?: string
+          id?: never
+          source: string
+        }
+        Update: {
+          auteur_id?: string | null
+          conversation_id?: string | null
+          cree_le?: string
+          id?: never
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coordonnees_masquees_auteur_id_fkey"
+            columns: ["auteur_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       demandes_donnees: {
         Row: {
           created_at: string
@@ -2109,6 +2141,7 @@ export type Database = {
       }
       admin_consulter_piece: { Args: { piece: string }; Returns: string }
       admin_contact: { Args: { personne: string }; Returns: Json }
+      admin_coordonnees_masquees: { Args: { jours?: number }; Returns: Json }
       admin_creer_demande_donnees: {
         Args: { details?: string; email: string; type: string }
         Returns: string
@@ -2407,6 +2440,10 @@ export type Database = {
         Args: { client: string; prestataire: string }
         Returns: string
       }
+      coordonnees_autorisees: {
+        Args: { conversation: string }
+        Returns: boolean
+      }
       creneau_disponible: {
         Args: {
           date_debut: string
@@ -2680,6 +2717,10 @@ export type Database = {
       motif_contient: { Args: { saisie: string }; Returns: string }
       nom_client: { Args: { profil: string }; Returns: string }
       nombre_non_lus: { Args: Record<PropertyKey, never>; Returns: number }
+      noter_masquage: {
+        Args: { auteur: string; conversation: string; source: string }
+        Returns: undefined
+      }
       notifier_litige: {
         Args: {
           corps: string
@@ -2829,6 +2870,7 @@ export type Database = {
         Returns: string
       }
       sans_accent: { Args: { t: string }; Returns: string }
+      sans_coordonnees: { Args: { t: string }; Returns: string }
       saturations_du_jour: {
         Args: { jour: string; presta: string; sauf?: string }
         Returns: {

@@ -2097,4 +2097,11 @@ export const en: Record<string, string> = {
   "Ménage, repassage, garde d’enfants, aide aux personnes âgées, cuisine, jardinage, déménagement ou courses : des services à la maison, par des prestataires dont l’identité a été contrôlée.": "Cleaning, ironing, childcare, elderly care, cooking, gardening, moving or errands: home services by providers whose identity has been checked.",
   "Mécanique, carrosserie, lavage à domicile, chauffeur privé, location de voiture ou transport de marchandises.": "Mechanics, bodywork, car washing at home, private driver, car rental or goods transport.",
   "Cours particuliers, langues, formation, développement web, traduction, comptabilité ou assistance administrative, selon ce que chaque prestataire propose.": "Private lessons, languages, training, web development, translation, accounting or administrative assistance, depending on what each provider offers.",
+  "Numéros, e-mails et réseaux sociaux sont masqués jusqu’à la confirmation d’une réservation : réservez ici pour être protégé.": "Phone numbers, e-mails and social accounts are hidden until a booking is confirmed: book here to stay protected.",
+  "Coordonnées masquées": "Hidden contact details",
+  "Numéros, e-mails et réseaux sociaux retirés des conversations avant toute réservation confirmée, sur 30 jours. Le texte n’est pas gardé.": "Phone numbers, e-mails and social accounts removed from conversations before any confirmed booking, over 30 days. The text is not kept.",
+  "Aucune tentative sur la période.": "No attempt in this period.",
+  "Masquages": "Removals",
+  "Dernier": "Latest",
+  "[coordonnées masquées]": "[contact details hidden]",
 };

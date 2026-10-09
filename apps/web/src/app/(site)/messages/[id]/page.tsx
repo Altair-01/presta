@@ -636,6 +636,14 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
             </button>
           </div>
         ) : (
+        <>
+        {/* Contre le contournement (09/10/2026) : le serveur masque les coordonnées tant
+            qu'aucune réservation n'est confirmée ; on le dit avant qu'on écrive. */}
+        {!reservations.some((r) => r.statut === 'confirmee' || r.statut === 'terminee') ? (
+          <p className="tertiaire petit" style={{ margin: 0 }}>
+            {t('Numéros, e-mails et réseaux sociaux sont masqués jusqu’à la confirmation d’une réservation : réservez ici pour être protégé.')}
+          </p>
+        ) : null}
         <form className="ligne" onSubmit={envoyerTexte} style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
           <input ref={fichier} type="file" accept="image/*,video/mp4,video/quicktime,application/pdf" hidden onChange={(e) => joindre(e.target.files?.[0])} />
           <button type="button" className="bouton vide" aria-label={t('Joindre une photo, une vidéo ou un document')} title={t('Joindre une photo, une vidéo ou un document')} disabled={envoi} onClick={() => fichier.current?.click()}>
@@ -661,6 +669,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
             {t('Envoyer')}
           </button>
         </form>
+        </>
         )}
       </div>
     </div>

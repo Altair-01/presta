@@ -64,7 +64,9 @@ export function texteMessage(o: Outils, contenu: string): string {
       : o.t('Devis de {prix} refusé.', { prix: montant(reponse[1]) });
   }
   const devis = contenu.match(/^Devis : (.+) FCFA$/);
-  return devis ? o.t('Devis : {prix}', { prix: montant(devis[1]) }) : contenu;
+  if (devis) return o.t('Devis : {prix}', { prix: montant(devis[1]) });
+  // Coordonnées retirées par le serveur avant toute réservation confirmée (09/10/2026).
+  return contenu.replaceAll('[coordonnées masquées]', o.t('[coordonnées masquées]'));
 }
 
 // ─── Clôture (docs/cloture/analyse.md) ───────────────────────────────────────

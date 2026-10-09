@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lire } from './local';
+import { lire, service } from './local';
 
 /**
  * Référencement (08/10/2026) : chaque page publique a son titre, sa description,
@@ -27,14 +27,15 @@ async function balises(page: Page) {
 }
 
 test('pages publiques : titre, description, canonique, langues, H1, données structurées', async ({ page }) => {
-  const d = lire();
   // Choix du français : les pages /en restent anglaises par leur adresse, les autres françaises.
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
-  // L'ancienne adresse d'une fiche publiée (identifiant) mène à son adresse lisible.
-  await page.goto(`/prestataires/${d.fiche2}`);
-  await expect(page).toHaveURL(/\/prestataires\/[a-z0-9-]+$/);
-  const fiche = new URL(page.url()).pathname;
-  expect(fiche).not.toContain(d.fiche2);
+  // Une fiche publique à cet instant (un autre test peut en suspendre une) : son
+  // ancienne adresse (identifiant) mène à son adresse lisible.
+  const { data: publiques } = await service().rpc('seo_fiches');
+  const { data: cible } = await service().from('prestataires').select('id, slug').eq('slug', publiques![0].slug).single();
+  await page.goto(`/prestataires/${cible!.id}`);
+  await expect(page).toHaveURL(new RegExp(`/prestataires/${cible!.slug}$`));
+  const fiche = `/prestataires/${cible!.slug}`;
 
   const pages: [string, string, string[]][] = [
     ['/', 'fr', ['Organization', 'WebSite']],
