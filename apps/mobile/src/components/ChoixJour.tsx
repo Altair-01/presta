@@ -97,7 +97,11 @@ export function ChoixJour({
 
 const styles = StyleSheet.create({
   voile: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
+  // Tablette : une feuille de la largeur d'un téléphone, centrée (sans effet sur iPhone, plus étroit).
   feuille: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
     borderTopLeftRadius: radius.feuille,
     borderTopRightRadius: radius.feuille,
     paddingHorizontal: spacing.ecran,

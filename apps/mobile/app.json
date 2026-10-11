@@ -16,7 +16,7 @@
       "image": "./assets/splash-icon.png"
     },
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
       "buildNumber": "17",
       "infoPlist": {
@@ -24,7 +24,13 @@
         "NSPhotoLibraryUsageDescription": "Presta Konnect accède aux photos que vous choisissez pour illustrer votre fiche, les joindre à une conversation ou un litige, ou déposer une pièce de vérification.",
         "NSCameraUsageDescription": "Presta Konnect utilise l’appareil photo quand vous choisissez de prendre une photo : pour votre fiche, votre dossier de vérification, une conversation ou un litige.",
         "NSMicrophoneUsageDescription": "Presta Konnect utilise le micro pour le son des vidéos que vous joignez à une conversation.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
       }
     },
     "android": {

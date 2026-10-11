@@ -20,6 +20,7 @@ import { useRecherche, type Filtres as FiltresRecherche } from '../lib/recherche
 import { useRegions, nomRegion } from '../lib/regions';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
+import { useMiseEnPage } from '../lib/miseEnPage';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Resultats'>;
 
@@ -55,9 +56,15 @@ export function ResultatsScreen({ route, navigation }: Props) {
     .filter(Boolean)
     .join(' · ');
 
+  const { colonnes, largeurCarte, ecart } = useMiseEnPage();
   return (
-    <Screen padded={false}>
+    <Screen padded={false} largeur="large">
       <FlatList
+        // Tablette : les cartes en colonnes (une seule sur téléphone). La clé change avec le
+        // nombre de colonnes : FlatList ne sait pas en changer sans être recréée.
+        key={`colonnes-${colonnes}`}
+        numColumns={colonnes}
+        columnWrapperStyle={colonnes > 1 ? { gap: ecart } : undefined}
         data={resultats ?? []}
         keyExtractor={(p) => p.id}
         contentContainerStyle={styles.liste}
@@ -136,6 +143,7 @@ export function ResultatsScreen({ route, navigation }: Props) {
         renderItem={({ item }) => (
           <CartePrestataire
             prestataire={item}
+            largeur={largeurCarte}
             aujourdhui={jour === aujourdhui()}
             onOuvrir={() => navigation.navigate('Fiche', { prestataireId: item.id })}
             onReserver={() => navigation.navigate('Demande', { prestataireId: item.id })}

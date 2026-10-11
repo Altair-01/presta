@@ -151,7 +151,11 @@ export function useSignalement() {
 const styles = StyleSheet.create({
   plein: { flex: 1 },
   voile: { flex: 1, backgroundColor: "rgba(5,7,24,0.6)" },
+  // Tablette : une feuille de la largeur d'un téléphone, centrée (sans effet sur iPhone, plus étroit).
   feuille: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
     borderTopLeftRadius: radius.carte,
     borderTopRightRadius: radius.carte,
     padding: spacing.md,

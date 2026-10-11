@@ -280,7 +280,8 @@ const styles = StyleSheet.create({
   plein: { flex: 1 },
   acceptation: { marginTop: spacing.xs },
   lien: { textDecorationLine: 'underline' },
-  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.xxs },
+  // Tablette : formulaire centré à une largeur lisible (sans effet sur iPhone).
+  contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.xxs, width: '100%', maxWidth: 560, alignSelf: 'center' },
   barre: { alignItems: 'center', height: size.cible + spacing.xs, justifyContent: 'center' },
   fermer: {
     position: 'absolute',

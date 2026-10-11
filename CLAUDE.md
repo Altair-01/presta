@@ -628,10 +628,18 @@ Le `.env` n'étant pas versionné, une build dans le nuage ne le voit pas. Les
 variables se poussent chez EAS par profil :
 `eas env:push production --path apps/mobile/.env`.
 
-L'appli est **iPhone seul** (`supportsTablet: false`) : sur iPad, elle s'ouvre
-en mode iPhone. Déclarer l'iPad obligerait à fournir des captures iPad et à
-passer la revue d'Apple sur iPad. Choix confirmé le 01/10/2026 pour la sortie ;
-le vrai format iPad viendra dans une mise à jour.
+**Format tablette** (11/10/2026, `supportsTablet: true`) : sur iPad, toutes les
+orientations (`UISupportedInterfaceOrientations~ipad`), l'iPhone reste en portrait.
+La mise en page suit la **largeur de la fenêtre**, pas l'appareil
+(`lib/miseEnPage.ts`, `useMiseEnPage()`) : à partir de 600 points, `Screen` centre le
+contenu à une largeur de lecture (720) ou large (1 180, prop `largeur="large"` :
+accueil, résultats, favoris), les cartes de prestataires passent en 2 ou 3 colonnes,
+la tab bar se resserre au centre ; feuilles, connexion et introduction ont une
+largeur maximale fixe (sans effet sur iPhone). Un iPad partagé en tiers retombe en
+mise en page de téléphone. Un écran nouveau passe par `Screen` ; une taille calculée
+sur la fenêtre prend `largeurContenu()`, jamais `useWindowDimensions().width`.
+Il faut des captures d'écran iPad dans App Store Connect, et Apple revoit l'appli sur
+iPad à chaque version.
 
 Apple teste quand même l'appli sur iPad. Depuis iPadOS 26, elle y tient dans
 une fenêtre dont les commandes (●●● en haut à gauche) recouvraient le bouton

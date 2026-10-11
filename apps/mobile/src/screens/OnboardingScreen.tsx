@@ -83,7 +83,7 @@ export function OnboardingScreen({ onTermine }: { onTermine: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  contenu: { flex: 1, paddingHorizontal: spacing.ecran },
+  contenu: { flex: 1, paddingHorizontal: spacing.ecran, width: '100%', maxWidth: 640, alignSelf: 'center' },
   barre: { flexDirection: 'row', justifyContent: 'flex-end', minHeight: 44, alignItems: 'center' },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   vignette: {

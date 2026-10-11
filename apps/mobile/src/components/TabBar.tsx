@@ -8,6 +8,7 @@ import { Icone, type NomIcone } from './Icone';
 import { elevation, glass, radius, size, spacing, useTheme } from '../theme';
 import type { OngletsParamList } from '../navigation/types';
 import { t } from '../lib/langue';
+import { useMiseEnPage } from '../lib/miseEnPage';
 
 const onglets: Record<
   keyof OngletsParamList,
@@ -38,12 +39,15 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const opaque = useReduireTransparence();
+  // Tablette : une barre de la largeur d'un téléphone, centrée, plutôt qu'étirée sur tout l'écran.
+  const { tablette, largeurFenetre } = useMiseEnPage();
+  const marge = tablette ? Math.max(spacing.md, (largeurFenetre - 520) / 2) : spacing.md;
 
   return (
     <View
       style={[
         styles.flottante,
-        { bottom: Math.max(insets.bottom, spacing.xs) },
+        { bottom: Math.max(insets.bottom, spacing.xs), left: marge, right: marge },
         { shadowColor: c.ombre },
         elevation.flottant,
       ]}

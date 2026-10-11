@@ -79,7 +79,7 @@ export function AccueilScreen() {
     navigation.navigate('Resultats', { terme: terme.trim(), zone: zone.trim(), region, jour });
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} largeur="large">
       <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
         <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: spacing.ecran + coin.gauche }]}>
           <Logo taille={32} />

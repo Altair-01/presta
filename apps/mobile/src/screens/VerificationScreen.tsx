@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { useMiseEnPage } from '../lib/miseEnPage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PieceVerification, TypePiece } from '@presta/types';
@@ -47,7 +48,7 @@ export function Vignette({
   examen?: boolean;
 }) {
   const { c } = useTheme();
-  const { width } = useWindowDimensions();
+  const { largeurContenu } = useMiseEnPage();
   const urlProprietaire = useUrlSignee(examen ? null : piece.chemin, BUCKET_VERIFICATION);
   const [urlExamen, setUrlExamen] = useState<string | null>(null);
   const [ouverture, setOuverture] = useState<'attente' | 'echec' | null>(null);
@@ -101,7 +102,7 @@ export function Vignette({
       <>
         <PhotoEntiere
           uri={url}
-          {...(grande ? { largeurMax: width - 2 * spacing.ecran, hauteurMax: 480 } : { largeurMax: 128, hauteurMax: 96 })}
+          {...(grande ? { largeurMax: largeurContenu(), hauteurMax: 480 } : { largeurMax: 128, hauteurMax: 96 })}
           onPress={() => setEnGrand(true)}
           libelle={t('Pièce déposée, voir en grand')}
         />

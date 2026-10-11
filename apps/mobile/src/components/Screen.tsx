@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, ScrollView, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { size, spacing, useTheme } from '../theme';
+import { LARGEUR, useMiseEnPage, type Largeur } from '../lib/miseEnPage';
 
 interface ScreenProps {
   children: ReactNode;
@@ -9,17 +10,22 @@ interface ScreenProps {
   padded?: boolean;
   /** Écran racine d'onglet : le contenu passe sous la tab bar flottante. */
   sousTabBar?: boolean;
+  /** Sur tablette, largeur maximale du contenu, centré : lecture (défaut) ou large (listes de cartes). */
+  largeur?: Largeur;
   style?: ViewStyle;
 }
 
 /** Couche contenu : opaque, pleine largeur, zone sûre en haut. */
-export function Screen({ children, scroll, padded = true, sousTabBar, style }: ScreenProps) {
+export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 'lecture', style }: ScreenProps) {
   const { c } = useTheme();
+  const { tablette } = useMiseEnPage();
   const bas = sousTabBar ? size.sousTabBar : spacing.xl;
 
   // flex: 1 hors défilement, sinon listes et états centrés s'écrasent.
   const inner = (
-    <View style={[!scroll && styles.plein, padded && styles.padded, style]}>{children}</View>
+    <View style={[!scroll && styles.plein, tablette && [styles.centre, { maxWidth: LARGEUR[largeur] }], padded && styles.padded, style]}>
+      {children}
+    </View>
   );
 
   return (
@@ -45,4 +51,6 @@ export function Screen({ children, scroll, padded = true, sousTabBar, style }: S
 const styles = StyleSheet.create({
   plein: { flex: 1 },
   padded: { paddingHorizontal: spacing.ecran },
+  // Tablette : le contenu se centre à sa largeur de lecture ; le fond reste pleine largeur.
+  centre: { width: '100%', alignSelf: 'center' },
 });

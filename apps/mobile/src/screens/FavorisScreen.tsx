@@ -7,6 +7,7 @@ import { spacing } from '../theme';
 import { useMesFavoris } from '../lib/favoris';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
+import { useMiseEnPage } from '../lib/miseEnPage';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Favoris'>;
 
@@ -16,9 +17,15 @@ export function FavorisScreen({ navigation }: Props) {
   // Un favori retiré depuis la fiche disparaît au retour.
   useFocusEffect(useCallback(() => void recharger(), [recharger]));
 
+  const { colonnes, largeurCarte, ecart } = useMiseEnPage();
   return (
-    <Screen padded={false}>
+    <Screen padded={false} largeur="large">
       <FlatList
+        // Tablette : les cartes en colonnes (une seule sur téléphone). La clé change avec le
+        // nombre de colonnes : FlatList ne sait pas en changer sans être recréée.
+        key={`colonnes-${colonnes}`}
+        numColumns={colonnes}
+        columnWrapperStyle={colonnes > 1 ? { gap: ecart } : undefined}
         data={favoris ?? []}
         keyExtractor={(p) => p.id}
         contentContainerStyle={styles.liste}
@@ -39,6 +46,7 @@ export function FavorisScreen({ navigation }: Props) {
         renderItem={({ item }) => (
           <CartePrestataire
             prestataire={item}
+            largeur={largeurCarte}
             onOuvrir={() => navigation.navigate('Fiche', { prestataireId: item.id })}
             onReserver={() => navigation.navigate('Demande', { prestataireId: item.id })}
           />
