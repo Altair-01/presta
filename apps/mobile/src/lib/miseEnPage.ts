@@ -38,3 +38,17 @@ export function useMiseEnPage() {
     ecart: ECART,
   };
 }
+
+/**
+ * Une feuille (filtres, date, région, signalement) : sur téléphone, collée en bas
+ * et montée du bas ; sur tablette, une fenêtre au milieu de l'écran, aux quatre
+ * coins arrondis, qui apparaît en fondu — l'usage de l'iPad.
+ */
+export function useFeuille(rayon: number) {
+  const { tablette } = useMiseEnPage();
+  return {
+    tablette,
+    animation: (tablette ? 'fade' : 'slide') as 'fade' | 'slide',
+    style: tablette ? ({ marginBottom: 'auto', borderRadius: rayon, maxHeight: '85%' } as const) : undefined,
+  };
+}

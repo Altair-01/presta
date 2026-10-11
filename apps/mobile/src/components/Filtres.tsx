@@ -1,3 +1,4 @@
+import { useFeuille } from '../lib/miseEnPage';
 import { useState } from 'react';
 import { Modal, View, ScrollView, Switch, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,6 +46,7 @@ export function Filtres({
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const feuille = useFeuille(radius.feuille);
   const [brouillon, setBrouillon] = useState<FiltresRecherche>(filtres);
 
   // La feuille reprend les filtres en cours à chaque ouverture.
@@ -57,9 +59,9 @@ export function Filtres({
   const modifier = (c2: Partial<FiltresRecherche>) => setBrouillon((f) => ({ ...f, ...c2 }));
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onFermer}>
+    <Modal visible={visible} transparent animationType={feuille.animation} onRequestClose={onFermer}>
       <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel={t('Fermer')} />
-      <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.feuille, feuille.style, { backgroundColor: c.surface, paddingBottom: (feuille.tablette ? 0 : insets.bottom) + spacing.sm }]}>
         <View style={styles.entete}>
           <Typo niveau="title3" style={styles.plein}>
             {t('Filtres')}</Typo>

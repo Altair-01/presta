@@ -1,3 +1,4 @@
+import { useFeuille } from '../lib/miseEnPage';
 import { Modal, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typo } from './Typo';
@@ -24,6 +25,7 @@ export function ChoixRegion({
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const feuille = useFeuille(radius.feuille);
 
   const choisir = (code: string | null) => {
     onChoisir(code);
@@ -54,9 +56,9 @@ export function ChoixRegion({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onFermer}>
+    <Modal visible={visible} transparent animationType={feuille.animation} onRequestClose={onFermer}>
       <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel={t('Fermer')} />
-      <View style={[styles.feuille, { backgroundColor: c.surface, paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.feuille, feuille.style, { backgroundColor: c.surface, paddingBottom: (feuille.tablette ? 0 : insets.bottom) + spacing.sm }]}>
         <View style={styles.entete}>
           <Typo niveau="title3" style={styles.plein}>
             {t('Votre région')}</Typo>

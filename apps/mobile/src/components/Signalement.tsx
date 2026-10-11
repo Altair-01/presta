@@ -1,3 +1,4 @@
+import { useFeuille } from '../lib/miseEnPage';
 import { useCallback, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -27,6 +28,7 @@ import { Icone } from "./Icone";
 export function useSignalement() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const presentation = useFeuille(radius.carte);
   const [cible, setCible] = useState<{
     type: CibleSignalement;
     id: string;
@@ -64,7 +66,7 @@ export function useSignalement() {
     <Modal
       visible={cible !== null}
       transparent
-      animationType="slide"
+      animationType={presentation.animation}
       onRequestClose={fermer}
     >
       {/* La feuille remonte au-dessus du clavier : « Précisions » et « Envoyer » restent visibles. */}
@@ -80,9 +82,10 @@ export function useSignalement() {
         <View
           style={[
             styles.feuille,
+            presentation.style,
             {
               backgroundColor: c.surface,
-              paddingBottom: insets.bottom + spacing.md,
+              paddingBottom: (presentation.tablette ? 0 : insets.bottom) + spacing.md,
             },
           ]}
         >
