@@ -150,12 +150,14 @@ export function useSignalement() {
 
 const styles = StyleSheet.create({
   plein: { flex: 1 },
-  voile: { flex: 1, backgroundColor: "rgba(5,7,24,0.6)" },
+  // Le voile couvre tout l'écran, derrière la feuille (sur tablette, de part et d'autre d'elle aussi).
+  voile: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(5,7,24,0.6)" },
   // Tablette : une feuille de la largeur d'un téléphone, centrée (sans effet sur iPhone, plus étroit).
   feuille: {
     width: '100%',
     maxWidth: 560,
     alignSelf: 'center',
+    marginTop: 'auto',
     borderTopLeftRadius: radius.carte,
     borderTopRightRadius: radius.carte,
     padding: spacing.md,
