@@ -134,15 +134,15 @@ export function CartePrestataire({ prestataire: p, onOuvrir, largeur }: CartePro
               {t('Nouveau')}</Typo>
           )}
         </View>
-        <Typo niveau="headline" numberOfLines={1}>
+        <Typo niveau="headline" numberOfLines={2}>
           {p.nom_entreprise}
         </Typo>
-        <Typo niveau="footnote" ton="secondaire" numberOfLines={1}>
+        <Typo niveau="footnote" ton="secondaire" numberOfLines={2}>
           {[p.metier, lieu].filter(Boolean).join(' · ')}
         </Typo>
         <View style={styles.bas}>
           {p.a_partir_de_fcfa !== null ? (
-            <Typo niveau="callout" chiffres style={styles.tarif} numberOfLines={1}>
+            <Typo niveau="callout" chiffres style={styles.tarif} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {fcfa(p.a_partir_de_fcfa)}
             </Typo>
           ) : (

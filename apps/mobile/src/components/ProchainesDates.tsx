@@ -75,6 +75,10 @@ export function ProchainesDates({
               {/* Le mot porte l'état autant que sa couleur (vert « libre », rouge « pris »). */}
               <Typo
                 niveau="caption2"
+                centre
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
                 style={{ color: j.etat === 'libre' ? c.succes : j.etat === 'pris' ? c.erreur : couleurs.texte, fontWeight: '700' }}
               >
                 {actif ? `${libelle} ›` : libelle}

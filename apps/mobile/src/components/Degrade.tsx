@@ -13,24 +13,30 @@ export function FondDegrade({ couleurs, rayon = 999 }: { couleurs?: readonly [st
   const { c } = useTheme();
   const [debut, fin] = couleurs ?? c.degrade;
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  // Rayon égal sur les deux axes : sans lui, SVG plafonne rx et ry chacun à sa moitié
-  // (largeur, hauteur) et la pilule devient une ellipse.
-  const [hauteur, setHauteur] = useState(0);
-  const r = Math.min(rayon, hauteur / 2);
+  // Taille mesurée, en nombres : des dimensions en % gardent la taille du premier affichage
+  // quand le parent rétrécit ensuite (le dégradé débordait, coupé net à droite). Rayon égal
+  // sur les deux axes : sans lui, SVG plafonne rx et ry chacun à sa moitié et la pilule
+  // devient une ellipse.
+  const [taille, setTaille] = useState({ largeur: 0, hauteur: 0 });
+  const r = Math.min(rayon, taille.hauteur / 2);
   return (
-    <Svg
+    <View
       style={StyleSheet.absoluteFill}
       pointerEvents="none"
-      onLayout={(e) => setHauteur(e.nativeEvent.layout.height)}
+      onLayout={(e) => setTaille({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
     >
+      {taille.largeur > 0 ? (
+    <Svg width={taille.largeur} height={taille.hauteur}>
       <Defs>
         <LinearGradient id={`d${id}`} x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor={debut} />
           <Stop offset="1" stopColor={fin} />
         </LinearGradient>
       </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" rx={r} ry={r} fill={`url(#d${id})`} />
+      <Rect x="0" y="0" width={taille.largeur} height={taille.hauteur} rx={r} ry={r} fill={`url(#d${id})`} />
     </Svg>
+      ) : null}
+    </View>
   );
 }
 

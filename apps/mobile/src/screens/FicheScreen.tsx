@@ -125,6 +125,8 @@ export function FicheScreen({ route, navigation }: Props) {
             <View style={[styles.boutonsHero, { top: insets.top + 6 }]}>
               <BoutonVerre icone="chevron-back" libelle={t('Retour')} onPress={() => navigation.goBack()} />
               {!estProprietaire ? (
+                <View style={styles.boutonsDroite}>
+                <BoutonVerre icone="chatbubble-outline" libelle={t('Écrire')} onPress={ecrire} />
                 <BoutonVerre
                   icone={favori ? 'heart' : 'heart-outline'}
                   couleur={favori ? c.cta : undefined}
@@ -132,6 +134,7 @@ export function FicheScreen({ route, navigation }: Props) {
                   selectionne={favori}
                   onPress={connecte ? basculer : () => navigation.navigate('Auth', { mode: 'connexion' })}
                 />
+                </View>
               ) : null}
             </View>
           </View>
@@ -342,7 +345,7 @@ export function FicheScreen({ route, navigation }: Props) {
           <View style={styles.ligne}>
             <Typo niveau="subheadline" ton="secondaire" numberOfLines={1} style={styles.retrecit}>
               {[fiche.categories?.label ? t(fiche.categories.label) : null, fiche.quartier || fiche.ville].filter(Boolean).join(' · ')}
-              {nbAvis > 0 ? ' · ' : ''}
+              {' · '}
             </Typo>
             {nbAvis > 0 ? (
               <View style={styles.note}>
@@ -563,28 +566,21 @@ export function FicheScreen({ route, navigation }: Props) {
             </Typo>
           ) : null}
           <View style={styles.boutons}>
-            <Pressable
-              onPress={ecrire}
-              disabled={ouverture.encours}
-              accessibilityRole="button"
-              accessibilityLabel={t('Écrire')}
-              style={({ pressed }) => [styles.ecrire, { backgroundColor: c.surfaceAlt }, pressed && styles.presse]}
-            >
-              <Icone nom="chatbubble-outline" taille={20} couleur={c.texte} />
-            </Pressable>
             {fiche.a_partir_de_fcfa !== null ? (
-              <View style={styles.flexible}>
+              // Le tarif garde toute sa largeur : c'est le bouton qui s'adapte.
+              <View style={styles.tarifBarre}>
                 <Typo niveau="caption1" ton="secondaire">
                   {t('à partir de')}</Typo>
-                <Typo niveau="headline" chiffres numberOfLines={1} style={styles.prixBarre}>
+                <Typo niveau="headline" chiffres numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.prixBarre}>
                   {fcfa(fiche.a_partir_de_fcfa)}
                 </Typo>
               </View>
             ) : (
-              <View style={styles.flexible} />
+              null
             )}
             <View style={styles.reserver}>
               <Button
+                serre
                 label={actionPrincipale(prestations)}
                 onPress={() =>
                   navigation.navigate('Demande', {
@@ -665,9 +661,11 @@ const styles = StyleSheet.create({
   plus: { alignItems: 'center', justifyContent: 'center' },
   barreFlottante: { position: 'absolute', left: 14, right: 14, padding: 10, paddingLeft: 12, borderRadius: 28, gap: spacing.xs },
   verreBarre: { borderRadius: 28, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
-  ecrire: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  prixBarre: { fontSize: 18, fontWeight: '800' },
-  reserver: { flexShrink: 0 },
+  boutonsDroite: { flexDirection: 'row', gap: spacing.xs },
+  prixBarre: { fontSize: 16, lineHeight: 20, fontWeight: '800' },
+  // Largeur nulle au départ, puis toute la place restante : le libellé du bouton s'y ajuste.
+  reserver: { flexGrow: 1, flexShrink: 1, flexBasis: 0, width: 0 },
+  tarifBarre: { flexShrink: 0, maxWidth: '45%' },
   repartition: { gap: 4, paddingVertical: spacing.xxs },
   barreLigne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   barreNote: { width: 10 },

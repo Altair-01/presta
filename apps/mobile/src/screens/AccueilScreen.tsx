@@ -204,7 +204,16 @@ export function AccueilScreen() {
                   <View style={styles.visuel}>
                     <Icone nom={iconeFamille(f.slug)} taille={30} couleur={c.cta} />
                   </View>
-                  <Typo niveau="subheadline" style={styles.nomTuile} numberOfLines={2} centre>
+                  {/* Jamais de mot coupé ni de « … » : un seul mot tient sur une ligne et rapetisse
+                      au besoin ; plusieurs mots passent sur deux lignes. */}
+                  <Typo
+                    niveau="subheadline"
+                    style={styles.nomTuile}
+                    numberOfLines={court(f.label).includes(' ') ? 2 : 1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    centre
+                  >
                     {court(f.label)}
                   </Typo>
                 </Pressable>

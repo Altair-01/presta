@@ -201,9 +201,10 @@ export const orange: Palette = {
   cta: '#FF6B3D',
   ctaPresse: '#F05A2E',
   surCta: '#35150F',
-  // Le rôle « laiton » (confiance) passe au jaune soleil ; son texte, au lien brique.
+  // Le rôle « laiton » (confiance) passe au jaune soleil ; son texte (tarifs, mentions de
+  // confiance) en brun ambré, distinct du lien brique (6:1 sur le fond).
   laiton: '#FFCA57',
-  laitonTexte: '#C4431F',
+  laitonTexte: '#8A5410',
   laitonVoile: '#FFF1CF',
   surLaiton: '#35150F',
 

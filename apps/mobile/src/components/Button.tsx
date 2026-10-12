@@ -16,6 +16,8 @@ interface ButtonProps {
   disabled?: boolean;
   /** Largeur du contenu au lieu de la pleine largeur. */
   compact?: boolean;
+  /** Barre où le bouton partage une largeur fixe : marges réduites, libellé qui rapetisse au besoin. */
+  serre?: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export function Button({
   loading,
   disabled,
   compact,
+  serre,
 }: ButtonProps) {
   const { c } = useTheme();
   const inactif = disabled || loading;
@@ -46,7 +49,7 @@ export function Button({
       : variante === 'destructif'
         ? c.erreur
         : variante === 'discret'
-          ? c.laitonTexte
+          ? c.lien
           : c.texte;
 
   return (
@@ -59,6 +62,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         compact && styles.compact,
+        serre && styles.serre,
         { backgroundColor: variante === 'primaire' ? 'transparent' : fond(pressed) },
         variante === 'primaire' && [styles.primaire, { shadowColor: c.cta }],
         variante === 'primaire' && pressed && styles.presse,
@@ -68,13 +72,22 @@ export function Button({
       ]}
     >
       {variante === 'primaire' ? <FondDegrade /> : null}
-      <View style={styles.contenu}>
+      <View style={[styles.contenu, serre && styles.contenuSerre]}>
         {loading ? (
           <ActivityIndicator size="small" color={texte} />
         ) : icone ? (
           <Icone nom={icone} taille={18} couleur={texte} />
         ) : null}
-        <Typo niveau="headline" couleur={texte} style={variante === 'primaire' && !compact ? styles.libellePrimaire : undefined}>
+        {/* `serre` : le bouton partage une barre de largeur fixe ; plutôt que d'être tronqué,
+            le libellé rapetisse un peu (jusqu'à 70 %). Ailleurs, il garde sa taille et passe à la ligne. */}
+        <Typo
+          niveau="headline"
+          couleur={texte}
+          numberOfLines={serre ? 1 : undefined}
+          adjustsFontSizeToFit={serre}
+          minimumFontScale={0.7}
+          style={[styles.libelle, variante === 'primaire' && !compact ? styles.libellePrimaire : undefined]}
+        >
           {loading ? t('Patientez…') : label}
         </Typo>
       </View>
@@ -91,6 +104,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compact: { alignSelf: 'flex-start', minHeight: size.cible, paddingHorizontal: spacing.md },
+  serre: { paddingHorizontal: spacing.md, width: '100%' },
+  // Largeur imposée au contenu : le libellé sait à quelle taille se réduire.
+  contenuSerre: { width: '100%', justifyContent: 'center', overflow: 'hidden' },
   primaire: {
     shadowOpacity: 0.3,
     shadowRadius: 10,
@@ -99,5 +115,6 @@ const styles = StyleSheet.create({
   },
   presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   libellePrimaire: { fontSize: 19, lineHeight: 23 },
-  contenu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  contenu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, maxWidth: '100%' },
+  libelle: { flexShrink: 1 },
 });
