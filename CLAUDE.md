@@ -414,8 +414,12 @@ indexe des entreprises fictives.
   téléphone ni d'adresse précise), FAQPage (`/aide`). Rien qui ne soit affiché.
 - **Images de partage** : `app/opengraph-image.tsx` (site), une par fiche
   (`prestataires/[id]/opengraph-image.tsx` : photo, nom, métier, ville, tarif).
-- **Search Console** : vérification DNS (TXT chez IONOS) ou jeton dans la
-  variable `GOOGLE_SITE_VERIFICATION`. Pas de Google Analytics (cookies, transfert,
+- **Search Console** : propriété « Domaine » `prestakonnect.com` validée le 12/10/2026 par un TXT
+  `google-site-verification=…` à la racine chez IONOS (à côté du SPF ; ne pas le retirer, la
+  validation tomberait). Propriétaire provisoire : le compte Google du développeur — ajouter le compte
+  de l'entreprise comme propriétaire dès qu'il existe, puis retirer l'autre. Plan du site
+  (`/sitemap.xml`) à soumettre seulement à l'ouverture de l'indexation. Repli : jeton dans la variable
+  `GOOGLE_SITE_VERIFICATION`. Pas de Google Analytics (cookies, transfert,
   consentement) : les événements de parcours (`lib/evenements.ts`) passent par la
   mesure Vercel, inactive tant que l'avocat n'a pas tranché ; ni texte saisi ni
   identifiant, et Vercel ne garde ces événements que sur l'offre Pro.
