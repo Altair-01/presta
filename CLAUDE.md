@@ -381,11 +381,12 @@ externe l'appelle toutes les quelques minutes et prévient par e-mail.
 `confirme.html` reste la page d'arrivée des confirmations d'adresse de
 l'application : seule page statique du site.
 
-Référencement fermé tant que le lancement n'est pas décidé : `robots.txt`
-(`app/robots.ts`) et `noindex` suivent la variable `INDEXATION` (`ouverte` pour
-ouvrir, puis redéployer ; voir `lib/indexation.ts`). **Avant d'ouvrir** : retirer
-les fiches de démonstration de la production (8 au 08/10/2026), sinon Google
-indexe des entreprises fictives.
+**Référencement ouvert le 12/10/2026** : `robots.txt` (`app/robots.ts`) et `noindex` suivent la
+variable `INDEXATION` (`ouverte`, voir `lib/indexation.ts`). Les 8 fiches de démonstration ont été
+suspendues avant (Administration → Prestataires, réversible) : n'en republier aucune. Une variable du
+projet Vercel lue à la compilation doit être **ordinaire** (`vercel env add … --no-sensitive`) : une
+variable « sensible » arrive en `[SENSITIVE]` dans la build locale, et le site restait fermé sans
+erreur. `deployer-site.sh` refuse désormais de compiler dans ce cas.
 
 **Référencement (08/10/2026)** — rapport : `docs/seo/rapport-2026-10-08.md`.
 - **Une page n'est pas indexée par défaut** (layout racine) : seules celles qui

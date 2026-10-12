@@ -33,6 +33,14 @@ if [ -f "$DEV" ]; then mv "$DEV" "$DE_COTE"; fi
 export NO_UPDATE_NOTIFIER=1
 
 npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+# Une variable « sensible » ne se télécharge pas : la build lirait « [SENSITIVE] »
+# à sa place, sans erreur (INDEXATION, 12/10/2026). Le site compile ici, il lui
+# faut des variables ordinaires (`vercel env add … --no-sensitive`).
+if grep -q '\[SENSITIVE\]' .vercel/.env.production.local; then
+  echo "✗ Variables illisibles (sensibles) : $(grep '\[SENSITIVE\]' .vercel/.env.production.local | cut -d= -f1 | tr '\n' ' ')" >&2
+  echo "  Les recréer avec : vercel env add <NOM> production --no-sensitive --force" >&2
+  exit 1
+fi
 # Les fichiers produits par la build précédente : Vercel les signale
 # (« You should not upload the .next directory »). Le cache, lui, reste.
 rm -rf apps/web/.next/static
