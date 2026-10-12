@@ -7,7 +7,8 @@
  * une teinte, il référence un usage.
  *
  * Règles de la maquette :
- * - un seul élément rose par écran (le CTA ou l'onglet actif, jamais les deux) ;
+ * - un seul élément d'action par écran — rose en sombre, émeraude en clair (rôle `cta`) :
+ *   le CTA ou l'onglet actif, jamais les deux ;
  * - le laiton porte la confiance (badge vérifié, tarif), rien d'autre ;
  * - aucun état signalé par la seule couleur.
  */
@@ -31,7 +32,7 @@ export interface Palette {
 
   cta: string;
   ctaPresse: string;
-  /** Libellé posé sur le rose : indigo en sombre, blanc en clair. */
+  /** Libellé posé sur l'action (rose en sombre, émeraude en clair) : indigo en sombre, blanc en clair. */
   surCta: string;
   laiton: string;
   laitonTexte: string;
@@ -56,6 +57,8 @@ export interface Palette {
   /** Teinte de fond du verre, avant flou (voir `glass`). */
   verre: string;
   ombre: string;
+  /** Fond assombri derrière une feuille ou une fenêtre centrée. */
+  voile: string;
 }
 
 export const dark: Palette = {
@@ -101,50 +104,58 @@ export const dark: Palette = {
   },
   verre: 'rgba(22,28,76,0.72)',
   ombre: '#000000',
+  voile: 'rgba(5,7,24,0.6)',
 };
 
+/**
+ * Clair « Émeraude » (12/10/2026) : celui du site (`apps/web/src/app/globals.css`), repris
+ * dans l'application. L'émeraude porte l'action (rôle `cta`, ex-rose), le laiton la confiance.
+ */
 export const light: Palette = {
-  fond: '#FFFFFF',
-  surface: '#F7F4EC',
-  surfaceAlt: '#EFEADC',
-  surfaceHaute: '#FFFFFF',
+  fond: '#F6F8F4',
+  surface: '#FFFFFF',
+  surfaceAlt: '#ECF1EC',
+  surfaceHaute: '#E2EAE3',
 
   texte: '#0D1133',
   texteSecondaire: '#4A4F7A',
-  texteTertiaire: '#6E7398',
-  texteDesactive: '#A8ABC2',
+  // ≥ 4,5:1 sur fond, surface et surface creusée (WCAG AA), comme `--creme-3` du site.
+  texteTertiaire: '#5D6286',
+  texteDesactive: '#A3A8BE',
 
-  cta: '#C84268',
-  ctaPresse: '#A83454',
+  cta: '#0F7A5A',
+  ctaPresse: '#0B5E45',
   surCta: '#FFFFFF',
   laiton: '#C9A04B',
   laitonTexte: '#8A6B1F',
-  laitonVoile: 'rgba(201,160,75,0.14)',
+  laitonVoile: '#F7F0DE',
   surLaiton: '#0D1133',
 
   succes: '#1F7A4F',
   avertissement: '#8A6B1F',
   erreur: '#B04A4A',
-  info: '#2C5A96',
+  info: '#1C6E86',
 
-  separateur: 'rgba(13,17,51,0.10)',
-  bordure: 'rgba(13,17,51,0.18)',
+  separateur: 'rgba(13,40,30,0.09)',
+  bordure: 'rgba(13,40,30,0.18)',
 
   statuts: {
-    en_attente: { fond: '#FBF3DC', bordure: '#C9A04B', texte: '#8A6B1F' },
-    confirmee: { fond: '#E7F6EE', bordure: '#2E9463', texte: '#1F7A4F' },
+    en_attente: { fond: '#F7F0DE', bordure: '#C9A04B', texte: '#8A6B1F' },
+    confirmee: { fond: '#E4F3EA', bordure: '#2E9463', texte: '#1F7A4F' },
     refusee: { fond: '#FBEDED', bordure: '#C25C5C', texte: '#B04A4A' },
-    annulee: { fond: '#FFFFFF', bordure: 'rgba(13,17,51,0.22)', texte: '#4A4F7A' },
-    terminee: { fond: '#EFEADC', bordure: 'rgba(13,17,51,0.16)', texte: '#4A4F7A' },
+    annulee: { fond: '#FFFFFF', bordure: 'rgba(13,40,30,0.22)', texte: '#4A4F7A' },
+    terminee: { fond: '#ECF1EC', bordure: 'rgba(13,40,30,0.16)', texte: '#4A4F7A' },
   },
   jours: {
-    passe: { fond: 'transparent', bordure: 'rgba(13,17,51,0.14)', texte: '#6E7398' },
-    libre: { fond: '#FBF3DC', bordure: '#C9A04B', texte: '#0D1133' },
+    passe: { fond: 'transparent', bordure: 'rgba(13,40,30,0.14)', texte: '#5D6286' },
+    libre: { fond: '#F7F0DE', bordure: '#C9A04B', texte: '#0D1133' },
     pris: { fond: 'transparent', bordure: '#C25C5C', texte: '#B04A4A' },
-    choisi: { fond: '#C84268', bordure: '#C84268', texte: '#FFFFFF' },
+    choisi: { fond: '#0F7A5A', bordure: '#0F7A5A', texte: '#FFFFFF' },
   },
-  verre: 'rgba(255,255,255,0.72)',
-  ombre: '#0D1133',
+  verre: 'rgba(255,255,255,0.78)',
+  // Teinte d'ombre déjà atténuée : les opacités d'`elevation` sont réglées pour le sombre.
+  ombre: 'rgba(13,40,30,0.35)',
+  voile: 'rgba(13,17,51,0.32)',
 };
 
 export const palettes = { dark, light } as const;

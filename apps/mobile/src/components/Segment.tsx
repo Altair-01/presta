@@ -8,7 +8,7 @@ interface SegmentProps<T extends string> {
   onChange: (valeur: T) => void;
 }
 
-/** Contrôle segmenté : la sélection se lit par le fond, pas par le rose. */
+/** Contrôle segmenté : la sélection se lit par le fond, pas par la couleur d'action. */
 export function Segment<T extends string>({ options, valeur, onChange }: SegmentProps<T>) {
   const { c } = useTheme();
   return (

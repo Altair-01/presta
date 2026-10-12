@@ -67,7 +67,7 @@ export function ChoixJour({
 
   return (
     <Modal visible={visible} transparent animationType={feuille.animation} onRequestClose={onFermer}>
-      <Pressable style={styles.voile} onPress={onFermer} accessibilityLabel={t('Fermer')} />
+      <Pressable style={[styles.voile, { backgroundColor: c.voile }]} onPress={onFermer} accessibilityLabel={t('Fermer')} />
       <View style={[styles.feuille, feuille.style, { backgroundColor: c.surface, paddingBottom: (feuille.tablette ? 0 : insets.bottom) + spacing.md }]}>
         <View style={styles.entete}>
           <Typo niveau="title3" style={styles.plein}>
@@ -99,7 +99,7 @@ export function ChoixJour({
 
 const styles = StyleSheet.create({
   // Le voile couvre tout l'écran, derrière la feuille (sur tablette, de part et d'autre d'elle aussi).
-  voile: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.5)' },
+  voile: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   // Tablette : une feuille de la largeur d'un téléphone, centrée (sans effet sur iPhone, plus étroit).
   feuille: {
     width: '100%',

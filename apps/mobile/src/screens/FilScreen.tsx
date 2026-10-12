@@ -340,7 +340,7 @@ function CarteDevis({
 export function FilScreen({ route, navigation, integre }: Props) {
   const params = route.params;
   const { c } = useTheme();
-  // Intégré à un écran racine (iPad), l'onglet actif porte déjà le rose : les actions passent en secondaire.
+  // Intégré à un écran racine (iPad), l'onglet actif porte déjà la couleur d'action : les actions passent en secondaire.
   const principale = integre ? ('secondaire' as const) : ('primaire' as const);
   const insets = useSafeAreaInsets();
   // Venu d'une notification ou d'une réservation : on retrouve la conversation.

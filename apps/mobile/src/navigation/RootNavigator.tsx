@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
-import { NavigationContainer, DarkTheme, type NavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, type NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
@@ -112,8 +112,8 @@ export function RootNavigator() {
   );
 
   const navTheme = {
-    ...DarkTheme,
-    colors: { ...DarkTheme.colors, background: c.fond, card: c.fond, text: c.texte, primary: c.cta, border: c.separateur },
+    ...DefaultTheme,
+    colors: { ...DefaultTheme.colors, background: c.fond, card: c.fond, text: c.texte, primary: c.cta, border: c.separateur },
   };
 
   if (loading || vu === undefined) {
@@ -127,7 +127,7 @@ export function RootNavigator() {
   if (!vu) {
     return (
       <>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <OnboardingScreen onTermine={marquerVu} />
       </>
     );
@@ -135,7 +135,7 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navTheme} ref={nav}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Onglets" component={Onglets} />
         <Stack.Screen name="Familles" component={FamillesScreen} />

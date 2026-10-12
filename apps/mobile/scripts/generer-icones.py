@@ -66,8 +66,9 @@ if __name__ == '__main__':
     # iOS : pas de transparence, pas de coins arrondis — le système masque.
     ecrire('icon.png', dessiner(1024, NUIT, CREME, LAITON))
 
-    # Écran de démarrage : le logo seul, le fond vient de app.json.
-    ecrire('splash-icon.png', dessiner(512, None, CREME, LAITON, marge=0.22))
+    # Écran de démarrage : le logo seul, le fond vient de app.json — clair depuis le
+    # 12/10/2026 (thème Émeraude) : la barre passe en bleu nuit, comme sur le site.
+    ecrire('splash-icon.png', dessiner(512, None, NUIT, LAITON, marge=0.22))
 
     # Android, icône adaptative : le contenu doit tenir dans la zone visible,
     # soit 72 unités sur 108 — d'où la marge.

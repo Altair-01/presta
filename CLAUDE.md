@@ -81,9 +81,13 @@ Les valeurs exactes (palettes, échelle typo, espacements, rayons, verre) sont
 dans `packages/design-tokens` ; un écran ne référence jamais une teinte en dur,
 il passe par `useTheme()` et ses rôles sémantiques.
 
-- **Thème sombre uniquement**, sobre, quel que soit le réglage du téléphone
-  (`userInterfaceStyle: "dark"`). La palette claire reste dans les tokens mais
-  n'est branchée sur aucun écran.
+- **Thème clair « Émeraude » uniquement** (depuis le 12/10/2026, celui du site ;
+  sombre auparavant), quel que soit le réglage du téléphone
+  (`userInterfaceStyle: "light"`). Palette `light` des tokens, valeurs reprises de
+  `apps/web/src/app/globals.css` ; la palette sombre reste dans les tokens, branchée
+  sur aucun écran. Le rôle `cta` est l'émeraude (`#0F7A5A`), `voile` le fond derrière
+  une feuille. Écran de lancement sur fond clair, logo à barre bleu nuit
+  (`generer-icones.py`) ; l'icône de l'appli reste sur fond nuit.
 - **SF Pro partout** (police système iOS), Inter prévue sur Android. Aucune
   police de marque à l'écran : l'identité passe par la couleur indigo-laiton,
   le badge vérifié et la densité.
@@ -93,7 +97,7 @@ il passe par `useTheme()` et ses rôles sémantiques.
   s'empilent au-dessus et masquent la tab bar.
 - **Verre (Liquid Glass) réservé** à la navigation, aux contrôles flottants et
   aux feuilles — jamais au contenu. Repli opaque si « Réduire la transparence ».
-- **Un seul élément rose par écran** : le CTA principal ou l'onglet actif,
+- **Un seul élément d'action (émeraude) par écran** : le CTA principal ou l'onglet actif,
   jamais les deux. Sur un écran racine, l'action se fait donc en bouton
   secondaire. Le laiton porte la confiance (badge vérifié, tarif), rien d'autre.
 - **Accessibilité** : cible tactile de 44 × 44 minimum, aucun état signalé par
@@ -285,13 +289,12 @@ pour `npx shadcn add <lien 21st.dev>`. Un composant importé : textes par `t()`,
 politique de sécurité à vérifier, dépendances (Motion, Radix) seulement si l'effet le vaut.
 
 **Thème du site : clair « Émeraude »** (07/10/2026, maquette « Web Émeraude » de Claude
-Design) — fond `#F6F8F4` avec un halo émeraude diffus, cartes blanches, texte indigo
+Design ; l'application l'a repris le 12/10/2026) — fond `#F6F8F4` avec un halo émeraude diffus, cartes blanches, texte indigo
 `#0D1133`, action en émeraude `#0F7A5A` (survol `#0B5E45`, liens `--lien`), laiton gardé pour
 la confiance (badge vérifié, tarifs, texte `#8A6B1F`). Les jetons de `globals.css` gardent leurs
 noms du thème sombre (`--nuit` = fond, `--creme` = texte, `--rose` = action). En-tête en verre
 clair (flou, repli opaque) ; barre de recherche en segments Quoi / Où / Quand (`.barre-recherche`,
-accueil et /recherche). L'application, elle, reste sombre.
-Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
+accueil et /recherche). Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
 en-tête (recherche et connexion d'abord), un seul pied de page (plan du site,
 choix de langue, mentions). Plan : accueil, `/recherche`, `/categories`
 (métiers), fiches, `/devenir-prestataire`, `/aide`, connexion, espaces client,

@@ -16,7 +16,7 @@ interface EtatProps {
 /**
  * États vides, d'erreur et système — même anatomie partout : marque, titre,
  * explication, action, recours secondaire. L'action est en secondaire : ces
- * états vivent souvent sur des écrans racine, où le rose appartient à l'onglet.
+ * états vivent souvent sur des écrans racine, où la couleur d'action appartient à l'onglet.
  */
 export function Etat({ icone, titre, explication, action, recours }: EtatProps) {
   const { c } = useTheme();

@@ -32,7 +32,7 @@ function useReduireTransparence() {
 
 /**
  * Tab bar flottante, recette de verre « navigation ». Couche UI séparée du
- * contenu, qui passe dessous. L'onglet actif porte le rose et une icône
+ * contenu, qui passe dessous. L'onglet actif porte la couleur d'action et une icône
  * pleine : la sélection ne repose pas sur la couleur seule.
  */
 export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
@@ -54,12 +54,12 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
     >
       <View style={[styles.coque, { borderColor: c.bordure }]}>
         {opaque ? (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surfaceHaute }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface }]} />
         ) : (
           <>
             <BlurView
               intensity={glass.navigation.intensite}
-              tint="dark"
+              tint="light"
               style={StyleSheet.absoluteFill}
             />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: c.verre }]} />

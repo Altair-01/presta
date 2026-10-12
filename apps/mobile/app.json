@@ -7,11 +7,11 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "presta",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0D1133",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F8F4",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#0D1133",
+      "backgroundColor": "#F6F8F4",
       "resizeMode": "contain",
       "image": "./assets/splash-icon.png"
     },

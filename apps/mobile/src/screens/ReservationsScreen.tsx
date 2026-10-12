@@ -225,7 +225,7 @@ export function ReservationsScreen() {
               {aConfirmer(item, uid) ? (
                 <View style={styles.actions}>
                   <View style={styles.plein}>
-                    {/* Écran racine : l'action reste en bouton secondaire (un seul rose, l'onglet). */}
+                    {/* Écran racine : l'action reste en bouton secondaire (une seule couleur d'action, l'onglet). */}
                     <Button
                       variante="secondaire"
                       compact

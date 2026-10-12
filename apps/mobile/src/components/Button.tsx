@@ -18,8 +18,8 @@ interface ButtonProps {
 }
 
 /**
- * Bouton 50 px, pilule. Le primaire est l'unique élément rose de l'écran :
- * sur les écrans racine, où l'onglet actif porte déjà le rose, on utilise le
+ * Bouton 50 px, pilule. Le primaire est l'unique élément de couleur d'action (émeraude) de l'écran :
+ * sur les écrans racine, où l'onglet actif porte déjà la couleur d'action, on utilise le
  * secondaire.
  */
 export function Button({

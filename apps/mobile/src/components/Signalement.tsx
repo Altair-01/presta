@@ -75,7 +75,7 @@ export function useSignalement() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <Pressable
-          style={styles.voile}
+          style={[styles.voile, { backgroundColor: c.voile }]}
           onPress={fermer}
           accessibilityLabel={t("Fermer")}
         />
@@ -154,7 +154,7 @@ export function useSignalement() {
 const styles = StyleSheet.create({
   plein: { flex: 1 },
   // Le voile couvre tout l'écran, derrière la feuille (sur tablette, de part et d'autre d'elle aussi).
-  voile: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(5,7,24,0.6)" },
+  voile: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   // Tablette : une feuille de la largeur d'un téléphone, centrée (sans effet sur iPhone, plus étroit).
   feuille: {
     width: '100%',

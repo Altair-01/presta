@@ -19,7 +19,7 @@ function page(cle: string): string {
 <style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}</style>
 <script>
 function envoyer(m){window.ReactNativeWebView.postMessage(JSON.stringify(m))}
-function pret(){turnstile.render('#w',{sitekey:${JSON.stringify(cle)},appearance:'interaction-only',size:'flexible',theme:'dark',language:${JSON.stringify(langue())},
+function pret(){turnstile.render('#w',{sitekey:${JSON.stringify(cle)},appearance:'interaction-only',size:'flexible',theme:'light',language:${JSON.stringify(langue())},
 callback:function(j){envoyer({type:'jeton',jeton:j})},
 'before-interactive-callback':function(){envoyer({type:'interaction'})},
 'expired-callback':function(){envoyer({type:'expire'})},

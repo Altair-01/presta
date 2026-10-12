@@ -7,7 +7,7 @@ type Ton = 'primaire' | 'secondaire' | 'tertiaire' | 'desactive' | 'laiton' | 'e
 interface TypoProps extends TextProps {
   niveau?: RoleTypographique;
   ton?: Ton;
-  /** Couleur explicite, prioritaire sur le ton (libellés sur rose ou laiton). */
+  /** Couleur explicite, prioritaire sur le ton (libellés sur l'action ou le laiton). */
   couleur?: string;
   centre?: boolean;
   /** Chiffres tabulaires : montants, notes et dates s'alignent d'une carte à l'autre. */
