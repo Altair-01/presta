@@ -595,6 +595,13 @@ introuvable, sans message clair.
 
 Ensuite, `./scripts/build-ios.sh` produit l'archive et l'`.ipa`.
 
+Connexion instable (Maven coupe le téléchargement des archives React Native pendant
+`pod install`) : relancer avec les copies de `~/Library/Caches/ReactNative/`, **versions
+release uniquement** —
+`RCT_TESTONLY_RNCORE_TARBALL_PATH`, `RCT_USE_LOCAL_RN_DEP` et `HERMES_ENGINE_TARBALL_PATH`
+vers les `…-release.tar.gz`. Une archive debug dans une build Release plante dès le lancement
+(builds 19 et 20, 12/10/2026) ; le script la refuse.
+
 La clé privée du certificat est dans `~/Developer/presta-cles/apple/`. C'est
 l'identité de signature de l'entreprise, au même titre que la clé Android, et
 Apple limite le nombre de certificats de distribution.

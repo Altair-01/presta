@@ -38,6 +38,16 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # CocoaPods refuse de travailler si la locale n'est pas en UTF-8.
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
+# Archives React Native locales (connexion instable : Maven coupe le téléchargement). Une
+# archive « debug » dans une build Release plante au lancement (EXC_BAD_ACCESS dans
+# Props::Props, builds 19 et 20 du 12/10/2026) : seules les « release » sont admises.
+for VAR in RCT_TESTONLY_RNCORE_TARBALL_PATH RCT_USE_LOCAL_RN_DEP HERMES_ENGINE_TARBALL_PATH; do
+  if [[ "${!VAR:-}" == *debug* ]]; then
+    echo "✗ $VAR désigne une archive debug (${!VAR}) : prendre la version release." >&2
+    exit 1
+  fi
+done
+
 # Contrôles avant mise en production : rien ne part si l'un échoue.
 "$RACINE/scripts/controles.sh"
 
