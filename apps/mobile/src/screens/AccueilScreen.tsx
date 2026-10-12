@@ -1,3 +1,4 @@
+import { grille, useMiseEnPage } from '../lib/miseEnPage';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
@@ -16,7 +17,7 @@ import {
   libelleJour,
   aujourdhui,
 } from '../components';
-import { radius, size, spacing, typeScale, useTheme } from '../theme';
+import { mise, radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useCatalogue, chercherMetiers } from '../lib/catalogue';
 import { useRecherche } from '../lib/recherche';
 import { useNotifications } from '../lib/notifications';
@@ -78,6 +79,13 @@ export function AccueilScreen() {
   const rechercher = () =>
     navigation.navigate('Resultats', { terme: terme.trim(), zone: zone.trim(), region, jour });
 
+  // Tablette : catégories et prestataires en grilles qui remplissent la largeur,
+  // au lieu de carrousels coupés au bord ; la recherche garde une largeur de lecture.
+  const mep = useMiseEnPage();
+  const utile = mep.largeurContenu('large');
+  const tuiles = grille(utile, mise.tuileMin, 6, spacing.sm, familles?.length);
+  const vedettes = (populaires.resultats ?? []).slice(0, mep.colonnes * 2);
+
   return (
     <Screen padded={false} largeur="large">
       <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
@@ -110,7 +118,7 @@ export function AccueilScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.hero}>
+        <View style={[styles.hero, mep.large && styles.heroTablette]}>
           <Typo niveau="title1" accessibilityRole="header">
             {t('Trouvez le bon prestataire')}</Typo>
 
@@ -173,14 +181,18 @@ export function AccueilScreen() {
         <View style={styles.section}>
           <EnTeteSection titre={t('Catégories')} onToutVoir={() => navigation.navigate('Familles')} />
           {familles ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
+            <Defile grille={mep.tablette}>
               {familles.map((f) => (
                 <Pressable
                   key={f.id}
                   onPress={() => navigation.navigate('Metiers', { familleId: f.id, titre: f.label })}
                   accessibilityRole="button"
                   accessibilityLabel={t('{famille}, {n} métiers', { famille: f.label, n: f.metiers.length })}
-                  style={({ pressed }) => [styles.tuile, { backgroundColor: pressed ? c.surfaceAlt : c.surface }]}
+                  style={({ pressed }) => [
+                    styles.tuile,
+                    mep.tablette && { width: tuiles.largeur },
+                    { backgroundColor: pressed ? c.surfaceAlt : c.surface },
+                  ]}
                 >
                   {/* Le nom suffit : pas de pictogramme ni d'initiale encadrée. */}
                   <Typo niveau="subheadline" style={styles.gras} numberOfLines={2}>
@@ -193,7 +205,7 @@ export function AccueilScreen() {
                   </Typo>
                 </Pressable>
               ))}
-            </ScrollView>
+            </Defile>
           ) : (
             <Chargement />
           )}
@@ -207,17 +219,17 @@ export function AccueilScreen() {
           {populaires.resultats === null && !populaires.erreur ? (
             <Chargement />
           ) : populaires.resultats?.length ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
-              {populaires.resultats.map((p) => (
+            <Defile grille={mep.tablette} ecart={mep.ecart}>
+              {(mep.tablette ? vedettes : populaires.resultats).map((p) => (
                 <CartePrestataire
                   key={p.id}
                   prestataire={p}
-                  largeur={250}
+                  largeur={mep.tablette ? mep.largeurCarte ?? utile : 250}
                   onOuvrir={() => navigation.navigate('Fiche', { prestataireId: p.id })}
                   onReserver={() => navigation.navigate('Demande', { prestataireId: p.id })}
                 />
               ))}
-            </ScrollView>
+            </Defile>
           ) : (
             <Typo niveau="subheadline" ton="secondaire" style={styles.marge}>
               {populaires.erreur
@@ -260,6 +272,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   hero: { paddingHorizontal: spacing.ecran, gap: spacing.sm },
+  heroTablette: { width: '100%', maxWidth: mise.lecture + 2 * spacing.ecran },
   recherche: { padding: spacing.xs, borderRadius: radius.feuille, borderWidth: 1, gap: 7 },
   champ: { minHeight: 54, paddingHorizontal: 14, paddingVertical: spacing.xs, borderRadius: radius.champ, gap: 2, justifyContent: 'center' },
   etiquette: { fontWeight: '600', letterSpacing: 0.6 },
@@ -274,6 +287,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.ecran,
   },
   defile: { paddingHorizontal: spacing.ecran, gap: spacing.sm },
+  grille: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.ecran },
   tuile: {
     width: 128,
     minHeight: 84,
@@ -286,3 +300,14 @@ const styles = StyleSheet.create({
   region: { maxWidth: 120 },
   marge: { paddingHorizontal: spacing.ecran },
 });
+
+/** Rangée défilante sur téléphone ; grille qui passe à la ligne sur tablette. */
+function Defile({ grille: enGrille, ecart = spacing.sm, children }: { grille: boolean; ecart?: number; children: React.ReactNode }) {
+  return enGrille ? (
+    <View style={[styles.grille, { gap: ecart }]}>{children}</View>
+  ) : (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
+      {children}
+    </ScrollView>
+  );
+}

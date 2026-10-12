@@ -1,3 +1,4 @@
+import { useMiseEnPage } from '../lib/miseEnPage';
 import { useState } from 'react';
 import { View, Image, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
@@ -52,7 +53,7 @@ interface CarteProps {
   prestataire: ResultatRecherche;
   onOuvrir: () => void;
   onReserver: () => void;
-  /** Carrousel de l'accueil : largeur fixe. Sinon, pleine largeur. */
+  /** Carrousel de l'accueil ou colonne d'une grille : largeur fixe. Sinon, pleine largeur. */
   largeur?: number;
   aujourdhui?: boolean;
 }
@@ -63,6 +64,11 @@ interface CarteProps {
  */
 export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur, aujourdhui = false }: CarteProps) {
   const { c } = useTheme();
+  // Tablette : la photo garde des proportions lisibles (un peu moins de la moitié de la largeur de la
+  // carte, bornée) au lieu du bandeau de 68 points pensé pour le téléphone, et
+  // l'action Réserver reste à sa taille plutôt que de s'étirer sur la carte.
+  const { tablette } = useMiseEnPage();
+  const hauteurBandeau = tablette && largeur ? Math.round(Math.min(170, Math.max(112, largeur * 0.42))) : 68;
   // La vignette (ANO-035) ; l'original si elle manque (photo d'une version antérieure).
   const [original, setOriginal] = useState(false);
   const image = p.photo ? (original ? p.photo : vignette(p.photo)) : undefined;
@@ -85,7 +91,7 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
         { backgroundColor: pressed ? c.surfaceAlt : c.surface },
       ]}
     >
-      <View style={[styles.bandeau, { backgroundColor: c.surfaceHaute }]}>
+      <View style={[styles.bandeau, { height: hauteurBandeau, backgroundColor: c.surfaceHaute }]}>
         {p.photo ? (
           // La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné.
           <>
@@ -106,7 +112,7 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
         </View>
       </View>
 
-      <View style={styles.corps}>
+      <View style={[styles.corps, tablette && styles.corpsTablette]}>
         <View style={styles.ligne}>
           <Typo niveau="headline" numberOfLines={1} style={styles.nom}>
             {p.nom_entreprise}
@@ -132,12 +138,16 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
           </Typo>
         ) : null}
         {p.etat_jour ? <IndicateurDispo etat={p.etat_jour} aujourdhui={aujourdhui} /> : null}
-        <Button
-          variante="secondaire"
-          label={t('Réserver')}
-          onPress={onReserver}
-          disabled={p.etat_jour === 'pris' || p.etat_jour === 'ferme'}
-        />
+        {/* Sur tablette, l'action s'aligne en bas de chaque carte d'une même rangée. */}
+        <View style={tablette ? styles.actionTablette : undefined}>
+          <Button
+            variante="secondaire"
+            compact={tablette}
+            label={t('Réserver')}
+            onPress={onReserver}
+            disabled={p.etat_jour === 'pris' || p.etat_jour === 'ferme'}
+          />
+        </View>
       </View>
     </Pressable>
   );
@@ -146,10 +156,12 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
 const styles = StyleSheet.create({
   carte: { borderRadius: 18, overflow: 'hidden' },
   pleine: { alignSelf: 'stretch' },
-  bandeau: { height: 68, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  bandeau: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   voile: { opacity: 0.35 },
   badge: { position: 'absolute', top: 10, left: 10 },
   corps: { padding: spacing.sm, gap: 6 },
+  corpsTablette: { flexGrow: 1 },
+  actionTablette: { marginTop: 'auto', paddingTop: spacing.xxs, alignSelf: 'flex-start' },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   nom: { flex: 1 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 4 },

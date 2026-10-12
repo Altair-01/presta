@@ -17,7 +17,16 @@ const LIBELLES: Record<JourCalendrier['etat'], () => string> = {
  * complet ou fermé — en mot autant qu'en couleur. Un jour libre ouvre la
  * demande sur cette date.
  */
-export function ProchainesDates({ prestataireId, onChoisir }: { prestataireId: string; onChoisir?: (jour: string) => void }) {
+export function ProchainesDates({
+  prestataireId,
+  onChoisir,
+  enColonne,
+}: {
+  prestataireId: string;
+  onChoisir?: (jour: string) => void;
+  /** Dans une colonne (fiche sur grand écran) : la rangée reste dans la colonne au lieu d'aller d'un bord à l'autre. */
+  enColonne?: boolean;
+}) {
   const { c } = useTheme();
   const jours = useProchainsJours(prestataireId);
   if (!jours?.length) return null;
@@ -34,7 +43,7 @@ export function ProchainesDates({ prestataireId, onChoisir }: { prestataireId: s
           : t('Aucun jour libre sur les deux prochaines semaines : écrivez au prestataire.')}
         {libres && onChoisir ? ` ${t('Touchez un jour libre pour faire votre demande à cette date.')}` : ''}
       </Typo>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilement} contentContainerStyle={styles.jours}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={!enColonne && styles.defilement} contentContainerStyle={[styles.jours, enColonne && styles.joursColonne]}>
         {jours.map((j) => {
           const couleurs = c.jours[j.etat === 'libre' ? 'libre' : j.etat === 'pris' ? 'pris' : 'passe'];
           const d = new Date(`${j.jour}T00:00:00`);
@@ -75,6 +84,7 @@ const styles = StyleSheet.create({
   // La rangée va d'un bord à l'autre de l'écran.
   defilement: { marginHorizontal: -spacing.ecran },
   jours: { gap: spacing.xs, paddingHorizontal: spacing.ecran },
+  joursColonne: { paddingHorizontal: 0 },
   jour: {
     width: 64,
     minHeight: 76,

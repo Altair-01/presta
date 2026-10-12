@@ -45,7 +45,10 @@ import { usePropositions, estExpiree, libelleStatutDevis, repondreDevis } from '
 import type { RootStackParamList } from '../navigation/types';
 import { locale, t, tm, tc } from '../lib/langue';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Fil'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'Fil'> & {
+  /** Ouvert dans le panneau de droite de Messages (tablette) : sous la tab bar, sans retour. */
+  integre?: boolean;
+};
 
 /** Largeur d'une pièce jointe dans le fil. */
 const LARGEUR_PIECE = 240;
@@ -331,7 +334,7 @@ function CarteDevis({
   );
 }
 
-export function FilScreen({ route, navigation }: Props) {
+export function FilScreen({ route, navigation, integre }: Props) {
   const params = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -488,6 +491,7 @@ export function FilScreen({ route, navigation }: Props) {
       <KeyboardAvoidingView style={styles.plein}>
         <View style={[styles.entete, { borderBottomColor: c.separateur }]}>
           <EnTete
+            sansRetour={integre}
             titre={conversation ? interlocuteur(conversation, uid) : '…'}
             sousTitre={
               conversation
@@ -734,7 +738,7 @@ export function FilScreen({ route, navigation }: Props) {
         <View
           style={[
             styles.composeur,
-            { borderTopColor: c.separateur, paddingBottom: (clavier || insets.bottom) + spacing.xs },
+            { borderTopColor: c.separateur, paddingBottom: (clavier || (integre ? size.sousTabBar : insets.bottom)) + spacing.xs },
           ]}
         >
           {erreur ? (

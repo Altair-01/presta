@@ -35,6 +35,31 @@ export const size = {
 } as const;
 
 /**
+ * Mise en page adaptative (iPad, 12/10/2026). Tout se décide sur la largeur de
+ * la fenêtre, jamais sur le modèle : un iPad partagé en tiers est un téléphone,
+ * un iPad en paysage est « large ».
+ * - compact (< tablette) : la mise en page iPhone, inchangée ;
+ * - tablette (≥ 600) : contenu centré à une largeur de lecture, cartes en grille ;
+ * - large (≥ 900) : deux panneaux là où ils servent (messagerie, fiche).
+ */
+export const mise = {
+  seuilTablette: 600,
+  seuilLarge: 900,
+  /** Largeur maximale d'un contenu à lire : fiche, formulaire, fil, réglages. */
+  lecture: 720,
+  /** Largeur maximale d'une page de cartes : accueil, résultats, favoris. */
+  large: 1180,
+  /** Largeur minimale d'une carte de prestataire avant de passer à moins de colonnes. */
+  carteMin: 300,
+  /** Largeur minimale d'une tuile de catégorie. */
+  tuileMin: 150,
+  /** Panneau de gauche d'une vue à deux panneaux (liste des conversations). */
+  panneau: 360,
+  /** Feuilles et fenêtres sur tablette. */
+  feuille: 560,
+} as const;
+
+/**
  * En sombre, l'élévation se lit par la clarté du fond, pas par l'ombre. En
  * clair, l'inverse : les fonds restent proches, les ombres portent.
  */

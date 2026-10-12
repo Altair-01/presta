@@ -13,9 +13,11 @@ interface EnTeteProps {
   /** Écran racine : grand titre, sans retour. */
   racine?: boolean;
   droite?: ReactNode;
+  /** Panneau de droite d'une vue à deux panneaux : pas de retour, la liste est à côté. */
+  sansRetour?: boolean;
 }
 
-export function EnTete({ titre, sousTitre, racine, droite }: EnTeteProps) {
+export function EnTete({ titre, sousTitre, racine, droite, sansRetour }: EnTeteProps) {
   const { c } = useTheme();
   const navigation = useNavigation();
   // Sur iPad, les commandes de fenêtre occupent le coin haut gauche : la barre
@@ -27,7 +29,7 @@ export function EnTete({ titre, sousTitre, racine, droite }: EnTeteProps) {
     <View style={[styles.entete, !avecBarre && coin.haut > 0 && { paddingTop: spacing.xs + coin.haut }]}>
       {avecBarre ? (
         <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: coin.gauche }]}>
-          {racine ? (
+          {racine || sansRetour ? (
             <View />
           ) : (
             <Pressable

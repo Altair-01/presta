@@ -6,10 +6,11 @@ import {
   size,
   elevation,
   glass,
+  mise,
   type Palette,
 } from '@presta/design-tokens';
 
-export { typeScale, spacing, radius, size, elevation, glass };
+export { typeScale, spacing, radius, size, elevation, glass, mise };
 export type { Palette };
 
 export interface Theme {

@@ -638,6 +638,9 @@ la tab bar se resserre au centre ; feuilles, connexion et introduction ont une
 largeur maximale fixe (sans effet sur iPhone). Un iPad partagé en tiers retombe en
 mise en page de téléphone. Un écran nouveau passe par `Screen` ; une taille calculée
 sur la fenêtre prend `largeurContenu()`, jamais `useWindowDimensions().width`.
+Seuils et largeurs dans les jetons `mise` (`@presta/design-tokens`) ; à partir de 900 points
+(iPad 13", paysage), fiche en deux colonnes et Messages en deux panneaux (liste | fil,
+`FilScreen integre`). Rapport : `docs/ipad/rapport-2026-10-12.md`.
 Il faut des captures d'écran iPad dans App Store Connect, et Apple revoit l'appli sur
 iPad à chaque version.
 

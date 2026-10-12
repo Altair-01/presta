@@ -1,6 +1,11 @@
+import { useState, type ComponentProps } from 'react';
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
+import { FilScreen } from './FilScreen';
+import { useMiseEnPage } from '../lib/miseEnPage';
+
+type FilProps = ComponentProps<typeof FilScreen>;
 import { Screen, Typo, Etat, Chargement, EnTete } from '../components';
-import { radius, size, spacing, useTheme } from '../theme';
+import { mise, radius, size, spacing, useTheme } from '../theme';
 import { useSession } from '../lib/useSession';
 import { useFils, interlocuteur, texteMessage } from '../lib/messagerie';
 import { initiales, momentRelatif } from '../lib/format';
@@ -27,6 +32,11 @@ export function MessagesScreen() {
   const { session } = useSession();
   const { fils, erreur, recharger, plusAnciens } = useFils();
   const uid = session?.user.id;
+  // Grand écran : la liste à gauche, la conversation choisie à droite (iPad en
+  // paysage, 13 pouces). En dessous, la liste seule, comme sur téléphone.
+  const { large } = useMiseEnPage();
+  const [choisie, setChoisie] = useState<string | null>(null);
+  const active = large ? choisie ?? fils?.[0]?.conversation.id ?? null : null;
 
   if (!session) {
     return (
@@ -42,8 +52,7 @@ export function MessagesScreen() {
     );
   }
 
-  return (
-    <Screen padded={false}>
+  const liste = (
       <FlatList
         data={fils ?? []}
         onEndReached={plusAnciens}
@@ -84,12 +93,20 @@ export function MessagesScreen() {
               : item.dernier.type === 'media'
                 ? `${prefixe}${resumeMedia(item.dernier.media_type)}`
                 : `${prefixe}${texteMessage(item.dernier.contenu)}`;
+          const selectionnee = active === item.conversation.id;
           return (
             <Pressable
-              onPress={() => navigation.navigate('Fil', { conversationId: item.conversation.id })}
+              onPress={() =>
+                large ? setChoisie(item.conversation.id) : navigation.navigate('Fil', { conversationId: item.conversation.id })
+              }
               accessibilityRole="button"
+              accessibilityState={large ? { selected: selectionnee } : undefined}
               accessibilityLabel={`${nom}, ${nonLu ? t('{n} non lus, ', { n: item.nonLus }) : ''}${extrait}`}
-              style={({ pressed }) => [styles.fil, pressed && { backgroundColor: c.surface }]}
+              style={({ pressed }) => [
+                styles.fil,
+                large && styles.filPanneau,
+                (pressed || selectionnee) && { backgroundColor: c.surface },
+              ]}
             >
               <Avatar nom={nom} />
               <View style={styles.texte}>
@@ -123,12 +140,41 @@ export function MessagesScreen() {
           );
         }}
       />
+  );
+
+  if (!large) return <Screen padded={false}>{liste}</Screen>;
+  return (
+    <Screen padded={false} largeur="large">
+      <View style={styles.panneaux}>
+        <View style={[styles.panneauListe, { borderRightColor: c.separateur }]}>{liste}</View>
+        <View style={styles.panneauFil}>
+          {active ? (
+            // Le fil complet (réservation, devis, clôture, saisie), sans retour : la liste est à côté.
+            <FilScreen
+              key={active}
+              integre
+              route={{ key: `fil-${active}`, name: 'Fil', params: { conversationId: active } } as FilProps['route']}
+              navigation={navigation as unknown as FilProps['navigation']}
+            />
+          ) : (
+            <Etat
+              icone="chatbubbles-outline"
+              titre={t('Choisissez une conversation')}
+              explication={t('Elle s’ouvre ici, à côté de la liste.')}
+            />
+          )}
+        </View>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   liste: { paddingHorizontal: spacing.ecran, paddingBottom: size.sousTabBar, flexGrow: 1 },
+  panneaux: { flex: 1, flexDirection: 'row' },
+  panneauListe: { width: mise.panneau, borderRightWidth: StyleSheet.hairlineWidth },
+  panneauFil: { flex: 1 },
+  filPanneau: { paddingHorizontal: spacing.xs },
   fil: {
     flexDirection: 'row',
     gap: spacing.sm,
