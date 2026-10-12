@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ComponentProps } from 'react';
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -11,7 +11,9 @@ import {
   PastilleStatut,
   FiletStatut,
 } from '../components';
-import { radius, size, spacing, useTheme } from '../theme';
+import { mise, radius, size, spacing, useTheme } from '../theme';
+import { useMiseEnPage } from '../lib/miseEnPage';
+import { FilScreen } from './FilScreen';
 import { useSession } from '../lib/useSession';
 import {
   useMesReservations,
@@ -87,6 +89,8 @@ function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
   }
 }
 
+type FilProps = ComponentProps<typeof FilScreen>;
+
 export function ReservationsScreen() {
   const navigation = useNav();
   const { c } = useTheme();
@@ -95,6 +99,10 @@ export function ReservationsScreen() {
   const uid = session?.user.id;
 
   const [reponse, setReponse] = useState<{ id: string; erreur?: string } | null>(null);
+  // Grand écran : la liste à gauche, la réservation choisie à droite (son fil, qui
+  // porte le détail, le devis et les actions), comme Messages.
+  const { large } = useMiseEnPage();
+  const [choisie, setChoisie] = useState<string | null>(null);
 
   // Les demandes reçues encore sans réponse passent en tête : c'est la seule
   // chose que le prestataire doit traiter.
@@ -143,8 +151,8 @@ export function ReservationsScreen() {
     );
   }
 
-  return (
-    <Screen padded={false}>
+  const active = large ? choisie ?? triees[0]?.id ?? null : null;
+  const liste = (
       <FlatList
         data={triees}
         keyExtractor={(r) => r.id}
@@ -189,12 +197,14 @@ export function ReservationsScreen() {
         }
         renderItem={({ item }) => (
           <Pressable
-            onPress={() => navigation.navigate('Fil', { reservationId: item.id })}
+            onPress={() => (large ? setChoisie(item.id) : navigation.navigate('Fil', { reservationId: item.id }))}
             accessibilityRole="button"
+            accessibilityState={large ? { selected: active === item.id } : undefined}
             accessibilityHint={t('Ouvre la conversation liée à cette réservation')}
             style={({ pressed }) => [
               styles.carte,
-              { backgroundColor: pressed ? c.surfaceAlt : c.surface },
+              { backgroundColor: pressed || active === item.id ? c.surfaceAlt : c.surface },
+              active === item.id && { borderColor: c.laiton, borderWidth: 1 },
             ]}
           >
             <FiletStatut statut={item.statut} />
@@ -305,11 +315,34 @@ export function ReservationsScreen() {
           </Pressable>
         )}
       />
+  );
+
+  if (!large) return <Screen padded={false}>{liste}</Screen>;
+  return (
+    <Screen padded={false} largeur="large">
+      <View style={styles.panneaux}>
+        <View style={[styles.panneauListe, { borderRightColor: c.separateur }]}>{liste}</View>
+        <View style={styles.panneauFil}>
+          {active ? (
+            <FilScreen
+              key={active}
+              integre
+              route={{ key: `fil-${active}`, name: 'Fil', params: { reservationId: active } } as FilProps['route']}
+              navigation={navigation as unknown as FilProps['navigation']}
+            />
+          ) : (
+            <Etat icone="calendar-outline" titre={t('Choisissez une réservation')} explication={t('Elle s’ouvre ici, à côté de la liste.')} />
+          )}
+        </View>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  panneaux: { flex: 1, flexDirection: 'row' },
+  panneauListe: { width: mise.panneau + 40, borderRightWidth: StyleSheet.hairlineWidth },
+  panneauFil: { flex: 1 },
   liste: { paddingHorizontal: spacing.ecran, paddingBottom: size.sousTabBar, flexGrow: 1 },
   carte: {
     flexDirection: 'row',

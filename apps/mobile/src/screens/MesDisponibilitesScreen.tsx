@@ -1,3 +1,4 @@
+import { useMiseEnPage } from '../lib/miseEnPage';
 import { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView, Switch, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -54,6 +55,7 @@ function Pas({ valeur, onChange, min, max, libelle }: {
  * sont vérifiées côté serveur contre ce planning.
  */
 export function MesDisponibilitesScreen(_: Props) {
+  const mep = useMiseEnPage();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { fiche } = useMaFiche();
@@ -174,9 +176,10 @@ export function MesDisponibilitesScreen(_: Props) {
   const aucunHoraire = semaine!.every((j) => !j.ouvert);
   const exceptionChoisie = exceptions.find((e) => e.date === jourChoisi);
   const jourFerme = jourChoisi ? jours?.[jourChoisi]?.etat === 'ferme' : false;
+  const deuxColonnes = mep.large;
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} largeur={deuxColonnes ? 'large' : 'lecture'}>
       <ScrollView contentContainerStyle={styles.contenu}>
         <EnTete titre={t('Mes disponibilités')} sousTitre={t('Les clients ne peuvent demander que des créneaux ouverts.')} />
 
@@ -188,110 +191,224 @@ export function MesDisponibilitesScreen(_: Props) {
           </View>
         ) : null}
 
-        <Typo niveau="title3">{t('Chaque semaine')}</Typo>
-        <View style={styles.liste}>
-          {semaine!.map((j, i) => (
-            <View key={JOURS[i]} style={[styles.jour, { backgroundColor: c.surface }]}>
-              <View style={styles.jourEntete}>
-                <Typo niveau="body" ton={j.ouvert ? 'primaire' : 'tertiaire'}>
-                  {JOURS[i]}
-                </Typo>
-                <View style={styles.bascule}>
-                  <Typo niveau="footnote" ton="secondaire">
-                    {j.ouvert ? t('Ouvert') : t('Fermé')}
-                  </Typo>
-                  <Switch
-                    value={j.ouvert}
-                    onValueChange={(v) => modifier(i, { ouvert: v })}
-                    trackColor={{ true: c.laiton, false: c.surfaceAlt }}
-                    thumbColor={c.texte}
-                    accessibilityLabel={t('{jour} ouvert', { jour: JOURS[i] })}
+        {deuxColonnes ? (
+          // Grand écran : le planning de la semaine à gauche, les exceptions (calendrier) à droite.
+          <View style={styles.colonnes}>
+            <View style={styles.colonne}>
+            <Typo niveau="title3">{t('Chaque semaine')}</Typo>
+            <View style={styles.liste}>
+              {semaine!.map((j, i) => (
+                <View key={JOURS[i]} style={[styles.jour, { backgroundColor: c.surface }]}>
+                  <View style={styles.jourEntete}>
+                    <Typo niveau="body" ton={j.ouvert ? 'primaire' : 'tertiaire'}>
+                      {JOURS[i]}
+                    </Typo>
+                    <View style={styles.bascule}>
+                      <Typo niveau="footnote" ton="secondaire">
+                        {j.ouvert ? t('Ouvert') : t('Fermé')}
+                      </Typo>
+                      <Switch
+                        value={j.ouvert}
+                        onValueChange={(v) => modifier(i, { ouvert: v })}
+                        trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+                        thumbColor={c.texte}
+                        accessibilityLabel={t('{jour} ouvert', { jour: JOURS[i] })}
+                      />
+                    </View>
+                  </View>
+                  {j.ouvert ? (
+                    <View style={styles.heures}>
+                      <Pas libelle={t('Début')} valeur={j.debut} min={0} max={j.fin - 30} onChange={(v) => modifier(i, { debut: v })} />
+                      <Icone nom="arrow-forward" taille={16} couleur={c.texteTertiaire} />
+                      <Pas libelle={t('Fin')} valeur={j.fin} min={j.debut + 30} max={23 * 60 + 30} onChange={(v) => modifier(i, { fin: v })} />
+                    </View>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+            <View style={styles.capacite}>
+              <Typo niveau="headline">{t('Clients en même temps')}</Typo>
+              <Typo niveau="footnote" ton="secondaire">
+                {t('Au-delà, le créneau est complet. Un seul si vous travaillez seul ; plus si vous avez des fauteuils ou une équipe.')}</Typo>
+              <View style={styles.chips}>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <Chip
+                    key={n}
+                    libelle={String(n)}
+                    actif={capacite === n}
+                    onPress={() => {
+                      setMessage(null);
+                      setCapacite(n);
+                    }}
                   />
+                ))}
+              </View>
+            </View>
+            {message ? (
+              <Typo niveau="footnote" ton={message.ton}>
+                {message.texte}
+              </Typo>
+            ) : null}
+            <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
+            </View>
+            <View style={styles.colonne}>
+            <Typo niveau="title3" style={styles.titreSection}>
+              {t('Exceptions')}</Typo>
+            <Typo niveau="subheadline" ton="secondaire">
+              {t('Choisissez un jour pour le fermer ou l’ouvrir exceptionnellement.')}</Typo>
+            <Calendrier
+              annee={annee}
+              mois={mois}
+              jours={jours}
+              debut={jourChoisi}
+              toutSelectionnable
+              onChoisir={setJourChoisi}
+              onMois={(d) => {
+                const x = new Date(annee, mois + d, 1);
+                setAnnee(x.getFullYear());
+                setMois(x.getMonth());
+              }}
+            />
+            {jourChoisi ? (
+              <View style={[styles.panneau, { backgroundColor: c.surface }]}>
+                <Typo niveau="headline">{dateCourte(jourChoisi)}</Typo>
+                <View style={styles.actions}>
+                  {jourFerme ? (
+                    <Button variante="secondaire" compact label={t('Ouvrir ce jour')} icone="checkmark-circle-outline" onPress={() => exception(true)} />
+                  ) : (
+                    <Button variante="secondaire" compact label={t('Fermer ce jour')} icone="close-circle-outline" onPress={() => exception(false)} />
+                  )}
+                  {exceptionChoisie ? (
+                    <Button variante="discret" compact label={t('Revenir au planning')} onPress={() => exception(null)} />
+                  ) : null}
                 </View>
               </View>
-              {j.ouvert ? (
-                <View style={styles.heures}>
-                  <Pas libelle={t('Début')} valeur={j.debut} min={0} max={j.fin - 30} onChange={(v) => modifier(i, { debut: v })} />
-                  <Icone nom="arrow-forward" taille={16} couleur={c.texteTertiaire} />
-                  <Pas libelle={t('Fin')} valeur={j.fin} min={j.debut + 30} max={23 * 60 + 30} onChange={(v) => modifier(i, { fin: v })} />
-                </View>
-              ) : null}
-            </View>
-          ))}
-        </View>
-        <View style={styles.capacite}>
-          <Typo niveau="headline">{t('Clients en même temps')}</Typo>
-          <Typo niveau="footnote" ton="secondaire">
-            {t('Au-delà, le créneau est complet. Un seul si vous travaillez seul ; plus si vous avez des fauteuils ou une équipe.')}</Typo>
-          <View style={styles.chips}>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <Chip
-                key={n}
-                libelle={String(n)}
-                actif={capacite === n}
-                onPress={() => {
-                  setMessage(null);
-                  setCapacite(n);
-                }}
-              />
+            ) : null}
+
+            {exceptions.map((e) => (
+              <View key={e.id} style={[styles.exception, { backgroundColor: c.surface }]}>
+                <Icone
+                  nom={e.disponible ? 'checkmark-circle' : 'close-circle'}
+                  taille={20}
+                  couleur={e.disponible ? c.succes : c.erreur}
+                />
+                <Typo niveau="body" style={styles.plein}>
+                  {dateCourte(e.date)}
+                </Typo>
+                <Typo niveau="footnote" ton="secondaire">
+                  {e.disponible ? t('Ouvert exceptionnellement') : t('Fermé')}
+                </Typo>
+              </View>
             ))}
-          </View>
-        </View>
-        {message ? (
-          <Typo niveau="footnote" ton={message.ton}>
-            {message.texte}
-          </Typo>
-        ) : null}
-        <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
-
-        <Typo niveau="title3" style={styles.titreSection}>
-          {t('Exceptions')}</Typo>
-        <Typo niveau="subheadline" ton="secondaire">
-          {t('Choisissez un jour pour le fermer ou l’ouvrir exceptionnellement.')}</Typo>
-        <Calendrier
-          annee={annee}
-          mois={mois}
-          jours={jours}
-          debut={jourChoisi}
-          toutSelectionnable
-          onChoisir={setJourChoisi}
-          onMois={(d) => {
-            const x = new Date(annee, mois + d, 1);
-            setAnnee(x.getFullYear());
-            setMois(x.getMonth());
-          }}
-        />
-        {jourChoisi ? (
-          <View style={[styles.panneau, { backgroundColor: c.surface }]}>
-            <Typo niveau="headline">{dateCourte(jourChoisi)}</Typo>
-            <View style={styles.actions}>
-              {jourFerme ? (
-                <Button variante="secondaire" compact label={t('Ouvrir ce jour')} icone="checkmark-circle-outline" onPress={() => exception(true)} />
-              ) : (
-                <Button variante="secondaire" compact label={t('Fermer ce jour')} icone="close-circle-outline" onPress={() => exception(false)} />
-              )}
-              {exceptionChoisie ? (
-                <Button variante="discret" compact label={t('Revenir au planning')} onPress={() => exception(null)} />
-              ) : null}
             </View>
           </View>
-        ) : null}
-
-        {exceptions.map((e) => (
-          <View key={e.id} style={[styles.exception, { backgroundColor: c.surface }]}>
-            <Icone
-              nom={e.disponible ? 'checkmark-circle' : 'close-circle'}
-              taille={20}
-              couleur={e.disponible ? c.succes : c.erreur}
+        ) : (
+          <>
+            <Typo niveau="title3">{t('Chaque semaine')}</Typo>
+            <View style={styles.liste}>
+              {semaine!.map((j, i) => (
+                <View key={JOURS[i]} style={[styles.jour, { backgroundColor: c.surface }]}>
+                  <View style={styles.jourEntete}>
+                    <Typo niveau="body" ton={j.ouvert ? 'primaire' : 'tertiaire'}>
+                      {JOURS[i]}
+                    </Typo>
+                    <View style={styles.bascule}>
+                      <Typo niveau="footnote" ton="secondaire">
+                        {j.ouvert ? t('Ouvert') : t('Fermé')}
+                      </Typo>
+                      <Switch
+                        value={j.ouvert}
+                        onValueChange={(v) => modifier(i, { ouvert: v })}
+                        trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+                        thumbColor={c.texte}
+                        accessibilityLabel={t('{jour} ouvert', { jour: JOURS[i] })}
+                      />
+                    </View>
+                  </View>
+                  {j.ouvert ? (
+                    <View style={styles.heures}>
+                      <Pas libelle={t('Début')} valeur={j.debut} min={0} max={j.fin - 30} onChange={(v) => modifier(i, { debut: v })} />
+                      <Icone nom="arrow-forward" taille={16} couleur={c.texteTertiaire} />
+                      <Pas libelle={t('Fin')} valeur={j.fin} min={j.debut + 30} max={23 * 60 + 30} onChange={(v) => modifier(i, { fin: v })} />
+                    </View>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+            <View style={styles.capacite}>
+              <Typo niveau="headline">{t('Clients en même temps')}</Typo>
+              <Typo niveau="footnote" ton="secondaire">
+                {t('Au-delà, le créneau est complet. Un seul si vous travaillez seul ; plus si vous avez des fauteuils ou une équipe.')}</Typo>
+              <View style={styles.chips}>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <Chip
+                    key={n}
+                    libelle={String(n)}
+                    actif={capacite === n}
+                    onPress={() => {
+                      setMessage(null);
+                      setCapacite(n);
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
+            {message ? (
+              <Typo niveau="footnote" ton={message.ton}>
+                {message.texte}
+              </Typo>
+            ) : null}
+            <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
+            <Typo niveau="title3" style={styles.titreSection}>
+              {t('Exceptions')}</Typo>
+            <Typo niveau="subheadline" ton="secondaire">
+              {t('Choisissez un jour pour le fermer ou l’ouvrir exceptionnellement.')}</Typo>
+            <Calendrier
+              annee={annee}
+              mois={mois}
+              jours={jours}
+              debut={jourChoisi}
+              toutSelectionnable
+              onChoisir={setJourChoisi}
+              onMois={(d) => {
+                const x = new Date(annee, mois + d, 1);
+                setAnnee(x.getFullYear());
+                setMois(x.getMonth());
+              }}
             />
-            <Typo niveau="body" style={styles.plein}>
-              {dateCourte(e.date)}
-            </Typo>
-            <Typo niveau="footnote" ton="secondaire">
-              {e.disponible ? t('Ouvert exceptionnellement') : t('Fermé')}
-            </Typo>
-          </View>
-        ))}
+            {jourChoisi ? (
+              <View style={[styles.panneau, { backgroundColor: c.surface }]}>
+                <Typo niveau="headline">{dateCourte(jourChoisi)}</Typo>
+                <View style={styles.actions}>
+                  {jourFerme ? (
+                    <Button variante="secondaire" compact label={t('Ouvrir ce jour')} icone="checkmark-circle-outline" onPress={() => exception(true)} />
+                  ) : (
+                    <Button variante="secondaire" compact label={t('Fermer ce jour')} icone="close-circle-outline" onPress={() => exception(false)} />
+                  )}
+                  {exceptionChoisie ? (
+                    <Button variante="discret" compact label={t('Revenir au planning')} onPress={() => exception(null)} />
+                  ) : null}
+                </View>
+              </View>
+            ) : null}
+
+            {exceptions.map((e) => (
+              <View key={e.id} style={[styles.exception, { backgroundColor: c.surface }]}>
+                <Icone
+                  nom={e.disponible ? 'checkmark-circle' : 'close-circle'}
+                  taille={20}
+                  couleur={e.disponible ? c.succes : c.erreur}
+                />
+                <Typo niveau="body" style={styles.plein}>
+                  {dateCourte(e.date)}
+                </Typo>
+                <Typo niveau="footnote" ton="secondaire">
+                  {e.disponible ? t('Ouvert exceptionnellement') : t('Fermé')}
+                </Typo>
+              </View>
+            ))}
+          </>
+        )}
         <View style={{ height: insets.bottom }} />
       </ScrollView>
     </Screen>
@@ -305,6 +422,8 @@ const styles = StyleSheet.create({
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xl, gap: spacing.sm },
   info: { flexDirection: 'row', gap: spacing.xs, borderRadius: radius.carte, borderWidth: 1, padding: spacing.md },
   liste: { gap: spacing.xs },
+  colonnes: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
+  colonne: { flex: 1, minWidth: 0, gap: spacing.sm },
   jour: { borderRadius: radius.carte, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   jourEntete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.cible },
   bascule: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

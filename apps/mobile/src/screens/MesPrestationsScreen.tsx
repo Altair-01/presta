@@ -1,3 +1,4 @@
+import { grille, useMiseEnPage } from '../lib/miseEnPage';
 import { useCallback } from 'react';
 import { View, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -16,6 +17,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'MesPrestations'>;
  * chacune avec son prix, sa durée et sa façon d'être réservée.
  */
 export function MesPrestationsScreen({ navigation }: Props) {
+  const mep = useMiseEnPage();
+  const largeurCase = grille(mep.largeurContenu('large'), 320, 3, spacing.sm).largeur;
   const { c } = useTheme();
   const { fiche } = useMaFiche();
   const { prestations, echec, recharger } = usePrestations(fiche?.id);
@@ -55,12 +58,13 @@ export function MesPrestationsScreen({ navigation }: Props) {
   }
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} largeur={mep.tablette ? 'large' : 'lecture'}>
       <ScrollView contentContainerStyle={styles.contenu}>
         <EnTete titre={t('Mes prestations')} sousTitre={t('Ce que vos clients peuvent réserver')} />
 
         {prestations?.length ? (
-          <View style={styles.liste}>
+          // Tablette : les prestations en grille (deux ou trois colonnes selon la largeur).
+          <View style={[styles.liste, mep.tablette && styles.grille]}>
             {prestations.map((p) => {
               // « Sur devis » figure déjà dans le prix : inutile de le répéter.
               const details = [
@@ -78,6 +82,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
                   onPress={() => navigation.navigate('Prestation', { prestationId: p.id })}
                   style={({ pressed }) => [
                     styles.carte,
+                    mep.tablette && { width: largeurCase },
                     { backgroundColor: pressed ? c.surfaceAlt : c.surface, opacity: p.actif ? 1 : 0.6 },
                   ]}
                 >
@@ -116,6 +121,7 @@ export function MesPrestationsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.md },
   liste: { gap: spacing.xs },
+  grille: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   carte: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },
   plein: { flex: 1, gap: 2 },
 });

@@ -1,3 +1,4 @@
+import { useMiseEnPage } from '../lib/miseEnPage';
 import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
@@ -37,6 +38,7 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 export function ProfilScreen() {
+  const mep = useMiseEnPage();
   const navigation = useNav();
   const { c } = useTheme();
   const { session, profil, recharger: rechargerProfil } = useProfil();
@@ -103,9 +105,11 @@ export function ProfilScreen() {
   }
 
   const nom = profil?.nom_complet ?? session.user.email ?? t('Mon compte');
+  // Deux colonnes quand il y a de quoi remplir la gauche (prestataire, équipe).
+  const deuxColonnes = mep.large && (profil?.role === 'prestataire' || !!facteurAValider || voitDossiers);
 
   return (
-    <Screen scroll sousTabBar>
+    <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'}>
       <EnTete racine titre={t('Profil')} />
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
         <Avatar nom={nom} />
@@ -118,58 +122,120 @@ export function ProfilScreen() {
         </View>
       </View>
 
-      {profil?.role === 'prestataire' ? (
-        <Groupe titre={t('Espace prestataire')}>
-          <Rangee
-            titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
-            valeur={fiche ? (fiche.verifie ? t('Publiée') : t('Non publiée')) : undefined}
-            onPress={() => navigation.navigate('MaFiche')}
-          />
-          <Rangee
-            titre={t('Vérification')}
-            valeur={fiche ? (fiche.verifie ? t('Vérifiée') : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
-            detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-            onPress={fiche ? () => navigation.navigate('Verification') : undefined}
-          />
-          <Rangee
-            titre={t('Mes prestations')}
-            detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-            onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
-          />
-          <Rangee
-            titre={t('Mes disponibilités')}
-            detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-            onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
-          />
-        </Groupe>
-      ) : null}
+      {deuxColonnes ? (
+        // Grand écran : ce qu'on gère (espace prestataire, équipe) à gauche, le compte et l'aide à droite.
+        <View style={styles.colonnes}>
+          <View style={styles.colonne}>
+          {profil?.role === 'prestataire' ? (
+            <Groupe titre={t('Espace prestataire')}>
+              <Rangee
+                titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
+                valeur={fiche ? (fiche.verifie ? t('Publiée') : t('Non publiée')) : undefined}
+                onPress={() => navigation.navigate('MaFiche')}
+              />
+              <Rangee
+                titre={t('Vérification')}
+                valeur={fiche ? (fiche.verifie ? t('Vérifiée') : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
+                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
+                onPress={fiche ? () => navigation.navigate('Verification') : undefined}
+              />
+              <Rangee
+                titre={t('Mes prestations')}
+                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
+                onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
+              />
+              <Rangee
+                titre={t('Mes disponibilités')}
+                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
+                onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
+              />
+            </Groupe>
+          ) : null}
 
-      {facteurAValider ? (
-        <Groupe titre={t('Équipe')}>
-          <Rangee
-            titre={t('Second facteur')}
-            detail={facteurAValider === 'a_verifier' ? t('Code à saisir pour agir au nom de l’équipe') : t('À configurer sur le site')}
-            onPress={() => navigation.navigate('SecondFacteur', { etat: facteurAValider })}
-          />
-        </Groupe>
-      ) : voitDossiers ? (
-        <Groupe titre={t('Équipe')}>
-          <Rangee
-            titre={t('Dossiers à examiner')}
-            valeur={dossiers ? String(dossiers.length) : undefined}
-            onPress={() => navigation.navigate('Verifications')}
-          />
-        </Groupe>
-      ) : null}
+          {facteurAValider ? (
+            <Groupe titre={t('Équipe')}>
+              <Rangee
+                titre={t('Second facteur')}
+                detail={facteurAValider === 'a_verifier' ? t('Code à saisir pour agir au nom de l’équipe') : t('À configurer sur le site')}
+                onPress={() => navigation.navigate('SecondFacteur', { etat: facteurAValider })}
+              />
+            </Groupe>
+          ) : voitDossiers ? (
+            <Groupe titre={t('Équipe')}>
+              <Rangee
+                titre={t('Dossiers à examiner')}
+                valeur={dossiers ? String(dossiers.length) : undefined}
+                onPress={() => navigation.navigate('Verifications')}
+              />
+            </Groupe>
+          ) : null}
+          </View>
+          <View style={styles.colonne}>
+          <Groupe titre={t('Compte')}>
+            <Rangee titre={t('Mes favoris')} onPress={() => navigation.navigate('Favoris')} />
+            <Rangee titre={t('Mes litiges')} onPress={() => navigation.navigate('Litiges')} />
+            <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
+            <Rangee titre={t('Réglages')} onPress={() => navigation.navigate('Reglages')} />
+          </Groupe>
 
-      <Groupe titre={t('Compte')}>
-        <Rangee titre={t('Mes favoris')} onPress={() => navigation.navigate('Favoris')} />
-        <Rangee titre={t('Mes litiges')} onPress={() => navigation.navigate('Litiges')} />
-        <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
-        <Rangee titre={t('Réglages')} onPress={() => navigation.navigate('Reglages')} />
-      </Groupe>
+          {aide}
+          </View>
+        </View>
+      ) : (
+        <>
+          {profil?.role === 'prestataire' ? (
+            <Groupe titre={t('Espace prestataire')}>
+              <Rangee
+                titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
+                valeur={fiche ? (fiche.verifie ? t('Publiée') : t('Non publiée')) : undefined}
+                onPress={() => navigation.navigate('MaFiche')}
+              />
+              <Rangee
+                titre={t('Vérification')}
+                valeur={fiche ? (fiche.verifie ? t('Vérifiée') : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
+                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
+                onPress={fiche ? () => navigation.navigate('Verification') : undefined}
+              />
+              <Rangee
+                titre={t('Mes prestations')}
+                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
+                onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
+              />
+              <Rangee
+                titre={t('Mes disponibilités')}
+                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
+                onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
+              />
+            </Groupe>
+          ) : null}
 
-      {aide}
+          {facteurAValider ? (
+            <Groupe titre={t('Équipe')}>
+              <Rangee
+                titre={t('Second facteur')}
+                detail={facteurAValider === 'a_verifier' ? t('Code à saisir pour agir au nom de l’équipe') : t('À configurer sur le site')}
+                onPress={() => navigation.navigate('SecondFacteur', { etat: facteurAValider })}
+              />
+            </Groupe>
+          ) : voitDossiers ? (
+            <Groupe titre={t('Équipe')}>
+              <Rangee
+                titre={t('Dossiers à examiner')}
+                valeur={dossiers ? String(dossiers.length) : undefined}
+                onPress={() => navigation.navigate('Verifications')}
+              />
+            </Groupe>
+          ) : null}
+          <Groupe titre={t('Compte')}>
+            <Rangee titre={t('Mes favoris')} onPress={() => navigation.navigate('Favoris')} />
+            <Rangee titre={t('Mes litiges')} onPress={() => navigation.navigate('Litiges')} />
+            <Rangee titre={t('Notifications')} onPress={() => navigation.navigate('Notifications')} />
+            <Rangee titre={t('Réglages')} onPress={() => navigation.navigate('Reglages')} />
+          </Groupe>
+
+          {aide}
+        </>
+      )}
 
       <View style={styles.deconnexion}>
         <Button variante="destructif" label={t('Se déconnecter')} onPress={() => seDeconnecter('local')} />
@@ -193,4 +259,6 @@ const styles = StyleSheet.create({
   titreGroupe: { paddingHorizontal: spacing.xxs, textTransform: 'uppercase', letterSpacing: 0.4 },
   rangees: { gap: spacing.xxs },
   deconnexion: { marginTop: spacing.xl },
+  colonnes: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
+  colonne: { flex: 1, minWidth: 0 },
 });

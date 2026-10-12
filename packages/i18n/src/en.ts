@@ -2106,4 +2106,5 @@ export const en: Record<string, string> = {
   "[coordonnées masquées]": "[contact details hidden]",
   "Choisissez une conversation": "Choose a conversation",
   "Elle s’ouvre ici, à côté de la liste.": "It opens here, next to the list.",
+  "Choisissez une réservation": "Choose a booking",
 };
