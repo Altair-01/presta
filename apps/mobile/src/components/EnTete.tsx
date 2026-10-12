@@ -15,15 +15,45 @@ interface EnTeteProps {
   droite?: ReactNode;
   /** Panneau de droite d'une vue à deux panneaux : pas de retour, la liste est à côté. */
   sansRetour?: boolean;
+  /** Barre compacte (charte « Orange ») : retour, puis titre 19/800 et sous-titre sur une ligne. */
+  compact?: boolean;
 }
 
-export function EnTete({ titre, sousTitre, racine, droite, sansRetour }: EnTeteProps) {
+export function EnTete({ titre, sousTitre, racine, droite, sansRetour, compact }: EnTeteProps) {
   const { c } = useTheme();
   const navigation = useNavigation();
   // Sur iPad, les commandes de fenêtre occupent le coin haut gauche : la barre
   // se décale vers la droite, un grand titre seul descend.
   const coin = useCoinFenetre();
   const avecBarre = !racine || !!droite;
+
+  if (compact) {
+    return (
+      <View style={[styles.compact, coin.gauche > 0 && { paddingLeft: coin.gauche }]}>
+        {sansRetour ? null : (
+          <Pressable
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel={t('Retour')}
+            style={styles.retourCompact}
+          >
+            <Icone nom="chevron-back" taille={26} couleur={c.texte} />
+          </Pressable>
+        )}
+        <View style={styles.titresCompact}>
+          <Typo niveau="title3" accessibilityRole="header" numberOfLines={1}>
+            {titre}
+          </Typo>
+          {sousTitre ? (
+            <Typo niveau="footnote" ton="secondaire" numberOfLines={1}>
+              {sousTitre}
+            </Typo>
+          ) : null}
+        </View>
+        {droite}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.entete, !avecBarre && coin.haut > 0 && { paddingTop: spacing.xs + coin.haut }]}>
@@ -83,6 +113,9 @@ export function BoutonIcone({
 }
 
 const styles = StyleSheet.create({
+  compact: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  retourCompact: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
+  titresCompact: { flex: 1, minWidth: 0 },
   entete: { gap: spacing.xxs, paddingTop: spacing.xs, paddingBottom: spacing.md },
   barre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   retour: {

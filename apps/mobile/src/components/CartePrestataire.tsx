@@ -1,9 +1,7 @@
-import { useMiseEnPage } from '../lib/miseEnPage';
 import { useState } from 'react';
 import { View, Image, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
-import { Button } from './Button';
 import { BadgeVerifie } from './Badge';
 import { radius, spacing, useTheme } from '../theme';
 import { fcfa } from '../lib/format';
@@ -52,101 +50,105 @@ export function IndicateurDispo({ etat, aujourdhui }: { etat: EtatJour; aujourdh
 interface CarteProps {
   prestataire: ResultatRecherche;
   onOuvrir: () => void;
-  onReserver: () => void;
+  /** Conservé pour les appelants ; la carte n'a plus de bouton (on réserve depuis la fiche). */
+  onReserver?: () => void;
   /** Carrousel de l'accueil ou colonne d'une grille : largeur fixe. Sinon, pleine largeur. */
   largeur?: number;
   aujourdhui?: boolean;
 }
 
 /**
- * Carte prestataire : bandeau photo avec badge vérifié, nom et note, métier et
- * lieu, tarif, disponibilité du jour recherché, action Réserver.
+ * Disponibilité du jour recherché, en bas de carte : la forme change autant que la
+ * couleur (rond vert « Libre », carré rouge « Complet », carré éteint « Fermé »).
  */
-export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur, aujourdhui = false }: CarteProps) {
+function Dispo({ etat }: { etat: EtatJour }) {
   const { c } = useTheme();
-  // Tablette : la photo garde des proportions lisibles (un peu moins de la moitié de la largeur de la
-  // carte, bornée) au lieu du bandeau de 68 points pensé pour le téléphone, et
-  // l'action Réserver reste à sa taille plutôt que de s'étirer sur la carte.
-  const { tablette } = useMiseEnPage();
-  const hauteurBandeau = tablette && largeur ? Math.round(Math.min(170, Math.max(112, largeur * 0.42))) : 68;
+  if (etat === 'passe') return null;
+  const libre = etat === 'libre';
+  const couleur = libre ? c.succes : etat === 'pris' ? c.erreur : c.texteSecondaire;
+  return (
+    <View style={styles.dispoCarte}>
+      <View style={[libre ? styles.rond : styles.carre, { backgroundColor: couleur }]} />
+      <Typo niveau="footnote" couleur={couleur} style={styles.gras}>
+        {libre ? t('Libre') : etat === 'pris' ? t('Complet') : t('Fermé')}
+      </Typo>
+    </View>
+  );
+}
+
+/**
+ * Carte prestataire (charte « Orange », écran 02) : photo 104 × 120 à gauche ; à droite,
+ * badge vérifié et note, nom, quartier, puis tarif et disponibilité du jour. Toute la carte
+ * ouvre la fiche, d'où l'on réserve.
+ */
+export function CartePrestataire({ prestataire: p, onOuvrir, largeur }: CarteProps) {
+  const { c } = useTheme();
   // La vignette (ANO-035) ; l'original si elle manque (photo d'une version antérieure).
   const [original, setOriginal] = useState(false);
   const image = p.photo ? (original ? p.photo : vignette(p.photo)) : undefined;
-  const lieu = [p.quartier, p.ville].filter(Boolean).join(', ');
+  const lieu = p.quartier || p.ville || '';
   const note =
     p.note_moyenne !== null && p.nb_avis > 0
-      ? Number(p.note_moyenne).toLocaleString(locale(), { minimumFractionDigits: 1 })
+      ? Number(p.note_moyenne).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : null;
 
   return (
     <Pressable
       onPress={onOuvrir}
       accessibilityRole="button"
-      accessibilityLabel={[p.nom_entreprise, p.metier, lieu, note ? t('note {note} sur 5', { note: note }) : 'nouveau', t('vérifié')]
+      accessibilityLabel={[p.nom_entreprise, p.metier, lieu, note ? t('note {note} sur 5', { note: note }) : t('Nouveau'), t('vérifié')]
         .filter(Boolean)
         .join(', ')}
       style={({ pressed }) => [
         styles.carte,
         largeur ? { width: largeur } : styles.pleine,
-        { backgroundColor: pressed ? c.surfaceAlt : c.surface },
+        { backgroundColor: c.surface, shadowColor: c.ombre },
+        pressed && styles.presse,
       ]}
     >
-      <View style={[styles.bandeau, { height: hauteurBandeau, backgroundColor: c.surfaceHaute }]}>
-        {p.photo ? (
-          // La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné.
-          <>
-            <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={16} />
-            <View style={[StyleSheet.absoluteFill, styles.voile, { backgroundColor: c.fond }]} />
-            <Image
-              source={{ uri: image }}
-              style={StyleSheet.absoluteFill}
-              resizeMode="contain"
-              onError={() => p.photo && image !== p.photo && setOriginal(true)}
-            />
-          </>
+      <View style={[styles.photo, { backgroundColor: c.surfaceAlt }]}>
+        {image ? (
+          <Image
+            source={{ uri: image }}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+            onError={() => p.photo && image !== p.photo && setOriginal(true)}
+          />
         ) : (
-          <Icone nom="image-outline" taille={22} couleur={c.texteDesactive} />
+          <Icone nom="image-outline" taille={24} couleur={c.texteDesactive} />
         )}
-        <View style={styles.badge}>
-          <BadgeVerifie taille="pilule" />
-        </View>
       </View>
 
-      <View style={[styles.corps, tablette && styles.corpsTablette]}>
+      <View style={styles.corps}>
         <View style={styles.ligne}>
-          <Typo niveau="headline" numberOfLines={1} style={styles.nom}>
-            {p.nom_entreprise}
-          </Typo>
+          <BadgeVerifie taille="pilule" />
           {note ? (
             <View style={styles.note}>
-              <Icone nom="star" taille={14} couleur={c.laiton} />
-              <Typo niveau="subheadline" chiffres style={styles.gras}>
-                {note}
+              <Icone nom="star" taille={13} couleur={c.texte} />
+              <Typo niveau="footnote" chiffres style={styles.gras}>
+                {p.nb_avis ? `${note} (${p.nb_avis})` : note}
               </Typo>
             </View>
           ) : (
-            <Typo niveau="footnote" ton="tertiaire">
+            <Typo niveau="footnote" style={styles.gras}>
               {t('Nouveau')}</Typo>
           )}
         </View>
+        <Typo niveau="headline" numberOfLines={1}>
+          {p.nom_entreprise}
+        </Typo>
         <Typo niveau="footnote" ton="secondaire" numberOfLines={1}>
           {[p.metier, lieu].filter(Boolean).join(' · ')}
         </Typo>
-        {p.a_partir_de_fcfa !== null ? (
-          <Typo niveau="subheadline" couleur={c.laitonTexte} chiffres style={styles.gras}>
-            {t('dès {prix}', { prix: fcfa(p.a_partir_de_fcfa) })}
-          </Typo>
-        ) : null}
-        {p.etat_jour ? <IndicateurDispo etat={p.etat_jour} aujourdhui={aujourdhui} /> : null}
-        {/* Sur tablette, l'action s'aligne en bas de chaque carte d'une même rangée. */}
-        <View style={tablette ? styles.actionTablette : undefined}>
-          <Button
-            variante="secondaire"
-            compact={tablette}
-            label={t('Réserver')}
-            onPress={onReserver}
-            disabled={p.etat_jour === 'pris' || p.etat_jour === 'ferme'}
-          />
+        <View style={styles.bas}>
+          {p.a_partir_de_fcfa !== null ? (
+            <Typo niveau="callout" chiffres style={styles.tarif} numberOfLines={1}>
+              {fcfa(p.a_partir_de_fcfa)}
+            </Typo>
+          ) : (
+            <View />
+          )}
+          {p.etat_jour ? <Dispo etat={p.etat_jour} /> : null}
         </View>
       </View>
     </Pressable>
@@ -154,18 +156,28 @@ export function CartePrestataire({ prestataire: p, onOuvrir, onReserver, largeur
 }
 
 const styles = StyleSheet.create({
-  carte: { borderRadius: 18, overflow: 'hidden' },
+  carte: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: 10,
+    borderRadius: 24,
+    shadowOpacity: 0.35,
+    shadowRadius: 11,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
+  },
   pleine: { alignSelf: 'stretch' },
-  bandeau: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  voile: { opacity: 0.35 },
-  badge: { position: 'absolute', top: 10, left: 10 },
-  corps: { padding: spacing.sm, gap: 6 },
-  corpsTablette: { flexGrow: 1 },
-  actionTablette: { marginTop: 'auto', paddingTop: spacing.xxs, alignSelf: 'flex-start' },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  nom: { flex: 1 },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  photo: { width: 104, height: 120, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  corps: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 2 },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: 2 },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  bas: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
+  tarif: { fontWeight: '800', flexShrink: 1 },
   gras: { fontWeight: '600' },
+  dispoCarte: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  rond: { width: 8, height: 8, borderRadius: 4 },
+  carre: { width: 8, height: 8, borderRadius: 1 },
   dispo: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

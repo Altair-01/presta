@@ -4,8 +4,10 @@ import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Prestataire, PrestataireNotes } from '@presta/types';
+import { BlurView } from 'expo-blur';
+import { Image } from 'react-native';
 import { Screen, Typo, Button, EnTete, BadgeVerifie, Chip, Etat, Chargement, Icone, Etoiles, PhotoEntiere, Visionneuse, ProchainesDates, useSignalement } from '../components';
-import { mise, radius, spacing, useTheme } from '../theme';
+import { elevation, mise, radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
 import { fcfa, dateCourte, initiales as initialesDe } from '../lib/format';
@@ -85,8 +87,9 @@ export function FicheScreen({ route, navigation }: Props) {
   const deuxColonnes = mep.large;
 
   return (
-    <Screen padded={false} largeur={deuxColonnes ? 'large' : 'lecture'}>
-      <ScrollView contentContainerStyle={styles.contenu}>
+    <Screen padded={false} largeur={deuxColonnes ? 'large' : 'lecture'} pleinEcran={!deuxColonnes}>
+      <ScrollView contentContainerStyle={deuxColonnes ? styles.contenu : styles.contenuMobile}>
+        {deuxColonnes ? (
         <EnTete
           titre={fiche.nom_entreprise}
           sousTitre={[fiche.categories?.label ? t(fiche.categories.label) : null, lieu].filter(Boolean).join(' · ')}
@@ -104,6 +107,35 @@ export function FicheScreen({ route, navigation }: Props) {
             ) : undefined
           }
         />
+        ) : (
+          // Téléphone (charte « Orange », écran 03) : la photo principale bord à bord, boutons en verre.
+          <View style={[styles.hero, { backgroundColor: c.surfaceHaute }]}>
+            {fiche.photos.length ? (
+              <Pressable
+                onPress={() => setVue(0)}
+                accessibilityRole="button"
+                accessibilityLabel={t('Photo {n} sur {total}, voir en grand', { n: 1, total: fiche.photos.length })}
+                style={StyleSheet.absoluteFill}
+              >
+                <Image source={{ uri: fiche.photos[0] }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              </Pressable>
+            ) : (
+              <Icone nom="image-outline" taille={34} couleur={c.texteDesactive} />
+            )}
+            <View style={[styles.boutonsHero, { top: insets.top + 6 }]}>
+              <BoutonVerre icone="chevron-back" libelle={t('Retour')} onPress={() => navigation.goBack()} />
+              {!estProprietaire ? (
+                <BoutonVerre
+                  icone={favori ? 'heart' : 'heart-outline'}
+                  couleur={favori ? c.cta : undefined}
+                  libelle={favori ? t('Retirer des favoris') : t('Ajouter aux favoris')}
+                  selectionne={favori}
+                  onPress={connecte ? basculer : () => navigation.navigate('Auth', { mode: 'connexion' })}
+                />
+              ) : null}
+            </View>
+          </View>
+        )}
 
         {deuxColonnes ? (
           // Grand écran (iPad en paysage, 13 pouces) : ce qu'on regarde à gauche,
@@ -288,41 +320,63 @@ export function FicheScreen({ route, navigation }: Props) {
             </View>
           </View>
         ) : (
-          <>
-        <View style={styles.ligne}>
-          {nbAvis > 0 ? (
-            <View style={styles.note}>
-              <Icone nom="star" taille={16} couleur={c.laiton} />
-              <Typo niveau="headline" chiffres>
-                {Number(notes?.note_moyenne).toLocaleString(locale(), { minimumFractionDigits: 1 })}
-              </Typo>
-              <Typo niveau="subheadline" ton="secondaire">
-                {t('· {n} avis', { n: nbAvis })}
-              </Typo>
+          <View style={[styles.panneau, { backgroundColor: c.fond }]}>
+        <View style={styles.identite}>
+          {fiche.verifie ? (
+            <View
+              style={[styles.verifie, { backgroundColor: c.soleil }]}
+              accessibilityLabel={
+                fiche.verifie_at
+                  ? t('Identité et réalisations contrôlées · vérifié le {date}', { date: dateCourte(fiche.verifie_at) })
+                  : t('Identité et réalisations contrôlées')
+              }
+            >
+              <Icone nom="checkmark" taille={13} couleur={c.surLaiton} />
+              <Typo niveau="caption1" couleur={c.surLaiton} style={styles.gras}>
+                {t('Vérifié par Presta')}</Typo>
             </View>
-          ) : (
-            <Typo niveau="subheadline" ton="secondaire">
-              {t('Nouveau sur Presta Konnect')}</Typo>
-          )}
+          ) : null}
+          <Typo niveau="title1" accessibilityRole="header">
+            {fiche.nom_entreprise}
+          </Typo>
+          <View style={styles.ligne}>
+            <Typo niveau="subheadline" ton="secondaire" numberOfLines={1} style={styles.retrecit}>
+              {[fiche.categories?.label ? t(fiche.categories.label) : null, fiche.quartier || fiche.ville].filter(Boolean).join(' · ')}
+              {nbAvis > 0 ? ' · ' : ''}
+            </Typo>
+            {nbAvis > 0 ? (
+              <View style={styles.note}>
+                <Icone nom="star" taille={14} couleur={c.texteSecondaire} />
+                <Typo niveau="subheadline" ton="secondaire" chiffres>
+                  {`${Number(notes?.note_moyenne).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${nbAvis})`}
+                </Typo>
+              </View>
+            ) : (
+              <Typo niveau="subheadline" ton="secondaire">
+                {t('Nouveau sur Presta Konnect')}</Typo>
+            )}
+          </View>
         </View>
-        {fiche.verifie ? <BadgeVerifie taille="bandeau" depuis={fiche.verifie_at} /> : null}
-        {fiche.photos.length ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={[styles.galerie, deuxColonnes && styles.galerieColonne]}
-            contentContainerStyle={[styles.photos, deuxColonnes && styles.photosColonne]}
-          >
-            {fiche.photos.map((url, i) => (
-              <PhotoEntiere
+        {fiche.photos.length > 1 ? (
+          // Galerie : vignettes de 72, la première photo est déjà en tête.
+          <View style={styles.vignettes}>
+            {fiche.photos.slice(1, 4).map((url, i) => (
+              <Pressable
                 key={url}
-                uri={url}
-                hauteur={HAUTEUR_PHOTO}
-                onPress={() => setVue(i)}
-                libelle={t('Photo {n} sur {total}, voir en grand', { n: i + 1, total: fiche.photos.length })}
-              />
+                onPress={() => setVue(i + 1)}
+                accessibilityRole="button"
+                accessibilityLabel={t('Photo {n} sur {total}, voir en grand', { n: i + 2, total: fiche.photos.length })}
+                style={[styles.vignette, { backgroundColor: c.surfaceAlt }]}
+              >
+                <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                {i === 2 && fiche.photos.length > 4 ? (
+                  <View style={[StyleSheet.absoluteFill, styles.plus, { backgroundColor: c.voile }]}>
+                    <Typo niveau="headline" couleur={c.surface}>{`+${fiche.photos.length - 4}`}</Typo>
+                  </View>
+                ) : null}
+              </Pressable>
             ))}
-          </ScrollView>
+          </View>
         ) : null}
         <Visionneuse photos={fiche.photos} index={vue} onFermer={() => setVue(null)} />
         <ProchainesDates
@@ -462,11 +516,11 @@ export function FicheScreen({ route, navigation }: Props) {
             </View>
           </View>
         ) : null}
-          </>
+          </View>
         )}
       </ScrollView>
 
-      {!estProprietaire ? (
+      {!estProprietaire && deuxColonnes ? (
         <View style={[styles.action, { paddingBottom: insets.bottom + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {ouverture.erreur ? (
             <Typo niveau="footnote" ton="erreur">
@@ -496,14 +550,124 @@ export function FicheScreen({ route, navigation }: Props) {
             </View>
           </View>
         </View>
+      ) : !estProprietaire ? (
+        // Téléphone : barre basse flottante en verre (tarif à gauche, Réserver en dégradé).
+        <View style={[styles.barreFlottante, { bottom: Math.max(insets.bottom, 20), shadowColor: c.ombre }, elevation.flottant]}>
+          <View style={[StyleSheet.absoluteFill, styles.verreBarre, { borderColor: c.bordure }]}>
+            <BlurView intensity={60} tint="light" style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.verre }]} />
+          </View>
+          {ouverture.erreur ? (
+            <Typo niveau="footnote" ton="erreur">
+              {ouverture.erreur}
+            </Typo>
+          ) : null}
+          <View style={styles.boutons}>
+            <Pressable
+              onPress={ecrire}
+              disabled={ouverture.encours}
+              accessibilityRole="button"
+              accessibilityLabel={t('Écrire')}
+              style={({ pressed }) => [styles.ecrire, { backgroundColor: c.surfaceAlt }, pressed && styles.presse]}
+            >
+              <Icone nom="chatbubble-outline" taille={20} couleur={c.texte} />
+            </Pressable>
+            {fiche.a_partir_de_fcfa !== null ? (
+              <View style={styles.flexible}>
+                <Typo niveau="caption1" ton="secondaire">
+                  {t('à partir de')}</Typo>
+                <Typo niveau="headline" chiffres numberOfLines={1} style={styles.prixBarre}>
+                  {fcfa(fiche.a_partir_de_fcfa)}
+                </Typo>
+              </View>
+            ) : (
+              <View style={styles.flexible} />
+            )}
+            <View style={styles.reserver}>
+              <Button
+                label={actionPrincipale(prestations)}
+                onPress={() =>
+                  navigation.navigate('Demande', {
+                    prestataireId,
+                    prestationId: prestations?.length === 1 ? prestations[0].id : undefined,
+                  })
+                }
+              />
+            </View>
+          </View>
+        </View>
       ) : null}
       {signalement.feuille}
     </Screen>
   );
 }
 
+/** Bouton rond en verre posé sur la photo (retour, favori) : 44, blanc à 85 %, flou. */
+function BoutonVerre({
+  icone,
+  libelle,
+  onPress,
+  couleur,
+  selectionne,
+}: {
+  icone: React.ComponentProps<typeof Icone>['nom'];
+  libelle: string;
+  onPress: () => void;
+  couleur?: string;
+  selectionne?: boolean;
+}) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={libelle}
+      accessibilityState={selectionne === undefined ? undefined : { selected: selectionne }}
+      style={({ pressed }) => [styles.verre, pressed && styles.presse]}
+    >
+      <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.85)' }]} />
+      <Icone nom={icone} taille={22} couleur={couleur ?? c.texte} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   plein: { flex: 1 },
+  flexible: { flexShrink: 1, flexGrow: 1, minWidth: 0 },
+  retrecit: { flexShrink: 1, minWidth: 0 },
+  gras: { fontWeight: '700' },
+  presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  contenuMobile: { paddingBottom: 130 },
+  hero: { height: 290, alignItems: 'center', justifyContent: 'center' },
+  boutonsHero: { position: 'absolute', left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between' },
+  verre: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  panneau: {
+    marginTop: -22,
+    borderTopLeftRadius: radius.feuille,
+    borderTopRightRadius: radius.feuille,
+    paddingHorizontal: spacing.ecran,
+    paddingTop: spacing.ecran,
+    gap: spacing.md,
+  },
+  identite: { gap: 6 },
+  verifie: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pilule,
+  },
+  vignettes: { flexDirection: 'row', gap: spacing.xs },
+  vignette: { flex: 1, height: 72, borderRadius: 14, overflow: 'hidden' },
+  plus: { alignItems: 'center', justifyContent: 'center' },
+  barreFlottante: { position: 'absolute', left: 14, right: 14, padding: 10, paddingLeft: 12, borderRadius: 28, gap: spacing.xs },
+  verreBarre: { borderRadius: 28, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  ecrire: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  prixBarre: { fontSize: 18, fontWeight: '800' },
+  reserver: { flexShrink: 0 },
   repartition: { gap: 4, paddingVertical: spacing.xxs },
   barreLigne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   barreNote: { width: 10 },

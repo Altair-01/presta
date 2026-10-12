@@ -1,83 +1,54 @@
 #!/usr/bin/env python3
-"""Icônes de l'application, dessinées depuis le logo de l'identité visuelle.
+"""Icônes de l'application, tirées des fichiers de marque (charte « Orange », 12/10/2026).
 
-Le logo tient en trois formes sur une grille de 32 : un carré bleu nuit, une
-barre crème arrondie, un disque laiton. Plutôt que d'exporter des images à la
-main et de les voir dériver, on les redessine ici à la demande.
+Les originaux viennent du handoff « 2a Orange » (`brand/orange/`) et vivent dans
+`assets/brand/` : un « P » en trois formes (fût orange profond, panse orange, soleil
+jaune), en dégradés. On ne les redessine plus ici ; on en tire les formats attendus
+par Expo, pour qu'aucun ne dérive des autres :
 
     python3 apps/mobile/scripts/generer-icones.py
 
-Le dessin se fait quatre fois trop grand puis se réduit : les formes rondes de
-Pillow sont crénelées, ce détour leur donne des bords nets.
+- icon.png, icon-dark.png : iOS, sans canal alpha (App Store Connect refuse une icône
+  qui en porte un, même opaque) ;
+- android-icon-foreground.png : icône adaptative (fond #FFFAF5 dans app.json) ;
+- android-icon-monochrome.png : silhouette blanche du symbole, qu'Android teinte ;
+- splash-icon.png : le symbole seul, le fond vient de app.json.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
-
-NUIT = (13, 17, 51, 255)
-CREME = (244, 239, 227, 255)
-LAITON = (201, 160, 75, 255)
-BLANC = (255, 255, 255, 255)
-TRANSPARENT = (0, 0, 0, 0)
-
-SUR = 4  # facteur de suréchantillonnage
+MARQUE = ASSETS / 'brand'
 
 
-def dessiner(taille, fond, teinte_barre, teinte_disque, marge=0.0, coins=0.0):
-    """Le logo sur une toile carrée.
+def sans_alpha(nom_source, nom_cible, fond):
+    image = Image.open(MARQUE / nom_source).convert('RGBA')
+    toile = Image.new('RGBA', image.size, fond)
+    toile.alpha_composite(image)
+    ecrire(nom_cible, toile.convert('RGB'))
 
-    `marge` réduit le logo vers le centre — la zone sûre des icônes Android.
-    `coins` arrondit le fond, en fraction du côté.
-    """
-    g = taille * SUR
-    image = Image.new('RGBA', (g, g), TRANSPARENT)
-    dessin = ImageDraw.Draw(image)
 
-    if fond is not None:
-        if coins:
-            dessin.rounded_rectangle([0, 0, g - 1, g - 1], radius=coins * g, fill=fond)
-        else:
-            dessin.rectangle([0, 0, g - 1, g - 1], fill=fond)
-
-    # Grille du logo : 32 unités de côté, éventuellement rentrée.
-    cote = g * (1 - 2 * marge)
-    u = cote / 32
-    ox = oy = g * marge
-
-    def x(v): return ox + v * u
-    def y(v): return oy + v * u
-
-    # Barre : rect x=8 y=6 l=6 h=20 rayon=3
-    dessin.rounded_rectangle([x(8), y(6), x(14), y(26)], radius=3 * u, fill=teinte_barre)
-    # Disque : centre (17, 13) rayon 7
-    dessin.ellipse([x(10), y(6), x(24), y(20)], fill=teinte_disque)
-
-    return image.resize((taille, taille), Image.LANCZOS)
+def symbole_centre(taille, part, blanc=False):
+    """Le symbole sur une toile transparente, réduit à `part` du côté (zone sûre Android)."""
+    symbole = Image.open(MARQUE / 'logo-symbole-transparent-512.png').convert('RGBA')
+    cote = round(taille * part)
+    symbole = symbole.resize((cote, cote), Image.LANCZOS)
+    if blanc:
+        symbole = Image.merge('RGBA', (*[Image.new('L', symbole.size, 255)] * 3, symbole.getchannel('A')))
+    toile = Image.new('RGBA', (taille, taille), (0, 0, 0, 0))
+    toile.alpha_composite(symbole, ((taille - cote) // 2, (taille - cote) // 2))
+    return toile
 
 
 def ecrire(nom, image):
-    chemin = ASSETS / nom
-    image.save(chemin, 'PNG')
+    image.save(ASSETS / nom, 'PNG')
     print(f'{nom:34} {image.size[0]}×{image.size[1]}')
 
 
 if __name__ == '__main__':
-    # iOS : pas de transparence, pas de coins arrondis — le système masque.
-    ecrire('icon.png', dessiner(1024, NUIT, CREME, LAITON))
-
-    # Écran de démarrage : le logo seul, le fond vient de app.json — clair depuis le
-    # 12/10/2026 (thème Émeraude) : la barre passe en bleu nuit, comme sur le site.
-    ecrire('splash-icon.png', dessiner(512, None, NUIT, LAITON, marge=0.22))
-
-    # Android, icône adaptative : le contenu doit tenir dans la zone visible,
-    # soit 72 unités sur 108 — d'où la marge.
+    sans_alpha('app-icon-1024.png', 'icon.png', (255, 250, 245, 255))
+    sans_alpha('app-icon-dark-1024.png', 'icon-dark.png', (36, 20, 16, 255))
     ecrire('android-icon-foreground.png',
-           dessiner(1024, None, CREME, LAITON, marge=0.25))
-    ecrire('android-icon-background.png', dessiner(1024, NUIT, NUIT, NUIT))
-    # Version monochrome : Android la teinte lui-même, elle doit être unie.
-    ecrire('android-icon-monochrome.png',
-           dessiner(1024, None, BLANC, BLANC, marge=0.25))
-
-    # Web.
-    ecrire('favicon.png', dessiner(64, NUIT, CREME, LAITON, coins=0.22))
+           Image.open(MARQUE / 'icon-512-maskable.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS))
+    ecrire('android-icon-monochrome.png', symbole_centre(1024, 0.5, blanc=True))
+    ecrire('splash-icon.png', Image.open(MARQUE / 'logo-symbole-transparent-512.png').convert('RGBA'))

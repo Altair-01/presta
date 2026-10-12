@@ -1,13 +1,13 @@
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
-import { radius, size, spacing, useTheme } from '../theme';
+import { radius, spacing, useTheme } from '../theme';
 import { locale, t } from '../lib/langue';
 
 /**
  * Badge vérifié : un seul objet, trois tailles (pastille sur photo, pilule
- * sous le nom, bandeau sur la fiche). Toujours fond laiton plein — jamais du
- * texte laiton seul, qui passerait pour un simple libellé.
+ * sous le nom, bandeau sur la fiche). Toujours fond jaune soleil plein (rôle `laiton`),
+ * coche et texte bruns — jamais du texte coloré seul, qui passerait pour un libellé.
  */
 export function BadgeVerifie({
   taille = 'pilule',
@@ -50,13 +50,16 @@ export function BadgeVerifie({
   return (
     <View style={[styles.pilule, { backgroundColor: c.laiton }]}>
       <Icone nom="checkmark" taille={12} couleur={c.surLaiton} />
-      <Typo niveau="caption1" couleur={c.surLaiton}>
+      <Typo niveau="caption2" couleur={c.surLaiton} style={styles.gras}>
         {t('Vérifié')}</Typo>
     </View>
   );
 }
 
-/** Pastille sélectionnable (heures, durées, quartiers). */
+/**
+ * Pastille sélectionnable (filtres, heures, durées, quartiers) : pilule de 38, fond crème
+ * au repos ; active, fond brun et texte crème — le changement de fond suffit à la lire.
+ */
 export function Chip({
   libelle,
   actif,
@@ -78,13 +81,12 @@ export function Chip({
       style={[
         styles.chip,
         {
-          backgroundColor: actif ? c.surfaceHaute : c.surface,
-          borderColor: actif ? c.laiton : c.bordure,
+          backgroundColor: actif ? c.texte : c.surfaceAlt,
           opacity: desactive ? 0.4 : 1,
         },
       ]}
     >
-      <Typo niveau="subheadline" ton={actif ? 'primaire' : 'secondaire'} chiffres style={actif && { fontWeight: '600' }}>
+      <Typo niveau="subheadline" couleur={actif ? c.fond : c.texte} chiffres style={styles.gras}>
         {libelle}
       </Typo>
     </Pressable>
@@ -93,6 +95,7 @@ export function Chip({
 
 const styles = StyleSheet.create({
   plein: { flex: 1 },
+  gras: { fontWeight: '700' },
   pastille: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   pilule: {
     flexDirection: 'row',
@@ -101,7 +104,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderRadius: radius.pilule,
     paddingHorizontal: spacing.xs,
-    paddingVertical: 2,
+    paddingVertical: 3,
   },
   bandeau: {
     flexDirection: 'row',
@@ -112,11 +115,10 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   chip: {
-    minHeight: size.cible - 6,
+    minHeight: 38,
     minWidth: 64,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.chip,
-    borderWidth: 1,
+    paddingHorizontal: 14,
+    borderRadius: radius.pilule,
     alignItems: 'center',
     justifyContent: 'center',
   },

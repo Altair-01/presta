@@ -65,10 +65,18 @@ export function ProchainesDates({
               <Typo niveau="caption1" style={{ color: couleurs.texte }}>
                 {d.toLocaleDateString(locale(), { weekday: 'short' })}
               </Typo>
-              <Typo niveau="title3" chiffres style={{ color: couleurs.texte }}>
+              <Typo
+                niveau="title3"
+                chiffres
+                style={[{ color: couleurs.texte }, j.etat === 'pris' && { textDecorationLine: 'line-through' }]}
+              >
                 {d.getDate()}
               </Typo>
-              <Typo niveau="caption2" style={{ color: couleurs.texte }}>
+              {/* Le mot porte l'état autant que sa couleur (vert « libre », rouge « pris »). */}
+              <Typo
+                niveau="caption2"
+                style={{ color: j.etat === 'libre' ? c.succes : j.etat === 'pris' ? c.erreur : couleurs.texte, fontWeight: '700' }}
+              >
                 {actif ? `${libelle} ›` : libelle}
               </Typo>
             </Pressable>

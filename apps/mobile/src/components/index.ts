@@ -14,6 +14,7 @@ export { Filtres, nbFiltres } from './Filtres';
 export { Icone } from './Icone';
 export type { NomIcone } from './Icone';
 export { Logo } from './Logo';
+export { FondDegrade, Halo } from './Degrade';
 export { PhotoEntiere, Visionneuse } from './Photo';
 export { ProchainesDates } from './ProchainesDates';
 export { QuestionDemande } from './QuestionDemande';

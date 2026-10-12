@@ -31,9 +31,10 @@ function useReduireTransparence() {
 }
 
 /**
- * Tab bar flottante, recette de verre « navigation ». Couche UI séparée du
- * contenu, qui passe dessous. L'onglet actif porte la couleur d'action et une icône
- * pleine : la sélection ne repose pas sur la couleur seule.
+ * Tab bar flottante, recette de verre « navigation » (charte « Orange » : verre blanc à 90 %,
+ * 70 de haut, rayon 28, à 14 des bords et 20 du bas). Couche UI séparée du contenu, qui
+ * passe dessous. L'onglet actif porte l'orange accentué, une icône pleine et un libellé gras :
+ * la sélection ne repose pas sur la couleur seule.
  */
 export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
   const { c } = useTheme();
@@ -41,13 +42,13 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
   const opaque = useReduireTransparence();
   // Tablette : une barre de la largeur d'un téléphone, centrée, plutôt qu'étirée sur tout l'écran.
   const { tablette, largeurFenetre } = useMiseEnPage();
-  const marge = tablette ? Math.max(spacing.md, (largeurFenetre - 520) / 2) : spacing.md;
+  const marge = tablette ? Math.max(14, (largeurFenetre - 520) / 2) : 14;
 
   return (
     <View
       style={[
         styles.flottante,
-        { bottom: Math.max(insets.bottom, spacing.xs), left: marge, right: marge },
+        { bottom: Math.max(insets.bottom, 20), left: marge, right: marge },
         { shadowColor: c.ombre },
         elevation.flottant,
       ]}
@@ -71,7 +72,7 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
           const onglet = onglets[cle];
           const actif = state.index === index;
           const badge = descriptors[route.key].options.tabBarBadge;
-          const couleur = actif ? c.cta : c.texteTertiaire;
+          const couleur = actif ? c.accent : c.texteTertiaire;
 
           return (
             <Pressable
@@ -104,7 +105,7 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
               <Typo
                 niveau="caption2"
                 couleur={couleur}
-                style={actif && { fontWeight: '600' }}
+                style={actif ? { fontWeight: '700' } : { fontWeight: '500' }}
                 numberOfLines={1}
               >
                 {onglet.libelle}

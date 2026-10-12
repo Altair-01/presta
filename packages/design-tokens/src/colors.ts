@@ -59,6 +59,17 @@ export interface Palette {
   ombre: string;
   /** Fond assombri derrière une feuille ou une fenêtre centrée. */
   voile: string;
+
+  /** Dégradé de l'action principale, de gauche à droite (orange : réservé au logo et au CTA). */
+  degrade: readonly [string, string];
+  /** Mot accentué d'un titre, onglet actif. */
+  accent: string;
+  /** Liens texte (« Tout voir »). */
+  lien: string;
+  /** Ce qui atteste : fond du badge « Vérifié ». */
+  soleil: string;
+  /** Fonds des tuiles de catégorie, dans l'ordre. */
+  tuiles: readonly string[];
 }
 
 export const dark: Palette = {
@@ -105,6 +116,11 @@ export const dark: Palette = {
   verre: 'rgba(22,28,76,0.72)',
   ombre: '#000000',
   voile: 'rgba(5,7,24,0.6)',
+  degrade: ['#DE4F77', '#DE4F77'],
+  accent: '#DE4F77',
+  lien: '#E0C084',
+  soleil: '#C9A04B',
+  tuiles: ['#161C4C', '#1F2660', '#242C6E'],
 };
 
 /**
@@ -156,7 +172,71 @@ export const light: Palette = {
   // Teinte d'ombre déjà atténuée : les opacités d'`elevation` sont réglées pour le sombre.
   ombre: 'rgba(13,40,30,0.35)',
   voile: 'rgba(13,17,51,0.32)',
+  degrade: ['#0F7A5A', '#0F7A5A'],
+  accent: '#0F7A5A',
+  lien: '#0B5E45',
+  soleil: '#C9A04B',
+  tuiles: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
 };
 
-export const palettes = { dark, light } as const;
+/**
+ * Clair « Orange charte » (12/10/2026, handoff « 2a Orange ») : fond crème, cartes blanches,
+ * texte brun, dégradé orange réservé au logo et à l'action principale, jaune soleil pour ce
+ * qui atteste (vérifié), vert pour « libre » seulement. Le libellé posé sur le dégradé est
+ * brun (`surCta`) : en blanc, le contraste tombe à 2,1:1.
+ */
+export const orange: Palette = {
+  fond: '#FFFAF5',
+  surface: '#FFFFFF',
+  surfaceAlt: '#FFF4E6',
+  surfaceHaute: '#FFE5D6',
+
+  texte: '#35150F',
+  texteSecondaire: '#80665B',
+  // Le handoff donne #8A7A72 (onglets inactifs) : 4,2:1 sur le fond, sous le seuil AA.
+  // Assombri à 4,6:1 pour tout texte tertiaire.
+  texteTertiaire: '#7D6A61',
+  texteDesactive: '#C4B4AA',
+
+  cta: '#FF6B3D',
+  ctaPresse: '#F05A2E',
+  surCta: '#35150F',
+  // Le rôle « laiton » (confiance) passe au jaune soleil ; son texte, au lien brique.
+  laiton: '#FFCA57',
+  laitonTexte: '#C4431F',
+  laitonVoile: '#FFF1CF',
+  surLaiton: '#35150F',
+
+  succes: '#1F7A4F',
+  avertissement: '#9A5A12',
+  erreur: '#B04A4A',
+  info: '#2C5A96',
+
+  separateur: 'rgba(53,21,15,0.08)',
+  bordure: 'rgba(53,21,15,0.14)',
+
+  statuts: {
+    en_attente: { fond: '#FFF1CF', bordure: '#FFCA57', texte: '#8A5410' },
+    confirmee: { fond: '#E4F3EA', bordure: '#2E9463', texte: '#1F7A4F' },
+    refusee: { fond: '#FBEDED', bordure: '#C25C5C', texte: '#B04A4A' },
+    annulee: { fond: '#FFFFFF', bordure: 'rgba(53,21,15,0.22)', texte: '#80665B' },
+    terminee: { fond: '#FFF4E6', bordure: 'rgba(53,21,15,0.14)', texte: '#80665B' },
+  },
+  jours: {
+    passe: { fond: 'transparent', bordure: 'rgba(53,21,15,0.10)', texte: '#7D6A61' },
+    libre: { fond: '#FFFFFF', bordure: 'rgba(53,21,15,0.14)', texte: '#35150F' },
+    pris: { fond: '#FFF4E6', bordure: 'transparent', texte: '#B04A4A' },
+    choisi: { fond: '#FF6B3D', bordure: '#FF6B3D', texte: '#35150F' },
+  },
+  verre: 'rgba(255,255,255,0.9)',
+  ombre: 'rgba(53,21,15,0.22)',
+  voile: 'rgba(53,21,15,0.32)',
+  degrade: ['#FF9F43', '#FF6B3D'],
+  accent: '#E5532A',
+  lien: '#C4431F',
+  soleil: '#FFCA57',
+  tuiles: ['#FFE5D6', '#FFF1CF', '#FFF4E6'],
+};
+
+export const palettes = { dark, light, orange } as const;
 export type Scheme = keyof typeof palettes;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, View, Pressable, StyleSheet } from 'react-native';
+import { FlatList, View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Screen,
@@ -15,7 +15,7 @@ import {
   libelleJour,
   aujourdhui,
 } from '../components';
-import { radius, size, spacing, useTheme } from '../theme';
+import { radius, spacing, useTheme } from '../theme';
 import { useRecherche, type Filtres as FiltresRecherche } from '../lib/recherche';
 import { useRegions, nomRegion } from '../lib/regions';
 import type { RootStackParamList } from '../navigation/types';
@@ -49,9 +49,9 @@ export function ResultatsScreen({ route, navigation }: Props) {
       ? t('à {lieu}', { lieu: nomRegion(regions, region) })
       : t('au Sénégal');
   const detail = [
-    resultats?.length ? resultats.length > 1 ? t('{n} vérifiés', { n: resultats.length }) : t('{n} vérifié', { n: resultats.length }) : null,
-    zone || nomRegion(regions, region),
+    nomRegion(regions, region),
     jour ? libelleJour(jour) : null,
+    resultats?.length ? resultats.length > 1 ? t('{n} vérifiés', { n: resultats.length }) : t('{n} vérifié', { n: resultats.length }) : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -71,26 +71,51 @@ export function ResultatsScreen({ route, navigation }: Props) {
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListHeaderComponent={
           <View>
-            <EnTete titre={titre} sousTitre={detail || undefined} />
-            <Pressable
-              onPress={() => setFeuille(true)}
-              accessibilityRole="button"
-              accessibilityLabel={actifs ? t('Filtres, {actifs} actifs', { actifs: actifs }) : t('Filtres')}
-              style={({ pressed }) => [
-                styles.bouton,
-                { backgroundColor: pressed ? c.surfaceAlt : c.surface, borderColor: actifs ? c.laiton : c.bordure },
-              ]}
+            <EnTete compact titre={titre} sousTitre={detail || undefined} />
+            {/* Filtres en puces (maquette 02) : un critère actif se retire d'un toucher (×). */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.filtres}
+              contentContainerStyle={styles.rangee}
             >
-              <Icone nom="options-outline" taille={18} couleur={actifs ? c.laitonTexte : c.texte} />
-              <Typo niveau="subheadline">{t('Filtres')}</Typo>
-              {actifs ? (
-                <View style={[styles.pastille, { backgroundColor: c.laiton }]}>
-                  <Typo niveau="caption2" couleur={c.surLaiton} chiffres>
-                    {actifs}
-                  </Typo>
-                </View>
+              {zone ? (
+                <Puce libelle={`${zone} ×`} actif onPress={() => navigation.setParams({ zone: '' })} etiquette={t('Retirer le quartier {zone}', { zone })} />
               ) : null}
-            </Pressable>
+              <Puce
+                libelle={filtres.budget_max ? `${t('Budget')} ×` : t('Budget')}
+                actif={!!filtres.budget_max}
+                onPress={() => (filtres.budget_max ? appliquer({ ...filtres, budget_max: undefined }) : setFeuille(true))}
+              />
+              <Puce
+                libelle={filtres.note_min ? `${t('Note 4+')} ×` : t('Note 4+')}
+                actif={!!filtres.note_min}
+                onPress={() => appliquer({ ...filtres, note_min: filtres.note_min ? undefined : 4 })}
+              />
+              {jour ? (
+                <Puce
+                  libelle={filtres.dispo_seulement ? `${t('Disponibles')} ×` : t('Disponibles')}
+                  actif={!!filtres.dispo_seulement}
+                  onPress={() => appliquer({ ...filtres, dispo_seulement: !filtres.dispo_seulement || undefined })}
+                />
+              ) : null}
+              <Pressable
+                onPress={() => setFeuille(true)}
+                accessibilityRole="button"
+                accessibilityLabel={actifs ? t('Filtres, {actifs} actifs', { actifs: actifs }) : t('Filtres')}
+                style={({ pressed }) => [styles.puce, { backgroundColor: c.surfaceAlt }, pressed && styles.presse]}
+              >
+                <Icone nom="options-outline" taille={16} couleur={c.texte} />
+                <Typo niveau="subheadline" style={styles.gras}>{t('Filtres')}</Typo>
+                {actifs ? (
+                  <View style={[styles.pastille, { backgroundColor: c.cta }]}>
+                    <Typo niveau="caption2" couleur={c.surCta} chiffres>
+                      {actifs}
+                    </Typo>
+                  </View>
+                ) : null}
+              </Pressable>
+            </ScrollView>
           </View>
         }
         ListEmptyComponent={
@@ -162,18 +187,38 @@ export function ResultatsScreen({ route, navigation }: Props) {
   );
 }
 
+/** Puce de filtre : crème au repos, brune une fois active (le « × » dit qu'elle se retire). */
+function Puce({ libelle, actif, onPress, etiquette }: { libelle: string; actif?: boolean; onPress: () => void; etiquette?: string }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={etiquette ?? libelle.replace(' ×', '')}
+      accessibilityState={{ selected: !!actif }}
+      hitSlop={{ top: 3, bottom: 3 }}
+      style={({ pressed }) => [styles.puce, { backgroundColor: actif ? c.texte : c.surfaceAlt }, pressed && styles.presse]}
+    >
+      <Typo niveau="subheadline" couleur={actif ? c.fond : c.texte} style={styles.gras}>
+        {libelle}
+      </Typo>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  bouton: {
-    alignSelf: 'flex-start',
+  filtres: { marginHorizontal: -spacing.ecran, marginBottom: spacing.md },
+  rangee: { paddingHorizontal: spacing.ecran, gap: spacing.xs },
+  puce: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    height: size.cible,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm,
+    gap: 6,
+    height: 38,
+    paddingHorizontal: 14,
     borderRadius: radius.pilule,
-    borderWidth: 1,
   },
+  presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  gras: { fontWeight: '700' },
   pastille: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   liste: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxxl, flexGrow: 1 },
   vide: { gap: spacing.md },

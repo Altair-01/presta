@@ -1,5 +1,6 @@
-import { Text, type TextProps } from 'react-native';
-import { typeScale, useTheme, type Palette } from '../theme';
+import { StyleSheet, Text, type TextProps } from 'react-native';
+import { police, typeScale, useTheme, type Palette } from '../theme';
+import { typeScale as echelle } from '@presta/design-tokens';
 import type { RoleTypographique } from '@presta/design-tokens';
 
 type Ton = 'primaire' | 'secondaire' | 'tertiaire' | 'desactive' | 'laiton' | 'erreur' | 'succes';
@@ -34,14 +35,18 @@ export function Typo({
   ...rest
 }: TypoProps) {
   const { c } = useTheme();
+  // Un style local qui change la graisse change la famille Inter (voir theme/index.ts).
+  const graisse = StyleSheet.flatten(style)?.fontWeight;
   return (
     <Text
       style={[
         typeScale[niveau],
+        { fontFamily: police(graisse ?? echelle[niveau].fontWeight) },
         { color: couleur ?? tons[ton](c) },
         centre && { textAlign: 'center' },
         chiffres && { fontVariant: ['tabular-nums'] },
         style,
+        graisse ? { fontWeight: undefined } : null,
       ]}
       {...rest}
     />

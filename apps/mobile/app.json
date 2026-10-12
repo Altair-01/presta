@@ -8,14 +8,18 @@
     "icon": "./assets/icon.png",
     "scheme": "presta",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F6F8F4",
+    "backgroundColor": "#FFFAF5",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#F6F8F4",
+      "backgroundColor": "#FFFAF5",
       "resizeMode": "contain",
       "image": "./assets/splash-icon.png"
     },
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
       "buildNumber": "19",
@@ -44,9 +48,8 @@
         "android.permission.USE_FINGERPRINT"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#0D1133",
+        "backgroundColor": "#FFFAF5",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false

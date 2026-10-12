@@ -75,34 +75,37 @@ presta/
 - **Paiement** : Wave / Orange Money via webhook. Vérification de signature obligatoire, clé d'idempotence sur chaque transaction, montant toujours recalculé côté serveur (jamais lu depuis le client).
 - **Secrets** : `apps/mobile/.env` (non versionné, modèle dans `.env.example`) lu par `app.config.ts` + secrets Supabase. Rien de sensible dans le dépôt.
 
-## Design — refonte 2026
-Référence : le fichier « Presta Konnect - Refonte 2026 » du projet Claude Design.
-Les valeurs exactes (palettes, échelle typo, espacements, rayons, verre) sont
-dans `packages/design-tokens` ; un écran ne référence jamais une teinte en dur,
-il passe par `useTheme()` et ses rôles sémantiques.
+## Design — charte « Orange » (12/10/2026)
+Référence : handoff « 2a Orange » (Claude Design, `docs/design/` et le zip fourni) : nouvelle
+identité (logo « P » orange) et écrans Accueil, Résultats, Fiche. Les valeurs exactes sont dans
+`packages/design-tokens` (palette `orange`, échelle Inter) ; un écran ne référence jamais une
+teinte en dur, il passe par `useTheme()` et ses rôles sémantiques. Palettes sombre et « Émeraude »
+gardées dans les tokens, branchées sur aucun écran de l'appli (le site reste en Émeraude pour
+l'instant).
 
-- **Thème clair « Émeraude » uniquement** (depuis le 12/10/2026, celui du site ;
-  sombre auparavant), quel que soit le réglage du téléphone
-  (`userInterfaceStyle: "light"`). Palette `light` des tokens, valeurs reprises de
-  `apps/web/src/app/globals.css` ; la palette sombre reste dans les tokens, branchée
-  sur aucun écran. Le rôle `cta` est l'émeraude (`#0F7A5A`), `voile` le fond derrière
-  une feuille. Écran de lancement sur fond clair, logo à barre bleu nuit
-  (`generer-icones.py`) ; l'icône de l'appli reste sur fond nuit.
-- **SF Pro partout** (police système iOS), Inter prévue sur Android. Aucune
-  police de marque à l'écran : l'identité passe par la couleur indigo-laiton,
-  le badge vérifié et la densité.
-- **Deux couches** : une tab bar flottante en verre à quatre onglets
-  (Accueil, Réservations, Messages, Profil), présente sur la seule couche
-  racine ; le contenu reste opaque et passe dessous. Les écrans profonds
-  s'empilent au-dessus et masquent la tab bar.
-- **Verre (Liquid Glass) réservé** à la navigation, aux contrôles flottants et
-  aux feuilles — jamais au contenu. Repli opaque si « Réduire la transparence ».
-- **Un seul élément d'action (émeraude) par écran** : le CTA principal ou l'onglet actif,
-  jamais les deux. Sur un écran racine, l'action se fait donc en bouton
-  secondaire. Le laiton porte la confiance (badge vérifié, tarif), rien d'autre.
-- **Accessibilité** : cible tactile de 44 × 44 minimum, aucun état signalé par
-  la seule couleur (forme + mot + couleur), chiffres tabulaires pour montants
-  et dates, rien sous Caption 2 (11 pt).
+- **Clair uniquement** (`userInterfaceStyle: "light"`), fond crème `#FFFAF5` (jamais de blanc pur
+  en fond d'écran), cartes blanches, texte brun `#35150F`.
+- **Inter partout** (`@expo-google-fonts/inter`, 400 à 800, chargée dans `App.tsx`) : la graisse
+  est dans la famille (`polices`, `theme/index.ts`), Typo la choisit, et `typeScale` du thème la
+  porte pour les champs de saisie.
+- **Dégradé orange** (`#FF9F43 → #FF6B3D`, rôle `degrade`) réservé au logo et à l'action
+  principale (bouton primaire, `FondDegrade`) ; **libellé brun** `#35150F` 19/700 sur le dégradé
+  (en blanc : 2,1:1). Orange accentué `#E5532A` pour l'onglet actif et le mot accentué d'un titre ;
+  liens `#C4431F`. **Jaune soleil** `#FFCA57` (rôle `laiton`) : ce qui atteste (badge vérifié).
+  **Vert** seulement pour « libre ».
+- **SVG** (`react-native-svg`) : logo (`Logo`, géométrie de `assets/brand/logo-symbole.svg`),
+  dégradés et halo (`Degrade.tsx`). Icônes d'appli tirées de `assets/brand/` par
+  `generer-icones.py` (iOS clair et sombre sans canal alpha, Android adaptatif sur `#FFFAF5`).
+- **Illustrations** (hero, familles, états vides, introduction) : prévues par
+  `ILLUSTRATIONS.md` du handoff, non livrées ; une icône en tient lieu (`lib/illustrations.ts`,
+  par `categories.slug`, repli générique).
+- **Deux couches** : tab bar flottante en verre blanc (70, rayon 28, à 14 des bords), sur la seule
+  couche racine ; le contenu passe dessous. Fiche : photo bord à bord, panneau qui remonte de 22,
+  barre basse flottante (tarif + Réserver).
+- **Accessibilité** : cible tactile de 44 × 44 minimum, aucun état signalé par la seule couleur
+  (forme + mot + couleur : rond « Libre », carré « Complet »), chiffres tabulaires pour montants et
+  dates, rien sous Caption 2 (11 pt). Texte tertiaire assombri à `#7D6A61` (4,6:1 ; le handoff
+  donnait `#8A7A72`, 4,2:1).
 
 ## Règles métier
 - **Délai de réponse de 48 h** : passé ce délai, une demande sans réponse est

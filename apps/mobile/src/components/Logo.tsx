@@ -1,50 +1,37 @@
-import { View, StyleSheet } from 'react-native';
-import { useTheme } from '../theme';
+import { useId } from 'react';
+import Svg, { Circle, ClipPath, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 /**
- * La marque : un « p » géométrique, barre crème et disque laiton.
- *
- * Dessiné avec deux vues plutôt qu'importé en image — c'est de la géométrie
- * pure, elle reste nette à toutes les tailles et suit la palette du thème.
- * Les proportions viennent du document d'identité, sur une grille de 32.
+ * La marque : un « P » en trois formes sur une grille de 32 (handoff « 2a Orange »,
+ * `brand/orange/logo-symbole.svg`) — le fût orange profond, la panse orange, et un
+ * soleil jaune là où les deux se croisent. Dessiné en SVG : net à toutes les tailles.
  */
 export function Logo({ taille = 32 }: { taille?: number }) {
-  const { c } = useTheme();
-  const u = taille / 32;
-
+  // Identifiants propres à chaque logo : deux logos à l'écran ne partagent pas leurs dégradés.
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <View style={{ width: taille, height: taille }} accessibilityElementsHidden>
-      <View
-        style={[
-          styles.barre,
-          {
-            left: 8 * u,
-            top: 6 * u,
-            width: 6 * u,
-            height: 20 * u,
-            borderRadius: 3 * u,
-            backgroundColor: c.texte,
-          },
-        ]}
-      />
-      <View
-        style={[
-          styles.disque,
-          {
-            left: 10 * u,
-            top: 6 * u,
-            width: 14 * u,
-            height: 14 * u,
-            borderRadius: 7 * u,
-            backgroundColor: c.laiton,
-          },
-        ]}
-      />
-    </View>
+    <Svg width={taille} height={taille} viewBox="0 0 32 32" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Defs>
+        <LinearGradient id={`f${id}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FF7A3D" />
+          <Stop offset="1" stopColor="#F04E2A" />
+        </LinearGradient>
+        <LinearGradient id={`p${id}`} x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FF9F43" />
+          <Stop offset="1" stopColor="#FF6B3D" />
+        </LinearGradient>
+        <LinearGradient id={`s${id}`} x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FFCA57" />
+          <Stop offset="1" stopColor="#FFA348" />
+        </LinearGradient>
+        <ClipPath id={`u${id}`}>
+          <Rect x="6" y="4" width="9" height="24" rx="4.5" />
+          <Rect x="6" y="4" width="20" height="16" rx="8" />
+        </ClipPath>
+      </Defs>
+      <Rect x="6" y="4" width="9" height="24" rx="4.5" fill={`url(#f${id})`} />
+      <Rect x="6" y="4" width="20" height="16" rx="8" fill={`url(#p${id})`} />
+      <Circle cx="11.5" cy="10.5" r="7" fill={`url(#s${id})`} clipPath={`url(#u${id})`} />
+    </Svg>
   );
 }
-
-const styles = StyleSheet.create({
-  barre: { position: 'absolute' },
-  disque: { position: 'absolute' },
-});

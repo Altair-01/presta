@@ -18,9 +18,9 @@ export const spacing = {
 
 export const radius = {
   chip: 8,
-  champ: 12,
-  carte: 16,
-  feuille: 20,
+  champ: 16,
+  carte: 22,
+  feuille: 26,
   conteneur: 28,
   pilule: 999,
 } as const;
@@ -29,7 +29,7 @@ export const radius = {
 export const size = {
   bouton: 50,
   cible: 44,
-  tabBar: 64,
+  tabBar: 70,
   /** Marge basse des écrans racine, pour passer sous la tab bar flottante. */
   sousTabBar: 104,
 } as const;

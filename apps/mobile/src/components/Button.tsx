@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, ActivityIndicator, View } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
+import { FondDegrade } from './Degrade';
 import { radius, size, spacing, useTheme } from '../theme';
 import { t } from '../lib/langue';
 
@@ -18,9 +19,9 @@ interface ButtonProps {
 }
 
 /**
- * Bouton 50 px, pilule. Le primaire est l'unique élément de couleur d'action (émeraude) de l'écran :
- * sur les écrans racine, où l'onglet actif porte déjà la couleur d'action, on utilise le
- * secondaire.
+ * Bouton 50 px, pilule. Le primaire porte le dégradé orange de la charte, libellé brun
+ * 19/700 (en blanc, 2,1:1 : illisible), ombre orangée ; appuyé, opacité 0,9 et échelle
+ * 0,98. Le dégradé est réservé au logo et à l'action principale de l'écran.
  */
 export function Button({
   label,
@@ -35,7 +36,7 @@ export function Button({
   const inactif = disabled || loading;
 
   const fond = (presse: boolean) => {
-    if (variante === 'primaire') return presse ? c.ctaPresse : c.cta;
+    if (variante === 'primaire') return c.cta;
     if (variante === 'secondaire') return presse ? c.surfaceAlt : c.surface;
     return 'transparent';
   };
@@ -58,19 +59,22 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         compact && styles.compact,
-        { backgroundColor: fond(pressed) },
+        { backgroundColor: variante === 'primaire' ? 'transparent' : fond(pressed) },
+        variante === 'primaire' && [styles.primaire, { shadowColor: c.cta }],
+        variante === 'primaire' && pressed && styles.presse,
         variante === 'secondaire' && { borderWidth: 1, borderColor: c.bordure },
         variante === 'destructif' && { borderWidth: 1, borderColor: c.erreur },
         disabled && !loading && { opacity: 0.4 },
       ]}
     >
+      {variante === 'primaire' ? <FondDegrade /> : null}
       <View style={styles.contenu}>
         {loading ? (
           <ActivityIndicator size="small" color={texte} />
         ) : icone ? (
           <Icone nom={icone} taille={18} couleur={texte} />
         ) : null}
-        <Typo niveau="headline" couleur={texte}>
+        <Typo niveau="headline" couleur={texte} style={variante === 'primaire' && !compact ? styles.libellePrimaire : undefined}>
           {loading ? t('Patientez…') : label}
         </Typo>
       </View>
@@ -87,5 +91,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compact: { alignSelf: 'flex-start', minHeight: size.cible, paddingHorizontal: spacing.md },
+  primaire: {
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  libellePrimaire: { fontSize: 19, lineHeight: 23 },
   contenu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

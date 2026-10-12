@@ -12,11 +12,13 @@ interface ScreenProps {
   sousTabBar?: boolean;
   /** Sur tablette, largeur maximale du contenu, centré : lecture (défaut) ou large (listes de cartes). */
   largeur?: Largeur;
+  /** Le contenu passe sous la barre d'état (photo bord à bord en tête de fiche). */
+  pleinEcran?: boolean;
   style?: ViewStyle;
 }
 
 /** Couche contenu : opaque, pleine largeur, zone sûre en haut. */
-export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 'lecture', style }: ScreenProps) {
+export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 'lecture', pleinEcran, style }: ScreenProps) {
   const { c } = useTheme();
   const { tablette } = useMiseEnPage();
   const bas = sousTabBar ? size.sousTabBar : spacing.xl;
@@ -29,7 +31,7 @@ export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 
   );
 
   return (
-    <SafeAreaView style={[styles.plein, { backgroundColor: c.fond }]} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.plein, { backgroundColor: c.fond }]} edges={pleinEcran ? ['left', 'right'] : ['top', 'left', 'right']}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: bas }}
