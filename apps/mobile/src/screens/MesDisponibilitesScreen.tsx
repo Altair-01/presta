@@ -252,7 +252,7 @@ export function MesDisponibilitesScreen(_: Props) {
             <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
             </View>
             <View style={styles.colonne}>
-            <Typo niveau="title3" style={styles.titreSection}>
+            <Typo niveau="title3">
               {t('Exceptions')}</Typo>
             <Typo niveau="subheadline" ton="secondaire">
               {t('Choisissez un jour pour le fermer ou l’ouvrir exceptionnellement.')}</Typo>

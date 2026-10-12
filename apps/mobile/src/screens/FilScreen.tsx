@@ -244,10 +244,12 @@ function CarteDevis({
   proposition: p,
   horodatage,
   pourLeClient,
+  principale = 'primaire',
 }: {
   proposition: Proposition;
   horodatage: string;
   pourLeClient: boolean;
+  principale?: 'primaire' | 'secondaire';
 }) {
   const { c } = useTheme();
   const [reponse, setReponse] = useState<{ encours: 'oui' | 'non' | null; erreur?: string }>({ encours: null });
@@ -312,6 +314,7 @@ function CarteDevis({
         <View style={styles.actions}>
           <View style={styles.plein}>
             <Button
+              variante={principale}
               label={t('Accepter')}
               icone="checkmark-circle-outline"
               loading={reponse.encours === 'oui'}
@@ -337,6 +340,8 @@ function CarteDevis({
 export function FilScreen({ route, navigation, integre }: Props) {
   const params = route.params;
   const { c } = useTheme();
+  // Intégré à un écran racine (iPad), l'onglet actif porte déjà le rose : les actions passent en secondaire.
+  const principale = integre ? ('secondaire' as const) : ('primaire' as const);
   const insets = useSafeAreaInsets();
   // Venu d'une notification ou d'une réservation : on retrouve la conversation.
   const [conversationId, setConversationId] = useState<string | null>(
@@ -573,7 +578,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
               if (item.type === 'proposition') {
                 const devis = item.proposition_id ? parProposition.get(item.proposition_id) : undefined;
                 if (devis) {
-                  return <CarteDevis proposition={devis} horodatage={item.created_at} pourLeClient={jeSuisClient} />;
+                  return <CarteDevis proposition={devis} horodatage={item.created_at} pourLeClient={jeSuisClient} principale={principale} />;
                 }
                 // Devis pas encore chargé : son texte le résume, comme dans les versions précédentes.
               }
@@ -629,11 +634,12 @@ export function FilScreen({ route, navigation, integre }: Props) {
                 {devisEnAttente || surDevis ? (
                   <Button
                     label={devisEnAttente ? t('Modifier le devis') : t('Envoyer un devis')}
-                    variante={devisEnAttente ? 'secondaire' : 'primaire'}
+                    variante={devisEnAttente ? 'secondaire' : principale}
                     onPress={() => navigation.navigate('Devis', { reservationId: aRepondre.id })}
                   />
                 ) : (
                   <Button
+                    variante={principale}
                     label={t('Confirmer')}
                     icone="checkmark-circle-outline"
                     loading={reponse.encours}
@@ -678,6 +684,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
             <View style={styles.actions}>
               <View style={styles.plein}>
                 <Button
+                  variante={principale}
                   label={t('Confirmer la prestation')}
                   icone="checkmark-circle-outline"
                   loading={reponse.encours}
@@ -789,14 +796,15 @@ export function FilScreen({ route, navigation, integre }: Props) {
               style={[
                 styles.envoyer,
                 {
-                  backgroundColor: saisie.trim().length === 0 ? c.surfaceAlt : c.cta,
+                  backgroundColor: saisie.trim().length === 0 ? c.surfaceAlt : integre ? c.surface : c.cta,
                 },
+                integre && saisie.trim().length > 0 && { borderWidth: 1, borderColor: c.bordure },
               ]}
             >
               <Icone
                 nom="arrow-up"
                 taille={22}
-                couleur={saisie.trim().length === 0 ? c.texteDesactive : c.surCta}
+                couleur={saisie.trim().length === 0 ? c.texteDesactive : integre ? c.texte : c.surCta}
               />
             </Pressable>
           </View>

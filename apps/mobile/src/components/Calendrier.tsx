@@ -1,4 +1,5 @@
 import { View, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import type { ReactNode } from 'react';
 import type { JourCalendrier } from '@presta/types';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
@@ -82,15 +83,18 @@ export function Calendrier({
         </Pressable>
       </View>
 
+      {/* Rangées explicites de sept : une largeur en pourcentage (100 / 7 %) se résolvait mal
+          dans une colonne flex (iPad, deux colonnes) et le dimanche passait à la ligne. */}
       <View style={styles.grille}>
-        {ENTETES.map((e, i) => (
+        {[
+        ...ENTETES.map((e, i) => (
           <View key={`e${i}`} style={styles.cellule}>
             <Typo niveau="caption1" ton="tertiaire">
               {e}
             </Typo>
           </View>
-        ))}
-        {cases.map((jour, i) => {
+        )),
+        ...cases.map((jour, i) => {
           if (!jour) return <View key={`v${i}`} style={styles.cellule} />;
           const info = jours?.[jour];
           const etat = info?.etat ?? (jour < aujourdHui ? 'passe' : 'libre');
@@ -134,7 +138,19 @@ export function Calendrier({
               </Pressable>
             </View>
           );
-        })}
+        }),
+        ].reduce<ReactNode[][]>((rangees, cellule, i) => {
+          if (i % 7 === 0) rangees.push([]);
+          rangees[rangees.length - 1].push(cellule);
+          return rangees;
+        }, []).map((rangee, i) => (
+          <View key={`r${i}`} style={styles.rangee}>
+            {rangee}
+            {Array.from({ length: 7 - rangee.length }, (_, j) => (
+              <View key={`f${j}`} style={styles.cellule} />
+            ))}
+          </View>
+        ))}
       </View>
 
       {jours === null ? (
@@ -169,8 +185,9 @@ const styles = StyleSheet.create({
   carte: { borderRadius: radius.carte, padding: spacing.sm },
   entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   fleche: { width: size.cible, height: size.cible, alignItems: 'center', justifyContent: 'center' },
-  grille: { flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.xxs },
-  cellule: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 3 },
+  grille: { marginTop: spacing.xxs },
+  rangee: { flexDirection: 'row' },
+  cellule: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 3 },
   jour: {
     width: size.cible,
     height: size.cible,
