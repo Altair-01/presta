@@ -22,7 +22,7 @@
       },
       "supportsTablet": true,
       "bundleIdentifier": "sn.presta.app",
-      "buildNumber": "21",
+      "buildNumber": "22",
       "infoPlist": {
         "CFBundleDisplayName": "Presta Konnect",
         "NSPhotoLibraryUsageDescription": "Presta Konnect accède aux photos que vous choisissez pour illustrer votre fiche, les joindre à une conversation ou un litige, ou déposer une pièce de vérification.",
