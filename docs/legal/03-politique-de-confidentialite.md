@@ -46,7 +46,8 @@ préférence de langue décrite à l'article 11.
 | Numéro de téléphone | Facultatif | Profil |
 | Nom d'entreprise, métier, présentation, région, ville, quartier, zones d'intervention, tarifs, prestations proposées, photos | Prestataires | Fiche |
 | Horaires d'ouverture et jours de fermeture | Prestataires | Disponibilités |
-| **Pièce d'identité (recto et verso), photo de vous tenant la pièce**, NINEA ou registre du commerce, photos de réalisations | Prestataires | Dossier de vérification |
+| **Pièce d'identité (recto et verso)**, justificatif NINEA ou RCCM, photos de réalisations | Prestataires | Dossier de vérification |
+| NINEA et numéro RCCM (visibles de l'équipe seule) | Prestataires, facultatif | Dossier de vérification |
 | Date et créneau, **lieu de la prestation**, nombre de personnes, réponses aux questions du métier, options choisies, message | Clients | Demande de réservation |
 | Messages, photos, vidéos et documents PDF échangés, devis | Tous | Conversations |
 | Note et commentaire d'un avis | Clients | Après une prestation |
@@ -233,7 +234,9 @@ de ces garanties à [donnees@prestakonnect.com].
 |---|---|
 | Compte et profil | Tant que le compte existe ; effacés à sa suppression |
 | Fiche prestataire | Tant qu'elle est publiée ou que le compte existe |
-| **Pièces du dossier de vérification** | [6] mois après la décision de l'équipe, puis supprimées ; seule la décision est conservée |
+| **Pièces d'identité et justificatif NINEA / RCCM** | Effacés dès la décision de l'équipe, et au plus tard 30 jours après leur dépôt ; restent la décision et l'attestation du contrôle (mode, type de pièce, date, membre de l'équipe). Les sauvegardes techniques les gardent encore quelques jours (environ 7) avant de les effacer à leur tour |
+| NINEA et numéro RCCM | Tant que le compte existe ; effacés à sa suppression |
+| Photos de réalisations du dossier | Tant que le compte existe |
 | Réservations, devis et conversations associées | [3] ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte |
 | Historique d'une réservation et dossier de clôture | [3] ans après la clôture, puis supprimés avec la réservation ; conservés tels quels à la suppression du compte, pour la preuve |
 | Avis publiés | Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte |

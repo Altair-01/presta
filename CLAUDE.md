@@ -817,6 +817,35 @@ donc la conversation lui-même (la réservation fait foi), sinon un message qui
 vise la réservation — un devis, par exemple — passe à côté.
 `supabase/tests/08_blocages.test.sql` le vérifie.
 
+## Vérification d'identité : vérifier, puis effacer — depuis le 13/10/2026
+Réduction du dossier CDP (migration `20261013100000_verification_minimale.sql`, tests
+`supabase/tests/25_verification_minimale.test.sql`).
+- **Pièces demandées** : identité recto et verso (obligatoires), justificatif NINEA / RCCM et
+  réalisations (facultatifs). **Plus de selfie** (proche du biométrique) ; une build ancienne
+  qui en envoie un n'est pas bloquée, il part avec le reste.
+- **Effacement** : pièces d'identité, selfie et scan du registre effacés **dès la décision** de
+  l'équipe (validée ou à corriger, déclencheur `verifications_effacer_pieces`), au plus tard
+  **30 jours** après leur dépôt (tâche `expiration-pieces-identite`, un dossier soumis repasse
+  alors en brouillon et le prestataire est prévenu). Les réalisations restent.
+- **Fichiers** : la base retire la ligne (l'équipe ne peut plus lire le fichier : règle
+  `verifications_lecture`) et met le chemin dans `fichiers_a_effacer` ; la base n'a pas le droit
+  d'effacer un objet du stockage, c'est la fonction `admin-actions` (action `purger_fichiers`,
+  tout membre de l'équipe) qui le fait, appelée après chaque décision (site et appli).
+  Sauvegardes Supabase : environ 7 jours de plus, dit dans la politique de confidentialité.
+- **Attestation** : `examiner_verification(…, mode, piece)` — mode `document`, `telephone` ou
+  `visio` (sans enregistrement), type de pièce ; gardée dans `verifications` et au journal.
+- **NINEA / RCCM** (`prestataires_entreprise`) : **lisibles par l'équipe seule** (aucune lecture
+  par l'API, pas même par le prestataire : `mon_entreprise()` dit seulement « déclaré / vérifié ») ;
+  écrits par `declarer_entreprise` (une modification annule la vérification), lus par
+  `admin_entreprise` (journalisé), vérifiés par `admin_verifier_entreprise`. Un NINEA ou RCCM
+  vérifié ouvre l'**acompte en ligne** (`acompte_possible`, interne au serveur, pour le lot B) ;
+  sans, le paiement se règle hors plateforme. Au lot B, le démasquage des coordonnées « à
+  l'acompte payé » ne vaudra que pour ces prestataires ; pour les autres, il reste à la
+  confirmation.
+- **Mise en ligne** : pousser la migration, puis `supabase functions deploy admin-actions`,
+  déployer le site ; l'appli (build 22) suit — une build ≤ 21 demande encore un selfie mais
+  soumet sans.
+
 ## Photos et documents : règles d'import
 - **Jamais de recadrage imposé** : aucun `allowsEditing` au choix d'une photo.
   Seul le plus grand côté est borné (2000 px, sans agrandir une petite image),

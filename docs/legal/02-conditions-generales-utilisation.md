@@ -58,11 +58,21 @@ Le compte est **personnel et incessible**.
 ## Article 5 — Fiche et vérification des Prestataires
 
 **Publication après vérification.** La fiche d'un Prestataire n'est visible des Clients
-qu'après vérification par l'équipe de la Plateforme. Le Prestataire dépose pour cela : sa
-pièce d'identité (recto et verso), une photo de lui tenant cette pièce et, s'il en dispose,
-son NINEA ou son inscription au registre du commerce, ainsi que des photos de ses
-réalisations. La Plateforme peut demander une correction ou refuser la publication, en
-motivant sa décision.
+qu'après vérification par l'équipe de la Plateforme. Le Prestataire dépose pour cela sa
+pièce d'identité (recto et verso) et, s'il en dispose, son NINEA ou son numéro RCCM, ainsi
+que des photos de ses réalisations. L'équipe peut confirmer son identité par téléphone ou
+appel vidéo, sans enregistrement. Les pièces d'identité sont effacées dès la décision de
+l'équipe, et au plus tard trente (30) jours après leur dépôt. La Plateforme peut demander
+une correction ou refuser la publication, en motivant sa décision.
+
+**NINEA, RCCM et acompte.** Le NINEA et le numéro RCCM ne sont visibles que de l'équipe de la
+Plateforme. Seul un Prestataire dont le NINEA ou le RCCM a été vérifié peut recevoir un
+acompte par la Plateforme ; avec les autres Prestataires, le paiement se règle directement
+entre le Client et le Prestataire, hors de la Plateforme.
+
+> Note de travail (13/10/2026) : l'acompte en ligne n'est pas encore en service (lot B). Faire
+> valider par l'avocat la distinction entre prestataires avec et sans NINEA / RCCM, et la
+> responsabilité de la Plateforme pour un paiement réglé hors ligne.
 
 **Mention « vérifié ».** Elle signifie que ces éléments ont été contrôlés à la date indiquée ;
 elle ne garantit ni la qualité des prestations, ni les qualifications professionnelles du

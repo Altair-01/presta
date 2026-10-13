@@ -26,9 +26,11 @@ textes et le régime CDP applicable sont à confirmer.
 - **Nouvelles fonctions décrites** : conversations avant réservation avec photos, vidéos et
   PDF, devis, demandes urgentes, annulation d'une demande en attente, signalements, litiges
   avec preuves, suppression du compte depuis l'application.
-- **Le dossier de vérification est décrit** (pièce d'identité, photo avec la pièce) : c'est la
-  donnée la plus sensible de la plateforme, et probablement celle qui impose une
-  **autorisation** de la CDP plutôt qu'une simple déclaration.
+- **Le dossier de vérification est décrit** (pièce d'identité) : c'est la donnée la plus
+  sensible de la plateforme, et probablement celle qui impose une **autorisation** de la CDP
+  plutôt qu'une simple déclaration. Depuis le 13/10/2026, elle est **réduite au minimum** :
+  plus de photo avec la pièce, pièces effacées dès la décision (30 jours au plus), contrôle
+  possible par téléphone ou appel vidéo, NINEA / RCCM visibles de l'équipe seule.
 - **Hébergement précisé** : base de données chez Supabase, **à Francfort (Allemagne)** ; site
   chez Vercel, à Francfort ; e-mails par Resend, en Irlande ; notifications par des services
   américains (Expo, Apple, Google).

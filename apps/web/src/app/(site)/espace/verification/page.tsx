@@ -26,12 +26,12 @@ function Dossier({ moi }: { moi: User }) {
   const cible = useRef<TypePiece | null>(null);
   const fichier = useRef<HTMLInputElement>(null);
 
-  // `pdf` : la pièce existe souvent en document scanné ; la photo de soi, elle, se prend.
+  // `pdf` : la pièce existe souvent en document scanné. Plus de selfie (13/10/2026) : l'équipe
+  // peut confirmer l'identité par téléphone ou appel vidéo.
   const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean; pdf?: boolean }[] = [
     { type: 'identite_recto', titre: t('Pièce d’identité, recto'), aide: t('Carte d’identité, passeport ou permis, lisible et en entier.'), requise: true, pdf: true },
     { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true, pdf: true },
-    { type: 'selfie', titre: t('Photo de vous avec la pièce'), aide: t('Votre visage et la pièce d’identité sur la même photo.'), requise: true },
-    { type: 'registre', titre: t('NINEA ou registre du commerce'), aide: t('Si vous en avez un. Il rassure les clients professionnels. Photo ou PDF.'), requise: false, pdf: true },
+    { type: 'registre', titre: t('Justificatif NINEA ou RCCM'), aide: t('Si vous en avez un : il permet à l’équipe de vérifier le numéro déclaré plus bas. Photo ou PDF.'), requise: false, pdf: true },
     { type: 'realisation', titre: t('Réalisations'), aide: t('Quelques photos de votre travail : elles aident l’équipe à valider votre métier.'), requise: false, multiple: true },
   ];
 
@@ -161,7 +161,9 @@ function Dossier({ moi }: { moi: User }) {
       <div className="carte">
         <p>{explication}</p>
         {statut === 'refusee' && verification?.motif_refus ? <p className="laiton">{verification.motif_refus}</p> : null}
-        <p className="tertiaire">{t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter.')}</p>
+        <p className="tertiaire">
+          {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a examiné votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification.')}
+        </p>
       </div>
       {/* Pas d'attribut « capture » : sur téléphone, il imposerait l'appareil photo
           et interdirait une pièce déjà enregistrée (photo, scan). */}
@@ -210,6 +212,7 @@ function Dossier({ moi }: { moi: User }) {
           </section>
         );
       })}
+      {fiche ? <Entreprise /> : null}
       {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       {modifiable ? (
         <div className="pile">
@@ -220,6 +223,78 @@ function Dossier({ moi }: { moi: User }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * NINEA / RCCM : le prestataire les déclare, seule l'équipe les lit (il voit qu'ils sont
+ * déclarés et vérifiés, jamais les numéros). Vérifiés, ils ouvrent l'acompte en ligne.
+ */
+function Entreprise() {
+  const o = useOutils();
+  const { t } = o;
+  const supabase = supabaseNavigateur();
+  const [etat, setEtat] = useState<{ ninea_declare: boolean; rccm_declare: boolean; verifie: boolean } | null>(null);
+  const [ninea, setNinea] = useState('');
+  const [rccm, setRccm] = useState('');
+  const [message, setMessage] = useState<{ texte: string; erreur: boolean } | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const lire = useCallback(async () => {
+    const { data } = await supabase.rpc('mon_entreprise');
+    setEtat((data as typeof etat) ?? null);
+  }, [supabase]);
+  useEffect(() => {
+    lire();
+  }, [lire]);
+
+  async function enregistrer() {
+    setEnvoi(true);
+    setMessage(null);
+    const { error } = await supabase.rpc('declarer_entreprise', { ninea: ninea.trim(), rccm: rccm.trim() });
+    setEnvoi(false);
+    if (error) {
+      const texte =
+        error.hint === 'ninea_invalide'
+          ? t('NINEA invalide : 7 à 9 chiffres, éventuellement suivis du code à 3 caractères.')
+          : error.hint === 'rccm_invalide'
+            ? t('RCCM invalide : par exemple SN-DKR-2020-A-12345.')
+            : t('Enregistrement impossible. Réessayez.');
+      return setMessage({ texte, erreur: true });
+    }
+    setNinea('');
+    setRccm('');
+    setMessage({ texte: t('Enregistré. L’équipe vérifiera ce numéro.'), erreur: false });
+    lire();
+  }
+
+  const declare = etat && (etat.ninea_declare || etat.rccm_declare);
+  return (
+    <section className="carte pile">
+      <h3>{t('NINEA ou RCCM')}{t(' · facultatif')}</h3>
+      <p className="tertiaire">
+        {t('Un NINEA ou un RCCM vérifié est nécessaire pour recevoir des acomptes par la plateforme. Sans, le paiement se règle directement avec le client. Ces numéros ne sont visibles que de l’équipe Presta Konnect.')}
+      </p>
+      {declare ? (
+        <p className="secondaire">
+          {[etat.ninea_declare ? 'NINEA' : null, etat.rccm_declare ? 'RCCM' : null].filter(Boolean).join(' · ')}
+          {' — '}
+          {etat.verifie ? t('vérifié par l’équipe') : t('en attente de vérification')}
+        </p>
+      ) : null}
+      <label className="champ">
+        NINEA
+        <input className="saisie" value={ninea} onChange={(e) => setNinea(e.target.value)} placeholder="005123456 2G3" autoComplete="off" maxLength={13} />
+      </label>
+      <label className="champ">
+        RCCM
+        <input className="saisie" value={rccm} onChange={(e) => setRccm(e.target.value)} placeholder="SN-DKR-2020-A-12345" autoComplete="off" maxLength={40} />
+      </label>
+      {declare ? <p className="tertiaire petit">{t('Saisir de nouveaux numéros remplace les précédents, qui seront à revérifier.')}</p> : null}
+      {message ? <p className={message.erreur ? 'erreur' : 'secondaire'} role={message.erreur ? 'alert' : 'status'}>{message.texte}</p> : null}
+      <button className="bouton vide petit" style={{ justifySelf: 'start' }} disabled={envoi || (!ninea.trim() && !rccm.trim())} onClick={enregistrer}>
+        {envoi ? t('Envoi…') : t('Enregistrer')}
+      </button>
+    </section>
   );
 }
 

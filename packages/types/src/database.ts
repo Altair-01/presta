@@ -878,6 +878,27 @@ export type Database = {
           },
         ]
       }
+      fichiers_a_effacer: {
+        Row: {
+          bucket: string
+          chemin: string
+          depuis: string
+          id: number
+        }
+        Insert: {
+          bucket: string
+          chemin: string
+          depuis?: string
+          id?: never
+        }
+        Update: {
+          bucket?: string
+          chemin?: string
+          depuis?: string
+          id?: never
+        }
+        Relationships: []
+      }
       journal_admin: {
         Row: {
           acteur_id: string | null
@@ -1377,6 +1398,55 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "regions"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      prestataires_entreprise: {
+        Row: {
+          modifie_le: string
+          ninea: string | null
+          prestataire_id: string
+          rccm: string | null
+          verifie_le: string | null
+          verifie_par: string | null
+        }
+        Insert: {
+          modifie_le?: string
+          ninea?: string | null
+          prestataire_id: string
+          rccm?: string | null
+          verifie_le?: string | null
+          verifie_par?: string | null
+        }
+        Update: {
+          modifie_le?: string
+          ninea?: string | null
+          prestataire_id?: string
+          rccm?: string | null
+          verifie_le?: string | null
+          verifie_par?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prestataires_entreprise_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: true
+            referencedRelation: "prestataires"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prestataires_entreprise_prestataire_id_fkey"
+            columns: ["prestataire_id"]
+            isOneToOne: true
+            referencedRelation: "prestataires_notes"
+            referencedColumns: ["prestataire_id"]
+          },
+          {
+            foreignKeyName: "prestataires_entreprise_verifie_par_fkey"
+            columns: ["verifie_par"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1988,7 +2058,10 @@ export type Database = {
           created_at: string
           examinee_le: string | null
           examinee_par: string | null
+          identite_mode: string | null
+          identite_piece: string | null
           motif_refus: string | null
+          pieces_effacees_le: string | null
           prestataire_id: string
           soumise_le: string | null
           statut: string
@@ -1997,7 +2070,10 @@ export type Database = {
           created_at?: string
           examinee_le?: string | null
           examinee_par?: string | null
+          identite_mode?: string | null
+          identite_piece?: string | null
           motif_refus?: string | null
+          pieces_effacees_le?: string | null
           prestataire_id: string
           soumise_le?: string | null
           statut?: string
@@ -2006,7 +2082,10 @@ export type Database = {
           created_at?: string
           examinee_le?: string | null
           examinee_par?: string | null
+          identite_mode?: string | null
+          identite_piece?: string | null
           motif_refus?: string | null
+          pieces_effacees_le?: string | null
           prestataire_id?: string
           soumise_le?: string | null
           statut?: string
@@ -2075,6 +2154,7 @@ export type Database = {
     }
     Functions: {
       a_la_permission: { Args: { permission: string }; Returns: boolean }
+      acompte_possible: { Args: { prestataire: string }; Returns: boolean }
       admin_actions_requises: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2178,6 +2258,7 @@ export type Database = {
         }
         Returns: string
       }
+      admin_entreprise: { Args: { prestataire: string }; Returns: Json }
       admin_envois_push: {
         Args: {
           au?: string
@@ -2357,6 +2438,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_verifier_entreprise: {
+        Args: { prestataire: string; raison?: string; valide: boolean }
+        Returns: undefined
+      }
       admin_zones: { Args: Record<PropertyKey, never>; Returns: Json }
       adresse_site: { Args: Record<PropertyKey, never>; Returns: string }
       alerter: {
@@ -2460,6 +2545,10 @@ export type Database = {
         Args: { frequence: string; jour: string; rang: number }
         Returns: string
       }
+      declarer_entreprise: {
+        Args: { ninea: string; rccm: string }
+        Returns: undefined
+      }
       declarer_prestation_terminee: {
         Args: { reservation: string }
         Returns: Json
@@ -2494,6 +2583,7 @@ export type Database = {
           ville: string
         }[]
       }
+      effacer_pieces_identite: { Args: { fiche: string }; Returns: number }
       email_envoyable: { Args: { adresse: string }; Returns: boolean }
       email_html: {
         Args: {
@@ -2558,10 +2648,20 @@ export type Database = {
       }
       etat_emails: { Args: { depuis: string }; Returns: Json }
       examiner_verification: {
-        Args: { motif?: string; prestataire: string; valider: boolean }
+        Args: {
+          mode?: string
+          motif?: string
+          piece?: string
+          prestataire: string
+          valider: boolean
+        }
         Returns: undefined
       }
       exiger: { Args: { permission: string }; Returns: undefined }
+      expirer_pieces_identite: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       fcfa_texte:
         | { Args: { montant: number }; Returns: string }
         | { Args: { langue: string; montant: number }; Returns: string }
@@ -2709,6 +2809,7 @@ export type Database = {
         }
         Returns: string
       }
+      mon_entreprise: { Args: Record<PropertyKey, never>; Returns: Json }
       mon_litige: { Args: { litige: string }; Returns: Json }
       montant_reservation: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }

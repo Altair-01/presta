@@ -4,7 +4,7 @@ import { useMiseEnPage } from '../lib/miseEnPage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PieceVerification, TypePiece } from '@presta/types';
-import { Screen, Typo, Button, EnTete, Chargement, Etat, EtatEchec, Icone, PhotoEntiere, Visionneuse } from '../components';
+import { Screen, Typo, Button, EnTete, Chargement, Etat, EtatEchec, Icone, PhotoEntiere, Visionneuse, Champ } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { useUrlSignee } from '../lib/pieceJointe';
@@ -21,6 +21,8 @@ import {
   dossierModifiable,
   retirerPiece,
   soumettreVerification,
+  useMonEntreprise,
+  declarerEntreprise,
   useMaVerification,
 } from '../lib/verification';
 import type { RootStackParamList } from '../navigation/types';
@@ -247,7 +249,7 @@ export function VerificationScreen({ navigation }: Props) {
             </Typo>
           ) : null}
           <Typo niveau="footnote" ton="tertiaire">
-            {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter.')}</Typo>
+            {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a examiné votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification.')}</Typo>
         </View>
 
         {PIECES.map((p) => {
@@ -306,6 +308,8 @@ export function VerificationScreen({ navigation }: Props) {
             </View>
           );
         })}
+
+        <Entreprise />
       </ScrollView>
 
       {modifiable ? (
@@ -327,6 +331,70 @@ export function VerificationScreen({ navigation }: Props) {
         </View>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * NINEA / RCCM : déclarés ici, lus par l'équipe seule (le prestataire voit qu'ils sont
+ * déclarés et vérifiés, jamais les numéros). Vérifiés, ils ouvrent l'acompte en ligne.
+ */
+function Entreprise() {
+  const { c } = useTheme();
+  const { etat, recharger } = useMonEntreprise();
+  const [ninea, setNinea] = useState('');
+  const [rccm, setRccm] = useState('');
+  const [message, setMessage] = useState<{ texte: string; erreur: boolean } | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const declare = !!etat && (etat.ninea_declare || etat.rccm_declare);
+
+  async function enregistrer() {
+    setEnvoi(true);
+    setMessage(null);
+    const probleme = await declarerEntreprise(ninea, rccm);
+    setEnvoi(false);
+    if (probleme) return setMessage({ texte: probleme, erreur: true });
+    setNinea('');
+    setRccm('');
+    setMessage({ texte: t('Enregistré. L’équipe vérifiera ce numéro.'), erreur: false });
+    recharger();
+  }
+
+  return (
+    <View style={[styles.bloc, { backgroundColor: c.surface, borderColor: c.surface }]}>
+      <Typo niveau="headline">
+        {t('NINEA ou RCCM')}
+        {t(' · facultatif')}
+      </Typo>
+      <Typo niveau="footnote" ton="secondaire">
+        {t('Un NINEA ou un RCCM vérifié est nécessaire pour recevoir des acomptes par la plateforme. Sans, le paiement se règle directement avec le client. Ces numéros ne sont visibles que de l’équipe Presta Konnect.')}
+      </Typo>
+      {declare ? (
+        <Typo niveau="subheadline" ton={etat.verifie ? 'succes' : 'secondaire'}>
+          {[etat.ninea_declare ? 'NINEA' : null, etat.rccm_declare ? 'RCCM' : null].filter(Boolean).join(' · ')}
+          {' — '}
+          {etat.verifie ? t('vérifié par l’équipe') : t('en attente de vérification')}
+        </Typo>
+      ) : null}
+      <Champ libelle="NINEA" value={ninea} onChangeText={setNinea} placeholder="005123456 2G3" autoCapitalize="characters" autoCorrect={false} maxLength={13} />
+      <Champ libelle="RCCM" value={rccm} onChangeText={setRccm} placeholder="SN-DKR-2020-A-12345" autoCapitalize="characters" autoCorrect={false} maxLength={40} />
+      {declare ? (
+        <Typo niveau="footnote" ton="tertiaire">
+          {t('Saisir de nouveaux numéros remplace les précédents, qui seront à revérifier.')}</Typo>
+      ) : null}
+      {message ? (
+        <Typo niveau="footnote" ton={message.erreur ? 'erreur' : 'secondaire'}>
+          {message.texte}
+        </Typo>
+      ) : null}
+      <Button
+        compact
+        variante="secondaire"
+        label={t('Enregistrer')}
+        loading={envoi}
+        disabled={!ninea.trim() && !rccm.trim()}
+        onPress={enregistrer}
+      />
+    </View>
   );
 }
 

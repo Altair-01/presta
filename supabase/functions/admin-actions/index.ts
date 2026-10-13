@@ -1,6 +1,9 @@
 // Actions d'administration qui touchent à l'authentification : bloquer ou
 // débloquer la connexion d'un compte ; retirer le second facteur d'un membre
-// de l'équipe qui a perdu son téléphone.
+// de l'équipe qui a perdu son téléphone. Et `purger_fichiers` : effacer du
+// stockage les fichiers dont la base a retiré la ligne (pièces d'identité après
+// décision ou 30 jours, `fichiers_a_effacer`) — la base n'a pas le droit de le
+// faire elle-même.
 //
 // L'administrateur est identifié par son jeton, jamais par le corps de la
 // requête. La base vérifie sa permission et journalise (admin_bloquer) ;
@@ -49,6 +52,29 @@ Deno.serve(async (requete) => {
     return reponse(400, { erreur: 'corps' });
   }
   const { action, personne, raison } = corps;
+
+  if (action === 'purger_fichiers') {
+    // Tout membre de l'équipe peut la déclencher : elle n'efface que ce que la base a déjà
+    // retiré, et rien d'autre.
+    const { data: membre } = await admin.from('admin_membres').select('profil_id').eq('profil_id', acteur.id).maybeSingle();
+    if (!membre) return reponse(403, { erreur: 'permission_refusee' });
+    const { data: file, error: eFile } = await admin
+      .from('fichiers_a_effacer')
+      .select('id, bucket, chemin')
+      .order('id')
+      .limit(500);
+    if (eFile) return reponse(500, { erreur: 'base' });
+    let effaces = 0;
+    for (const seau of [...new Set((file ?? []).map((f) => f.bucket))]) {
+      const lot = (file ?? []).filter((f) => f.bucket === seau);
+      const { error: eRetrait } = await admin.storage.from(seau).remove(lot.map((f) => f.chemin));
+      if (eRetrait) continue;
+      await admin.from('fichiers_a_effacer').delete().in('id', lot.map((f) => f.id));
+      effaces += lot.length;
+    }
+    return reponse(200, { resultat: 'purge', effaces, restants: (file?.length ?? 0) - effaces });
+  }
+
   if ((action !== 'bloquer' && action !== 'debloquer' && action !== 'retirer_facteur') || typeof personne !== 'string' || !UUID.test(personne)) {
     return reponse(400, { erreur: 'parametres' });
   }

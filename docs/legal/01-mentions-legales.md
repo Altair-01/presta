@@ -48,9 +48,10 @@ inscrits.
 
 ## 4. Vérification des prestataires
 
-Une fiche marquée « vérifiée » a fait l'objet, avant sa publication, d'un contrôle
-documentaire par l'équipe : pièce d'identité du prestataire et photo de lui avec cette pièce,
-et, s'il les a fournis, NINEA ou registre du commerce et photos de réalisations. Ce contrôle
+Une fiche marquée « vérifiée » a fait l'objet, avant sa publication, d'un contrôle par
+l'équipe : identité du prestataire, sur sa pièce d'identité ou par téléphone ou appel vidéo
+sans enregistrement, et, s'il les a fournis, NINEA ou RCCM et photos de réalisations. Les
+pièces d'identité sont effacées après ce contrôle ; seule sa trace est conservée. Ce contrôle
 porte sur les éléments présentés au moment de la vérification. Il ne constitue ni une
 garantie de résultat, ni une caution de la qualité des prestations, ni une certification
 professionnelle.

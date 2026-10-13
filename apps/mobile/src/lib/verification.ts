@@ -26,7 +26,9 @@ export async function consulterPiece(piece: PieceVerification): Promise<string |
 
 /**
  * Ce que l'équipe demande, dans l'ordre où on le demande. `pdf` : la pièce
- * existe souvent en document scanné ; la photo de soi, elle, se prend.
+ * existe souvent en document scanné. Plus de selfie (13/10/2026) : l'équipe peut
+ * confirmer l'identité par téléphone ou appel vidéo, et les pièces sont effacées
+ * dès sa décision.
  */
 export const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean; pdf?: boolean }[] = [
   {
@@ -38,15 +40,9 @@ export const PIECES: { type: TypePiece; titre: string; aide: string; requise: bo
   },
   { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true, pdf: true },
   {
-    type: 'selfie',
-    titre: t('Photo de vous avec la pièce'),
-    aide: t('Votre visage et la pièce d’identité sur la même photo.'),
-    requise: true,
-  },
-  {
     type: 'registre',
-    titre: t('NINEA ou registre du commerce'),
-    aide: t('Si vous en avez un. Il rassure les clients professionnels. Photo ou PDF.'),
+    titre: t('Justificatif NINEA ou RCCM'),
+    aide: t('Si vous en avez un : il permet à l’équipe de vérifier le numéro déclaré plus bas. Photo ou PDF.'),
     requise: false,
     pdf: true,
   },
@@ -217,8 +213,40 @@ export async function examinerVerification(
     valider,
     motif: motif?.trim() || undefined,
   });
-  if (!error) return null;
+  if (!error) {
+    // Les pièces d'identité viennent d'être retirées par la base : leurs fichiers partent du stockage.
+    await supabase.functions.invoke('admin-actions', { body: { action: 'purger_fichiers' } }).catch(() => null);
+    return null;
+  }
   if (error.hint === 'motif_requis') return t('Expliquez au prestataire ce qu’il doit corriger.');
   if (error.hint === 'rien_a_examiner') return t('Ce dossier a déjà été examiné.');
   return t('Décision non enregistrée. Réessayez.');
+}
+
+/** Ce que le prestataire voit de son NINEA / RCCM : déclarés ou non, vérifiés ou non — jamais les numéros. */
+export interface EtatEntreprise {
+  ninea_declare: boolean;
+  rccm_declare: boolean;
+  verifie: boolean;
+}
+
+export function useMonEntreprise() {
+  const [etat, setEtat] = useState<EtatEntreprise | null>(null);
+  const lire = useCallback(async () => {
+    const { data } = await supabase.rpc('mon_entreprise');
+    setEtat((data as unknown as EtatEntreprise | null) ?? null);
+  }, []);
+  useEffect(() => {
+    lire();
+  }, [lire]);
+  return { etat, recharger: lire };
+}
+
+/** Déclarer NINEA et / ou RCCM. Null si c'est enregistré, sinon le message à afficher. */
+export async function declarerEntreprise(ninea: string, rccm: string): Promise<string | null> {
+  const { error } = await supabase.rpc('declarer_entreprise', { ninea: ninea.trim(), rccm: rccm.trim() });
+  if (!error) return null;
+  if (error.hint === 'ninea_invalide') return t('NINEA invalide : 7 à 9 chiffres, éventuellement suivis du code à 3 caractères.');
+  if (error.hint === 'rccm_invalide') return t('RCCM invalide : par exemple SN-DKR-2020-A-12345.');
+  return t('Enregistrement impossible. Réessayez.');
 }

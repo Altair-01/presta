@@ -77,23 +77,59 @@ function Piece({ piece }: { piece: Detail['pieces'][number] }) {
   );
 }
 
-/** Décision sur un dossier soumis : valider, ou demander une correction motivée. */
+/**
+ * Efface du stockage les fichiers que la base a retirés (pièces d'identité après décision ou
+ * 30 jours). Sans incidence si rien n'attend : on l'appelle après chaque décision.
+ */
+async function purgerFichiers() {
+  await supabaseNavigateur().functions.invoke('admin-actions', { body: { action: 'purger_fichiers' } }).catch(() => null);
+}
+
+/**
+ * Décision sur un dossier soumis : valider (en disant comment l'identité a été contrôlée —
+ * l'attestation qui reste une fois les pièces effacées), ou demander une correction motivée.
+ */
 function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
   const o = useOutils();
   const { t } = o;
   const [choix, setChoix] = useState<'valider' | 'corriger' | null>(null);
+  const [mode, setMode] = useState<'document' | 'telephone' | 'visio'>('document');
+  const [piece, setPiece] = useState<string>('cni');
   async function executer(raison: string) {
     const { error } = await appeler('examiner_verification', {
       prestataire: fiche,
       valider: choix === 'valider',
       motif: choix === 'corriger' ? raison : null,
+      mode: choix === 'valider' ? mode : null,
+      piece: choix === 'valider' ? piece : null,
     });
     if (error) return messageErreur(o, error);
+    await purgerFichiers();
     apres();
     return null;
   }
   return (
     <>
+      <div className="ligne">
+        <label className="champ">
+          {t('Identité contrôlée')}
+          <select className="saisie" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
+            <option value="document">{t('Sur la pièce déposée')}</option>
+            <option value="telephone">{t('Par téléphone')}</option>
+            <option value="visio">{t('Par appel vidéo (sans enregistrement)')}</option>
+          </select>
+        </label>
+        <label className="champ">
+          {t('Type de pièce')}
+          <select className="saisie" value={piece} onChange={(e) => setPiece(e.target.value)}>
+            <option value="cni">{t('Carte d’identité')}</option>
+            <option value="carte_cedeao">{t('Carte CEDEAO')}</option>
+            <option value="passeport">{t('Passeport')}</option>
+            <option value="permis">{t('Permis de conduire')}</option>
+            <option value="autre">{t('Autre')}</option>
+          </select>
+        </label>
+      </div>
       <div className="ligne">
         <button className="bouton plein petit" onClick={() => setChoix('valider')}>
           {t('Valider le dossier')}
@@ -108,8 +144,8 @@ function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
           titre={choix === 'valider' ? t('Valider ce prestataire ?') : t('Demander une correction ?')}
           texte={
             choix === 'valider'
-              ? t('La fiche reçoit le badge vérifié et devient visible des clients. Le prestataire est prévenu.')
-              : t('Le prestataire reçoit votre message, corrige son dossier et le renvoie. La fiche reste invisible en attendant.')
+              ? t('La fiche reçoit le badge vérifié et devient visible des clients. Le prestataire est prévenu. Les pièces d’identité sont effacées ; seule l’attestation reste.')
+              : t('Le prestataire reçoit votre message, corrige son dossier et le renvoie. La fiche reste invisible en attendant. Les pièces d’identité sont effacées : il les déposera de nouveau.')
           }
           libelleConfirmer={choix === 'valider' ? t('Valider') : t('Envoyer la demande')}
           raison={choix === 'corriger' ? 'obligatoire' : undefined}
@@ -118,6 +154,63 @@ function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * NINEA et RCCM : lisibles par l'équipe seule, sur demande (chaque lecture est journalisée).
+ * Vérifiés, ils ouvriront l'acompte en ligne au prestataire.
+ */
+function Entreprise({ fiche }: { fiche: string }) {
+  const o = useOutils();
+  const { t } = o;
+  const peut = usePeut();
+  const [donnees, setDonnees] = useState<{ ninea: string | null; rccm: string | null; verifie_le: string | null } | null | undefined>(undefined);
+  const [erreur, setErreur] = useState<string | null>(null);
+  async function lire() {
+    const { data, error } = await appeler<{ ninea: string | null; rccm: string | null; verifie_le: string | null } | null>('admin_entreprise', { prestataire: fiche });
+    if (error) return setErreur(messageErreur(o, error));
+    setDonnees(data);
+  }
+  async function verifier(valide: boolean) {
+    const { error } = await appeler('admin_verifier_entreprise', { prestataire: fiche, valide });
+    if (error) return setErreur(messageErreur(o, error));
+    await lire();
+  }
+  return (
+    <section className="carte">
+      <h2>{t('NINEA et RCCM')}</h2>
+      {donnees === undefined ? (
+        <button className="bouton vide petit" onClick={lire}>
+          {t('Afficher (consultation tracée)')}
+        </button>
+      ) : donnees === null ? (
+        <p className="secondaire">{t('Aucun numéro déclaré : pas d’acompte en ligne pour ce prestataire.')}</p>
+      ) : (
+        <>
+          <dl className="proprietes">
+            <dt>NINEA</dt>
+            <dd>{donnees.ninea ?? '—'}</dd>
+            <dt>RCCM</dt>
+            <dd>{donnees.rccm ?? '—'}</dd>
+            <dt>{t('Vérifié')}</dt>
+            <dd>{donnees.verifie_le ? o.dateHeure(donnees.verifie_le) : t('Non')}</dd>
+          </dl>
+          {peut('providers.validate') ? (
+            donnees.verifie_le ? (
+              <button className="bouton vide petit" onClick={() => verifier(false)}>
+                {t('Retirer la vérification')}
+              </button>
+            ) : (
+              <button className="bouton vide petit" onClick={() => verifier(true)}>
+                {t('Marquer comme vérifié')}
+              </button>
+            )
+          ) : null}
+        </>
+      )}
+      {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
+    </section>
   );
 }
 
@@ -292,6 +385,7 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                     </section>
                   </div>
                   <aside>
+                    <Entreprise fiche={d.fiche.id} />
                     <section className="carte">
                       <h2>{t('Compte')}</h2>
                       {d.titulaire.statut !== 'actif' && d.titulaire.statut_motif ? (
@@ -432,7 +526,10 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
 
               {onglet === 'documents' ? (
                 d.pieces.length === 0 ? (
-                  <Vide titre={t('Aucune pièce')} texte={t('Le prestataire n’a pas encore déposé de pièce.')} />
+                  <Vide
+                    titre={t('Aucune pièce')}
+                    texte={t('Les pièces d’identité sont effacées dès la décision, ou 30 jours après leur dépôt. L’attestation reste au journal (onglet Activité).')}
+                  />
                 ) : (
                   <>
                     <p className="note-source">{t('Chaque ouverture d’une pièce est inscrite au journal d’audit.')}</p>
