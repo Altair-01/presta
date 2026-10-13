@@ -2,31 +2,35 @@
    (l'application l'a repris le 12/10/2026) ; police du système ; l'émeraude porte l'action,
    le laiton ne porte que la confiance (badge vérifié, tarif). */
 :root {
-  /* Thème « Émeraude » (07/10/2026) : fond clair, texte indigo, émeraude pour
-     l'action, laiton pour la confiance. Les noms des jetons datent du thème
-     sombre (nuit = fond, crème = texte, rose = action) : ils gardent leur rôle. */
-  --nuit: #f6f8f4;
+  /* Charte « Orange » (13/10/2026, handoff « 2a Orange », comme l'application) : fond crème,
+     cartes blanches, texte brun, dégradé orange réservé au logo et à l'action principale,
+     jaune soleil pour ce qui atteste (vérifié), vert pour « libre » seulement. Les noms des
+     jetons datent du thème sombre (nuit = fond, crème = texte, rose = action) : ils gardent
+     leur rôle. */
+  --nuit: #fffaf5;
   --surface: #ffffff;
-  --surface-haute: #ecf1ec;
-  --creme: #0d1133;
-  --creme-2: #4a4f7a;
-  --creme-3: #5d6286; /* ≥ 4,5:1 sur fond, surface et surface haute (WCAG AA) */
-  --rose: #0f7a5a;
-  --rose-presse: #0b5e45;
-  --sur-rose: #ffffff;
-  --lien: #0b5e45;
-  --laiton: #c9a04b;
-  --laiton-clair: #8a6b1f; /* texte laiton : tarifs, mentions de confiance */
-  --laiton-pale: #f7f0de;
-  --trait: rgba(13, 40, 30, 0.09);
-  --trait-fort: rgba(13, 40, 30, 0.22);
+  --surface-haute: #fff4e6;
+  --creme: #35150f;
+  --creme-2: #80665b;
+  --creme-3: #7d6a61; /* ≥ 4,5:1 sur fond, surface et surface haute (WCAG AA) */
+  --rose: #ff6b3d; /* fond de l'action ; jamais en texte courant (2,6:1) */
+  --rose-presse: #f05a2e;
+  --sur-rose: #35150f; /* libellé posé sur l'orange : brun (en blanc, 2,1:1) */
+  --degrade: linear-gradient(90deg, #ff9f43 0%, #ff6b3d 100%);
+  --accent: #e5532a; /* titres accentués (≥ 24 px), onglet actif, contour de focus (≥ 3:1) */
+  --lien: #c4431f;
+  --laiton: #ffca57; /* jaune soleil : badge vérifié, étoiles */
+  --laiton-clair: #8a5410; /* texte « laiton » : tarifs, mentions de confiance */
+  --laiton-pale: #fff1cf;
+  --trait: rgba(53, 21, 15, 0.08);
+  --trait-fort: rgba(53, 21, 15, 0.2);
   --succes: #1f7a4f;
   --erreur: #b04a4a;
-  --info: #1c6e86;
-  --ombre: 0 1px 2px rgba(13, 40, 30, 0.05), 0 8px 24px rgba(13, 40, 30, 0.06);
-  --ombre-forte: 0 1px 2px rgba(13, 40, 30, 0.05), 0 14px 40px rgba(13, 40, 30, 0.08);
+  --info: #2c5a96;
+  --ombre: 0 1px 2px rgba(53, 21, 15, 0.05), 0 8px 22px rgba(53, 21, 15, 0.06);
+  --ombre-forte: 0 1px 2px rgba(53, 21, 15, 0.05), 0 14px 40px rgba(53, 21, 15, 0.09);
 
-  --police: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;
+  --police: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --gouttiere: clamp(16px, 4vw, 48px);
   --large: 1120px;
   --rayon: 20px;
@@ -39,12 +43,12 @@
    sans cela, un menu « caché » restait affiché et bloquait les clics (08/10/2026). */
 [hidden] { display: none !important; }
 /* Focus au clavier : un contour émeraude partout (le navigateur en dessinait un par défaut, d'une autre couleur). */
-:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  /* Un halo émeraude très diffus en haut de page, sur le fond clair. */
-  background: radial-gradient(80% 50% at 90% -10%, rgba(15, 122, 90, 0.1), transparent 60%) no-repeat, var(--nuit);
+  /* Un halo orange diffus en haut à droite, sur le fond crème. */
+  background: radial-gradient(80% 50% at 90% -10%, rgba(255, 159, 67, 0.22), transparent 60%) no-repeat, var(--nuit);
   color: var(--creme);
   font-family: var(--police);
   font-size: 16px;
@@ -82,10 +86,10 @@ p { margin: 0; }
 
 /* En-tête */
 /* En-tête en verre clair : le contenu passe dessous, flouté. Repli opaque si le flou n'est pas pris en charge. */
-.entete { position: sticky; top: 0; z-index: 10; background: rgba(246, 248, 244, 0.94); border-bottom: 1px solid rgba(13, 40, 30, 0.08); }
+.entete { position: sticky; top: 0; z-index: 10; background: rgba(255, 250, 245, 0.94); border-bottom: 1px solid rgba(53, 21, 15, 0.08); }
 @supports (backdrop-filter: blur(1px)) { .entete { background: rgba(246, 248, 244, 0.78); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); } }
 .entete .barre { max-width: var(--large); margin: 0 auto; padding: 12px var(--gouttiere); display: flex; align-items: center; gap: 16px; }
-.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; white-space: nowrap; }
 /* Le signe a 7,5 px de vide à gauche dans son dessin (viewBox 32, barre à x = 8) :
    compensé, il démarre sur le bord du contenu, comme les liens et les titres. */
 .marque svg { width: 30px; height: 30px; flex: none; margin-left: -7.5px; }
@@ -101,7 +105,7 @@ p { margin: 0; }
 /* Le compte à la hauteur de la recherche (40 px), pour une ligne régulière. */
 .entete .compte .bouton { min-height: 40px; }
 .bouton-connexion svg { flex: none; }
-.pastille-compteur { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--laiton); color: var(--nuit); font-size: 12px; font-weight: 600; text-align: center; line-height: 18px; }
+.pastille-compteur { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--laiton); color: var(--creme); font-size: 12px; font-weight: 600; text-align: center; line-height: 18px; }
 /* Navigation sur sa propre ligne, sous la marque, la recherche et le compte :
    toujours pour une personne connectée (ses 5 à 7 liens ne tiennent pas à côté
    de la recherche), sous 1000 px pour un visiteur, et sur téléphone. Le texte
@@ -137,10 +141,10 @@ p { margin: 0; }
 }
 
 /* En-tête : la recherche et la connexion d'abord. */
-.recherche-entete { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--trait); border-radius: 999px; padding-left: 16px; min-height: 42px; box-shadow: 0 1px 2px rgba(13, 40, 30, 0.05); }
+.recherche-entete { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--trait); border-radius: 999px; padding-left: 16px; min-height: 42px; box-shadow: 0 1px 2px rgba(53, 21, 15, 0.05); }
 .recherche-entete input { background: none; border: 0; color: var(--creme); font: inherit; font-size: 14px; width: 180px; outline: none; }
 .recherche-entete input::placeholder { color: var(--creme-3); }
-.recherche-entete:focus-within { outline: 3px solid var(--rose); outline-offset: 2px; }
+.recherche-entete:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 .bouton-icone { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border-radius: 999px; border: 0; background: transparent; color: var(--creme); cursor: pointer; }
 .bouton-icone:hover { background: var(--surface-haute); }
 .recherche-mobile { display: none; border: 1px solid var(--trait-fort); }
@@ -165,8 +169,9 @@ p { margin: 0; }
   font: inherit; font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer;
   background: transparent; color: var(--creme); transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.bouton.plein { background: var(--rose); color: var(--sur-rose); }
-.bouton.plein:hover { background: var(--rose-presse); }
+.bouton.plein { background: var(--degrade); color: var(--sur-rose); font-weight: 700; box-shadow: 0 8px 20px rgba(255, 107, 61, 0.3); }
+.bouton.plein:hover { background: var(--degrade); opacity: 0.92; }
+.bouton.plein:active { transform: scale(0.98); }
 .bouton.vide { border-color: var(--trait-fort); }
 .bouton.vide:hover { border-color: var(--creme-2); }
 .bouton.discret { color: var(--lien); padding: 0 8px; min-height: 36px; }
@@ -197,7 +202,7 @@ label.champ { display: grid; gap: 6px; font-size: 14px; color: var(--creme-2); }
    et un cadre pour l'obligatoire — jamais la couleur seule. */
 .mention { display: inline-block; margin-left: 4px; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--creme-3); vertical-align: middle; }
 .mention-requise { padding: 0 8px; border: 1px solid var(--trait-fort); border-radius: 999px; color: var(--creme); }
-.champ input:focus, .champ textarea:focus, .champ select:focus, .saisie:focus { outline: 3px solid var(--rose); outline-offset: 1px; }
+.champ input:focus, .champ textarea:focus, .champ select:focus, .saisie:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
 input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--laiton); }
 .bascule { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .bascule > div { flex: 1; }
@@ -229,12 +234,12 @@ a.carte:hover { background: var(--surface-haute); }
 
 /* Statuts */
 .statut { display: inline-block; padding: 2px 12px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 500; white-space: nowrap; }
-.statut.en_attente { background: rgba(201, 160, 75, 0.18); border-color: #c9a04b; color: #8a6b1f; }
+.statut.en_attente { background: var(--laiton-pale); border-color: var(--laiton); color: var(--laiton-clair); }
 .statut.confirmee { background: rgba(31, 122, 79, 0.1); border-color: #1f7a4f; color: #1f7a4f; }
 .statut.refusee { background: rgba(176, 74, 74, 0.09); border-color: #b04a4a; color: #b04a4a; }
-.statut.annulee { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
-.statut.terminee { background: var(--surface-haute); border-color: var(--trait-fort); color: #4a4f7a; }
-.verifie { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--laiton); color: var(--nuit); font-size: 13px; font-weight: 600; }
+.statut.annulee { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
+.statut.terminee { background: var(--surface-haute); border-color: var(--trait-fort); color: var(--creme-2); }
+.verifie { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--laiton); color: var(--creme); font-size: 13px; font-weight: 700; }
 
 /* Fiches dans les listes */
 .fiche-carte { background: var(--surface); border-radius: var(--rayon); overflow: hidden; text-decoration: none; display: grid; transition: background-color 0.15s ease; }
@@ -304,7 +309,7 @@ dialog.dialogue {
   border: 1px solid var(--trait-fort); border-radius: 18px; background: var(--surface); color: var(--creme);
   padding: 24px; width: min(520px, calc(100vw - 32px));
 }
-dialog.dialogue::backdrop { background: rgba(13, 17, 51, 0.4); }
+dialog.dialogue::backdrop { background: rgba(53, 21, 15, 0.32); }
 dialog.dialogue h2 { font-size: 20px; }
 .lien-compact { background: none; border: 0; padding: 0; font: inherit; font-size: inherit; color: var(--creme-3); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .lien-compact:hover { color: var(--creme-2); }
@@ -337,7 +342,7 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
 .juridique p, .juridique li { color: var(--creme-2); }
 .juridique strong { color: var(--creme); }
 .juridique ul, .juridique ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
-.juridique mark { background: rgba(201, 160, 75, 0.22); color: var(--creme); border-radius: 4px; padding: 0 3px; }
+.juridique mark { background: rgba(255, 202, 87, 0.35); color: var(--creme); border-radius: 4px; padding: 0 3px; }
 .juridique code { font-size: 14px; background: var(--surface); border-radius: 4px; padding: 0 4px; }
 .juridique .avertissement { color: var(--creme); font-size: 15px; }
 .juridique .sommaire ol { margin: 10px 0 0; }
@@ -384,7 +389,7 @@ div.champ { display: grid; gap: 6px; font-size: 14px; color: var(--creme-2); }
   border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0;
 }
 .mot-de-passe .oeil:hover { color: var(--creme); }
-.mot-de-passe .oeil:focus-visible { outline: 3px solid var(--rose); outline-offset: -2px; }
+.mot-de-passe .oeil:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
 .mot-de-passe .oeil svg { width: 22px; height: 22px; }
 /* Edge ajoute son propre œil aux champs de mot de passe : un seul suffit. */
 input::-ms-reveal, input::-ms-clear { display: none; }
@@ -450,7 +455,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
   border-radius: 20px; background: var(--nuit); cursor: text; min-width: 0; position: relative;
 }
 .barre-recherche .segment.principal { flex: 2 1 260px; }
-.barre-recherche .segment:focus-within { outline: 3px solid var(--rose); outline-offset: 0; background: var(--surface); }
+.barre-recherche .segment:focus-within { outline: 3px solid var(--accent); outline-offset: 0; background: var(--surface); }
 .barre-recherche .segment svg { flex: none; color: var(--creme); }
 .barre-recherche .segment-texte { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .barre-recherche .segment-titre { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--creme); }

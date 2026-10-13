@@ -33,10 +33,10 @@ export function CarteFiche({ p, o }: { p: FicheListee; o: Outils }) {
       </Couverture>
       <div className="corps">
         <div className="ligne entre">
-          <h3 className="coupe">{p.nom_entreprise}</h3>
+          <h3>{p.nom_entreprise}</h3>
           <span className="petit secondaire chiffres">{note ? `★ ${note} (${p.nb_avis})` : o.t('Nouveau')}</span>
         </div>
-        <span className="petit secondaire coupe">{[o.catalogue(p.metier), lieu].filter(Boolean).join(' · ')}</span>
+        <span className="petit secondaire">{[o.catalogue(p.metier), lieu].filter(Boolean).join(' · ')}</span>
         {p.a_partir_de_fcfa !== null ? (
           <span className="laiton chiffres">{o.t('dès {prix}', { prix: o.fcfa(p.a_partir_de_fcfa) })}</span>
         ) : null}

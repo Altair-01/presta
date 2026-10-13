@@ -12,7 +12,7 @@
 /* Ouverture : la recherche d'abord. */
 .ouverture { padding-block: clamp(40px, 7vw, 88px) clamp(40px, 6vw, 72px); }
 .titre { font-size: clamp(36px, 6.4vw, 68px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 700 !important; margin-block: 16px 18px !important; max-width: 17ch; }
-.titre em { font-style: normal; color: var(--rose); }
+.titre em { font-style: normal; color: var(--accent); }
 .chapeau { font-size: clamp(17px, 2vw, 20px); color: var(--creme-2); max-width: 56ch; }
 
 .recherche { margin-top: 28px; max-width: 1040px; }
@@ -30,11 +30,11 @@
   background: var(--surface); border: 1px solid var(--trait); border-radius: 18px; padding: 18px 18px 20px;
   text-decoration: none; transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease; display: block;
 }
-.famille:hover { border-color: rgba(15, 122, 90, 0.45); box-shadow: 0 10px 24px rgba(13, 40, 30, 0.09); transform: translateY(-2px); }
+.famille:hover { border-color: rgba(255, 107, 61, 0.45); box-shadow: 0 10px 24px rgba(53, 21, 15, 0.09); transform: translateY(-2px); }
 .famille:hover .pastille { background: var(--rose); color: var(--sur-rose); }
 .pastille { transition: background-color 0.2s ease, color 0.2s ease; }
 @media (prefers-reduced-motion: reduce) { .famille:hover { transform: none; } }
-.famille:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.famille:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .pastille { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-haute); color: var(--creme); display: grid; place-items: center; margin-bottom: 14px; border-radius: 14px; }
 .pastille svg { width: 21px; height: 21px; }
 .famille strong { display: block; font-size: 16px; font-weight: 600; margin-bottom: 5px; }

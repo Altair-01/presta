@@ -9,14 +9,25 @@ import { libelleCatalogue, montant, traduire, type Langue } from '@presta/i18n';
  */
 export const TAILLE = { width: 1200, height: 630 };
 
-const COULEURS = { fond: '#f6f8f4', texte: '#0d1133', second: '#4a4f7a', action: '#0f7a5a', laiton: '#8a6b1f', pale: '#f7f0de' };
+// Charte « Orange » (13/10/2026). `action` : texte accentué (lisible, 3,7:1 au moins en grand).
+const COULEURS = { fond: '#fffaf5', texte: '#35150f', second: '#80665b', action: '#c4431f', laiton: '#8a5410', pale: '#fff1cf' };
 
+/** Le signe en SVG (même géométrie que le logo), puis le nom. */
 function Marque() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, fontWeight: 700, color: COULEURS.texte }}>
-      <div style={{ width: 22, height: 40, borderRadius: 11, background: COULEURS.texte }} />
-      <div style={{ width: 26, height: 26, borderRadius: 13, background: '#c9a04b', marginLeft: -20, marginTop: -14 }} />
-      presta konnect
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 32, fontWeight: 800, color: COULEURS.texte }}>
+      <svg width="48" height="48" viewBox="0 0 32 32">
+        <defs>
+          <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FF7A3D" /><stop offset="1" stopColor="#F04E2A" /></linearGradient>
+          <linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FF9F43" /><stop offset="1" stopColor="#FF6B3D" /></linearGradient>
+          <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFCA57" /><stop offset="1" stopColor="#FFA348" /></linearGradient>
+          <clipPath id="u"><rect x="6" y="4" width="9" height="24" rx="4.5" /><rect x="6" y="4" width="20" height="16" rx="8" /></clipPath>
+        </defs>
+        <rect x="6" y="4" width="9" height="24" rx="4.5" fill="url(#f)" />
+        <rect x="6" y="4" width="20" height="16" rx="8" fill="url(#p)" />
+        <circle cx="11.5" cy="10.5" r="7" fill="url(#s)" clipPath="url(#u)" />
+      </svg>
+      Presta Konnect
     </div>
   );
 }
@@ -25,7 +36,7 @@ export function imageSite(langue: Langue) {
   const t = (x: string) => traduire(langue, x);
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: COULEURS.fond }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: COULEURS.fond, backgroundImage: 'radial-gradient(circle at 92% 0%, rgba(255,159,67,0.28), rgba(255,159,67,0) 55%)' }}>
         <Marque />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ fontSize: 68, fontWeight: 700, color: COULEURS.texte, lineHeight: 1.08, maxWidth: 900 }}>

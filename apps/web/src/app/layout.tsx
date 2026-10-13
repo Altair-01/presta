@@ -1,4 +1,5 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
 import { headers } from 'next/headers';
 import './tailwind.css';
 import { FournisseurLangue } from '@/components/Langue';
@@ -10,6 +11,12 @@ import { SurveillanceSession } from '@/components/SurveillanceSession';
 import { FournisseurToasts } from '@/components/Toasts';
 import { Mesure } from '@/components/Mesure';
 
+// Inter (charte « Orange ») : servie par le site lui-même (next/font la télécharge à la
+// compilation), aucune requête vers Google depuis le navigateur.
+const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-inter', display: 'swap' });
+
+export const viewport: Viewport = { themeColor: '#FFFAF5' };
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
   return {
@@ -17,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: 'Presta Konnect', template: '%s · Presta Konnect' },
     applicationName: 'Presta Konnect',
     description: t('Des prestataires vérifiés partout au Sénégal : recherchez, écrivez, réservez.'),
-    icons: { icon: '/favicon.svg' },
+    icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: '/apple-touch-icon.png' },
     // Par défaut, une page n'est pas indexée : seules les pages publiques qui le déclarent
     // (lib/seo.ts, metadonnees) le sont, et seulement une fois le référencement ouvert
     // (lib/indexation). Une page ajoutée sans y penser reste ainsi hors des moteurs.
@@ -35,7 +42,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
   // sur le site en ligne seulement (en local, Vercel ne sert pas ses scripts).
   const mesure = MESURE_ACTIVE && estSiteEnLigne((await headers()).get('host'));
   return (
-    <html lang={langue}>
+    <html lang={langue} className={inter.variable}>
       <body>
         <FournisseurLangue langue={langue}>
           <FournisseurToasts>

@@ -39,7 +39,7 @@
   --color-destructive: var(--erreur);
   --color-border: var(--trait);
   --color-input: var(--trait-fort);
-  --color-ring: var(--rose);
+  --color-ring: var(--accent);
   --color-laiton: var(--laiton);
   --color-laiton-texte: var(--laiton-clair);
   --radius-sm: 10px;

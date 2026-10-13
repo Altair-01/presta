@@ -140,7 +140,7 @@ function Liste({ moi }: { moi: User }) {
                   {initiales(nom)}
                 </span>
                 <span className="plein">
-                  <strong className="coupe" style={{ display: 'block' }}>
+                  <strong style={{ display: 'block' }}>
                     {nom}
                   </strong>
                   <span className={`coupe petit ${f.nonLus ? '' : 'secondaire'}`} style={{ display: 'block' }}>

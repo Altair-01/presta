@@ -291,13 +291,20 @@ utilitaires, pour qu'une classe Tailwind l'emporte. Les couleurs shadcn (`primar
 pour `npx shadcn add <lien 21st.dev>`. Un composant importé : textes par `t()`, accessibilité et
 politique de sécurité à vérifier, dépendances (Motion, Radix) seulement si l'effet le vaut.
 
-**Thème du site : clair « Émeraude »** (07/10/2026, maquette « Web Émeraude » de Claude
-Design ; l'application l'a repris le 12/10/2026) — fond `#F6F8F4` avec un halo émeraude diffus, cartes blanches, texte indigo
-`#0D1133`, action en émeraude `#0F7A5A` (survol `#0B5E45`, liens `--lien`), laiton gardé pour
-la confiance (badge vérifié, tarifs, texte `#8A6B1F`). Les jetons de `globals.css` gardent leurs
-noms du thème sombre (`--nuit` = fond, `--creme` = texte, `--rose` = action). En-tête en verre
-clair (flou, repli opaque) ; barre de recherche en segments Quoi / Où / Quand (`.barre-recherche`,
-accueil et /recherche). Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
+**Thème du site : charte « Orange »** (13/10/2026, comme l'application ; « Émeraude » du 07/10
+au 12/10) — fond crème `#FFFAF5` avec un halo orange diffus, cartes blanches, texte brun
+`#35150F`, police Inter (`next/font/google`, servie par le site, variable `--font-inter`).
+L'action principale (`.bouton.plein`) porte le dégradé orange (`--degrade`) avec un libellé
+**brun** (`--sur-rose`) ; `--rose` (`#FF6B3D`) ne sert jamais de couleur de texte. Titres
+accentués et contours de focus en `--accent` (`#E5532A`), liens en `--lien` (`#C4431F`), jaune
+soleil `--laiton` pour ce qui atteste (badge vérifié, texte brun dessus), tarifs en
+`--laiton-clair` (`#8A5410`). Les jetons de `globals.css` gardent leurs noms du thème sombre
+(`--nuit` = fond, `--creme` = texte, `--rose` = action). Logo : `components/Signe.tsx` (SVG,
+géométrie de `apps/mobile/assets/brand/logo-symbole.svg`) ; favicons, icônes et
+`app/manifest.ts` tirés du même handoff. Aucun libellé tronqué (pas de `.coupe` sur un nom ou
+un métier). En-tête en verre clair (flou, repli opaque) ; barre de recherche en segments
+Quoi / Où / Quand (`.barre-recherche`, accueil et /recherche).
+Tout le site est la plateforme, accueil compris (`app/(site)/page.tsx`) : un seul
 en-tête (recherche et connexion d'abord), un seul pied de page (plan du site,
 choix de langue, mentions). Plan : accueil, `/recherche`, `/categories`
 (métiers), fiches, `/devenir-prestataire`, `/aide`, connexion, espaces client,

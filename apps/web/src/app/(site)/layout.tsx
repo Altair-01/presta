@@ -25,7 +25,7 @@ export default async function Site({ children }: { children: React.ReactNode }) 
         <div className="mx-auto flex max-w-[var(--large)] flex-wrap items-center gap-x-7 gap-y-3 px-[var(--gouttiere)] py-6 text-[14px] text-muted-foreground">
           <Link className="marque !text-[17px]" href={lien(langue, '/')}>
             <Signe />
-            <span>presta konnect</span>
+            <span>Presta Konnect</span>
           </Link>
           <nav aria-label={t('Liens utiles')} className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href={lien(langue, '/services')} className="hover:text-foreground">{t('Services')}</Link>

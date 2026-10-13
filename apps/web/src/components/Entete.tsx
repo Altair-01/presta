@@ -33,7 +33,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
       <div className="barre">
         <Link className="marque" href={lien(langue, '/')}>
           <Signe />
-          <span>presta konnect</span>
+          <span>Presta Konnect</span>
         </Link>
         <Navigation liens={liens} />
         <div className="compte">

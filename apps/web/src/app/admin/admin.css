@@ -11,7 +11,7 @@
 .evitement { position: absolute; left: -9999px; top: 8px; z-index: 50; }
 .evitement:focus { left: 8px; background: var(--rose); color: var(--sur-rose); padding: 8px 12px; border-radius: 8px; }
 :where(.admin) a:focus-visible, :where(.admin) button:focus-visible, :where(.admin) [tabindex]:focus-visible {
-  outline: 3px solid var(--rose); outline-offset: 2px;
+  outline: 3px solid var(--accent); outline-offset: 2px;
 }
 
 .admin-barre {
@@ -88,7 +88,7 @@ table.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
 .tableau th { text-align: left; font-weight: 500; font-size: 13px; color: var(--creme-2); padding: 10px 12px; border-bottom: 1px solid var(--trait); white-space: nowrap; background: var(--surface); }
 .tableau td { padding: 10px 12px; border-bottom: 1px solid var(--trait); vertical-align: top; }
 .tableau tr:last-child td { border-bottom: 0; }
-.tableau tbody tr:hover { background: rgba(13, 40, 30, 0.03); }
+.tableau tbody tr:hover { background: rgba(53, 21, 15, 0.03); }
 .tableau td.nombre, .tableau th.nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tableau a.lien-ligne { color: var(--creme); font-weight: 600; text-decoration: none; }
 .tableau a.lien-ligne:hover { text-decoration: underline; }
@@ -97,13 +97,13 @@ table.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
 
 /* Statuts supplémentaires */
 .statut.actif { background: rgba(31, 122, 79, 0.1); border-color: #1f7a4f; color: #1f7a4f; }
-.statut.suspendu { background: rgba(201, 160, 75, 0.18); border-color: #c9a04b; color: #8a6b1f; }
+.statut.suspendu { background: var(--laiton-pale); border-color: var(--laiton); color: var(--laiton-clair); }
 .statut.bloque { background: rgba(176, 74, 74, 0.09); border-color: #b04a4a; color: #b04a4a; }
-.statut.soumise { background: rgba(201, 160, 75, 0.18); border-color: #c9a04b; color: #8a6b1f; }
+.statut.soumise { background: var(--laiton-pale); border-color: var(--laiton); color: var(--laiton-clair); }
 .statut.validee { background: rgba(31, 122, 79, 0.1); border-color: #1f7a4f; color: #1f7a4f; }
-.statut.brouillon, .statut.aucune { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
+.statut.brouillon, .statut.aucune { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
 .statut.paye { background: rgba(31, 122, 79, 0.1); border-color: #1f7a4f; color: #1f7a4f; }
-.statut.non_paye { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
+.statut.non_paye { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
 .statut.succes { border-color: #1f7a4f; color: #1f7a4f; }
 .statut.refus, .statut.echec { border-color: #b04a4a; color: #b04a4a; }
 
@@ -200,21 +200,21 @@ ul.repartition .chiffres { text-align: right; }
 /* Modération */
 .statut.gravite-critique { background: rgba(176, 74, 74, 0.14); border-color: #b04a4a; color: #8f2f2f; font-weight: 600; }
 .statut.gravite-haute { background: rgba(176, 74, 74, 0.08); border-color: #b04a4a; color: #b04a4a; }
-.statut.gravite-moyenne { background: rgba(201, 160, 75, 0.14); border-color: #c9a04b; color: #8a6b1f; }
-.statut.gravite-faible { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
-.statut.sig-ouvert { border-color: #c9a04b; color: #8a6b1f; }
+.statut.gravite-moyenne { background: var(--laiton-pale); border-color: var(--laiton); color: var(--laiton-clair); }
+.statut.gravite-faible { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
+.statut.sig-ouvert { border-color: var(--laiton); color: var(--laiton-clair); }
 .statut.sig-en_cours { border-color: #2c5a96; color: #2c5a96; }
 .statut.sig-traite { border-color: #1f7a4f; color: #1f7a4f; }
-.statut.sig-rejete { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
+.statut.sig-rejete { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
 blockquote.citation { margin: 0; padding: 12px 16px; border-left: 3px solid var(--laiton); background: var(--surface-haute); border-radius: 0 12px 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .statut.envoi-accepte { border-color: #1f7a4f; color: #1f7a4f; }
-.statut.envoi-partiel { border-color: #c9a04b; color: #8a6b1f; }
+.statut.envoi-partiel { border-color: var(--laiton); color: var(--laiton-clair); }
 .statut.envoi-erreur { border-color: #b04a4a; color: #b04a4a; }
-.statut.envoi-envoye, .statut.envoi-inconnu { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
-.statut.litige-ouvert { border-color: #c9a04b; color: #8a6b1f; }
+.statut.envoi-envoye, .statut.envoi-inconnu { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
+.statut.litige-ouvert { border-color: var(--laiton); color: var(--laiton-clair); }
 .statut.litige-en_examen, .statut.litige-attente_infos { border-color: #2c5a96; color: #2c5a96; }
 .statut.litige-resolu { border-color: #1f7a4f; color: #1f7a4f; }
-.statut.litige-rejete, .statut.litige-clos { border-color: rgba(13, 40, 30, 0.22); color: #4a4f7a; }
+.statut.litige-rejete, .statut.litige-clos { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
 .carte.note-interne { border: 1px dashed var(--laiton); background: rgba(201, 160, 75, 0.06); }
 
 /* Écrans tactiles (audit UX/UI du 05/10/2026) : cibles de 24 px au moins, champs
