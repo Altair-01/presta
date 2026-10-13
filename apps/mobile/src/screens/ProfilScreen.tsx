@@ -2,15 +2,14 @@ import { useMiseEnPage } from '../lib/miseEnPage';
 import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
-import { ADRESSE_CONTACT } from '@presta/schemas';
-import { Screen, Typo, Rangee, Button, EnTete } from '../components';
+import { ADRESSE_CONTACT, completionProfil } from '@presta/schemas';
+import { Screen, Typo, Rangee, Button, EnTete, PhotoProfil, Banniere } from '../components';
 import { radius, spacing, useTheme } from '../theme';
-import { useProfil } from '../lib/profil';
+import { useCoordonnees, useProfil } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
 import { seDeconnecter } from '../lib/deconnexion';
 import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification, useMonEquipe } from '../lib/verification';
 import { useNav } from '../navigation/hooks';
-import { Avatar } from './MessagesScreen';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
 import { ouvrirTexteJuridique } from '../lib/juridique';
 
@@ -43,6 +42,7 @@ export function ProfilScreen() {
   const { c } = useTheme();
   const { session, profil, recharger: rechargerProfil } = useProfil();
   const { fiche, recharger } = useMaFiche();
+  const { contact, recharger: rechargerContact } = useCoordonnees(session?.user.id);
   const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
   // L'équipe se reconnaît comme sur le site (admin_moi) : consulter les
   // prestataires suffit pour voir les dossiers à examiner.
@@ -55,11 +55,12 @@ export function ProfilScreen() {
   useFocusEffect(
     useCallback(() => {
       rechargerProfil();
+      rechargerContact();
       recharger();
       rechargerVerification();
       rechargerEquipe();
       if (voitDossiers) rechargerDossiers();
-    }, [rechargerProfil, recharger, rechargerVerification, rechargerEquipe, rechargerDossiers, voitDossiers]),
+    }, [rechargerProfil, rechargerContact, recharger, rechargerVerification, rechargerEquipe, rechargerDossiers, voitDossiers]),
   );
 
   const preferences = (
@@ -105,6 +106,11 @@ export function ProfilScreen() {
   }
 
   const nom = profil?.nom_complet ?? session.user.email ?? t('Mon compte');
+  const completion = completionProfil({
+    ...profil,
+    telephone_verifie: !!contact?.verifie,
+    prestataire: profil?.role === 'prestataire' ? { fiche: !!fiche, verifiee: !!fiche?.verifie } : null,
+  });
   // Deux colonnes quand il y a de quoi remplir la gauche (prestataire, équipe).
   const deuxColonnes = mep.large && (profil?.role === 'prestataire' || !!facteurAValider || voitDossiers);
 
@@ -112,13 +118,48 @@ export function ProfilScreen() {
     <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'}>
       <EnTete racine titre={t('Profil')} />
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
-        <Avatar nom={nom} />
-        <View style={styles.plein}>
-          <Typo niveau="headline">{nom}</Typo>
-          <Typo niveau="subheadline" ton="secondaire">
-            {profil ? libellesRole[profil.role] : ' '}
-            {session.user.email && profil?.nom_complet ? ` · ${session.user.email}` : ''}
-          </Typo>
+        <Banniere url={profil?.banniere_url} hauteur={mep.large ? 160 : 112} />
+        <View style={styles.identiteCorps}>
+          <View style={styles.avatar}>
+            <PhotoProfil url={profil?.avatar_url} nom={nom} taille={84} bordure />
+          </View>
+          <View style={styles.noms}>
+            <Typo niveau="title3">{profil?.nom_affichage || nom}</Typo>
+            {profil?.nom_affichage && profil.nom_complet ? (
+              <Typo niveau="subheadline" ton="secondaire">
+                {profil.nom_complet}
+              </Typo>
+            ) : null}
+            <Typo niveau="footnote" ton="secondaire">
+              {[profil ? libellesRole[profil.role as keyof typeof libellesRole] : null, profil?.ville, session.user.email].filter(Boolean).join(' · ')}
+            </Typo>
+            {profil && profil.statut_compte !== 'actif' ? (
+              <Typo niveau="footnote" ton="erreur">
+                {profil.statut_compte === 'suspendu' ? t('Compte suspendu') : t('Compte bloqué')}
+              </Typo>
+            ) : null}
+            {profil?.bio ? (
+              <Typo niveau="subheadline" style={styles.bio}>
+                {profil.bio}
+              </Typo>
+            ) : null}
+          </View>
+          {completion.pourcentage < 100 ? (
+            <View style={styles.completion} accessible accessibilityLabel={t('Profil complété à {n} %', { n: completion.pourcentage })}>
+              <View style={styles.ligneCompletion}>
+                <Typo niveau="footnote" style={styles.gras}>
+                  {t('Profil complété à {n} %', { n: completion.pourcentage })}
+                </Typo>
+              </View>
+              <View style={[styles.jauge, { backgroundColor: c.surfaceAlt }]}>
+                <View style={[styles.jaugePleine, { width: `${completion.pourcentage}%`, backgroundColor: c.laiton }]} />
+              </View>
+              <Typo niveau="footnote" ton="tertiaire">
+                {t('À compléter : {liste}', { liste: completion.manque.map((m) => t(m)).join(', ') })}
+              </Typo>
+            </View>
+          ) : null}
+          <Button variante="secondaire" label={t('Modifier mon profil')} onPress={() => navigation.navigate('ModifierProfil')} />
         </View>
       </View>
 
@@ -248,13 +289,16 @@ const styles = StyleSheet.create({
   plein: { flex: 1 },
   carte: { borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
   actions: { marginTop: spacing.sm, gap: spacing.xs },
-  identite: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderRadius: radius.carte,
-    padding: spacing.md,
-  },
+  identite: { borderRadius: radius.carte, overflow: 'hidden' },
+  identiteCorps: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
+  avatar: { marginTop: -42 },
+  noms: { gap: 2 },
+  bio: { marginTop: spacing.xxs },
+  completion: { gap: spacing.xxs },
+  ligneCompletion: { flexDirection: 'row', justifyContent: 'space-between' },
+  gras: { fontWeight: '700' },
+  jauge: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  jaugePleine: { height: 6, borderRadius: 3 },
   groupe: { marginTop: spacing.lg, gap: spacing.xs },
   titreGroupe: { paddingHorizontal: spacing.xxs, textTransform: 'uppercase', letterSpacing: 0.4 },
   rangees: { gap: spacing.xxs },

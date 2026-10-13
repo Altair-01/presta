@@ -3,11 +3,12 @@ import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { t } from './langue';
 
-export type CategorieNotification = 'messages' | 'demandes' | 'reservations' | 'litiges';
+/** `emails_reservations` : les e-mails de demande, de confirmation et de rappel (13/10/2026). */
+export type CategorieNotification = 'messages' | 'demandes' | 'reservations' | 'litiges' | 'emails_reservations';
 export type PreferencesNotifications = Record<CategorieNotification, boolean>;
 
 /** Sans réglage enregistré, tout est reçu. */
-const PAR_DEFAUT: PreferencesNotifications = { messages: true, demandes: true, reservations: true, litiges: true };
+const PAR_DEFAUT: PreferencesNotifications = { messages: true, demandes: true, reservations: true, litiges: true, emails_reservations: true };
 
 /**
  * Ce que la personne veut recevoir sur son téléphone, par catégorie. Le
@@ -23,7 +24,7 @@ export function usePreferencesNotifications() {
     if (!uid) return;
     supabase
       .from('preferences_notifications')
-      .select('messages, demandes, reservations, litiges')
+      .select('messages, demandes, reservations, litiges, emails_reservations')
       .eq('profil_id', uid)
       .maybeSingle()
       .then(({ data }) => setPreferences(data ?? PAR_DEFAUT));

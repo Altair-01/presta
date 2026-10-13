@@ -12,6 +12,7 @@ select policies_are('storage', 'objects', array[
   'depot_borne', 'fiches_ecriture_proprietaire', 'fiches_lecture_proprietaire', 'fiches_remplacement_proprietaire',
   'fiches_suppression_proprietaire', 'litiges_depot', 'litiges_lecture', 'litiges_retrait_non_publiee',
   'messages_media_envoi_participants', 'messages_media_lecture_participants', 'messages_media_retrait_non_publiee',
+  'profils_depot_proprietaire', 'profils_lecture_proprietaire', 'profils_retrait_proprietaire',
   'session_ouverte', 'verifications_depot', 'verifications_lecture', 'verifications_retrait'
 ], 'règles du stockage attendues, et seulement elles');
 select ok(

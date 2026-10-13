@@ -8,10 +8,10 @@ import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 
-type Categorie = 'messages' | 'demandes' | 'reservations' | 'litiges';
+type Categorie = 'messages' | 'demandes' | 'reservations' | 'litiges' | 'emails_reservations';
 type Preferences = Record<Categorie, boolean>;
 /** Sans réglage enregistré, tout est reçu. */
-const PAR_DEFAUT: Preferences = { messages: true, demandes: true, reservations: true, litiges: true };
+const PAR_DEFAUT: Preferences = { messages: true, demandes: true, reservations: true, litiges: true, emails_reservations: true };
 
 /**
  * Ce qui part sur le téléphone, dans l'application : les mêmes réglages que
@@ -26,7 +26,7 @@ function ReglagesTelephone({ moi }: { moi: User }) {
 
   useEffect(() => {
     Promise.all([
-      supabase.from('preferences_notifications').select('messages, demandes, reservations, litiges').eq('profil_id', moi.id).maybeSingle(),
+      supabase.from('preferences_notifications').select('messages, demandes, reservations, litiges, emails_reservations').eq('profil_id', moi.id).maybeSingle(),
       supabase.from('profils').select('role').eq('id', moi.id).maybeSingle(),
     ]).then(([p, r]) => {
       setPreferences(p.data ?? PAR_DEFAUT);
@@ -56,7 +56,7 @@ function ReglagesTelephone({ moi }: { moi: User }) {
 
   return (
     <details className="carte question">
-      <summary>{t('Ce que je reçois sur mon téléphone')}</summary>
+      <summary>{t('Ce que je reçois sur mon téléphone et par e-mail')}</summary>
       <p className="secondaire petit">
         {t('Notifications de l’application Presta Konnect. Tout reste consultable ici, même ce que vous ne recevez pas sur le téléphone.')}
       </p>
@@ -71,6 +71,23 @@ function ReglagesTelephone({ moi }: { moi: User }) {
             </label>
           ))
         : null}
+      {preferences ? (
+        <label className="ligne entre" style={{ cursor: 'pointer', flexWrap: 'nowrap' }}>
+          <span>
+            <strong style={{ display: 'block' }}>{t('E-mails de réservation')}</strong>
+            <span className="tertiaire petit">
+              {t('Demande reçue, réservation confirmée, rappel la veille. Les e-mails de sécurité du compte partent toujours.')}
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            aria-label={t('E-mails de réservation')}
+            checked={preferences.emails_reservations}
+            onChange={(e) => changer('emails_reservations', e.target.checked)}
+            style={{ width: 22, height: 22, flex: 'none' }}
+          />
+        </label>
+      ) : null}
       {erreur ? (
         <p className="erreur" role="alert">
           {erreur}

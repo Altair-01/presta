@@ -283,15 +283,20 @@ content_path = "./supabase/templates/email_change.html"
 # Allow/disallow new user signups via SMS to your project.
 enable_signup = false
 # If enabled, users need to confirm their phone number before signing in.
-enable_confirmations = false
+# Indispensable au changement de numéro (13/10/2026) : sans confirmation, Supabase Auth enregistre
+# le nouveau numéro sans code, et le marque confirmé. Même réglage en ligne (« Confirm phone »).
+enable_confirmations = true
 # Template for sending OTP to users
-template = "Your code is {{ .Code }}"
+template = "Presta Konnect : votre code est {{ .Code }} / your code is {{ .Code }}"
 # Controls the minimum amount of time that must pass before sending another sms otp.
-max_frequency = "5s"
+max_frequency = "60s"
 
-# Use pre-defined map of phone number to OTP for testing.
-# [auth.sms.test_otp]
-# 4152127777 = "123456"
+# Changement de numéro (profil, 13/10/2026) : en local, ces numéros reçoivent un code fixe, sans
+# SMS envoyé (aucun fournisseur réel ici). En ligne, un fournisseur SMS doit être configuré dans le
+# tableau de bord (Authentication → Providers → Phone) : sans lui, aucun code ne part.
+[auth.sms.test_otp]
+221770000001 = "123456"
+221770000002 = "123456"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
@@ -312,11 +317,12 @@ max_frequency = "5s"
 
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
 [auth.sms.twilio]
-enabled = false
-account_sid = ""
-message_service_sid = ""
-# DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+# Local seulement : un fournisseur doit être actif pour que les codes de test ci-dessus servent.
+# Identifiants factices — aucun SMS réel ne part d'ici. Jamais de `supabase config push`.
+enabled = true
+account_sid = "AC_local_factice"
+message_service_sid = "MG_local_factice"
+auth_token = "local_factice"
 
 # Multi-factor-authentication is available to Supabase Pro plan.
 [auth.mfa]

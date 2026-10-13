@@ -34,7 +34,7 @@ export default async function preparation() {
     comptes[cle].totp = await facteurEquipe(c);
   }
 
-  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
   const nomFiche = `Atelier E2E ${suffixe}`;
   const { data: fiche, error: eF } = await s
     .from('prestataires').insert({ profil_id: comptes.presta.id, category_id: cat!.id, nom_entreprise: nomFiche, ville: 'Dakar', verifie: true })

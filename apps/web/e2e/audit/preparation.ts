@@ -38,7 +38,7 @@ export default async function preparation() {
   }
 
   // ─── Fiches ────────────────────────────────────────────────────────────
-  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
   const fiche = async (cle: CleCompte, nom: string, verifie: boolean) => {
     const { data, error } = await s
       .from('prestataires')

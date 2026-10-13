@@ -56,7 +56,7 @@ try {
   await membre(MOD, 'moderation');
   await membre(OPS, 'operations');
 
-  const { data: cat } = await service.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat } = await service.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
   const { data: fiche, error: eF } = await service
     .from('prestataires').insert({ profil_id: P.id, category_id: cat.id, nom_entreprise: `Atelier Audit ${t0}`, verifie: false })
     .select('id').single();

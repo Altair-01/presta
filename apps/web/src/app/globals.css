@@ -524,3 +524,19 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .messagerie-liste .rangee .plein { min-width: 0; }
 .messagerie-liste .rangee .chiffres { white-space: nowrap; font-size: 13px; }
 .messagerie-liste .rangee .coupe { white-space: normal; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Profil (13/10/2026) : bannière, photo qui la chevauche, jauge de complétion. */
+.profil-tete { padding: 0; overflow: hidden; }
+.profil-tete-corps { padding: 0 20px 20px; }
+.banniere-profil { height: 140px; background: linear-gradient(120deg, #ffe5d6, #ffca9e); }
+.banniere-profil img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-profil {
+  display: inline-grid; place-items: center; flex: none; overflow: hidden; margin-top: -44px;
+  border-radius: 50%; border: 3px solid var(--surface); background: var(--surface-haute);
+  color: var(--lien); font-weight: 700; font-size: 28px;
+}
+.photo-profil img { width: 100%; height: 100%; object-fit: cover; }
+.bio-profil { white-space: pre-line; overflow-wrap: anywhere; }
+.jauge { height: 6px; border-radius: 3px; background: var(--surface-haute); overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: 3px; background: var(--laiton); }
+@media (min-width: 900px) { .banniere-profil { height: 180px; } }

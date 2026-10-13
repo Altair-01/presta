@@ -7,7 +7,9 @@ import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { BoutonDeconnexion } from './BoutonDeconnexion';
 import { ChoixLangue } from './ChoixLangue';
 import { SuppressionCompte } from './SuppressionCompte';
-import { NomCompte } from './NomCompte';
+import { completionProfil } from '@presta/schemas';
+import { supabaseServeur } from '@/lib/supabase/serveur';
+import { BanniereProfil, PhotoProfil } from './ImagesProfil';
 import { AdresseCompte } from './AdresseCompte';
 import { Appareils } from './Appareils';
 import { Blocages } from './Blocages';
@@ -22,13 +24,59 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
   if (!moi) return versConnexion('/compte');
   const [t, langue, { adresse }] = await Promise.all([tServeur(), langueServeur(), searchParams]);
   const role = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') }[moi.role];
+  const supabase = await supabaseServeur();
+  const [{ data: profil }, { data: contact }, { data: fiche }] = await Promise.all([
+    supabase.from('profils').select('prenom, nom, nom_affichage, bio, ville, avatar_url, banniere_url, statut_compte').eq('id', moi.id).maybeSingle(),
+    supabase.from('profils_contact').select('telephone, telephone_verifie_le').eq('profil_id', moi.id).maybeSingle(),
+    moi.role === 'prestataire'
+      ? supabase.from('prestataires').select('verifie').eq('profil_id', moi.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const completion = completionProfil({
+    ...profil,
+    telephone_verifie: !!contact?.telephone_verifie_le,
+    prestataire: moi.role === 'prestataire' ? { fiche: !!fiche, verifiee: !!fiche?.verifie } : null,
+  });
+  const nom = moi.nom ?? t('Mon compte');
 
   return (
     <div className="page etroite">
-      <div className="pile">
-        <h1>{moi.nom ?? t('Mon compte')}</h1>
-        <p className="secondaire">{[role, moi.email].filter(Boolean).join(' · ')}</p>
-      </div>
+      <section className="carte profil-tete">
+        <BanniereProfil url={profil?.banniere_url} />
+        <div className="profil-tete-corps pile">
+          <PhotoProfil url={profil?.avatar_url} nom={nom} />
+          <div>
+            <h1>{profil?.nom_affichage || nom}</h1>
+            {profil?.nom_affichage && moi.nom ? <p className="secondaire">{moi.nom}</p> : null}
+            <p className="secondaire petit">{[role, profil?.ville, moi.email].filter(Boolean).join(' · ')}</p>
+            {profil && profil.statut_compte !== 'actif' ? (
+              <p className="erreur petit">{profil.statut_compte === 'suspendu' ? t('Compte suspendu') : t('Compte bloqué')}</p>
+            ) : null}
+          </div>
+          {profil?.bio ? <p className="bio-profil">{profil.bio}</p> : null}
+          {completion.pourcentage < 100 ? (
+            <div className="pile" style={{ gap: 6 }}>
+              <strong className="petit chiffres">{t('Profil complété à {n} %', { n: completion.pourcentage })}</strong>
+              <div
+                className="jauge"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={completion.pourcentage}
+                aria-label={t('Profil complété à {n} %', { n: completion.pourcentage })}
+              >
+                <span style={{ width: `${completion.pourcentage}%` }} />
+              </div>
+              <p className="tertiaire petit">{t('À compléter : {liste}', { liste: completion.manque.map((m) => t(m)).join(', ') })}</p>
+            </div>
+          ) : null}
+          <div className="ligne">
+            <Link className="bouton vide" href="/compte/profil">
+              {t('Modifier mon profil')}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {moi.role === 'prestataire' ? (
         <section className="pile">
@@ -48,12 +96,18 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
 
       <section className="pile">
         <span className="titre-section">{t('Compte')}</span>
-        <NomCompte id={moi.id} nom={moi.nom} />
+        <Link className="rangee" href="/compte/telephone">
+          <span className="plein">{t('Téléphone portable')}</span>
+          <span className="secondaire">
+            {contact?.telephone ? (contact.telephone_verifie_le ? contact.telephone : t('À vérifier')) : t('À renseigner')}
+          </span>
+        </Link>
         <AdresseCompte email={moi.email} nouvelle={moi.nouvelleAdresse} confirmee={adresse === 'confirmee'} />
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
         <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>
         <Link className="rangee" href="/notifications">{t('Notifications')}</Link>
         <Link className="rangee" href="/mot-de-passe-oublie?retour=%2Fcompte">{t('Mot de passe')}</Link>
+        <Link className="rangee" href="/compte/donnees">{t('Mes données')}</Link>
       </section>
 
       <section className="pile">

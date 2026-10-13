@@ -876,6 +876,43 @@ Réduction du dossier CDP (migration `20261013100000_verification_minimale.sql`,
   les réalisations et la messagerie. Sur le site, pas d'attribut `capture` : il
   imposerait l'appareil photo sur téléphone.
 
+## Profil utilisateur — depuis le 13/10/2026
+Migration `20261013150000_profil_complet.sql`, tests `supabase/tests/26_profil.test.sql`,
+`packages/schemas/src/profil.test.ts` et `apps/web/e2e/profil.spec.ts`.
+- **Identité** : `profils.prenom`, `nom`, `nom_affichage` (facultatif), `bio` (500), `ville`, `region`.
+  `nom_complet` reste la référence partout (conversations, avis, `nom_client()`) : le déclencheur
+  `profils_a_identite` le recompose depuis prénom et nom, et redécoupe un `nom_complet` écrit seul
+  (builds ≤ 23). Schéma `profilPersonnel` ; seuls les champs modifiés partent.
+- **Photo et bannière** : bucket public `profils`, `profils/<uid>/<32 hex>.jpg` — dossier = autorisation,
+  nom aléatoire imposé par la règle de dépôt (jamais réécrit, pas de cache périmé). La base refuse toute
+  URL hors de son dossier (`photo_de_son_profil`). Remplacer = déposer, enregistrer, puis retirer
+  l'ancienne ; un échec garde l'ancienne. JPEG, plus grand côté 800 (photo) ou 2000 (bannière), jamais
+  recadré. `lib/photoProfil.ts` (appli, `expo-crypto` : module natif, build 24) et
+  `lib/client/photoProfil.ts` (site).
+- **Téléphone** : changement par Supabase Auth (`updateUser({ phone })` puis `verifyOtp` type
+  `phone_change`) ; le déclencheur `auth_telephone_confirme` recopie le numéro confirmé dans
+  `profils_contact` (`telephone_verifie_le`) et prévient la personne (notification `securite`). Écrit par
+  l'API, un numéro n'est jamais « vérifié ». Site : actions serveur `envoyerCodeTelephone` /
+  `verifierCodeTelephone` (le client du navigateur n'a pas de session Auth).
+  **En ligne, deux prérequis** (tableau de bord, Authentication → Providers → Phone) : un fournisseur
+  SMS (Twilio, MessageBird, Vonage, Textlocal) — sans lui, « L'envoi de SMS n'est pas encore
+  disponible » —, et **« Confirm phone » activé** : sans confirmation, Supabase Auth enregistre le
+  nouveau numéro sans code et le marque confirmé (constaté en local). En local : `[auth.sms]
+  enable_confirmations = true`, numéros de test `+221770000001` et `+221770000002`, code `123456`
+  (`[auth.sms.test_otp]`), aucun SMS ne part.
+- **Préférences** : `preferences_notifications.emails_reservations` coupe les e-mails de demande, de
+  confirmation et de rappel (`email_souhaite()` dans `envoyer_email`) ; les e-mails d'alerte et
+  d'authentification partent toujours.
+- **Mes données** : `demander_mes_donnees(type)` (accès, copie, rectification, opposition ; une demande
+  ouverte par type) alimente la file « Données personnelles » de l'administration ;
+  `mes_demandes_donnees()` montre statut, échéance et réponse. La suppression reste immédiate
+  (Supprimer mon compte).
+- Écrans : appli `ModifierProfilScreen`, `TelephoneScreen`, `MesDonneesScreen`, en-tête du Profil
+  (bannière, photo, complétion `completionProfil`) ; site `/compte`, `/compte/profil`,
+  `/compte/telephone`, `/compte/donnees`.
+- Pas de thème sombre ni « système » (choix de charte), pas de recadrage imposé, pas de préférence
+  SMS (aucun fournisseur), pas de bandeau cookies (cookies de session strictement nécessaires).
+
 ## Photos des fiches
 Bucket Supabase Storage `fiches`, lecture publique. Chaque prestataire écrit dans
 `fiches/<profil_id>/` : c'est le nom du dossier qui porte l'autorisation, personne

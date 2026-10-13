@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Profil } from '@presta/types';
-import { nomComplet } from '@presta/schemas';
+import { codeSms, nomComplet, profilPersonnel, type ProfilPersonnel } from '@presta/schemas';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { t } from './langue';
@@ -28,6 +28,24 @@ export function useProfil() {
   return { session, profil, uid, recharger };
 }
 
+/** Coordonnées privées : le numéro et s'il a été vérifié par code SMS. */
+export function useCoordonnees(uid: string | undefined) {
+  const [contact, setContact] = useState<{ telephone: string | null; verifie: boolean } | null | undefined>(undefined);
+  const recharger = useCallback(() => {
+    if (!uid) return setContact(null);
+    supabase
+      .from('profils_contact')
+      .select('telephone, telephone_verifie_le')
+      .eq('profil_id', uid)
+      .maybeSingle()
+      .then(({ data, error }) =>
+        setContact(error ? null : data ? { telephone: data.telephone, verifie: !!data.telephone_verifie_le } : { telephone: null, verifie: false }),
+      );
+  }, [uid]);
+  useEffect(recharger, [recharger]);
+  return { contact, recharger };
+}
+
 /**
  * Change le nom affiché aux autres (conversations, avis, demandes). Seul le
  * nom se modifie ainsi : le rôle et le statut du compte restent à l'équipe.
@@ -38,4 +56,71 @@ export async function changerNom(uid: string, saisi: string): Promise<string | n
   if (!nom.success) return t(nom.error.issues[0].message);
   const { error } = await supabase.from('profils').update({ nom_complet: nom.data }).eq('id', uid);
   return error ? t('Nom non enregistré. Vérifiez votre connexion, puis réessayez.') : null;
+}
+
+/**
+ * Enregistre les champs modifiés du profil, et eux seuls (aucun champ réécrit en silence). La
+ * base recompose le nom complet et refait les contrôles. Renvoie l'erreur à afficher, ou null.
+ */
+export async function enregistrerProfil(
+  uid: string,
+  saisie: Record<keyof ProfilPersonnel, string>,
+  initial: Partial<Record<keyof ProfilPersonnel, string | null>>,
+): Promise<{ erreur: string; champ?: keyof ProfilPersonnel } | null> {
+  const lu = profilPersonnel.safeParse(saisie);
+  if (!lu.success) {
+    const probleme = lu.error.issues[0];
+    return { erreur: t(probleme.message), champ: probleme.path[0] as keyof ProfilPersonnel };
+  }
+  const changes: Partial<ProfilPersonnel> = Object.fromEntries(
+    Object.entries(lu.data).filter(([cle, valeur]) => (initial[cle as keyof ProfilPersonnel] || null) !== valeur),
+  );
+  if (!Object.keys(changes).length) return null;
+  const { error } = await supabase.from('profils').update(changes).eq('id', uid);
+  return error ? { erreur: t('Profil non enregistré. Vérifiez votre connexion, puis réessayez.') } : null;
+}
+
+/**
+ * Changement de numéro par le mécanisme officiel de Supabase Auth : un code part par SMS au
+ * nouveau numéro (fournisseur configuré dans Supabase), et le numéro n'est enregistré — et
+ * marqué vérifié — qu'une fois ce code validé par le serveur. Unicité, expiration et limites
+ * d'envoi sont tenues par Supabase Auth.
+ */
+export async function envoyerCodeTelephone(numero: string): Promise<string | null> {
+  const { error } = await supabase.auth.updateUser({ phone: numero });
+  if (!error) return null;
+  if (error.code === 'phone_exists') return t('Ce numéro est déjà utilisé par un autre compte.');
+  if (error.code === 'over_sms_send_rate_limit' || error.status === 429)
+    return t('Trop de codes demandés. Patientez quelques minutes avant de réessayer.');
+  if (error.code === 'sms_send_failed' || error.code === 'phone_provider_disabled')
+    return t('L’envoi de SMS n’est pas encore disponible. Réessayez plus tard ou écrivez-nous.');
+  if (error.code === 'validation_failed') return t('Numéro de portable invalide');
+  return t('Code non envoyé. Vérifiez votre connexion, puis réessayez.');
+}
+
+export async function verifierCodeTelephone(numero: string, code: string): Promise<string | null> {
+  const lu = codeSms.safeParse(code);
+  if (!lu.success) return t(lu.error.issues[0].message);
+  const { error } = await supabase.auth.verifyOtp({ phone: numero, token: lu.data, type: 'phone_change' });
+  if (!error) return null;
+  if (error.code === 'otp_expired') return t('Ce code a expiré ou n’est pas le bon. Demandez-en un nouveau.');
+  if (error.status === 429) return t('Trop d’essais. Patientez quelques minutes avant de réessayer.');
+  return t('Code non reconnu. Vérifiez-le, puis réessayez.');
+}
+
+/** Demandes sur ses données (accès, export…), traitées par l'équipe. */
+export type DemandeDonnees = { id: string; type: string; statut: string; creee_le: string; echeance: string; reponse: string | null };
+
+export function useMesDemandesDonnees() {
+  const [demandes, setDemandes] = useState<DemandeDonnees[] | null>(null);
+  const recharger = useCallback(() => {
+    supabase.rpc('mes_demandes_donnees').then(({ data }) => setDemandes((data ?? []) as DemandeDonnees[]));
+  }, []);
+  useEffect(recharger, [recharger]);
+  return { demandes, recharger };
+}
+
+export async function demanderMesDonnees(type: 'acces' | 'export' | 'rectification' | 'opposition'): Promise<string | null> {
+  const { error } = await supabase.rpc('demander_mes_donnees', { type });
+  return error ? t('Demande non envoyée. Vérifiez votre connexion, puis réessayez.') : null;
 }

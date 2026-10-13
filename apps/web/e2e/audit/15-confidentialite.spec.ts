@@ -89,7 +89,7 @@ test('RGPD-003 effacement sans historique : compte, fiche et fichiers disparaiss
   const { client, session } = await connecte(c);
   const photo = `${c.id}/audit-${Date.now()}.png`;
   expect((await client.storage.from('fiches').upload(photo, new Blob([PNG], { type: 'image/png' }))).error).toBeNull();
-  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
   const { data: fiche } = await s.from('prestataires').insert({ profil_id: c.id, category_id: cat!.id, nom_entreprise: 'Audit effacement', ville: 'Dakar', region: 'dakar' }).select('id').single();
   const r = await supprimerCompte(session.access_token);
   const utilisateur = await s.auth.admin.getUserById(c.id);

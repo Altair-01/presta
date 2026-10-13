@@ -1278,6 +1278,7 @@ export type Database = {
       preferences_notifications: {
         Row: {
           demandes: boolean
+          emails_reservations: boolean
           litiges: boolean
           maj_le: string
           messages: boolean
@@ -1286,6 +1287,7 @@ export type Database = {
         }
         Insert: {
           demandes?: boolean
+          emails_reservations?: boolean
           litiges?: boolean
           maj_le?: string
           messages?: boolean
@@ -1294,6 +1296,7 @@ export type Database = {
         }
         Update: {
           demandes?: boolean
+          emails_reservations?: boolean
           litiges?: boolean
           maj_le?: string
           messages?: boolean
@@ -1611,59 +1614,91 @@ export type Database = {
       profils: {
         Row: {
           avatar_url: string | null
+          banniere_url: string | null
+          bio: string | null
           conditions_acceptees_le: string | null
           conditions_version: string | null
           created_at: string
           id: string
+          nom: string | null
+          nom_affichage: string | null
           nom_complet: string | null
+          prenom: string | null
+          region: string | null
           role: string
           statut_compte: string
           statut_depuis: string | null
           statut_motif: string | null
           updated_at: string
+          ville: string | null
         }
         Insert: {
           avatar_url?: string | null
+          banniere_url?: string | null
+          bio?: string | null
           conditions_acceptees_le?: string | null
           conditions_version?: string | null
           created_at?: string
           id: string
+          nom?: string | null
+          nom_affichage?: string | null
           nom_complet?: string | null
+          prenom?: string | null
+          region?: string | null
           role?: string
           statut_compte?: string
           statut_depuis?: string | null
           statut_motif?: string | null
           updated_at?: string
+          ville?: string | null
         }
         Update: {
           avatar_url?: string | null
+          banniere_url?: string | null
+          bio?: string | null
           conditions_acceptees_le?: string | null
           conditions_version?: string | null
           created_at?: string
           id?: string
+          nom?: string | null
+          nom_affichage?: string | null
           nom_complet?: string | null
+          prenom?: string | null
+          region?: string | null
           role?: string
           statut_compte?: string
           statut_depuis?: string | null
           statut_motif?: string | null
           updated_at?: string
+          ville?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profils_region_fkey"
+            columns: ["region"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       profils_contact: {
         Row: {
           profil_id: string
           telephone: string | null
+          telephone_verifie_le: string | null
           updated_at: string
         }
         Insert: {
           profil_id: string
           telephone?: string | null
+          telephone_verifie_le?: string | null
           updated_at?: string
         }
         Update: {
           profil_id?: string
           telephone?: string | null
+          telephone_verifie_le?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2561,6 +2596,10 @@ export type Database = {
         Returns: undefined
       }
       definir_langue: { Args: { langue: string }; Returns: undefined }
+      demander_mes_donnees: {
+        Args: { details?: string; type: string }
+        Returns: string
+      }
       depot_dans_le_quota: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -2600,6 +2639,7 @@ export type Database = {
         }
         Returns: string
       }
+      email_souhaite: { Args: { personne: string }; Returns: boolean }
       email_texte: {
         Args: {
           details: string[]
@@ -2734,6 +2774,17 @@ export type Database = {
           prestataire_id: string
           prestataire_nom: string
           prestataire_profil_id: string
+        }[]
+      }
+      mes_demandes_donnees: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          creee_le: string
+          echeance: string
+          id: string
+          reponse: string
+          statut: string
+          type: string
         }[]
       }
       mes_litiges: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -2873,6 +2924,10 @@ export type Database = {
         Returns: boolean
       }
       peut_cloturer: { Args: { reservation: string }; Returns: Json }
+      photo_de_son_profil: {
+        Args: { proprietaire: string; url: string }
+        Returns: boolean
+      }
       photos_de_notre_stockage: { Args: { urls: string[] }; Returns: boolean }
       photos_de_sa_fiche: {
         Args: { proprietaire: string; urls: string[] }

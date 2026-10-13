@@ -1,7 +1,7 @@
 'use server';
 import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
-import { connexion, motDePasse, nouvelleAdresse } from '@presta/schemas';
+import { codeSms, connexion, motDePasse, nouvelleAdresse, numeroInternational } from '@presta/schemas';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { destinationSure } from '@/lib/destination';
 
@@ -158,4 +158,36 @@ export async function changerAdresse(
   if (error.code === 'email_exists') return 'prise';
   if (error.code === 'over_email_send_rate_limit' || error.status === 429) return 'patienter';
   return 'erreur';
+}
+
+export type ResultatTelephone = 'ok' | 'invalide' | 'pris' | 'patienter' | 'sms_indisponible' | 'code' | 'expire' | 'erreur';
+
+/**
+ * Changer de numéro (13/10/2026) : Supabase Auth envoie un code par SMS au nouveau numéro
+ * (fournisseur configuré dans le projet) ; le numéro n'est enregistré, et marqué vérifié, qu'une
+ * fois le code validé. Unicité, expiration et limites d'envoi sont tenues par Supabase Auth.
+ */
+export async function envoyerCodeTelephone(numero: string): Promise<ResultatTelephone> {
+  const n = typeof numero === 'string' ? numeroInternational('+221', numero) : null;
+  if (!n?.startsWith('+')) return 'invalide';
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.updateUser({ phone: n });
+  if (!error) return 'ok';
+  if (error.code === 'phone_exists') return 'pris';
+  if (error.code === 'over_sms_send_rate_limit' || error.status === 429) return 'patienter';
+  if (error.code === 'sms_send_failed' || error.code === 'phone_provider_disabled') return 'sms_indisponible';
+  if (error.code === 'validation_failed') return 'invalide';
+  return 'erreur';
+}
+
+export async function verifierCodeTelephone(numero: string, code: string): Promise<ResultatTelephone> {
+  const n = typeof numero === 'string' ? numeroInternational('+221', numero) : null;
+  const c = codeSms.safeParse(code);
+  if (!n || !c.success) return 'code';
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.verifyOtp({ phone: n, token: c.data, type: 'phone_change' });
+  if (!error) return 'ok';
+  if (error.code === 'otp_expired') return 'expire';
+  if (error.status === 429) return 'patienter';
+  return 'code';
 }

@@ -416,3 +416,5 @@ export function nomClient(nom: string | null | undefined, id: string | null | un
   if (propre) return propre;
   return id ? `${libelle} #${id.slice(0, 4).toUpperCase()}` : libelle;
 }
+
+export * from './profil';

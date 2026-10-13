@@ -31,6 +31,9 @@ import { ExamenVerificationsScreen } from '../screens/ExamenVerificationsScreen'
 import { ExamenVerificationScreen } from '../screens/ExamenVerificationScreen';
 import { SecondFacteurScreen } from '../screens/SecondFacteurScreen';
 import { AdresseScreen } from '../screens/AdresseScreen';
+import { ModifierProfilScreen } from '../screens/ModifierProfilScreen';
+import { TelephoneScreen } from '../screens/TelephoneScreen';
+import { MesDonneesScreen } from '../screens/MesDonneesScreen';
 import { AvisScreen } from '../screens/AvisScreen';
 import { LitigesScreen } from '../screens/LitigesScreen';
 import { LitigeScreen } from '../screens/LitigeScreen';
@@ -160,6 +163,9 @@ export function RootNavigator() {
         <Stack.Screen name="Litige" component={LitigeScreen} />
         <Stack.Screen name="Reglages" component={ReglagesScreen} />
         <Stack.Screen name="Adresse" component={AdresseScreen} />
+        <Stack.Screen name="ModifierProfil" component={ModifierProfilScreen} />
+        <Stack.Screen name="Telephone" component={TelephoneScreen} />
+        <Stack.Screen name="MesDonnees" component={MesDonneesScreen} />
         <Stack.Screen name="MotDePasseOublie" component={MotDePasseOublieScreen} />
         <Stack.Screen name="NouveauMotDePasse" component={NouveauMotDePasseScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />

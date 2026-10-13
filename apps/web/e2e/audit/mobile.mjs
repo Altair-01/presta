@@ -38,7 +38,7 @@ async function preparer() {
   const C = await compte('client', 'client');
   const X = await compte('autre', 'client');
   const P = await compte('presta', 'prestataire');
-  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
   const { data: fiche, error: eF } = await s
     .from('prestataires')
     .insert({ profil_id: P.id, category_id: cat.id, nom_entreprise: 'Atelier Mobile (test)', ville: 'Dakar', region: 'dakar', verifie: true, verifie_at: new Date().toISOString() })

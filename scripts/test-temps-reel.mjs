@@ -32,7 +32,7 @@ const C = await utilisateur('tiers');
 const ids = [A.id, P.id, C.id];
 
 try {
-  const { data: cat } = await admin.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat } = await admin.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
   const { data: fiche, error: e1 } = await admin
     .from('prestataires')
     .insert({ profil_id: P.id, category_id: cat.id, nom_entreprise: 'Audit Temps Réel', verifie: true })

@@ -50,6 +50,26 @@ export function ReglagesNotificationsScreen() {
     { cle: 'litiges', titre: t('Litiges'), detail: t('Les échanges et les décisions de l’équipe.') },
   ];
 
+  const interrupteur = ({ cle, titre, detail }: { cle: CategorieNotification; titre: string; detail: string }) => (
+    <View key={cle} style={[styles.rangee, { backgroundColor: c.surface }]}>
+      <View style={styles.plein}>
+        <Typo niveau="body">{titre}</Typo>
+        <Typo niveau="footnote" ton="tertiaire">
+          {detail}
+        </Typo>
+      </View>
+      <Switch
+        value={preferences?.[cle] ?? true}
+        disabled={!preferences}
+        onValueChange={(v) => basculer(cle, v)}
+        trackColor={{ true: c.laiton, false: c.surfaceAlt }}
+        thumbColor={c.texte}
+        accessibilityLabel={titre}
+        accessibilityHint={detail}
+      />
+    </View>
+  );
+
   const etat = {
     autorisees: {
       icone: 'notifications' as const,
@@ -105,25 +125,7 @@ export function ReglagesNotificationsScreen() {
         <Typo niveau="footnote" ton="secondaire">
           {t('ME PRÉVENIR POUR')}
         </Typo>
-        {categories.map(({ cle, titre, detail }) => (
-          <View key={cle} style={[styles.rangee, { backgroundColor: c.surface }]}>
-            <View style={styles.plein}>
-              <Typo niveau="body">{titre}</Typo>
-              <Typo niveau="footnote" ton="tertiaire">
-                {detail}
-              </Typo>
-            </View>
-            <Switch
-              value={preferences?.[cle] ?? true}
-              disabled={!preferences}
-              onValueChange={(v) => basculer(cle, v)}
-              trackColor={{ true: c.laiton, false: c.surfaceAlt }}
-              thumbColor={c.texte}
-              accessibilityLabel={titre}
-              accessibilityHint={detail}
-            />
-          </View>
-        ))}
+        {categories.map(interrupteur)}
         {erreur ? (
           <Typo niveau="footnote" ton="erreur">
             {erreur}
@@ -132,6 +134,17 @@ export function ReglagesNotificationsScreen() {
         <Typo niveau="footnote" ton="tertiaire">
           {t('Tout reste consultable dans l’écran Notifications, même ce que vous ne recevez pas sur le téléphone.')}
         </Typo>
+      </View>
+
+      <View style={styles.groupe}>
+        <Typo niveau="footnote" ton="secondaire">
+          {t('PAR E-MAIL')}
+        </Typo>
+        {interrupteur({
+          cle: 'emails_reservations',
+          titre: t('Réservations'),
+          detail: t('Demande reçue, réservation confirmée, rappel la veille. Les e-mails de sécurité du compte partent toujours.'),
+        })}
       </View>
 
       <Button variante="discret" label={t('Voir mes notifications')} onPress={() => navigation.navigate('Notifications')} />

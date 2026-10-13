@@ -17,7 +17,8 @@ test('valider un prestataire, de bout en bout', async ({ page, browser }) => {
   await expect(page.getByText(/Dossier à examiner, envoyé le/)).toBeVisible();
 
   await page.getByRole('tab', { name: /Documents/ }).click();
-  await page.getByRole('button', { name: 'Afficher (consultation tracée)' }).first().click();
+  // La carte NINEA / RCCM a aussi son bouton « Afficher » : on vise celui des pièces.
+  await page.getByRole('tabpanel', { name: /Documents/ }).getByRole('button', { name: 'Afficher (consultation tracée)' }).click();
   await expect(page.getByRole('img', { name: 'Pièce d’identité (recto)' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Valider le dossier' }).click();

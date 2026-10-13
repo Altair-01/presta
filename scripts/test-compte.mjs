@@ -100,7 +100,7 @@ try {
   {
     const client1 = await compte('client');
     const presta = await compte('presta');
-    const { data: cat } = await admin.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+    const { data: cat } = await admin.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').order('sort_order').limit(1).single();
     const { data: fiche, error: eFiche } = await admin
       .from('prestataires')
       .insert({ profil_id: presta.id, category_id: cat.id, nom_entreprise: 'Test Suppression', verifie: true })
