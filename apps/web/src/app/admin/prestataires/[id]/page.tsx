@@ -25,7 +25,10 @@ type Detail = {
   };
   metier: string; famille: string | null; region_nom: string | null;
   titulaire: { id: string; nom: string | null; email: string; statut: string; statut_motif: string | null; statut_depuis: string | null; inscrit_le: string; derniere_connexion: string | null; equipe: boolean };
-  verification: { statut: string; motif_refus: string | null; soumise_le: string | null; examinee_le: string | null; examinee_par: string | null } | null;
+  verification: {
+    statut: string; motif_refus: string | null; soumise_le: string | null; examinee_le: string | null; examinee_par: string | null;
+    identite_piece: string | null; identite_mode: string | null; pieces_effacees_le: string | null;
+  } | null;
   pieces: { id: string; type: string; chemin: string; depose_le: string }[];
   prestations: (Prestation & { nb_options: number })[];
   disponibilites: { jour: number; debut: string; fin: string }[];
@@ -68,7 +71,7 @@ function Piece({ piece }: { piece: Detail['pieces'][number] }) {
         // oxlint-disable-next-line nextjs/no-img-element
         <img src={url} alt={libellePiece(o, piece.type)} style={{ borderRadius: 12, maxHeight: 520, maxWidth: '100%', objectFit: 'contain' }} />
       ) : (
-        <button className="bouton vide petit" onClick={ouvrir}>
+        <button className="bouton vide petit" style={{ justifySelf: 'start', alignSelf: 'end' }} onClick={ouvrir}>
           {t('Afficher (consultation tracée)')}
         </button>
       )}
@@ -89,7 +92,19 @@ async function purgerFichiers() {
  * Décision sur un dossier soumis : valider (en disant comment l'identité a été contrôlée —
  * l'attestation qui reste une fois les pièces effacées), ou demander une correction motivée.
  */
-function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
+/** Libellé d'une nature de pièce d'identité. */
+function libelleNature(t: (x: string) => string, nature: string | null | undefined) {
+  const libelles: Record<string, string> = {
+    cni: t('Carte d’identité'),
+    carte_cedeao: t('Carte CEDEAO'),
+    passeport: t('Passeport'),
+    permis: t('Permis de conduire'),
+    autre: t('Autre'),
+  };
+  return nature ? libelles[nature] ?? nature : null;
+}
+
+function Decision({ fiche, declaree, apres }: { fiche: string; declaree: string | null; apres: () => void }) {
   const o = useOutils();
   const { t } = o;
   const [choix, setChoix] = useState<'valider' | 'corriger' | null>(null);
@@ -123,7 +138,11 @@ function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
         <label className="champ">
           {t('Type de pièce')}
           <select className="saisie" value={piece} onChange={(e) => setPiece(e.target.value)}>
-            <option value="">{t('Celle déclarée par le prestataire')}</option>
+            <option value="">
+              {declaree
+                ? t('Déclarée : {piece}', { piece: libelleNature(t, declaree) ?? '' })
+                : t('Non déclarée (version ancienne de l’appli)')}
+            </option>
             <option value="cni">{t('Carte d’identité')}</option>
             <option value="carte_cedeao">{t('Carte CEDEAO')}</option>
             <option value="passeport">{t('Passeport')}</option>
@@ -302,7 +321,7 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                 <strong>{t('Dossier à examiner, envoyé le {date}', { date: d.verification.soumise_le ? o.dateHeure(d.verification.soumise_le) : '—' })}</strong>
                 <span>{t('Vérifiez la fiche, les prestations et les pièces (onglet Documents) avant de décider.')}</span>
                 {peut('providers.validate') ? (
-                  <Decision fiche={d.fiche.id} apres={lecture.recharger} />
+                  <Decision fiche={d.fiche.id} declaree={d.verification?.identite_piece ?? null} apres={lecture.recharger} />
                 ) : (
                   <span className="tertiaire">{t('Votre rôle ne permet pas de valider un dossier.')}</span>
                 )}
@@ -534,7 +553,12 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                   />
                 ) : (
                   <>
-                    <p className="note-source">{t('Chaque ouverture d’une pièce est inscrite au journal d’audit.')}</p>
+                    <p className="note-source">
+                      {d.verification?.identite_piece
+                        ? `${t('Nature déclarée : {piece}.', { piece: libelleNature(t, d.verification.identite_piece) ?? '' })} `
+                        : ''}
+                      {t('Chaque ouverture d’une pièce est inscrite au journal d’audit.')}
+                    </p>
                     <div className="grille">
                       {d.pieces.map((p) => (
                         <Piece key={p.id} piece={p} />
