@@ -235,5 +235,5 @@ export async function proxy(requete: NextRequest) {
 export const config = {
   // Toutes les pages, accueil compris ; pas les fichiers statiques, ni les envois
   // de la mesure d'audience (/_vercel, lib/mesure.ts).
-  matcher: ['/', '/((?!_next/static|_next/image|_vercel|favicon\\.svg|.*\\.(?:html|js|svg|png|jpg|jpeg|webp|txt|xml)$).+)'],
+  matcher: ['/', '/((?!_next/static|_next/image|_vercel|favicon\\.svg|favicon\\.ico|.*\\.(?:html|js|svg|png|ico|jpg|jpeg|webp|txt|xml)$).+)'],
 };

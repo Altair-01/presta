@@ -24,7 +24,17 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: 'Presta Konnect', template: '%s · Presta Konnect' },
     applicationName: 'Presta Konnect',
     description: t('Des prestataires vérifiés partout au Sénégal : recherchez, écrivez, réservez.'),
-    icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: '/apple-touch-icon.png' },
+    // Google affiche dans ses résultats une icône carrée, multiple de 48 px : la 48 et la 192 en PNG,
+    // plus favicon.ico pour les lecteurs qui ne lisent que lui.
+    icons: {
+      icon: [
+        { url: '/favicon.svg', type: 'image/svg+xml' },
+        { url: '/icon-48.png', sizes: '48x48', type: 'image/png' },
+        { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      ],
+      shortcut: '/favicon.ico',
+      apple: '/apple-touch-icon.png',
+    },
     // Par défaut, une page n'est pas indexée : seules les pages publiques qui le déclarent
     // (lib/seo.ts, metadonnees) le sont, et seulement une fois le référencement ouvert
     // (lib/indexation). Une page ajoutée sans y penser reste ainsi hors des moteurs.
