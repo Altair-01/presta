@@ -59,13 +59,13 @@ export async function imageFiche(slug: string, langue: Langue) {
     url && cle
       ? await createClient(url, cle, { auth: { persistSession: false } })
           .from('prestataires')
-          .select('nom_entreprise, ville, region, photos, cover_image_url, a_partir_de_fcfa, verifie, categories(label)')
+          .select('nom_entreprise, ville, region, photos, cover_image_url, a_partir_de_fcfa, verifie, metier_libre, categories(label)')
           .eq('slug', slug)
           .maybeSingle()
       : { data: null };
   if (!f) return imageSite(langue);
   const photo = f.photos?.[0] ?? f.cover_image_url ?? null;
-  const metier = libelleCatalogue(langue, (f.categories as unknown as { label: string } | null)?.label);
+  const metier = f.metier_libre || libelleCatalogue(langue, (f.categories as unknown as { label: string } | null)?.label);
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', background: COULEURS.fond }}>

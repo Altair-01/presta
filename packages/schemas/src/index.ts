@@ -50,10 +50,33 @@ export const connexion = z.object({
 /** Le nom de la personne, tel que l'autre partie le lit ; même borne qu'en base. */
 export const nomComplet = z.string().trim().min(2, 'Indiquez votre nom').max(120, 'Nom trop long');
 
+/**
+ * Numéro de portable, rendu au format international (« +221771234567 »). Un numéro sénégalais
+ * s'écrit avec ou sans indicatif (« 77 123 45 67 ») ; un numéro étranger, avec « + » ou « 00 ».
+ */
+export function normaliserTelephone(brut: string): string {
+  let n = brut.replace(/[\s.\-()]/g, '');
+  if (n.startsWith('00')) n = `+${n.slice(2)}`;
+  if (/^7\d{8}$/.test(n)) n = `+221${n}`;
+  if (/^221\d{9}$/.test(n)) n = `+${n}`;
+  return n;
+}
+
+export const telephonePortable = z
+  .string()
+  .trim()
+  .min(1, 'Indiquez votre numéro de portable')
+  .transform(normaliserTelephone)
+  .refine(
+    (n) => /^\+221(70|71|75|76|77|78)\d{7}$/.test(n) || (/^\+\d{8,15}$/.test(n) && !n.startsWith('+221')),
+    'Numéro de portable invalide',
+  );
+
 export const inscription = connexion.extend({
   password: motDePasse,
   nom_complet: nomComplet,
   role: roleInscription,
+  telephone: telephonePortable,
 });
 
 export const profilPrestataire = z.object({
@@ -84,6 +107,8 @@ export const profilPrestataire = z.object({
  */
 export const fichePrestataire = profilPrestataire.extend({
   category_id: z.guid('Choisissez votre métier'),
+  // Métier absent du catalogue, avec « Autre métier » (même borne qu'en base).
+  metier_libre: z.string().trim().min(2, 'Nommez votre métier').max(60, 'Nom de métier trop long').optional(),
   // Code de la région (table regions) ; la ville et le quartier la précisent.
   region: z.string().trim().min(2, 'Choisissez votre région'),
 });

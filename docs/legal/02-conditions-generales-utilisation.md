@@ -59,10 +59,11 @@ Le compte est **personnel et incessible**.
 
 **Publication après vérification.** La fiche d'un Prestataire n'est visible des Clients
 qu'après vérification par l'équipe de la Plateforme. Le Prestataire dépose pour cela sa
-pièce d'identité (recto et verso) et, s'il en dispose, son NINEA ou son numéro RCCM, ainsi
-que des photos de ses réalisations. L'équipe peut confirmer son identité par téléphone ou
-appel vidéo, sans enregistrement. Les pièces d'identité sont effacées dès la décision de
-l'équipe, et au plus tard trente (30) jours après leur dépôt. La Plateforme peut demander
+pièce d'identité (recto et verso) en précisant sa nature, une photo de lui tenant cette
+pièce et, s'il en dispose, son NINEA ou son numéro RCCM, ainsi que des photos de ses
+réalisations. L'équipe peut confirmer son identité par téléphone ou appel vidéo, sans
+enregistrement. Les pièces d'identité sont effacées dès la validation du dossier, et au plus
+tard trente (30) jours après leur dépôt ; une demande de correction ne les efface pas. La Plateforme peut demander
 une correction ou refuser la publication, en motivant sa décision.
 
 **NINEA, RCCM et acompte.** Le NINEA et le numéro RCCM ne sont visibles que de l'équipe de la

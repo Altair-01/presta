@@ -82,7 +82,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!cible || cible.slug !== adresse) return { title: o.t('Fiche introuvable') };
   const [{ fiche }, d] = await Promise.all([charger(cible.id), donneesSeo()]);
   if (!fiche) return { title: o.t('Fiche introuvable') };
-  const metier = o.catalogue(fiche.categories?.label);
+  // Un métier hors catalogue (« Autre métier ») s'affiche tel que le prestataire l'a nommé.
+  const metier = fiche.metier_libre || o.catalogue(fiche.categories?.label);
   const ou = fiche.ville || d.region(fiche.region ?? '')?.nom || o.t('Sénégal');
   const publique = d.fiches.some((f) => f.slug === fiche.slug);
   return metadonnees({
@@ -137,7 +138,7 @@ export default async function Fiche({ params }: Params) {
         <div className="pile large">
           <div className="pile">
             <h1>{fiche.nom_entreprise}</h1>
-            <p className="secondaire">{[o.catalogue(fiche.categories?.label), lieu].filter(Boolean).join(' · ')}</p>
+            <p className="secondaire">{[fiche.metier_libre || o.catalogue(fiche.categories?.label), lieu].filter(Boolean).join(' · ')}</p>
             <div className="ligne">
               {fiche.verifie ? <span className="verifie">✓ {t('Profil vérifié par l’équipe')}</span> : null}
               <span className="secondaire chiffres">
@@ -343,7 +344,9 @@ function entreprise(o: Outils, fiche: FicheChargee, notes: NotesChargees, avis: 
     url,
     ...(fiche.description ? { description: resume(fiche.description, 500) } : {}),
     ...(photos.length ? { image: photos.slice(0, 5) } : {}),
-    ...(fiche.categories?.label ? { knowsAbout: o.catalogue(fiche.categories.label) } : {}),
+    ...(fiche.metier_libre || fiche.categories?.label
+      ? { knowsAbout: fiche.metier_libre || o.catalogue(fiche.categories?.label) }
+      : {}),
     address: {
       '@type': 'PostalAddress',
       ...(fiche.ville ? { addressLocality: fiche.ville } : {}),

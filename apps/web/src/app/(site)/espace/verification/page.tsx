@@ -23,14 +23,17 @@ function Dossier({ moi }: { moi: User }) {
   const [pieces, setPieces] = useState<PieceVerification[]>([]);
   const [enCours, setEnCours] = useState<TypePiece | 'envoi' | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Nature de la pièce déposée : l'équipe la confirme en validant.
+  const [nature, setNature] = useState<string>('');
   const cible = useRef<TypePiece | null>(null);
   const fichier = useRef<HTMLInputElement>(null);
 
-  // `pdf` : la pièce existe souvent en document scanné. Plus de selfie (13/10/2026) : l'équipe
-  // peut confirmer l'identité par téléphone ou appel vidéo.
+  // `pdf` : la pièce existe souvent en document scanné ; la photo de soi, elle, se prend.
+  // Tout est effacé à la validation du dossier (au plus tard 30 jours après le dépôt).
   const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean; pdf?: boolean }[] = [
     { type: 'identite_recto', titre: t('Pièce d’identité, recto'), aide: t('Carte d’identité, passeport ou permis, lisible et en entier.'), requise: true, pdf: true },
     { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true, pdf: true },
+    { type: 'selfie', titre: t('Photo de vous avec la pièce'), aide: t('Votre visage et la pièce d’identité sur la même photo.'), requise: true },
     { type: 'registre', titre: t('Justificatif NINEA ou RCCM'), aide: t('Si vous en avez un : il permet à l’équipe de vérifier le numéro déclaré plus bas. Photo ou PDF.'), requise: false, pdf: true },
     { type: 'realisation', titre: t('Réalisations'), aide: t('Quelques photos de votre travail : elles aident l’équipe à valider votre métier.'), requise: false, multiple: true },
   ];
@@ -48,6 +51,7 @@ function Dossier({ moi }: { moi: User }) {
     ]);
     if (v.error || p.error) return setEchec(true);
     setVerification((v.data as Verification | null) ?? null);
+    setNature((v.data as { identite_piece?: string | null } | null)?.identite_piece ?? '');
     setPieces((p.data ?? []) as PieceVerification[]);
   }, [supabase, moi.id]);
   useEffect(() => {
@@ -76,7 +80,7 @@ function Dossier({ moi }: { moi: User }) {
 
   const statut = verification?.statut ?? 'brouillon';
   const modifiable = statut === 'brouillon' || statut === 'refusee';
-  const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type));
+  const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type)) && !!nature;
   const libelleStatut = { brouillon: t('À compléter'), soumise: t('En cours d’examen'), validee: t('Vérifiée'), refusee: t('À corriger') }[statut];
   const explication = {
     brouillon: t('Déposez les pièces ci-dessous, puis envoyez votre dossier. Tant que votre fiche n’est pas vérifiée, les clients ne la voient pas.'),
@@ -138,7 +142,7 @@ function Dossier({ moi }: { moi: User }) {
 
   async function soumettre() {
     setEnCours('envoi');
-    const { error } = await supabase.rpc('soumettre_verification');
+    const { error } = await supabase.rpc('soumettre_verification', { piece: nature });
     setEnCours(null);
     if (error) {
       setErreur(
@@ -162,12 +166,23 @@ function Dossier({ moi }: { moi: User }) {
         <p>{explication}</p>
         {statut === 'refusee' && verification?.motif_refus ? <p className="laiton">{verification.motif_refus}</p> : null}
         <p className="tertiaire">
-          {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a examiné votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification.')}
+          {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a validé votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification. Si une correction vous est demandée, rien n’est supprimé : complétez seulement ce qui manque.')}
         </p>
       </div>
       {/* Pas d'attribut « capture » : sur téléphone, il imposerait l'appareil photo
           et interdirait une pièce déjà enregistrée (photo, scan). */}
       <input ref={fichier} type="file" accept="image/*" hidden onChange={(e) => ajouter(e.target.files)} />
+      <label className="champ">
+        {t('Nature de la pièce d’identité')}
+        <select className="saisie" value={nature} disabled={!modifiable} onChange={(e) => setNature(e.target.value)}>
+          <option value="">{t('Choisir…')}</option>
+          <option value="cni">{t('Carte d’identité')}</option>
+          <option value="carte_cedeao">{t('Carte CEDEAO')}</option>
+          <option value="passeport">{t('Passeport')}</option>
+          <option value="permis">{t('Permis de conduire')}</option>
+          <option value="autre">{t('Autre')}</option>
+        </select>
+      </label>
       {PIECES.map((p) => {
         const deposees = pieces.filter((x) => x.type === p.type);
         const peutAjouter = modifiable && (p.multiple || deposees.length === 0);
@@ -216,7 +231,9 @@ function Dossier({ moi }: { moi: User }) {
       {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
       {modifiable ? (
         <div className="pile">
-          {!complet ? <p className="secondaire petit">{t('Il manque une pièce obligatoire.')}</p> : null}
+          {!complet ? (
+            <p className="secondaire petit">{nature ? t('Il manque une pièce obligatoire.') : t('Indiquez la nature de votre pièce d’identité.')}</p>
+          ) : null}
           <button className="bouton plein" style={{ justifySelf: 'start' }} disabled={!complet || enCours !== null} onClick={soumettre}>
             {statut === 'refusee' ? t('Renvoyer le dossier') : t('Envoyer à l’équipe')}
           </button>

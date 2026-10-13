@@ -46,7 +46,7 @@ préférence de langue décrite à l'article 11.
 | Numéro de téléphone | Facultatif | Profil |
 | Nom d'entreprise, métier, présentation, région, ville, quartier, zones d'intervention, tarifs, prestations proposées, photos | Prestataires | Fiche |
 | Horaires d'ouverture et jours de fermeture | Prestataires | Disponibilités |
-| **Pièce d'identité (recto et verso)**, justificatif NINEA ou RCCM, photos de réalisations | Prestataires | Dossier de vérification |
+| **Pièce d'identité (recto et verso) et sa nature, photo de vous tenant la pièce**, justificatif NINEA ou RCCM, photos de réalisations | Prestataires | Dossier de vérification |
 | NINEA et numéro RCCM (visibles de l'équipe seule) | Prestataires, facultatif | Dossier de vérification |
 | Date et créneau, **lieu de la prestation**, nombre de personnes, réponses aux questions du métier, options choisies, message | Clients | Demande de réservation |
 | Messages, photos, vidéos et documents PDF échangés, devis | Tous | Conversations |
@@ -234,7 +234,7 @@ de ces garanties à [donnees@prestakonnect.com].
 |---|---|
 | Compte et profil | Tant que le compte existe ; effacés à sa suppression |
 | Fiche prestataire | Tant qu'elle est publiée ou que le compte existe |
-| **Pièces d'identité et justificatif NINEA / RCCM** | Effacés dès la décision de l'équipe, et au plus tard 30 jours après leur dépôt ; restent la décision et l'attestation du contrôle (mode, type de pièce, date, membre de l'équipe). Les sauvegardes techniques les gardent encore quelques jours (environ 7) avant de les effacer à leur tour |
+| **Pièces d'identité, photo avec la pièce et justificatif NINEA / RCCM** | Effacés dès la validation du dossier, et au plus tard 30 jours après leur dépôt (une demande de correction ne les efface pas) ; restent la décision et l'attestation du contrôle (mode, type de pièce, date, membre de l'équipe). Les sauvegardes techniques les gardent encore quelques jours (environ 7) avant de les effacer à leur tour |
 | NINEA et numéro RCCM | Tant que le compte existe ; effacés à sa suppression |
 | Photos de réalisations du dossier | Tant que le compte existe |
 | Réservations, devis et conversations associées | [3] ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte |

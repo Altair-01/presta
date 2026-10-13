@@ -31,6 +31,7 @@ export function MaFicheScreen({ navigation }: Props) {
 
   const [nom, setNom] = useState('');
   const [metierId, setMetierId] = useState<string | null>(null);
+  const [metierLibre, setMetierLibre] = useState('');
   const [recherche, setRecherche] = useState('');
   const [description, setDescription] = useState('');
   const [quartier, setQuartier] = useState('');
@@ -55,6 +56,7 @@ export function MaFicheScreen({ navigation }: Props) {
     enLigne.current = fiche.photos;
     setNom(fiche.nom_entreprise);
     setMetierId(fiche.category_id);
+    setMetierLibre(fiche.metier_libre ?? '');
     setDescription(fiche.description ?? '');
     setQuartier(fiche.quartier ?? '');
     setRegion(fiche.region);
@@ -69,8 +71,14 @@ export function MaFicheScreen({ navigation }: Props) {
     [familles],
   );
   const metierChoisi = metiers.find((m) => m.id === metierId);
+  // « Autre métier » (une par famille) : le prestataire nomme lui-même son métier.
+  const estAutre = (m?: { slug?: string | null }) => !!m?.slug?.startsWith('autre-');
+  const libelleMetier = (m: { label: string; famille: string; slug?: string | null }) =>
+    estAutre(m) ? t('Autre métier · {famille}', { famille: m.famille }) : m.label;
   const terme = sansAccent(recherche.trim());
-  const suggestions = terme.length >= 2 ? metiers.filter((m) => sansAccent(m.label).includes(terme)).slice(0, 8) : [];
+  const trouves = terme.length >= 2 ? metiers.filter((m) => sansAccent(libelleMetier(m)).includes(terme)).slice(0, 8) : [];
+  // Rien dans le catalogue : on propose « Autre métier » dans chaque famille, à nommer ensuite.
+  const suggestions = terme.length >= 2 && !trouves.length ? metiers.filter((m) => estAutre(m)) : trouves;
 
   // Plusieurs photos d'un coup depuis la galerie, envoyées l'une après l'autre.
   async function ajouterPhotos() {
@@ -107,6 +115,7 @@ export function MaFicheScreen({ navigation }: Props) {
     const saisie = fichePrestataire.safeParse({
       nom_entreprise: nom,
       category_id: metierId ?? '',
+      metier_libre: estAutre(metierChoisi) ? metierLibre : undefined,
       region,
       description: description.trim() || undefined,
       quartier: quartier.trim() || undefined,
@@ -126,7 +135,9 @@ export function MaFicheScreen({ navigation }: Props) {
       quartier: saisie.data.quartier ?? null,
       ville: saisie.data.ville ?? null,
       a_partir_de_fcfa: saisie.data.a_partir_de_fcfa ?? null,
+      metier_libre: saisie.data.metier_libre ?? null,
     };
+    if (estAutre(metierChoisi) && !saisie.data.metier_libre) return setErreur(t('Nommez votre métier'));
     const { error } = fiche
       ? await supabase.from('prestataires').update(valeurs).eq('id', fiche.id)
       : await supabase.from('prestataires').insert({ ...valeurs, profil_id: uid });
@@ -184,7 +195,7 @@ export function MaFicheScreen({ navigation }: Props) {
               {t('Métier')}</Typo>
             {metierChoisi ? (
               <View style={styles.chips}>
-                <Chip libelle={metierChoisi.label} actif onPress={() => setMetierId(null)} />
+                <Chip libelle={libelleMetier(metierChoisi)} actif onPress={() => setMetierId(null)} />
                 <Typo niveau="footnote" ton="tertiaire" style={styles.famille}>
                   {t('{famille} · touchez pour changer', { famille: metierChoisi.famille })}
                 </Typo>
@@ -196,7 +207,7 @@ export function MaFicheScreen({ navigation }: Props) {
                   {suggestions.map((m) => (
                     <Chip
                       key={m.id}
-                      libelle={m.label}
+                      libelle={libelleMetier(m)}
                       onPress={() => {
                         setMetierId(m.id);
                         setRecherche('');
@@ -206,6 +217,19 @@ export function MaFicheScreen({ navigation }: Props) {
                 </View>
               </>
             )}
+            {estAutre(metierChoisi) ? (
+              <Champ
+                libelle={t('Votre métier')}
+                value={metierLibre}
+                onChangeText={setMetierLibre}
+                placeholder={t('Designeur de chaussures')}
+                maxLength={60}
+                aide={t('Il apparaît sur votre fiche et dans la recherche. L’équipe le vérifie avec votre dossier.')}
+              />
+            ) : !metierChoisi ? (
+              <Typo niveau="footnote" ton="tertiaire">
+                {t('Votre métier n’y est pas ? Tapez-le : « Autre métier » vous sera proposé dans chaque famille.')}</Typo>
+            ) : null}
           </View>
 
           <View style={styles.bloc}>

@@ -22,7 +22,7 @@ l'entreprise sont réunies** (section 6).
 | Traitement | Régime proposé | Pourquoi |
 |---|---|---|
 | T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
-| **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, conservée le seul temps du contrôle (effacée à la décision, 30 jours au plus) ; plus de photo de la personne depuis le 13/10/2026. La loi soumet à autorisation les traitements portant sur un identifiant national : **demander à la CDP si un examen sans conservation relève encore de l'autorisation** |
+| **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne tenant sa pièce, conservées le seul temps du contrôle (effacées à la validation, 30 jours au plus) ; la photo est examinée à l'œil, sans traitement biométrique. La loi soumet à autorisation les traitements portant sur un identifiant national : **demander à la CDP si un examen sans conservation relève encore de l'autorisation** |
 | **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Hébergement dans l'Union européenne ; notifications par des services américains |
 | **T13 — Mesure d'audience du site** | **Déclaration**, à confirmer | Statistiques de fréquentation et de rapidité, sans cookie ; fondement à trancher avant activation (voir T13) |
 
@@ -68,14 +68,16 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Données** : pièce d'identité recto et verso (dont numéro, photo, date de naissance),
   justificatif NINEA ou RCCM, photos de réalisations, décision et motif ; NINEA et numéro
   RCCM saisis (lisibles par l'équipe seule ; un NINEA ou RCCM vérifié ouvre l'acompte en
-  ligne) ; attestation du contrôle (mode : document, téléphone ou appel vidéo sans
-  enregistrement ; type de pièce ; date ; membre de l'équipe). **Plus de photo du prestataire
-  tenant sa pièce** depuis le 13/10/2026.
+  ligne) ; photo du prestataire tenant sa pièce (examinée à l'œil, sans traitement
+  biométrique) ; nature de la pièce, indiquée par le prestataire ; attestation du contrôle
+  (mode : document, téléphone ou appel vidéo sans enregistrement ; type de pièce ; date ;
+  membre de l'équipe).
 - **Destinataires** : l'équipe habilitée (permission dédiée) ; chaque consultation d'une pièce
   est journalisée. Stockage privé chez Supabase, accès par lien signé de courte durée (une
   minute pour l'équipe).
-- **Durée** : les pièces d'identité et le justificatif NINEA / RCCM sont **effacés dès la
-  décision** de l'équipe, et au plus tard **30 jours** après leur dépôt (tâche quotidienne) ;
+- **Durée** : les pièces d'identité, la photo avec la pièce et le justificatif NINEA / RCCM
+  sont **effacés dès la validation** du dossier (une demande de correction ne les efface pas),
+  et au plus tard **30 jours** après leur dépôt (tâche quotidienne) ;
   la décision et l'attestation sont conservées. Sauvegardes techniques : environ 7 jours
   supplémentaires. NINEA et RCCM saisis : tant que le compte existe.
 - **Fondement** : exécution du contrat (condition de publication prévue par les CGU).

@@ -17,8 +17,12 @@ describe('schémas de saisie partagés (site et application)', () => {
   });
 
   it('inscription : nom borné comme en base, rôle connu', () => {
-    const base = { email: 'awa@exemple.sn', password: 'Valable123', nom_complet: 'Awa Diop', role: 'client' };
+    const base = { email: 'awa@exemple.sn', password: 'Valable123', nom_complet: 'Awa Diop', role: 'client', telephone: '77 123 45 67' };
     expect(inscription.safeParse(base).success).toBe(true);
+    expect(inscription.parse(base).telephone).toBe('+221771234567');
+    expect(inscription.safeParse({ ...base, telephone: '' }).success).toBe(false);
+    expect(inscription.safeParse({ ...base, telephone: '33 821 00 00' }).success).toBe(false);
+    expect(inscription.parse({ ...base, telephone: '0033612345678' }).telephone).toBe('+33612345678');
     expect(inscription.safeParse({ ...base, role: 'admin' }).success).toBe(false);
     expect(nomComplet.safeParse('A').success).toBe(false);
     expect(nomComplet.safeParse('x'.repeat(121)).success).toBe(false);

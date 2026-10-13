@@ -26,9 +26,8 @@ export async function consulterPiece(piece: PieceVerification): Promise<string |
 
 /**
  * Ce que l'équipe demande, dans l'ordre où on le demande. `pdf` : la pièce
- * existe souvent en document scanné. Plus de selfie (13/10/2026) : l'équipe peut
- * confirmer l'identité par téléphone ou appel vidéo, et les pièces sont effacées
- * dès sa décision.
+ * existe souvent en document scanné ; la photo de soi, elle, se prend. Tout est
+ * effacé à la validation du dossier (au plus tard 30 jours après le dépôt).
  */
 export const PIECES: { type: TypePiece; titre: string; aide: string; requise: boolean; multiple?: boolean; pdf?: boolean }[] = [
   {
@@ -39,6 +38,12 @@ export const PIECES: { type: TypePiece; titre: string; aide: string; requise: bo
     pdf: true,
   },
   { type: 'identite_verso', titre: t('Pièce d’identité, verso'), aide: t('Le dos de la même pièce.'), requise: true, pdf: true },
+  {
+    type: 'selfie',
+    titre: t('Photo de vous avec la pièce'),
+    aide: t('Votre visage et la pièce d’identité sur la même photo.'),
+    requise: true,
+  },
   {
     type: 'registre',
     titre: t('Justificatif NINEA ou RCCM'),
@@ -140,8 +145,17 @@ export async function retirerPiece(piece: PieceVerification): Promise<string | n
   return null;
 }
 
-export async function soumettreVerification(): Promise<string | null> {
-  const { error } = await supabase.rpc('soumettre_verification');
+/** Nature de la pièce d'identité déposée, choisie par le prestataire et confirmée par l'équipe. */
+export const NATURES_PIECE: { valeur: string; libelle: string }[] = [
+  { valeur: 'cni', libelle: t('Carte d’identité') },
+  { valeur: 'carte_cedeao', libelle: t('Carte CEDEAO') },
+  { valeur: 'passeport', libelle: t('Passeport') },
+  { valeur: 'permis', libelle: t('Permis de conduire') },
+  { valeur: 'autre', libelle: t('Autre') },
+];
+
+export async function soumettreVerification(piece: string): Promise<string | null> {
+  const { error } = await supabase.rpc('soumettre_verification', { piece });
   if (!error) return null;
   if (error.hint === 'pieces_manquantes') return t('Il manque une pièce obligatoire.');
   if (error.hint === 'deja_soumis') return t('Votre dossier est déjà entre les mains de l’équipe.');

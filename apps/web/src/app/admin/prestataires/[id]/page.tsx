@@ -94,14 +94,15 @@ function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
   const { t } = o;
   const [choix, setChoix] = useState<'valider' | 'corriger' | null>(null);
   const [mode, setMode] = useState<'document' | 'telephone' | 'visio'>('document');
-  const [piece, setPiece] = useState<string>('cni');
+  // Vide : la nature déclarée par le prestataire à l'envoi du dossier.
+  const [piece, setPiece] = useState<string>('');
   async function executer(raison: string) {
     const { error } = await appeler('examiner_verification', {
       prestataire: fiche,
       valider: choix === 'valider',
       motif: choix === 'corriger' ? raison : null,
       mode: choix === 'valider' ? mode : null,
-      piece: choix === 'valider' ? piece : null,
+      piece: choix === 'valider' && piece ? piece : null,
     });
     if (error) return messageErreur(o, error);
     await purgerFichiers();
@@ -122,6 +123,7 @@ function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
         <label className="champ">
           {t('Type de pièce')}
           <select className="saisie" value={piece} onChange={(e) => setPiece(e.target.value)}>
+            <option value="">{t('Celle déclarée par le prestataire')}</option>
             <option value="cni">{t('Carte d’identité')}</option>
             <option value="carte_cedeao">{t('Carte CEDEAO')}</option>
             <option value="passeport">{t('Passeport')}</option>
@@ -145,7 +147,7 @@ function Decision({ fiche, apres }: { fiche: string; apres: () => void }) {
           texte={
             choix === 'valider'
               ? t('La fiche reçoit le badge vérifié et devient visible des clients. Le prestataire est prévenu. Les pièces d’identité sont effacées ; seule l’attestation reste.')
-              : t('Le prestataire reçoit votre message, corrige son dossier et le renvoie. La fiche reste invisible en attendant. Les pièces d’identité sont effacées : il les déposera de nouveau.')
+              : t('Le prestataire reçoit votre message, corrige son dossier et le renvoie. La fiche reste invisible en attendant. Rien n’est supprimé : il complète seulement ce qui manque.')
           }
           libelleConfirmer={choix === 'valider' ? t('Valider') : t('Envoyer la demande')}
           raison={choix === 'corriger' ? 'obligatoire' : undefined}
@@ -528,7 +530,7 @@ export default function PrestataireAdmin({ params }: { params: Promise<{ id: str
                 d.pieces.length === 0 ? (
                   <Vide
                     titre={t('Aucune pièce')}
-                    texte={t('Les pièces d’identité sont effacées dès la décision, ou 30 jours après leur dépôt. L’attestation reste au journal (onglet Activité).')}
+                    texte={t('Les pièces d’identité sont effacées à la validation, ou 30 jours après leur dépôt. L’attestation reste au journal (onglet Activité).')}
                   />
                 ) : (
                   <>

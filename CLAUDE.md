@@ -820,11 +820,13 @@ vise la réservation — un devis, par exemple — passe à côté.
 ## Vérification d'identité : vérifier, puis effacer — depuis le 13/10/2026
 Réduction du dossier CDP (migration `20261013100000_verification_minimale.sql`, tests
 `supabase/tests/25_verification_minimale.test.sql`).
-- **Pièces demandées** : identité recto et verso (obligatoires), justificatif NINEA / RCCM et
-  réalisations (facultatifs). **Plus de selfie** (proche du biométrique) ; une build ancienne
-  qui en envoie un n'est pas bloquée, il part avec le reste.
-- **Effacement** : pièces d'identité, selfie et scan du registre effacés **dès la décision** de
-  l'équipe (validée ou à corriger, déclencheur `verifications_effacer_pieces`), au plus tard
+- **Pièces demandées** : identité recto et verso, **selfie avec la pièce** et **nature de la
+  pièce** (CNI, passeport, carte CEDEAO, permis, autre : `soumettre_verification(piece)`) —
+  obligatoires ; justificatif NINEA / RCCM et réalisations, facultatifs. L'équipe confirme la
+  nature en validant (vide : celle déclarée).
+- **Effacement** : pièces d'identité, selfie et scan du registre effacés **à la validation**
+  (déclencheur `verifications_effacer_pieces`) — **une demande de correction n'efface rien**,
+  le prestataire complète seulement ce qui manque (migration `20261013120000`) —, au plus tard
   **30 jours** après leur dépôt (tâche `expiration-pieces-identite`, un dossier soumis repasse
   alors en brouillon et le prestataire est prévenu). Les réalisations restent.
 - **Fichiers** : la base retire la ligne (l'équipe ne peut plus lire le fichier : règle
@@ -842,9 +844,18 @@ Réduction du dossier CDP (migration `20261013100000_verification_minimale.sql`,
   sans, le paiement se règle hors plateforme. Au lot B, le démasquage des coordonnées « à
   l'acompte payé » ne vaudra que pour ces prestataires ; pour les autres, il reste à la
   confirmation.
-- **Mise en ligne** : pousser la migration, puis `supabase functions deploy admin-actions`,
-  déployer le site ; l'appli (build 22) suit — une build ≤ 21 demande encore un selfie mais
-  soumet sans.
+- **Métier libre** : un « Autre métier » par famille (slug `autre-<famille>`) ; le
+  prestataire le nomme (`prestataires.metier_libre`, 2 à 60 caractères, exigé par le
+  déclencheur `prestataires_a_metier_libre`). Cherchable, affiché à la place du libellé
+  (fiche, recherche, image de partage) ; le changer retire le badge. Formulaires : rien ne
+  correspond dans le catalogue → « Autre métier » proposé dans chaque famille.
+- **Téléphone portable à l'inscription** (site et appli, obligatoire côté formulaire) :
+  `telephonePortable` dans `@presta/schemas` (format international, sénégalais 70/71/75/76/77/78
+  ou étranger), envoyé dans les métadonnées et gardé dans `profils_contact` par
+  `handle_new_user` (un numéro mal formé est ignoré, une build ancienne s'inscrit sans).
+- **E-mails** : modèles d'authentification (`supabase/templates`, à recoller dans le tableau de
+  bord) et e-mails de la base (`email_html`) en charte « Orange », logo
+  `https://prestakonnect.com/icon-192.png`.
 
 ## Photos et documents : règles d'import
 - **Jamais de recadrage imposé** : aucun `allowsEditing` au choix d'une photo.

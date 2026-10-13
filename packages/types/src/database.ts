@@ -1319,6 +1319,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          metier_libre: string | null
           nom_entreprise: string
           photos: string[]
           profil_id: string
@@ -1341,6 +1342,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          metier_libre?: string | null
           nom_entreprise: string
           photos?: string[]
           profil_id: string
@@ -1363,6 +1365,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          metier_libre?: string | null
           nom_entreprise?: string
           photos?: string[]
           profil_id?: string
@@ -3034,10 +3037,7 @@ export type Database = {
         Returns: string
       }
       slugifier: { Args: { t: string }; Returns: string }
-      soumettre_verification: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      soumettre_verification: { Args: { piece?: string }; Returns: undefined }
       suivre_envois_push: { Args: Record<PropertyKey, never>; Returns: number }
       superviser: { Args: Record<PropertyKey, never>; Returns: undefined }
       texte_erreur_masque: {

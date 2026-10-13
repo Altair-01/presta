@@ -18,7 +18,7 @@ const PHOTOS_MAX = 10;
 const MARQUE = '/object/public/fiches/';
 const cheminDe = (url: string) => (url.includes(MARQUE) ? url.slice(url.indexOf(MARQUE) + MARQUE.length) : null);
 const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-type Categorie = { id: string; label: string; parent_id: string | null };
+type Categorie = { id: string; label: string; parent_id: string | null; slug: string | null };
 
 function Formulaire({ moi }: { moi: User }) {
   const o = useOutils();
@@ -30,6 +30,7 @@ function Formulaire({ moi }: { moi: User }) {
   const [regions, setRegions] = useState<{ code: string; nom: string }[]>([]);
   const [nom, setNom] = useState('');
   const [metierId, setMetierId] = useState<string | null>(null);
+  const [metierLibre, setMetierLibre] = useState('');
   const [recherche, setRecherche] = useState('');
   const [region, setRegion] = useState('dakar');
   const [ville, setVille] = useState('');
@@ -66,7 +67,7 @@ function Formulaire({ moi }: { moi: User }) {
   useEffect(() => {
     Promise.all([
       supabase.from('prestataires').select('*').eq('profil_id', moi.id).maybeSingle(),
-      supabase.from('categories').select('id, label, parent_id').order('sort_order'),
+      supabase.from('categories').select('id, label, parent_id, slug').order('sort_order'),
       supabase.from('regions').select('code, nom').order('sort_order'),
     ]).then(([f, c, r]) => {
       if (f.error || c.error || r.error) return setEchec(true);
@@ -78,6 +79,7 @@ function Formulaire({ moi }: { moi: User }) {
       if (p) {
         setNom(p.nom_entreprise);
         setMetierId(p.category_id);
+        setMetierLibre(p.metier_libre ?? '');
         setRegion(p.region);
         setVille(p.ville ?? '');
         setQuartier(p.quartier ?? '');
@@ -93,8 +95,14 @@ function Formulaire({ moi }: { moi: User }) {
   const familles = useMemo(() => new Map(categories.filter((c) => !c.parent_id).map((c) => [c.id, c.label])), [categories]);
   const metiers = categories.filter((c) => c.parent_id);
   const choisi = metiers.find((m) => m.id === metierId);
+  // « Autre métier » (un par famille) : le prestataire nomme lui-même son métier.
+  const estAutre = (m?: { slug?: string | null }) => !!m?.slug?.startsWith('autre-');
+  const libelleMetier = (m: Categorie) =>
+    estAutre(m) ? t('Autre métier · {famille}', { famille: o.catalogue(familles.get(m.parent_id!)) }) : o.catalogue(m.label);
   const terme = sansAccent(recherche.trim());
-  const suggestions = terme.length >= 2 ? metiers.filter((m) => sansAccent(o.catalogue(m.label)).includes(terme)).slice(0, 8) : [];
+  const trouves = terme.length >= 2 ? metiers.filter((m) => sansAccent(libelleMetier(m)).includes(terme)).slice(0, 8) : [];
+  // Rien dans le catalogue : « Autre métier » dans chaque famille, à nommer ensuite.
+  const suggestions = terme.length >= 2 && !trouves.length ? metiers.filter((m) => estAutre(m)) : trouves;
 
   /** Une photo : convertie en JPEG, entière. Renvoie son URL publique, ou l'erreur à afficher. */
   async function envoyerPhoto(f: File): Promise<{ url: string } | { erreur: string }> {
@@ -147,6 +155,7 @@ function Formulaire({ moi }: { moi: User }) {
     const saisie = fichePrestataire.safeParse({
       nom_entreprise: nom,
       category_id: metierId ?? '',
+      metier_libre: estAutre(choisi) ? metierLibre : undefined,
       region,
       description: description.trim() || undefined,
       quartier: quartier.trim() || undefined,
@@ -164,7 +173,12 @@ function Formulaire({ moi }: { moi: User }) {
       quartier: saisie.data.quartier ?? null,
       ville: saisie.data.ville ?? null,
       a_partir_de_fcfa: saisie.data.a_partir_de_fcfa ?? null,
+      metier_libre: saisie.data.metier_libre ?? null,
     };
+    if (estAutre(choisi) && !saisie.data.metier_libre) {
+      setEnvoi(false);
+      return setErreur(t('Nommez votre métier'));
+    }
     const { error } = fiche
       ? await supabase.from('prestataires').update(valeurs).eq('id', fiche.id)
       : await supabase.from('prestataires').insert({ ...valeurs, profil_id: moi.id });
@@ -219,7 +233,7 @@ function Formulaire({ moi }: { moi: User }) {
         {choisi ? (
           <div className="ligne">
             <button type="button" className="puce" aria-pressed="true" onClick={() => setMetierId(null)}>
-              {o.catalogue(choisi.label)}
+              {libelleMetier(choisi)}
             </button>
             <span className="tertiaire">{t('{famille} · touchez pour changer', { famille: o.catalogue(familles.get(choisi.parent_id!)) })}</span>
           </div>
@@ -229,12 +243,20 @@ function Formulaire({ moi }: { moi: User }) {
             <div className="puces">
               {suggestions.map((m) => (
                 <button key={m.id} type="button" className="puce" onClick={() => setMetierId(m.id)}>
-                  {o.catalogue(m.label)}
+                  {libelleMetier(m)}
                 </button>
               ))}
             </div>
+            <p className="tertiaire petit">{t('Votre métier n’y est pas ? Tapez-le : « Autre métier » vous sera proposé dans chaque famille.')}</p>
           </>
         )}
+        {estAutre(choisi) ? (
+          <label className="champ">
+            {t('Votre métier')}
+            <input value={metierLibre} maxLength={60} placeholder={t('Designeur de chaussures')} onChange={(e) => setMetierLibre(e.target.value)} />
+            <span className="tertiaire petit">{t('Il apparaît sur votre fiche et dans la recherche. L’équipe le vérifie avec votre dossier.')}</span>
+          </label>
+        ) : null}
       </div>
 
       <div className="pile">

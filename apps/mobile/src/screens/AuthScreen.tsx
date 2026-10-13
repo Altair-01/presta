@@ -11,7 +11,7 @@ import { t } from '../lib/langue';
 import { ouvrirTexteJuridique } from '../lib/juridique';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
-type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
+type Erreurs = Partial<Record<'nom_complet' | 'telephone' | 'email' | 'password' | 'general', string>>;
 
 const ROLES: { value: RoleInscription; label: string; hint: string }[] = [
   { value: 'client', label: t('Je réserve'), hint: t('Je cherche un prestataire') },
@@ -29,6 +29,7 @@ export function AuthScreen({ navigation, route }: Props) {
   const haut = Platform.OS === 'android' ? insets.top : 0;
   const [mode, setMode] = useState(route.params?.mode ?? 'connexion');
   const [nom, setNom] = useState('');
+  const [telephone, setTelephone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<RoleInscription>('client');
@@ -47,7 +48,7 @@ export function AuthScreen({ navigation, route }: Props) {
   async function submit() {
     // Validation côté client — jamais de donnée non validée envoyée au backend.
     const saisie = estInscription
-      ? inscription.safeParse({ nom_complet: nom, email, password, role })
+      ? inscription.safeParse({ nom_complet: nom, telephone, email, password, role })
       : connexion.safeParse({ email, password });
 
     if (!saisie.success) {
@@ -97,7 +98,13 @@ export function AuthScreen({ navigation, route }: Props) {
       password: donnees.password,
       // Créer son compte vaut acceptation de cette version des conditions.
       options: {
-        data: { role: donnees.role, nom_complet: donnees.nom_complet, conditions: VERSION_CONDITIONS },
+        data: {
+          role: donnees.role,
+          nom_complet: donnees.nom_complet,
+          // Portable, au format international (gardé en privé, profils_contact).
+          telephone: donnees.telephone,
+          conditions: VERSION_CONDITIONS,
+        },
         captchaToken,
       },
     });
@@ -160,6 +167,19 @@ export function AuthScreen({ navigation, route }: Props) {
               autoComplete="name"
               textContentType="name"
               erreur={erreurs.nom_complet}
+            />
+          ) : null}
+          {estInscription ? (
+            <Champ
+              libelle={t('Téléphone portable')}
+              value={telephone}
+              onChangeText={setTelephone}
+              placeholder="77 123 45 67"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              erreur={erreurs.telephone}
+              aide={t('Jamais affiché aux autres utilisateurs.')}
             />
           ) : null}
           <Champ

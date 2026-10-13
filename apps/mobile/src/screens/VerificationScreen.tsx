@@ -4,7 +4,7 @@ import { useMiseEnPage } from '../lib/miseEnPage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PieceVerification, TypePiece } from '@presta/types';
-import { Screen, Typo, Button, EnTete, Chargement, Etat, EtatEchec, Icone, PhotoEntiere, Visionneuse, Champ } from '../components';
+import { Screen, Typo, Button, EnTete, Chargement, Etat, EtatEchec, Icone, PhotoEntiere, Visionneuse, Champ, Chip } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useMaFiche } from '../lib/prestataire';
 import { useUrlSignee } from '../lib/pieceJointe';
@@ -22,6 +22,7 @@ import {
   retirerPiece,
   soumettreVerification,
   useMonEntreprise,
+  NATURES_PIECE,
   declarerEntreprise,
   useMaVerification,
 } from '../lib/verification';
@@ -143,6 +144,8 @@ export function VerificationScreen({ navigation }: Props) {
   const { verification, pieces, echec, recharger } = useMaVerification(fiche?.id);
   const [enCours, setEnCours] = useState<TypePiece | 'envoi' | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Nature de la pièce d'identité : celle du dernier envoi, tant qu'on n'en choisit pas une autre.
+  const [natureChoisie, setNature] = useState<string | null>(null);
 
   if (echec) {
     return (
@@ -177,7 +180,8 @@ export function VerificationScreen({ navigation }: Props) {
 
   const modifiable = dossierModifiable(verification);
   const statut = verification?.statut ?? 'brouillon';
-  const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type));
+  const nature = natureChoisie ?? (verification as { identite_piece?: string | null } | null)?.identite_piece ?? '';
+  const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type)) && !!nature;
 
   // Plusieurs réalisations d'un coup ; une seule photo ou un seul PDF ailleurs.
   async function ajouter(type: TypePiece, source: SourceImage | 'pdf', multiple?: boolean) {
@@ -220,7 +224,7 @@ export function VerificationScreen({ navigation }: Props) {
   async function soumettre() {
     setEnCours('envoi');
     setErreur(null);
-    const probleme = await soumettreVerification();
+    const probleme = await soumettreVerification(nature);
     setEnCours(null);
     if (probleme) setErreur(probleme);
     recharger();
@@ -249,7 +253,16 @@ export function VerificationScreen({ navigation }: Props) {
             </Typo>
           ) : null}
           <Typo niveau="footnote" ton="tertiaire">
-            {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a examiné votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification.')}</Typo>
+            {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a validé votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification. Si une correction vous est demandée, rien n’est supprimé : complétez seulement ce qui manque.')}</Typo>
+        </View>
+
+        <View style={styles.section}>
+          <Typo niveau="headline">{t('Nature de la pièce d’identité')}</Typo>
+          <View style={styles.vignettes}>
+            {NATURES_PIECE.map((n) => (
+              <Chip key={n.valeur} libelle={n.libelle} actif={nature === n.valeur} desactive={!modifiable} onPress={() => setNature(n.valeur)} />
+            ))}
+          </View>
         </View>
 
         {PIECES.map((p) => {
@@ -320,7 +333,7 @@ export function VerificationScreen({ navigation }: Props) {
             </Typo>
           ) : !complet ? (
             <Typo niveau="footnote" ton="secondaire">
-              {t('Il manque une pièce obligatoire.')}</Typo>
+              {nature ? t('Il manque une pièce obligatoire.') : t('Indiquez la nature de votre pièce d’identité.')}</Typo>
           ) : null}
           <Button
             label={statut === 'refusee' ? t('Renvoyer le dossier') : t('Envoyer à l’équipe')}

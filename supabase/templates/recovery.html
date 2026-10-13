@@ -12,48 +12,49 @@
     <meta name="color-scheme" content="light" />
     <title>Presta Konnect</title>
   </head>
-  <body style="margin:0;padding:0;background:#f4f2ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0d1133;">
+  <body style="margin:0;padding:0;background:#fffaf5;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#35150f;">
     <div style="display:none;max-height:0;overflow:hidden;">Choisissez un nouveau mot de passe pour votre compte Presta Konnect.</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ec;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fffaf5;">
       <tr>
         <td align="center" style="padding:32px 16px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;">
             <tr>
-              <td style="background:#0d1133;padding:20px 24px;">
-                <span style="color:#f4efe3;font-size:19px;font-weight:600;letter-spacing:-0.01em;">presta konnect</span>
+              <td style="background:#ffffff;padding:20px 24px;border-bottom:1px solid #f3e6da;">
+                <img src="https://prestakonnect.com/icon-192.png" width="32" height="32" alt="" style="vertical-align:middle;border-radius:8px;" />
+                <span style="vertical-align:middle;margin-left:10px;color:#35150f;font-size:19px;font-weight:800;letter-spacing:-0.02em;">Presta Konnect</span>
               </td>
             </tr>
             <tr>
               <td lang="fr" style="padding:28px 24px 8px;">
                 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;">Mot de passe oublié ?</h1>
-                <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d4263;">Pour choisir un nouveau mot de passe, utilisez le bouton ci-dessous.</p>
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#5f4a40;">Pour choisir un nouveau mot de passe, utilisez le bouton ci-dessous.</p>
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td style="background:#de4f77;border-radius:999px;">
-                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 24px;color:#0d1133;font-size:16px;font-weight:600;text-decoration:none;">Changer mon mot de passe</a>
+                    <td style="background:#ff7a3f;background-image:linear-gradient(90deg,#ff9f43,#ff6b3d);border-radius:999px;">
+                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 24px;color:#35150f;font-size:16px;font-weight:700;text-decoration:none;">Changer mon mot de passe</a>
                     </td>
                   </tr>
                 </table>
-                <p style="margin:24px 0 0;font-size:14px;line-height:1.55;color:#5c6080;">Ce lien ne sert qu’une fois et n’est valable que peu de temps. Si vous n’avez rien demandé, ignorez ce message : votre mot de passe ne change pas.</p>
+                <p style="margin:24px 0 0;font-size:14px;line-height:1.55;color:#80665b;">Ce lien ne sert qu’une fois et n’est valable que peu de temps. Si vous n’avez rien demandé, ignorez ce message : votre mot de passe ne change pas.</p>
               </td>
             </tr>
             <tr>
               <td lang="en" style="padding:24px 24px 8px;">
-                <div style="border-top:1px solid #e6e3da;padding-top:24px;">
+                <div style="border-top:1px solid #f3e6da;padding-top:24px;">
                   <p style="margin:0 0 8px;font-size:17px;font-weight:600;">Forgot your password?</p>
-                  <p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3d4263;">To choose a new password, use the button above, or <a href="{{ .ConfirmationURL }}" style="color:#b0355a;">this link</a>.</p>
-                  <p style="margin:0;font-size:14px;line-height:1.55;color:#5c6080;">The link works only once and expires shortly. If you did not ask for this, ignore this email: your password stays the same.</p>
+                  <p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#5f4a40;">To choose a new password, use the button above, or <a href="{{ .ConfirmationURL }}" style="color:#c4431f;">this link</a>.</p>
+                  <p style="margin:0;font-size:14px;line-height:1.55;color:#80665b;">The link works only once and expires shortly. If you did not ask for this, ignore this email: your password stays the same.</p>
                 </div>
               </td>
             </tr>
             <tr>
               <td style="padding:24px 24px 28px;">
-                <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#7a7d95;">Si le bouton ne fonctionne pas · If the button does not work:</p>
-                <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#5c6080;">{{ .ConfirmationURL }}</a></p>
+                <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#80665b;">Si le bouton ne fonctionne pas · If the button does not work:</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#80665b;">{{ .ConfirmationURL }}</a></p>
               </td>
             </tr>
           </table>
-          <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#7a7d95;">Envoyé à {{ .Email }} · Presta Konnect · <a href="mailto:contact@prestakonnect.com" style="color:#7a7d95;">contact@prestakonnect.com</a></p>
+          <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#80665b;">Envoyé à {{ .Email }} · Presta Konnect · <a href="mailto:contact@prestakonnect.com" style="color:#80665b;">contact@prestakonnect.com</a></p>
         </td>
       </tr>
     </table>

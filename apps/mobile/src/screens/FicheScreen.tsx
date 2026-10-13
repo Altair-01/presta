@@ -92,7 +92,7 @@ export function FicheScreen({ route, navigation }: Props) {
         {deuxColonnes ? (
         <EnTete
           titre={fiche.nom_entreprise}
-          sousTitre={[fiche.categories?.label ? t(fiche.categories.label) : null, lieu].filter(Boolean).join(' · ')}
+          sousTitre={[fiche.metier_libre || (fiche.categories?.label ? t(fiche.categories.label) : null), lieu].filter(Boolean).join(' · ')}
           droite={
             !estProprietaire ? (
               <Pressable
@@ -344,7 +344,7 @@ export function FicheScreen({ route, navigation }: Props) {
           </Typo>
           <View style={styles.ligne}>
             <Typo niveau="subheadline" ton="secondaire" numberOfLines={1} style={styles.retrecit}>
-              {[fiche.categories?.label ? t(fiche.categories.label) : null, fiche.quartier || fiche.ville].filter(Boolean).join(' · ')}
+              {[fiche.metier_libre || (fiche.categories?.label ? t(fiche.categories.label) : null), fiche.quartier || fiche.ville].filter(Boolean).join(' · ')}
               {' · '}
             </Typo>
             {nbAvis > 0 ? (

@@ -11,7 +11,7 @@ import { messageCaptcha, useCaptcha, ZoneCaptcha } from './Captcha';
 import { ChampMotDePasse } from './ChampMotDePasse';
 import { destinationSure } from '@/lib/destination';
 
-type Erreurs = Partial<Record<'nom_complet' | 'email' | 'password' | 'general', string>>;
+type Erreurs = Partial<Record<'nom_complet' | 'telephone' | 'email' | 'password' | 'general', string>>;
 
 /**
  * Connexion et inscription : mêmes règles que l'application (schémas partagés,
@@ -48,7 +48,9 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
     const valeurs = {
       email: String(f.get('email') ?? '').trim(),
       password: String(f.get('password') ?? ''),
-      ...(estInscription ? { nom_complet: String(f.get('nom_complet') ?? '').trim(), role } : {}),
+      ...(estInscription
+        ? { nom_complet: String(f.get('nom_complet') ?? '').trim(), telephone: String(f.get('telephone') ?? ''), role }
+        : {}),
     };
     const saisie = (estInscription ? inscription : connexion).safeParse(valeurs);
     if (!saisie.success) {
@@ -96,7 +98,13 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
       password: valeurs.password,
       options: {
         // Créer son compte vaut acceptation de cette version des conditions.
-        data: { role, nom_complet: valeurs.nom_complet, conditions: VERSION_CONDITIONS },
+        data: {
+          role,
+          nom_complet: valeurs.nom_complet,
+          // Portable, au format international (gardé en privé, profils_contact).
+          telephone: 'telephone' in saisie.data ? saisie.data.telephone : undefined,
+          conditions: VERSION_CONDITIONS,
+        },
         emailRedirectTo: `${location.origin}/auth/callback?suite=${encodeURIComponent(retour)}`,
         captchaToken,
       },
@@ -160,6 +168,23 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
               aria-describedby={erreurs.nom_complet ? 'erreur-nom' : undefined}
             />
             {erreurs.nom_complet ? <span className="erreur" id="erreur-nom" role="alert">{erreurs.nom_complet}</span> : null}
+          </label>
+          <label className="champ">
+            {t('Téléphone portable')}
+            <input
+              name="telephone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="77 123 45 67"
+              aria-invalid={!!erreurs.telephone}
+              aria-describedby={erreurs.telephone ? 'erreur-telephone' : 'aide-telephone'}
+            />
+            {erreurs.telephone ? (
+              <span className="erreur" id="erreur-telephone" role="alert">{erreurs.telephone}</span>
+            ) : (
+              <span className="tertiaire petit" id="aide-telephone">{t('Jamais affiché aux autres utilisateurs.')}</span>
+            )}
           </label>
         </>
       ) : null}

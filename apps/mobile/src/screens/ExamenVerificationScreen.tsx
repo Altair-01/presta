@@ -69,7 +69,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={fiche?.nom_entreprise ?? t('Dossier')}
-            sousTitre={[fiche?.categories?.label ? t(fiche.categories.label) : null, fiche?.quartier ?? fiche?.ville].filter(Boolean).join(' · ')}
+            sousTitre={[fiche?.metier_libre || (fiche?.categories?.label ? t(fiche.categories.label) : null), fiche?.quartier ?? fiche?.ville].filter(Boolean).join(' · ')}
           />
           {fiche?.description ? (
             <View style={[styles.bloc, { backgroundColor: c.surface }]}>
