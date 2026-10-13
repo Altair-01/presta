@@ -222,7 +222,8 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
       .insert({
         prestataire_id: prestataireId,
         client_id: clientId,
-        prestation_id: p.id,
+        // Demande libre (fiche sans prestation) : aucune prestation rattachée.
+        prestation_id: p.id || null,
         date_evenement: date,
         type_creneau: type,
         ...creneau,

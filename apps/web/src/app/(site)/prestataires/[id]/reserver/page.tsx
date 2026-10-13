@@ -37,7 +37,36 @@ export default async function Reserver({ params, searchParams }: Props) {
   if ([eFiche, error].some((e) => e && e.code !== '22P02')) throw new Error('Demande impossible à préparer');
   if (!fiche) notFound();
   const prestations = (data ?? []) as unknown as PrestationAvecOptions[];
-  const choisie = prestations.find((p) => p.id === prestation) ?? (prestations.length === 1 ? prestations[0] : null);
+  // Fiche sans prestation : demande libre (créneau, lieu, nombre de personnes, message), comme
+  // dans l'application — elle ouvre la conversation. Avant, la page s'arrêtait là, et son bouton
+  // « Écrire » ramenait sur la fiche.
+  const libre: PrestationAvecOptions | null = prestations.length
+    ? null
+    : ({
+        id: '',
+        prestataire_id: id,
+        titre: t('Votre demande'),
+        description: null,
+        mecanique: 'demande',
+        forme: 'journee',
+        accepte_urgence: false,
+        accepte_recurrence: false,
+        regle_prix: 'devis',
+        prix_fcfa: null,
+        prix_max_fcfa: null,
+        unite: null,
+        duree_minutes: null,
+        champs: [
+          { cle: 'lieu', libelle: 'Lieu', type: 'lieu', requis: false },
+          { cle: 'nb_personnes', libelle: 'Nombre de personnes', type: 'nombre', requis: false },
+        ],
+        actif: true,
+        ordre: 0,
+        created_at: '',
+        updated_at: '',
+        prestation_options: [],
+      } as unknown as PrestationAvecOptions);
+  const choisie = libre ?? prestations.find((p) => p.id === prestation) ?? (prestations.length === 1 ? prestations[0] : null);
 
   return (
     <div className="page">
@@ -47,14 +76,6 @@ export default async function Reserver({ params, searchParams }: Props) {
       </Link>
       {choisie ? (
         <Demande prestataireId={id} prestation={{ ...choisie, prestation_options: choisie.prestation_options.filter((x) => x.actif) }} clientId={moi.id} date={date} />
-      ) : prestations.length === 0 ? (
-        <div className="vide">
-          <h2>{t('Aucune prestation pour l’instant')}</h2>
-          <p>{t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</p>
-          <Link className="bouton vide" href={`/prestataires/${id}`}>
-            {t('Écrire')}
-          </Link>
-        </div>
       ) : (
         <section className="pile">
           <h1>{t('Quelle prestation ?')}</h1>
