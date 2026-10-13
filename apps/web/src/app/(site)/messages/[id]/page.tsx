@@ -433,7 +433,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
     <div className="page etroite" style={{ paddingBottom: 0 }}>
       <div className="ligne entre" style={{ alignItems: 'flex-start' }}>
         <div className="pile" style={{ gap: 4 }}>
-          <Link className="lien petit" href="/messages">
+          <Link className="lien petit retour-messages" href="/messages">
             ← {t('Messages')}
           </Link>
           <h1 style={{ fontSize: 28 }}>{nom}</h1>

@@ -1601,6 +1601,7 @@ export const en: Record<string, string> = {
   'Le bon prestataire,': 'The right professional,',
   'près de chez vous': 'close to home',
   'Tout voir ›': 'See all ›',
+  'Choisissez une conversation pour l’afficher ici.': 'Choose a conversation to show it here.',
   'Autre métier · {famille}': 'Other trade · {famille}',
   'Autre métier': 'Other trade',
   'Celle déclarée par le prestataire': 'As declared by the provider',
