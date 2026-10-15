@@ -905,6 +905,12 @@ Migration `20261013150000_profil_complet.sql`, tests `supabase/tests/26_profil.t
   nouveau numéro sans code et le marque confirmé (constaté en local). En local : `[auth.sms]
   enable_confirmations = true`, numéros de test `+221770000001` et `+221770000002`, code `123456`
   (`[auth.sms.test_otp]`), aucun SMS ne part.
+  **Masqué tant qu'aucun fournisseur SMS n'est actif** : paramètre `compte.sms_actif` (0 au départ ;
+  Administration → Paramètres → Sécurité, Super Admin) — à 0, ni l'entrée « Téléphone portable »
+  (appli, site ; `/compte/telephone` renvoie vers `/compte`) ni le critère « Téléphone vérifié » de la
+  complétion. Le passer à 1 une fois Twilio (ou autre) configuré : aucun déploiement nécessaire.
+  État au 15/10/2026 : compte Twilio d'essai, en attente du passage en payant (l'essai n'envoie
+  ni par Verify ni vers le +221 sans upgrade).
 - **Préférences** : `preferences_notifications.emails_reservations` coupe les e-mails de demande, de
   confirmation et de rappel (`email_souhaite()` dans `envoyer_email`) ; les e-mails d'alerte et
   d'authentification partent toujours.

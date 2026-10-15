@@ -2276,4 +2276,6 @@ export const en: Record<string, string> = {
   "JPEG, PNG, WebP ou HEIC. Vous choisissez le cadrage avant l’envoi.": "JPEG, PNG, WebP or HEIC. You choose the crop before uploading.",
   "Cadre de recadrage : les flèches déplacent la photo.": "Crop frame: the arrow keys move the photo.",
   "Zoom": "Zoom",
+  // Recadrage du profil (15/10/2026)
+  "Changement de numéro par SMS (1 : proposé, 0 : masqué)": "Text-message phone number change (1: offered, 0: hidden)",
 };

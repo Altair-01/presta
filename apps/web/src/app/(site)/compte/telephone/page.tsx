@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { moiServeur } from '@/lib/session-serveur';
 import { versConnexion } from '@/lib/connexion-serveur';
@@ -14,6 +15,9 @@ export default async function Telephone() {
   const moi = await moiServeur();
   if (!moi) return versConnexion('/compte/telephone');
   const supabase = await supabaseServeur();
+  // Pas de fournisseur SMS actif : rien à proposer ici.
+  const { data: sms } = await supabase.rpc('parametre_entier', { cle: 'compte.sms_actif', defaut: 0 });
+  if (sms !== 1) redirect('/compte');
   const [t, { data: contact }] = await Promise.all([
     tServeur(),
     supabase.from('profils_contact').select('telephone, telephone_verifie_le').eq('profil_id', moi.id).maybeSingle(),

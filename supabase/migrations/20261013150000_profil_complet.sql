@@ -335,3 +335,9 @@ end;
 $$;
 revoke all on function public.anonymiser_compte(uuid) from public, anon, authenticated;
 grant execute on function public.anonymiser_compte(uuid) to service_role;
+
+-- Changement de numéro par SMS : masqué dans les applications tant qu'aucun fournisseur SMS n'est
+-- actif dans Supabase (Authentication → Providers → Phone). Le Super Admin le passe à 1 ensuite.
+insert into public.parametres (cle, valeur, libelle, section, minimum, maximum)
+values ('compte.sms_actif', '0', 'Changement de numéro par SMS (1 : proposé, 0 : masqué)', 'securite', 0, 1)
+on conflict (cle) do nothing;

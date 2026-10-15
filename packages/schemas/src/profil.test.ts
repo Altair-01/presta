@@ -26,9 +26,14 @@ describe('profil', () => {
   });
 
   it('complétion : ce qui manque, la fiche en plus pour un prestataire', () => {
-    expect(completionProfil({ prenom: 'Awa', nom: 'Diop' })).toEqual({
+    expect(completionProfil({ prenom: 'Awa', nom: 'Diop', telephone_verifie: false })).toEqual({
       pourcentage: 17,
       manque: ['Photo de profil', 'Bannière', 'Présentation', 'Ville', 'Téléphone vérifié'],
+    });
+    // Sans changement de numéro proposé, le téléphone ne compte pas.
+    expect(completionProfil({ prenom: 'Awa', nom: 'Diop' })).toEqual({
+      pourcentage: 20,
+      manque: ['Photo de profil', 'Bannière', 'Présentation', 'Ville'],
     });
     const plein = { prenom: 'A', nom: 'B', avatar_url: 'x', banniere_url: 'y', bio: 'z', ville: 'v', telephone_verifie: true };
     expect(completionProfil(plein).pourcentage).toBe(100);

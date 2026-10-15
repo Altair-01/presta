@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { View, StyleSheet } from 'react-native';
 import { Screen, Typo, Rangee, Button, EnTete } from '../components';
 import { radius, spacing, useTheme } from '../theme';
-import { useCoordonnees, useProfil } from '../lib/profil';
+import { useCoordonnees, useProfil, useSmsActif } from '../lib/profil';
 import { useNav } from '../navigation/hooks';
 import { nomLangue, proposerLangues, t } from '../lib/langue';
 import { proposerDeconnexionGlobale, proposerSuppressionCompte } from '../lib/deconnexion';
@@ -14,6 +14,7 @@ export function ReglagesScreen() {
   const { session, profil } = useProfil();
   const version = Constants.expoConfig?.version ?? '—';
   const { contact } = useCoordonnees(session?.user.id);
+  const smsActif = useSmsActif();
 
   return (
     <Screen scroll>
@@ -29,11 +30,13 @@ export function ReglagesScreen() {
             onPress={() => navigation.navigate('ModifierProfil')}
           />
           <Rangee titre={t('Adresse e-mail')} valeur={session?.user.email ?? '—'} onPress={() => navigation.navigate('Adresse')} />
-          <Rangee
-            titre={t('Téléphone portable')}
-            valeur={contact?.telephone ? (contact.verifie ? contact.telephone : t('À vérifier')) : t('À renseigner')}
-            onPress={() => navigation.navigate('Telephone')}
-          />
+          {smsActif ? (
+            <Rangee
+              titre={t('Téléphone portable')}
+              valeur={contact?.telephone ? (contact.verifie ? contact.telephone : t('À vérifier')) : t('À renseigner')}
+              onPress={() => navigation.navigate('Telephone')}
+            />
+          ) : null}
           <Rangee
             titre={t('Mot de passe')}
             valeur={t('Modifier')}

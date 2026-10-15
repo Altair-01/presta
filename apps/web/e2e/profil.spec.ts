@@ -95,7 +95,11 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
     const { data: profil } = await s.from('profils').select('prenom, nom, nom_complet, nom_affichage, bio, ville').eq('id', uid).single();
     expect(profil).toEqual({ prenom: 'Aïssatou', nom: 'Diop', nom_complet: 'Aïssatou Diop', nom_affichage: 'Awa', bio: 'Cliente à Dakar.', ville: 'Dakar' });
 
-    // Téléphone : un mauvais code est refusé, le bon enregistre le numéro vérifié.
+    // Téléphone : masqué sans fournisseur SMS (paramètre de l'équipe), proposé une fois activé.
+    await expect(page.getByRole('link', { name: /Téléphone portable/ })).toHaveCount(0);
+    await s.from('parametres').update({ valeur: 1 }).eq('cle', 'compte.sms_actif');
+    await page.reload();
+    // Un mauvais code est refusé, le bon enregistre le numéro vérifié.
     await page.getByRole('link', { name: /Téléphone portable/ }).click();
     await page.getByLabel('Nouveau numéro').fill('77 000 00 01');
     await page.getByRole('button', { name: 'Recevoir le code' }).click();
@@ -117,6 +121,7 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
     await page.getByRole('button', { name: 'Demander' }).first().click();
     await expect(page.getByRole('button', { name: 'Demande en cours' })).toBeVisible();
   } finally {
+    await s.from('parametres').update({ valeur: 0 }).eq('cle', 'compte.sms_actif');
     await s.from('demandes_donnees').delete().eq('profil_id', uid);
     const { data: fichiers } = await s.storage.from('profils').list(uid);
     if (fichiers?.length) await s.storage.from('profils').remove(fichiers.map((f) => `${uid}/${f.name}`));

@@ -83,6 +83,7 @@ export function completionProfil(p: {
   banniere_url?: string | null;
   bio?: string | null;
   ville?: string | null;
+  /** `undefined` : le changement de numéro n'est pas proposé, le critère ne compte pas. */
   telephone_verifie?: boolean;
   prestataire?: { fiche: boolean; verifiee: boolean } | null;
 }): { pourcentage: number; manque: string[] } {
@@ -92,8 +93,9 @@ export function completionProfil(p: {
     [!!p.banniere_url, 'Bannière'],
     [!!p.bio, 'Présentation'],
     [!!p.ville, 'Ville'],
-    [!!p.telephone_verifie, 'Téléphone vérifié'],
   ];
+  // Sans changement de numéro proposé (aucun fournisseur SMS), le téléphone ne compte pas.
+  if (p.telephone_verifie !== undefined) criteres.push([p.telephone_verifie, 'Téléphone vérifié']);
   if (p.prestataire) {
     criteres.push([p.prestataire.fiche, 'Fiche prestataire']);
     criteres.push([p.prestataire.verifiee, 'Vérification de la fiche']);

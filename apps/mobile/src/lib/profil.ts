@@ -28,6 +28,20 @@ export function useProfil() {
   return { session, profil, uid, recharger };
 }
 
+/**
+ * Le changement de numéro par SMS est-il proposé ? Paramètre `compte.sms_actif`, réglé par le
+ * Super Admin une fois un fournisseur SMS actif dans Supabase. `null` tant que ce n'est pas lu.
+ */
+export function useSmsActif() {
+  const [actif, setActif] = useState<boolean | null>(null);
+  useEffect(() => {
+    supabase
+      .rpc('parametre_entier', { cle: 'compte.sms_actif', defaut: 0 })
+      .then(({ data }) => setActif(data === 1));
+  }, []);
+  return actif;
+}
+
 /** Coordonnées privées : le numéro et s'il a été vérifié par code SMS. */
 export function useCoordonnees(uid: string | undefined) {
   const [contact, setContact] = useState<{ telephone: string | null; verifie: boolean } | null | undefined>(undefined);

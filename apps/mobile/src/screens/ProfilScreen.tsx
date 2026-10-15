@@ -5,7 +5,7 @@ import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { ADRESSE_CONTACT, completionProfil } from '@presta/schemas';
 import { Screen, Typo, Rangee, Button, EnTete, PhotoProfil, Banniere } from '../components';
 import { radius, spacing, useTheme } from '../theme';
-import { useCoordonnees, useProfil } from '../lib/profil';
+import { useCoordonnees, useProfil, useSmsActif } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
 import { seDeconnecter } from '../lib/deconnexion';
 import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification, useMonEquipe } from '../lib/verification';
@@ -43,6 +43,7 @@ export function ProfilScreen() {
   const { session, profil, recharger: rechargerProfil } = useProfil();
   const { fiche, recharger } = useMaFiche();
   const { contact, recharger: rechargerContact } = useCoordonnees(session?.user.id);
+  const smsActif = useSmsActif();
   const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
   // L'équipe se reconnaît comme sur le site (admin_moi) : consulter les
   // prestataires suffit pour voir les dossiers à examiner.
@@ -108,7 +109,7 @@ export function ProfilScreen() {
   const nom = profil?.nom_complet ?? session.user.email ?? t('Mon compte');
   const completion = completionProfil({
     ...profil,
-    telephone_verifie: !!contact?.verifie,
+    telephone_verifie: smsActif ? !!contact?.verifie : undefined,
     prestataire: profil?.role === 'prestataire' ? { fiche: !!fiche, verifiee: !!fiche?.verifie } : null,
   });
   // Deux colonnes quand il y a de quoi remplir la gauche (prestataire, équipe).

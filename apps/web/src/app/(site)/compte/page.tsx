@@ -25,16 +25,19 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
   const [t, langue, { adresse }] = await Promise.all([tServeur(), langueServeur(), searchParams]);
   const role = { client: t('Client'), prestataire: t('Prestataire'), admin: t('Équipe Presta Konnect') }[moi.role];
   const supabase = await supabaseServeur();
-  const [{ data: profil }, { data: contact }, { data: fiche }] = await Promise.all([
+  const [{ data: profil }, { data: contact }, { data: fiche }, { data: sms }] = await Promise.all([
     supabase.from('profils').select('prenom, nom, nom_affichage, bio, ville, avatar_url, banniere_url, statut_compte').eq('id', moi.id).maybeSingle(),
     supabase.from('profils_contact').select('telephone, telephone_verifie_le').eq('profil_id', moi.id).maybeSingle(),
     moi.role === 'prestataire'
       ? supabase.from('prestataires').select('verifie').eq('profil_id', moi.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // Changement de numéro proposé seulement avec un fournisseur SMS actif (paramètre de l'équipe).
+    supabase.rpc('parametre_entier', { cle: 'compte.sms_actif', defaut: 0 }),
   ]);
+  const smsActif = sms === 1;
   const completion = completionProfil({
     ...profil,
-    telephone_verifie: !!contact?.telephone_verifie_le,
+    telephone_verifie: smsActif ? !!contact?.telephone_verifie_le : undefined,
     prestataire: moi.role === 'prestataire' ? { fiche: !!fiche, verifiee: !!fiche?.verifie } : null,
   });
   const nom = moi.nom ?? t('Mon compte');
@@ -96,12 +99,14 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
 
       <section className="pile">
         <span className="titre-section">{t('Compte')}</span>
-        <Link className="rangee" href="/compte/telephone">
-          <span className="plein">{t('Téléphone portable')}</span>
-          <span className="secondaire">
-            {contact?.telephone ? (contact.telephone_verifie_le ? contact.telephone : t('À vérifier')) : t('À renseigner')}
-          </span>
-        </Link>
+        {smsActif ? (
+          <Link className="rangee" href="/compte/telephone">
+            <span className="plein">{t('Téléphone portable')}</span>
+            <span className="secondaire">
+              {contact?.telephone ? (contact.telephone_verifie_le ? contact.telephone : t('À vérifier')) : t('À renseigner')}
+            </span>
+          </Link>
+        ) : null}
         <AdresseCompte email={moi.email} nouvelle={moi.nouvelleAdresse} confirmee={adresse === 'confirmee'} />
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
         <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>
