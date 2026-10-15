@@ -290,9 +290,18 @@ if not ETAT['DB_URL'].startswith('postgresql://postgres:postgres@127.0.0.1'):
     sys.exit('Refusé : la base n’est pas locale.')
 print('\n# Invariants de la base')
 FONCTIONS_PUBLIQUES = {'a_la_permission', 'calendrier_prestataire', 'compte_actif', 'creneau_disponible', 'est_contrepartie',
-                       'est_participant', 'fil_ouvert', 'is_admin', 'parametre_entier', 'rechercher_prestataires', 'signature_avis'}
+                       'est_participant', 'fil_ouvert', 'is_admin', 'parametre_entier', 'rechercher_prestataires', 'signature_avis',
+                       # Trois durées de session (le proxy du site les lit avant toute connexion).
+                       'limites_session',
+                       # Fiches publiques pour le plan du site : ce que la recherche montre déjà.
+                       'seo_fiches',
+                       # Remontée d'erreurs du site et de l'appli, visiteurs compris : masquée et bornée.
+                       'signaler_erreur',
+                       # Vérification avant chaque requête REST (db_pre_request), visiteurs compris.
+                       'verifier_session'}
 RESERVEES_AU_SERVEUR = ['journaliser', 'permission_de', 'admin_bloquer', 'envoyer_expo', 'notifier_litige',
-                        'consigner_suppression_compte', 'preparer_suppression_compte', 'anonymiser_compte', 'langue_de']
+                        'consigner_suppression_compte', 'preparer_suppression_compte', 'anonymiser_compte', 'langue_de',
+                        'envoyer_email', 'email_souhaite', 'auth_telephone_confirme']
 TABLES_ADMIN = ['admin_membres', 'admin_roles', 'admin_permissions', 'admin_role_permissions', 'journal_admin', 'signalements',
                 'envois_push', 'litiges', 'litige_messages', 'parametres', 'demandes_donnees', 'langues_profils']
 FONCTIONS = "from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'"
