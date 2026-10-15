@@ -858,8 +858,8 @@ Réduction du dossier CDP (migration `20261013100000_verification_minimale.sql`,
   `https://prestakonnect.com/icon-192.png`.
 
 ## Photos et documents : règles d'import
-- **Jamais de recadrage imposé** : aucun `allowsEditing` au choix d'une photo.
-  Seul le plus grand côté est borné (2000 px, sans agrandir une petite image),
+- **Jamais de recadrage imposé**, sauf photo de profil et bannière (ci-dessous) : aucun
+  `allowsEditing` au choix d'une photo. Seul le plus grand côté est borné (2000 px, sans agrandir une petite image),
   JPEG à 0,8 : `normaliserImage` dans `apps/mobile/src/lib/image.ts` et
   `apps/web/src/lib/client/medias.ts`.
 - **Affichage entier** : `PhotoEntiere` (le cadre prend les proportions de la
@@ -886,8 +886,13 @@ Migration `20261013150000_profil_complet.sql`, tests `supabase/tests/26_profil.t
 - **Photo et bannière** : bucket public `profils`, `profils/<uid>/<32 hex>.jpg` — dossier = autorisation,
   nom aléatoire imposé par la règle de dépôt (jamais réécrit, pas de cache périmé). La base refuse toute
   URL hors de son dossier (`photo_de_son_profil`). Remplacer = déposer, enregistrer, puis retirer
-  l'ancienne ; un échec garde l'ancienne. JPEG, plus grand côté 800 (photo) ou 2000 (bannière), jamais
-  recadré. `lib/photoProfil.ts` (appli, `expo-crypto` : module natif, build 24) et
+  l'ancienne ; un échec garde l'ancienne. JPEG, plus grand côté 800 (photo) ou 2000 (bannière).
+  **Recadrées** (demande du 15/10/2026, seule exception à la règle des photos entières) : écran
+  `Recadrage` (appli, `components/Recadrage.tsx` ; site, `compte/profil/Recadrage.tsx`), carré à
+  guide rond pour la photo, **3:1** pour la bannière (`RATIO_BANNIERE`, aussi le rapport d'affichage :
+  ce qu'on cadre est ce qu'on voit). L'image arrive recadrée au centre à la plus petite taille qui
+  remplit le cadre ; déplacer, pincer ou zoomer (boutons − / +, curseur, flèches du clavier). Pas de
+  recadreur du système : sur iOS, il n'offre que le carré. `lib/photoProfil.ts` (appli, `expo-crypto` : module natif, build 24) et
   `lib/client/photoProfil.ts` (site).
 - **Téléphone** : changement par Supabase Auth (`updateUser({ phone })` puis `verifyOtp` type
   `phone_change`) ; le déclencheur `auth_telephone_confirme` recopie le numéro confirmé dans

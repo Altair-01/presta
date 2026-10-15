@@ -25,4 +25,5 @@ export { PastilleStatut, FiletStatut, libellesStatut } from './Statut';
 export { TabBar } from './TabBar';
 export { Typo } from './Typo';
 export { useSignalement } from './Signalement';
-export { PhotoProfil, Banniere } from './ImageProfil';
+export { PhotoProfil, Banniere, RATIO_BANNIERE } from './ImageProfil';
+export { Recadrage } from './Recadrage';

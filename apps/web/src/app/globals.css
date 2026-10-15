@@ -528,7 +528,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 /* Profil (13/10/2026) : bannière, photo qui la chevauche, jauge de complétion. */
 .profil-tete { padding: 0; overflow: hidden; }
 .profil-tete-corps { padding: 0 20px 20px; }
-.banniere-profil { height: 140px; background: linear-gradient(120deg, #ffe5d6, #ffca9e); }
+.banniere-profil { aspect-ratio: 3 / 1; background: linear-gradient(120deg, #ffe5d6, #ffca9e); }
 .banniere-profil img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo-profil {
   display: inline-grid; place-items: center; flex: none; overflow: hidden; margin-top: -44px;
@@ -539,4 +539,12 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .bio-profil { white-space: pre-line; overflow-wrap: anywhere; }
 .jauge { height: 6px; border-radius: 3px; background: var(--surface-haute); overflow: hidden; }
 .jauge span { display: block; height: 100%; border-radius: 3px; background: var(--laiton); }
-@media (min-width: 900px) { .banniere-profil { height: 180px; } }
+/* Recadrage de la photo de profil et de la bannière */
+.recadrage-scene { overflow: hidden; padding: 28px 24px; margin-inline: -24px; background: var(--creme); }
+.recadrage-cadre { position: relative; width: 100%; touch-action: none; cursor: grab; }
+.recadrage-cadre:active { cursor: grabbing; }
+.recadrage-cadre:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.recadrage-coupe { position: absolute; inset: 0; overflow: hidden; box-shadow: 0 0 0 2px var(--surface); }
+.recadrage-cadre img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.recadrage-cadre img.voilee { opacity: 0.3; }
+dialog.recadrage input[type='range'] { accent-color: var(--accent); }

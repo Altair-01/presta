@@ -28,11 +28,14 @@ export function PhotoProfil({ url, nom, taille = 88, bordure }: { url: string | 
   );
 }
 
+/** La bannière s'affiche partout à ce rapport (largeur / hauteur) : ce qu'on cadre est ce qu'on voit. */
+export const RATIO_BANNIERE = 3;
+
 /** Bannière du profil ; sans image, le dégradé de la charte, adouci. */
-export function Banniere({ url, hauteur = 140, style }: { url: string | null | undefined; hauteur?: number; style?: StyleProp<ViewStyle> }) {
+export function Banniere({ url, style }: { url: string | null | undefined; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.banniere, { height: hauteur, backgroundColor: c.surfaceHaute }, style]}>
+    <View style={[styles.banniere, { aspectRatio: RATIO_BANNIERE, backgroundColor: c.surfaceHaute }, style]}>
       {url ? (
         <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
       ) : (

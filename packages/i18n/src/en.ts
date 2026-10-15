@@ -2264,4 +2264,16 @@ export const en: Record<string, string> = {
   "La liste des données, leur usage et leur durée de conservation.": "The list of data, how it is used and how long it is kept.",
   "Ce que vous ne pouvez pas modifier vous-même dans l’application.": "What you cannot change yourself in the app.",
   "L’équipe vous répond sur ce qui peut cesser et ce que la loi impose de garder.": "The team tells you what can stop and what the law requires us to keep.",
+  // Recadrage du profil (15/10/2026)
+  "Déplacez la photo et zoomez pour choisir ce qui s’affiche.": "Move and zoom the photo to choose what is shown.",
+  "Cadre de recadrage": "Crop frame",
+  "Utilisez les boutons Zoom avant et Zoom arrière, ou pincez avec deux doigts.": "Use the Zoom in and Zoom out buttons, or pinch with two fingers.",
+  "Zoom arrière": "Zoom out",
+  "Zoom avant": "Zoom in",
+  "Valider le cadrage": "Confirm crop",
+  "Cadrer la bannière": "Crop the banner",
+  "Cadrer la photo de profil": "Crop the profile photo",
+  "JPEG, PNG, WebP ou HEIC. Vous choisissez le cadrage avant l’envoi.": "JPEG, PNG, WebP or HEIC. You choose the crop before uploading.",
+  "Cadre de recadrage : les flèches déplacent la photo.": "Crop frame: the arrow keys move the photo.",
+  "Zoom": "Zoom",
 };

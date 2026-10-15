@@ -38,7 +38,7 @@ export async function normaliserImage(uri: string, cote = COTE_MAX, compression 
 
 /**
  * Photos prises sur le moment ou choisies dans la galerie, telles quelles :
- * aucun recadrage imposé. Jusqu'à `max` à la fois depuis la galerie.
+ * aucun recadrage imposé (photo de profil et bannière passent ensuite par `Recadrage`). Jusqu'à `max` à la fois depuis la galerie.
  * Renvoie une liste vide si la personne renonce ou refuse l'accès — ce n'est
  * pas une erreur, on ne dérange pas avec un message.
  */
@@ -102,4 +102,30 @@ export function demanderSourceImage(titre: string): Promise<SourceImage | null> 
     { valeur: 'appareil', libelle: t('Prendre une photo') },
     { valeur: 'galerie', libelle: t('Choisir dans la galerie') },
   ]);
+}
+
+/** Zone à garder, en pixels de l'image d'origine. */
+export type Cadre = { originX: number; originY: number; width: number; height: number };
+
+/**
+ * Photo de profil et bannière (15/10/2026) : la seule exception à « rien n'est recadré ».
+ * Découpe la zone choisie dans l'écran de recadrage ; `normaliserImage` borne ensuite la taille.
+ */
+export async function recadrer(uri: string, cadre: Cadre): Promise<string> {
+  const image = await ImageManipulator.manipulate(uri).crop(cadre).renderAsync();
+  try {
+    return (await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.95 })).uri;
+  } finally {
+    image.release();
+  }
+}
+
+/** Dimensions de l'image telle qu'elle s'affiche (orientation appliquée), celles du recadrage. */
+export async function dimensions(uri: string): Promise<{ width: number; height: number }> {
+  const image = await ImageManipulator.manipulate(uri).renderAsync();
+  try {
+    return { width: image.width, height: image.height };
+  } finally {
+    image.release();
+  }
 }

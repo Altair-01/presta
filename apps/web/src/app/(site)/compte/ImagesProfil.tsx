@@ -14,6 +14,9 @@ export function PhotoProfil({ url, nom, taille = 88 }: { url: string | null | un
   );
 }
 
+/** La bannière s'affiche à ce rapport (largeur / hauteur), comme dans l'appli : ce qu'on cadre est ce qu'on voit. */
+export const RATIO_BANNIERE = 3;
+
 /** Bannière du profil ; sans image, le dégradé de la charte, adouci. */
 export function BanniereProfil({ url }: { url: string | null | undefined }) {
   return (

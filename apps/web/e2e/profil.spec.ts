@@ -1,12 +1,45 @@
+import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { service } from './local';
 import { seConnecter } from './aides';
 
-/** PNG de 8 × 8, assez pour passer par createImageBitmap et le canevas. */
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC',
-  'base64',
-);
+/** PNG uni de `l` × `h` pixels. */
+function png(l: number, h: number): Buffer {
+  const crc = (b: Buffer) => {
+    let c = ~0;
+    for (const o of b) {
+      c ^= o;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    return ~c >>> 0;
+  };
+  const bloc = (type: string, d: Buffer) => {
+    const t = Buffer.concat([Buffer.from(type), d]);
+    const n = Buffer.alloc(4);
+    n.writeUInt32BE(d.length);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(t));
+    return Buffer.concat([n, t, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(l, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8);
+  const lignes = Buffer.concat(Array.from({ length: h }, () => Buffer.concat([Buffer.from([0]), Buffer.alloc(l * 3, 0x9a)])));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), bloc('IHDR', ihdr), bloc('IDAT', deflateSync(lignes)), bloc('IEND', Buffer.alloc(0))]);
+}
+
+/** Largeur et hauteur d'un JPEG (premier segment SOF). */
+async function dimensionsJpeg(url: string): Promise<[number, number]> {
+  const b = Buffer.from(await (await fetch(url)).arrayBuffer());
+  let i = 2;
+  while (i < b.length) {
+    const marqueur = b[i + 1];
+    if (marqueur >= 0xc0 && marqueur <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  throw new Error('JPEG sans dimensions');
+}
 
 /**
  * Module de profil (13/10/2026), sur la base locale : identité enregistrée champ par champ,
@@ -39,11 +72,22 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
     await page.getByLabel('Présentation').fill('Cliente à Dakar.');
     await page.getByLabel('Ville').fill('Dakar');
 
-    // Photo : enregistrée tout de suite, dans son dossier, sous un nom aléatoire.
-    await page.locator('input[type=file]').first().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: PNG });
+    // Photo : recadrée (carré, centré par défaut), enregistrée dans son dossier sous un nom aléatoire.
+    await page.locator('input[type=file]').first().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png(300, 150) });
+    await expect(page.getByRole('dialog', { name: 'Cadrer la photo de profil' })).toBeVisible();
+    await page.getByRole('button', { name: 'Valider le cadrage' }).click();
     await expect
       .poll(async () => (await s.from('profils').select('avatar_url').eq('id', uid).single()).data?.avatar_url ?? '')
       .toMatch(new RegExp(`/profils/${uid}/[0-9a-f]{32}\\.jpg$`));
+    const avatar = (await s.from('profils').select('avatar_url').eq('id', uid).single()).data!.avatar_url!;
+    expect(await dimensionsJpeg(avatar)).toEqual([150, 150]);
+
+    // Bannière : recadrée en 3:1.
+    await page.locator('input[type=file]').nth(1).setInputFiles({ name: 'banniere.png', mimeType: 'image/png', buffer: png(300, 300) });
+    await page.getByRole('dialog', { name: 'Cadrer la bannière' }).getByRole('button', { name: 'Valider le cadrage' }).click();
+    await expect.poll(async () => (await s.from('profils').select('banniere_url').eq('id', uid).single()).data?.banniere_url ?? '').toContain(`/profils/${uid}/`);
+    const banniere = (await s.from('profils').select('banniere_url').eq('id', uid).single()).data!.banniere_url!;
+    expect(await dimensionsJpeg(banniere)).toEqual([300, 100]);
 
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page).toHaveURL(/\/compte$/);

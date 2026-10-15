@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ProfilPersonnel } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, PhotoProfil, Banniere, Rangee, ChoixRegion } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, PhotoProfil, Banniere, Rangee, ChoixRegion, Recadrage, RATIO_BANNIERE } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { enregistrerProfil, useProfil } from '../lib/profil';
 import { remplacerPhoto, retirerPhoto, type TypePhoto } from '../lib/photoProfil';
-import { choisirImages, demanderChoix } from '../lib/image';
+import { choisirImages, demanderChoix, recadrer, type Cadre } from '../lib/image';
 import { nomRegion, useRegions } from '../lib/regions';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
@@ -32,6 +32,8 @@ export function ModifierProfilScreen({ navigation }: Props) {
   const [photo, setPhoto] = useState<{ type: TypePhoto; etape: string } | null>(null);
   const [apercu, setApercu] = useState<Partial<Record<TypePhoto, string>>>({});
   const [feuilleRegion, setFeuilleRegion] = useState(false);
+  // Photo choisie, en attente de son cadrage.
+  const [aRecadrer, setARecadrer] = useState<{ type: TypePhoto; uri: string } | null>(null);
   const quitter = useRef(false);
 
   useEffect(() => {
@@ -63,6 +65,8 @@ export function ModifierProfilScreen({ navigation }: Props) {
       }),
     [navigation, modifie],
   );
+
+  const annulerRecadrage = useCallback(() => setARecadrer(null), []);
 
   const champ = (cle: keyof Saisie) => (v: string) => {
     setSaisie((s) => ({ ...s, [cle]: v }));
@@ -101,8 +105,21 @@ export function ModifierProfilScreen({ navigation }: Props) {
     }
     // La permission est demandée ici, au moment du geste ; un refus laisse le profil utilisable.
     const [uri] = await choisirImages(choix, 1);
-    if (!uri) return;
+    if (uri) setARecadrer({ type, uri });
+  }
+
+  async function envoyerRecadree(cadre: Cadre) {
+    if (!uid || !profil || !aRecadrer) return;
+    const { type, uri: source } = aRecadrer;
+    setARecadrer(null);
+    setPhoto({ type, etape: t('Préparation…') });
+    const uri = await recadrer(source, cadre).catch(() => null);
+    if (!uri) {
+      setPhoto(null);
+      return setErreur({ texte: t('Cette photo n’a pas pu être lue. Essayez-en une autre.') });
+    }
     setApercu((a) => ({ ...a, [type]: uri }));
+    const actuelle = type === 'avatar' ? profil.avatar_url : profil.banniere_url;
     const libelles = { preparation: t('Préparation…'), envoi: t('Envoi…'), enregistrement: t('Enregistrement…') };
     const resultat = await remplacerPhoto(uid, type, uri, actuelle, (e) => setPhoto({ type, etape: libelles[e] }));
     setPhoto(null);
@@ -132,9 +149,17 @@ export function ModifierProfilScreen({ navigation }: Props) {
       <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <EnTete titre={t('Modifier mon profil')} />
+          <Recadrage
+            uri={aRecadrer?.uri ?? null}
+            ratio={aRecadrer?.type === 'banniere' ? RATIO_BANNIERE : 1}
+            rond={aRecadrer?.type === 'avatar'}
+            titre={aRecadrer?.type === 'banniere' ? t('Cadrer la bannière') : t('Cadrer la photo de profil')}
+            onValider={envoyerRecadree}
+            onAnnuler={annulerRecadrage}
+          />
 
           <View style={[styles.photos, { backgroundColor: c.surface }]}>
-            <Banniere url={banniere} hauteur={120} />
+            <Banniere url={banniere} />
             <View style={styles.avatar}>
               <PhotoProfil url={avatar} nom={nom} taille={84} bordure />
             </View>

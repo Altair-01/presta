@@ -118,7 +118,7 @@ export function ProfilScreen() {
     <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'}>
       <EnTete racine titre={t('Profil')} />
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
-        <Banniere url={profil?.banniere_url} hauteur={mep.large ? 160 : 112} />
+        <Banniere url={profil?.banniere_url} />
         <View style={styles.identiteCorps}>
           <View style={styles.avatar}>
             <PhotoProfil url={profil?.avatar_url} nom={nom} taille={84} bordure />

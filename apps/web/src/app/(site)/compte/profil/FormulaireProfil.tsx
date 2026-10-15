@@ -1,12 +1,13 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { profilPersonnel, type ProfilPersonnel } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { remplacerPhoto, retirerPhoto, type ErreurPhoto, type TypePhoto } from '@/lib/client/photoProfil';
 import { useOutils } from '@/components/Langue';
 import { useToast } from '@/components/Toasts';
-import { BanniereProfil, PhotoProfil } from '../ImagesProfil';
+import { BanniereProfil, PhotoProfil, RATIO_BANNIERE } from '../ImagesProfil';
+import { Recadrage } from './Recadrage';
 
 type Saisie = Record<keyof ProfilPersonnel, string>;
 type Profil = {
@@ -40,6 +41,8 @@ export function FormulaireProfil({ uid, profil, regions }: { uid: string; profil
   const [photos, setPhotos] = useState({ avatar: profil.avatar_url, banniere: profil.banniere_url });
   const [apercu, setApercu] = useState<Partial<Record<TypePhoto, string>>>({});
   const [etape, setEtape] = useState<{ type: TypePhoto; texte: string } | null>(null);
+  // Photo choisie, en attente de son cadrage.
+  const [aRecadrer, setARecadrer] = useState<{ type: TypePhoto; fichier: File } | null>(null);
   const entrees = { avatar: useRef<HTMLInputElement>(null), banniere: useRef<HTMLInputElement>(null) };
 
   const modifie = CHAMPS.some((c) => saisie[c] !== initial[c]);
@@ -91,10 +94,25 @@ export function FormulaireProfil({ uid, profil, regions }: { uid: string; profil
     enregistrement: t('Photo non enregistrée. Vérifiez votre connexion, puis réessayez.'),
   };
 
-  async function choisir(type: TypePhoto, fichier: File | undefined) {
+  function choisir(type: TypePhoto, fichier: File | undefined) {
     if (!fichier) return;
     setErreur(null);
-    const local = URL.createObjectURL(fichier);
+    if (!fichier.type.startsWith('image/')) return setErreur({ texte: messages.format });
+    setARecadrer({ type, fichier });
+  }
+
+  const annulerRecadrage = useCallback(() => setARecadrer(null), []);
+  const illisible = useCallback(() => {
+    setARecadrer(null);
+    setErreur({ texte: t('Cette photo n’a pas pu être lue. Essayez-en une autre (le HEIC ne s’ouvre que dans Safari).') });
+  }, [t]);
+
+  async function envoyerRecadree(image: Blob) {
+    if (!aRecadrer) return;
+    const { type } = aRecadrer;
+    setARecadrer(null);
+    const fichier = new File([image], 'photo.jpg', { type: 'image/jpeg' });
+    const local = URL.createObjectURL(image);
     setApercu((a) => ({ ...a, [type]: local }));
     const libelles = { preparation: t('Préparation…'), envoi: t('Envoi…'), enregistrement: t('Enregistrement…') };
     const r = await remplacerPhoto(uid, type, fichier, photos[type], (e) => setEtape({ type, texte: libelles[e] }));
@@ -150,6 +168,16 @@ export function FormulaireProfil({ uid, profil, regions }: { uid: string; profil
 
   return (
     <form className="pile" onSubmit={enregistrer} noValidate>
+      <Recadrage
+        fichier={aRecadrer?.fichier ?? null}
+        ratio={aRecadrer?.type === 'banniere' ? RATIO_BANNIERE : 1}
+        rond={aRecadrer?.type === 'avatar'}
+        coteMax={aRecadrer?.type === 'banniere' ? 2000 : 800}
+        titre={aRecadrer?.type === 'banniere' ? t('Cadrer la bannière') : t('Cadrer la photo de profil')}
+        onValider={envoyerRecadree}
+        onAnnuler={annulerRecadrage}
+        onIllisible={illisible}
+      />
       <section className="carte profil-tete">
         <BanniereProfil url={apercu.banniere ?? photos.banniere} />
         <div className="profil-tete-corps pile">
@@ -161,7 +189,7 @@ export function FormulaireProfil({ uid, profil, regions }: { uid: string; profil
           ) : null}
           {boutonsPhoto('avatar', t('photo de profil'))}
           {boutonsPhoto('banniere', t('bannière'))}
-          <p className="tertiaire petit">{t('JPEG, PNG, WebP ou HEIC. La photo est gardée entière, jamais recadrée.')}</p>
+          <p className="tertiaire petit">{t('JPEG, PNG, WebP ou HEIC. Vous choisissez le cadrage avant l’envoi.')}</p>
         </div>
       </section>
 
