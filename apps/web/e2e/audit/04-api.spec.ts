@@ -167,9 +167,12 @@ test('API-014 Edge Functions : méthode, jeton, corps et permission vérifiés',
   const bloquer = (j: string, corps: unknown) => appel('admin-actions', { method: 'POST', headers: { Authorization: `Bearer ${j}`, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
   expect((await bloquer(jetonA, { action: 'bloquer', personne: d.comptes.clientB.id })).status).toBe(403);
   expect((await bloquer(jetonFinance, { action: 'bloquer', personne: d.comptes.clientB.id })).status).toBe(403);
-  expect((await bloquer(jetonA, { action: 'supprimer', personne: d.comptes.clientB.id })).status).toBe(400);
-  expect((await bloquer(jetonA, { action: 'bloquer', personne: 'pas-un-uuid' })).status).toBe(400);
-  const casse = await appel('admin-actions', { method: 'POST', headers: { Authorization: `Bearer ${jetonA}`, 'Content-Type': 'application/json' }, body: '{' });
+  // Sans second facteur (ANO-010), tout est refusé avant même de lire le corps.
+  expect((await bloquer(jetonA, { action: 'supprimer', personne: d.comptes.clientB.id })).status).toBe(403);
+  // Avec lui (compte Finance, aal2), le corps est contrôlé avant la permission.
+  expect((await bloquer(jetonFinance, { action: 'supprimer', personne: d.comptes.clientB.id })).status).toBe(400);
+  expect((await bloquer(jetonFinance, { action: 'bloquer', personne: 'pas-un-uuid' })).status).toBe(400);
+  const casse = await appel('admin-actions', { method: 'POST', headers: { Authorization: `Bearer ${jetonFinance}`, 'Content-Type': 'application/json' }, body: '{' });
   expect(casse.status).toBe(400);
   const { data } = await service().from('profils').select('statut_compte').eq('id', d.comptes.clientB.id).single();
   expect(data!.statut_compte).toBe('actif');

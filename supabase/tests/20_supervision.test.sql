@@ -2,7 +2,7 @@
 -- e-mail ne part (pas de clé Resend en local, et la file de pg_net est annulée).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'super@tests.sn', '{"nom_complet": "Super Test", "role": "client"}'),
@@ -26,6 +26,21 @@ set local role anon;
 select public.signaler_erreur('appli', 'Boucle ' || g, null, 'Accueil', 'ios', '16') from generate_series(1, 30) g;
 reset role;
 select is((select count(*)::int from public.erreurs_applicatives where source = 'appli'), 20, 'rafale bornée à 20');
+
+-- Erreurs différentes, toutes anonymes : 100 par heure au plus (SEC-04), et les personnes
+-- connectées gardent leur part du quota.
+set local role anon;
+select public.signaler_erreur('site', 'Erreur ' || md5(g::text), null, '/', 'web', '1.0') from generate_series(1, 150) g;
+reset role;
+select is((select count(*)::int from public.erreurs_applicatives where profil_id is null), 100, 'visiteurs : 100 erreurs par heure au plus');
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+set local role authenticated;
+select public.signaler_erreur('site', 'Erreur après la rafale anonyme', null, '/compte', 'web', '1.0');
+reset role;
+select is((select count(*)::int from public.erreurs_applicatives where profil_id = 'a0000000-0000-4000-8000-000000000002'), 1,
+  'une personne connectée remonte encore ses erreurs');
+-- Retour à l'état précédent pour les tests suivants.
+delete from public.erreurs_applicatives where adresse in ('/', '/compte');
 
 -- La page Supervision : équipe avec security.read et second facteur.
 select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated", "aal": "aal2"}', true);

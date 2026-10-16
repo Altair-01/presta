@@ -1,0 +1,79 @@
+# Proposition d'intégration continue — audit de préproduction du 16/10/2026.
+# Reprend celle du 01/10 (docs/audit/2026-10-01/ci-propose.yml) avec lint, tests unitaires,
+# audit des dépendances, invariants de sécurité et suite E2E. NON ACTIVE : la copier dans
+# .github/workflows/ci.yml pour l'activer (minutes GitHub du dépôt privé).
+#
+# Principe : tout tourne sur une base Supabase LOCALE démarrée dans le runner. La production n'est
+# jamais touchée ; le déploiement reste manuel (scripts/deployer-site.sh), après approbation.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  statique:
+    name: 1-5 · Installation, format, types, tests unitaires, dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Traductions
+        run: node packages/i18n/verifier.mjs
+      - name: Types (site, appli)
+        run: |
+          (cd apps/web && npx tsc --noEmit -p .)
+          (cd apps/mobile && npx tsc --noEmit -p .)
+      - name: Lint (oxlint)
+        run: pnpm lint
+      - name: Tests unitaires (Vitest)
+        run: pnpm test
+      - name: Audit des dépendances
+        # Bloque sur « critical ». Les alertes « high » du 16/10 (node-forge, braces) sont dans
+        # l'outillage de compilation d'Expo, non livré : les relire à chaque montée de version.
+        run: pnpm audit --prod --audit-level critical
+
+  base-et-e2e:
+    name: 6-7 · Base locale, invariants, build de production, E2E
+    needs: statique
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+      - name: Base locale
+        run: supabase start
+      - name: Tests de la base (pgTAP)
+        run: supabase test db
+      - name: Invariants de sécurité de la base
+        run: python3 scripts/audit-securite.py
+      - name: Navigateurs Playwright
+        run: cd apps/web && npx playwright install --with-deps chromium
+      - name: Suite E2E (site de développement, base locale)
+        run: cd apps/web && pnpm test:e2e
+      - name: Campagne d'audit (site compilé en production, base locale)
+        run: cd apps/web && pnpm test:audit --project chromium
+
+# 8. Approbation : la mise en production reste manuelle (scripts/pousser-migrations.sh puis
+#    scripts/deployer-site.sh), par la personne qui en a le droit, CI verte exigée.
+# 9. Contrôles après déploiement : voir 10-deployment.md, section 4 (tests smoke).
+# 10. Retour arrière : docs/exploitation/retour-arriere.md.

@@ -335,6 +335,10 @@ x = sql(f"select c.relname {TABLES} and c.relname in ({', '.join(repr(t) for t i
 verifier('Tables d’administration et langues des comptes : aucun accès direct', not x, ', '.join(x))
 x = sql("select tgname from pg_trigger where tgrelid = 'public.journal_admin'::regclass and not tgisinternal")
 verifier('Journal d’audit : déclencheurs d’inaltérabilité en place', {'journal_admin_immuable', 'journal_admin_non_vidable'} <= set(x), ', '.join(x))
+# Un nom de secret est lisible en clair : jamais une clé à sa place (audit du 16/10, SEC-08 —
+# vault.create_secret(secret, nom) appelé aux arguments inversés).
+x = sql("select left(name, 4) || '…' from vault.secrets where name ~ '^(re_|sk_|pk_|rk_|SG\\.|ey[A-Za-z0-9_-]{10}|AC[0-9a-f]{32})' or length(name) > 40")
+verifier('Coffre (Vault) : aucun nom de secret ne ressemble à une clé', not x, ', '.join(x))
 x = sql("select id from storage.buckets where id in ('messages', 'verifications', 'litiges') and not public")
 verifier('Compartiments privés : messages, pièces d’identité, litiges', set(x) == {'messages', 'verifications', 'litiges'}, ', '.join(x))
 

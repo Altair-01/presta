@@ -33,6 +33,8 @@ test('CAPTCHA-002 inscription : le jeton accompagne l’appel', async ({ page })
   });
   await page.goto('/inscription');
   await page.locator('input[name=nom_complet]').fill('Audit Captcha');
+  // Portable obligatoire depuis le 13/10/2026 (numéro de test, l'appel est intercepté).
+  await page.locator('input[name=telephone]').fill('77 000 00 01');
   await page.getByPlaceholder('vous@exemple.sn').fill('personne@audit.test');
   await page.locator('input[name=password]').fill('Inexistant1');
   await page.getByRole('button', { name: 'Créer mon compte' }).click();

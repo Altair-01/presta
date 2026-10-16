@@ -43,8 +43,9 @@ select (select array_agg(id order by i) from g_p) as fiches,
        (select array_agg(id) from public.categories where parent_id is not null) as metiers,
        (select array_agg(code) from public.regions) as regions;
 
-insert into public.prestataires (id, profil_id, category_id, nom_entreprise, ville, region, verifie, created_at, updated_at, a_partir_de_fcfa, capacite, recherche_texte, recherche_zone)
-select p.id, p.profil_id, g.metiers[1 + p.i % array_length(g.metiers, 1)], 'Atelier ' || p.i, 'Dakar', g.regions[1 + p.i % 14],
+-- Le slug est donné ici : les déclencheurs sont coupés (session_replication_role), il ne serait pas calculé.
+insert into public.prestataires (id, profil_id, category_id, nom_entreprise, slug, ville, region, verifie, created_at, updated_at, a_partir_de_fcfa, capacite, recherche_texte, recherche_zone)
+select p.id, p.profil_id, g.metiers[1 + p.i % array_length(g.metiers, 1)], 'Atelier ' || p.i, 'atelier-perf-' || p.i, 'Dakar', g.regions[1 + p.i % 14],
        p.i % 3 <> 0, p.cree, p.cree, 10000 + (p.i % 50) * 1000, 1, 'atelier ' || p.i, 'dakar'
   from g_p p cross join g_ids g;
 insert into public.verifications (prestataire_id, statut, soumise_le, created_at)
@@ -73,7 +74,7 @@ select c.id, case when j % 2 = 0 then c.client_id else c.prestataire_profil_id e
 
 insert into public.avis (reservation_id, prestataire_id, client_id, note, commentaire, created_at)
 select r.id, r.prestataire_id, r.client_id, 1 + (row_number() over ()) % 5, 'Avis de charge', r.created_at + interval '3 days'
-  from (select id, prestataire_id, client_id, created_at from public.reservations where statut = 'terminee' limit 40000) r;
+  from (select id, prestataire_id, client_id, created_at from public.reservations r0 where statut = 'terminee' and not exists (select 1 from public.avis a where a.reservation_id = r0.id) limit 40000) r;
 insert into public.prestataires_stats (prestataire_id, nb_avis, note_moyenne)
 select prestataire_id, count(*), round(avg(note), 2) from public.avis group by 1
 on conflict (prestataire_id) do update set nb_avis = excluded.nb_avis, note_moyenne = excluded.note_moyenne;
@@ -140,7 +141,8 @@ select count(*) as nb_audit from auth.audit_log_entries \gset
 \echo Volumes : 50 000 comptes, 5 000 fiches, 200 000 réservations, 80 000 conversations, 600 000 messages, 1 000 000 événements d'authentification
 
 set local session_replication_role = origin;
-select set_config('request.jwt.claims', json_build_object('sub', :'super', 'role', 'authenticated')::text, true) \g /dev/null
+-- « aal2 » : l'équipe agit avec son second facteur (ANO-010).
+select set_config('request.jwt.claims', json_build_object('sub', :'super', 'role', 'authenticated', 'aal', 'aal2')::text, true) \g /dev/null
 set local role authenticated;
 \timing on
 \echo --- tableau de bord (30 j)

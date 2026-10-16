@@ -2,7 +2,7 @@
 -- Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Diop", "role": "client"}'),
@@ -79,6 +79,16 @@ select is((select telephone || '|' || (telephone_verifie_le is not null) from pu
   'numéro confirmé recopié et marqué vérifié');
 select ok(exists (select 1 from public.notifications where destinataire_id = 'a0000000-0000-4000-8000-000000000001' and type = 'securite'),
   'notification de sécurité');
+
+-- Anonymisation : prénom, nom vidés et nom complet « Compte supprimé » dans la même écriture (ANO-048).
+select public.anonymiser_compte('a0000000-0000-4000-8000-000000000002');
+select is((select coalesce(nom_complet, '∅') || '|' || coalesce(prenom, '∅') || '|' || coalesce(nom, '∅') from public.profils
+            where id = 'a0000000-0000-4000-8000-000000000002'), 'Compte supprimé|∅|∅',
+  'un compte anonymisé s’affiche « Compte supprimé », sans prénom ni nom');
+-- Écriture conjointe par l'équipe : chacun garde ce qui a été écrit.
+update public.profils set prenom = 'Awa', nom = 'Ba', nom_complet = 'Awa B.' where id = 'a0000000-0000-4000-8000-000000000001';
+select is((select nom_complet from public.profils where id = 'a0000000-0000-4000-8000-000000000001'), 'Awa B.',
+  'prénom, nom et nom complet écrits ensemble : rien n’est recalculé');
 
 select * from finish();
 rollback;
