@@ -117,9 +117,14 @@ ou en cas de mise en exploitation publique par le Client, elle est réputée pro
 
 ## Article 8 — Prix et paiement
 
-8.1. En contrepartie des travaux et de la cession des droits, le Client paie un prix **forfaitaire
-de [MONTANT] francs CFA** ([hors taxes / toutes taxes comprises]), selon l'échéancier de
-l'**annexe B**.
+8.1. En contrepartie des travaux, de la cession des droits et de la maintenance offerte de six
+mois, le Client paie un prix **forfaitaire et global de six cent mille (600 000) francs CFA**
+([net de taxes / hors taxes]), selon l'échéancier de l'**annexe B**.
+
+8.1 bis. Le Client a déjà versé au Prestataire, avant la signature du présent contrat, une **avance
+de démarrage de deux cent quarante mille (240 000) francs CFA**, dont le Prestataire lui donne
+quittance par sa signature. Elle s'impute sur le prix. **Le solde restant dû est de trois cent
+soixante mille (360 000) francs CFA.**
 
 8.2. Les abonnements et consommations des services tiers (Supabase, Vercel, Apple, Google, Expo,
 Resend, Twilio, nom de domaine…) sont **à la charge du Client** et ne sont pas compris dans le prix.
@@ -128,8 +133,6 @@ Resend, Twilio, nom de domaine…) sont **à la charge du Client** et ne sont pa
 Tout retard ouvre droit, après mise en demeure restée sans effet pendant quinze (15) jours, à des
 intérêts au taux légal.
 
-> Prix au forfait ou en régie (taux journalier) : à arrêter entre les Parties. Une partie du prix
-> correspond aux travaux déjà réalisés depuis le 18/09/2026.
 
 ## Article 9 — Propriété intellectuelle
 
@@ -329,11 +332,16 @@ démarches auprès de la CDP ; contenus éditoriaux et photos ; publicité.
 
 | Échéance | Événement | Montant |
 |---|---|---|
-| 1 | Signature (travaux réalisés depuis le 18/09/2026) | [MONTANT] FCFA |
-| 2 | Livraison de la bêta (build 24, site) | [MONTANT] FCFA |
-| 3 | Recette prononcée et remise des comptes (annexe C) | [MONTANT] FCFA |
+| 1 | Avance de démarrage, **déjà versée** avant la signature | 240 000 FCFA |
+| 2 | Livraison de la bêta (build 24, site) | [180 000] FCFA |
+| 3 | Recette prononcée et remise des comptes (annexe C) | [180 000] FCFA |
 | — | Maintenance de six (6) mois (article 14) | **offerte** |
-| | **Total** | **[MONTANT] FCFA** |
+| | **Total** | **600 000 FCFA** |
+| | Déjà versé | 240 000 FCFA |
+| | **Solde restant dû** | **360 000 FCFA** |
+
+> Répartition du solde entre les échéances 2 et 3 proposée à parts égales : à confirmer entre les
+> Parties. La date de versement de l'avance peut être ajoutée à la ligne 1.
 
 ## Annexe C — Comptes et éléments à remettre
 
