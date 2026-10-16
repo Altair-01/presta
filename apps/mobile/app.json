@@ -75,6 +75,7 @@
         }
       ],
       "expo-web-browser",
+      ["expo-image-picker", { "microphonePermission": false }],
       "./plugins/cycle-de-vie-scene",
       "./plugins/signature-ios",
       ["./plugins/nom-affiche", { "nom": "Presta Konnect" }]
