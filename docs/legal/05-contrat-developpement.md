@@ -67,10 +67,20 @@ feront, le cas échéant, l'objet d'un devis et d'un avenant.
 
 ## Article 4 — Calendrier
 
-Le Prestataire s'efforce de livrer une **bêta interne** (TestFlight et distribution Android
-interne) au plus tard le **[31 octobre 2026]**. Les délais de revue d'Apple et de Google, les
-démarches administratives (CDP, avocat) et les services tiers ne dépendent pas du Prestataire :
-un retard qui leur est dû ne lui est pas imputable.
+4.1. **Site.** Le site prestakonnect.com est **livré et en ligne** à la date de signature.
+
+4.2. **Applications.** Le Prestataire livre les applications iOS et Android au plus tard le
+**31 octobre 2026** : build iOS transmise à Apple (TestFlight) et application Android prête à
+être distribuée.
+
+4.3. **Actions du Client.** La mise à disposition **publique** de la Plateforme dépend ensuite
+d'actions qui relèvent du Client et que le Prestataire ne peut pas accomplir à sa place (annexe A,
+partie 4) : ouverture et paiement des comptes, validation juridique, formalités auprès de la CDP,
+publication sur les stores. Le Prestataire l'assiste dans la mesure prévue au contrat.
+
+4.4. Un retard dû aux actions du Client, aux délais de revue d'Apple ou de Google, aux démarches
+administratives ou aux services tiers n'est pas imputable au Prestataire et ne retarde pas
+l'exigibilité des échéances de l'annexe B liées à ses propres livraisons.
 
 ## Article 5 — Obligations du Prestataire
 
@@ -315,12 +325,13 @@ Fait à [VILLE], le [DATE], en deux (2) exemplaires.
   préproduction (16/10) et rapport de lancement (`docs/production-readiness/`).
 - **Documents** : textes juridiques en projet, dossier CDP en préparation, documentation technique.
 
-**Partie 2 — À réaliser jusqu'à la bêta**
+**Partie 2 — Reste à la charge du Prestataire**
 
-- Mise en production des corrections de l'audit du 16/10 ; build 24 iOS ; APK Android.
-- Assistance à la remise des comptes (annexe C) et aux actions du rapport de lancement.
+- Livraison des applications au plus tard le 31 octobre 2026 : build 24 iOS (TestFlight), APK
+  Android ; mise en production des corrections de l'audit du 16/10/2026.
+- Remise des comptes et éléments de l'annexe C (article 10).
+- Assistance technique aux actions du Client (partie 4).
 - **Maintenance offerte de six (6) mois** (article 14).
-- [Autres : à compléter.]
 
 **Partie 3 — Hors périmètre**
 
@@ -328,12 +339,28 @@ Paiement de l'acompte en ligne (Wave, Orange Money) ; statistiques prestataire ;
 commissions ; règlement du solde en ligne ; rédaction ou validation juridique des textes ;
 démarches auprès de la CDP ; contenus éditoriaux et photos ; publicité.
 
+**Partie 4 — Actions à la charge du Client avant l'ouverture au public**
+
+Relevées par l'audit de préproduction du 16/10/2026 (`docs/production-readiness/FINAL-REPORT.md`) :
+
+1. Renouveler la clé d'API Resend (e-mails) et faire supprimer l'ancienne.
+2. Souscrire les offres payantes nécessaires à une exploitation commerciale (Supabase Pro pour
+   les sauvegardes, Vercel Pro) et recevoir le transfert des comptes (annexe C).
+3. Ouvrir un compte de surveillance de disponibilité (le Prestataire le configure).
+4. Compléter les mentions légales (NINEA, RCCM, adresse, téléphone) et faire valider les textes
+   juridiques par un avocat.
+5. Déposer le dossier auprès de la CDP et obtenir le récépissé.
+6. Préparer la publication sur les stores : compte Google Play, fiche App Store (étiquette de
+   confidentialité, captures iPhone et iPad, textes), puis soumettre.
+7. Le cas échéant, passer le compte Twilio en offre payante pour la vérification du téléphone par
+   SMS.
+
 ## Annexe B — Calendrier et prix
 
 | Échéance | Événement | Montant |
 |---|---|---|
 | 1 | Avance de démarrage, **déjà versée** avant la signature | 240 000 FCFA |
-| 2 | Livraison de la bêta (build 24, site) | [180 000] FCFA |
+| 2 | Livraison des applications (au plus tard le 31/10/2026 ; site déjà livré) | [180 000] FCFA |
 | 3 | Recette prononcée et remise des comptes (annexe C) | [180 000] FCFA |
 | — | Maintenance de six (6) mois (article 14) | **offerte** |
 | | **Total** | **600 000 FCFA** |
