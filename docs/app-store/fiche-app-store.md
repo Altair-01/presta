@@ -1,18 +1,37 @@
 # Fiche App Store — Presta Konnect
 
-> Générée avec la page partagée « Fiche App Store ». Build 12, textes juridiques v0.3,
-> 1er octobre 2026. Les limites sont celles d’App Store Connect.
+> Mise à jour du 16/10/2026 (build 24, textes juridiques v0.3). Version d'origine : 1er octobre
+> 2026, build 12. Les limites sont celles d'App Store Connect.
 
-## Avant d’envoyer en revue
+## État de la fiche (lu dans App Store Connect le 16/10/2026)
 
-- **Bloquant — Le catalogue.** En production, les 8 fiches visibles sont des comptes de démonstration. Ni la revue d’Apple (règle 2.1 : une appli complète) ni le public ne doivent voir des prestataires fictifs présentés comme réels. Ajouter de vrais prestataires, puis masquer les fiches de démo au public en gardant un accès pour la revue.
-- **Bloquant — La base.** Pousser la migration du blocage (supabase db push) : sans elle, bloquer échoue en production.
-- **Bloquant — Le site.** Déployer le site : textes juridiques v0.3 et blocage sur le web. La politique de confidentialité liée depuis l’App Store doit être la v0.3.
-- **Bloquant — Les textes juridiques.** Compléter les champs entre crochets : NINEA, RCCM ou déclaration d’entreprenant, adresse de l’établissement, adresse de contact pour les données. Le bandeau « projet » reste affiché tant que l’avocat n’a pas validé.
-- **À fournir — Les captures.** iPhone 6,9 pouces, de 3 à 10 par langue, une fois le vrai catalogue en place.
-- **À fournir — Les comptes pour la revue.** Un compte client et un compte prestataire de démonstration. Leurs identifiants sont dans presta-cles/comptes-demo.txt ; ils se saisissent directement dans App Store Connect.
-- **Recommandé — Le numéro de version.** La build porte 0.1.0 : passer à 1.0.0 pour la sortie publique (une build 13).
-- **Recommandé — La sortie.** Choisir « Publier manuellement cette version » : rien ne sort sans feu vert, même après l’acceptation par Apple.
+Rempli : nom, langue principale (français), prix. **Tout le reste est vide** : catégorie, sous-titre,
+description, mots-clés, URL de confidentialité et d'assistance, copyright, questionnaire d'âge
+(3 réponses sur 30), étiquette de confidentialité, captures, informations pour la revue (contact,
+compte de démonstration), pays de disponibilité ; aucune build n'est associée à la version 1.0.
+
+## Avant d'envoyer en revue
+
+- **Bloquant — Le catalogue.** En production, 9 fiches publiques, dont **8 de démonstration**
+  (adresses `@demo.presta-konnect.sn`), suspendues le 12/10 puis **réactivées le 13/10**. Ni la revue
+  d'Apple (règle 2.1 : une appli complète, pas de contenu de remplissage) ni le public ne doivent voir
+  des prestataires fictifs présentés comme réels — et l'indexation Google est ouverte. Ajouter de
+  vrais prestataires, puis suspendre les fiches de démonstration (Administration → Prestataires).
+- **Bloquant — Les textes juridiques.** Compléter les champs entre crochets (NINEA, RCCM, adresse,
+  téléphone, adresse `donnees@`) et faire valider par l'avocat : la politique de confidentialité liée
+  depuis l'App Store doit être définitive.
+- **Bloquant — La build.** Envoyer la **build 24** (français déclaré comme langue de l'appli,
+  permission micro retirée, profil) et l'associer à la version 1.0.
+- **À fournir — Les captures.** iPhone 6,9 pouces (1320 × 2868) **et iPad 13 pouces** (2064 × 2752),
+  l'appli fonctionnant sur iPad : de 3 à 10 par appareil et par langue. Une première série est dans
+  `docs/app-store/captures/` (faite sur la base locale, avec les fiches de démonstration) : à refaire
+  avec de vrais prestataires si possible.
+- **À fournir — Le compte de démonstration pour la revue.** Un compte client **en production**,
+  créé par l'équipe pour Apple (par exemple `revue-apple@prestakonnect.com`), et un compte
+  prestataire. Ils se saisissent dans App Store Connect (« Informations pour la revue »), jamais
+  dans ce document.
+- **Recommandé — La sortie.** Choisir « Publier manuellement cette version » : rien ne sort sans feu
+  vert, même après l'acceptation par Apple.
 
 ## Textes de la fiche
 
@@ -144,7 +163,7 @@ caterer,photographer,wedding,hairdresser,braids,makeup,DJ,plumber,electrician,de
 - **Catégorie principale** : Style de vie (Lifestyle)
 - **Catégorie secondaire** : Économie et entreprise (Business)
 - **Prix** : Gratuit
-- **Appareils** : iPhone seul : seules les captures iPhone 6,9 pouces sont demandées (1320 × 2868 px, portrait).
+- **Appareils** : iPhone **et iPad** (`supportsTablet`) : captures iPhone 6,9 pouces (1320 × 2868 px) et iPad 13 pouces (2064 × 2752 px) demandées.
 - **Contenu de tiers** : Oui : photos, fiches et avis publiés par les utilisateurs, sous la licence prévue par les conditions d’utilisation.
 - **Chiffrement** : Rien à déclarer : la build le dit déjà (ITSAppUsesNonExemptEncryption = NO).
 
@@ -154,19 +173,20 @@ Données collectées : oui ; liées à l’identité : oui, toutes ; suivi : non
 
 | Catégorie | Type de données | Dans Presta Konnect |
 |---|---|---|
-| Coordonnées | Nom (Name) | Nom complet, nom d’entreprise |
+| Coordonnées | Nom (Name) | Prénom, nom, nom d’affichage, nom d’entreprise |
 | Coordonnées | Adresse e-mail (Email Address) | Adresse du compte |
-| Coordonnées | Numéro de téléphone (Phone Number) | Facultatif, dans le profil |
+| Coordonnées | Numéro de téléphone (Phone Number) | **Obligatoire à l’inscription** (depuis le 13/10/2026) ; privé |
 | Coordonnées | Adresse physique (Physical Address) | Lieu de la prestation dans une demande ; ville et quartier d’un prestataire |
 | Contenu utilisateur | E-mails ou SMS (Emails or Text Messages) | Messages des conversations |
-| Contenu utilisateur | Photos ou vidéos (Photos or Videos) | Photos de fiche, pièces jointes, photos du dossier de vérification |
+| Contenu utilisateur | Photos ou vidéos (Photos or Videos) | Photo de profil et bannière, photos de fiche, pièces jointes, photos du dossier de vérification (dont la photo avec la pièce) |
 | Contenu utilisateur | Assistance client (Customer Support) | Signalements, litiges, demandes sur ses données |
-| Contenu utilisateur | Autre contenu (Other User Content) | Avis, demandes, devis, présentation de la fiche |
+| Contenu utilisateur | Autre contenu (Other User Content) | Avis, demandes, devis, présentation de la fiche, présentation du profil |
 | Identifiants | Identifiant utilisateur (User ID) | Identifiant du compte |
 | Identifiants | Identifiant de l’appareil (Device ID) | Jeton de notification ; déclaré par prudence |
+| Diagnostics | Autres données de diagnostic (Other Diagnostic Data) | Erreurs de l’appli remontées à l’équipe (message masqué, écran, version), liées au compte si connecté — depuis le 07/10/2026 |
 | Autres données | Autres types de données (Other Data Types) | Pièce d’identité, NINEA ou registre du commerce des prestataires |
 
-Santé, finances, localisation de l’appareil, contacts, historique de navigation ou de recherche, achats, données d’utilisation, diagnostics : non collectés. L’appli n’a ni outil de mesure d’audience, ni rapport de plantage tiers, ni publicité.
+Santé, finances, localisation de l’appareil, contacts, historique de navigation ou de recherche, achats, données d’utilisation : non collectés. L’appli n’a ni outil de mesure d’audience, ni outil de plantage tiers, ni publicité ; les erreurs remontées vont à la base de Presta Konnect seulement.
 
 ## Classification par âge
 
@@ -186,7 +206,9 @@ Presta Konnect is a marketplace that connects customers in Senegal with verified
 ACCOUNTS
 Browsing providers does not require an account. Two demo accounts are provided:
 • Customer: the account in the sign-in fields above.
-• Provider: [PROVIDER EMAIL] / [PROVIDER PASSWORD]
+• Provider: the credentials are given in the "Notes" field of App Review Information.
+Sign-up asks for a mobile phone number (no SMS is sent). Sign-in is protected by an invisible
+Cloudflare Turnstile check; if a checkbox appears, tick it.
 
 SUGGESTED PATH
 1. Home → choose a category and a trade → open a provider.
@@ -202,6 +224,10 @@ USER-GENERATED CONTENT (GUIDELINE 1.2)
 ACCOUNT DELETION
 Profile → Settings → Delete my account.
 
+PAYMENTS
+No payment of any kind happens in the app: the customer pays the provider directly for a service
+performed in person (guideline 3.1.3(e)).
+
 LANGUAGE
 The app follows the device language (French or English); Profile → Settings → Language changes it.
 ```
@@ -212,6 +238,6 @@ The app follows the device language (French or English); Profile → Settings �
 - **5.1.1 (v)** — Suppression du compte dans l’appli : Profil → Réglages → Supprimer mon compte.
 - **4.8** — Pas de connexion par Google ou Facebook : « Se connecter avec Apple » n’est pas exigé.
 - **3.1.3 (e)** — Pas de paiement dans l’appli ; des services rendus en personne, réglés hors de l’appli.
-- **5.1.1** — Textes d’autorisation présents : photos, appareil photo, micro (son des vidéos).
+- **5.1.1** — Autorisations demandées au moment du geste, avec leur texte : photos, appareil photo (micro retiré à la build 24, inutilisé).
 - **5.1.2** — Aucun outil de suivi : pas de demande de suivi (ATT) à afficher.
-- **2.5.1** — iPhone seul, déclaré dans la build.
+- **2.5.1** — iPhone et iPad (mise en page dédiée à partir de 600 points, `docs/ipad/rapport-2026-10-12.md`).
