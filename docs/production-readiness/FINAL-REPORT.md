@@ -41,7 +41,7 @@ n'existe pas encore — **écarté du lancement** par décision du 16/10/2026.
 | Performance base (volume réaliste) | 33 | 33 | 33 < 1 s | 0 | 0 | 0 | `scripts/perf-admin.sql` |
 | iOS (Release, simulateur) | 12 | 12 | 12 | 0 | 0 | 0 | 05 |
 | Paiements | 12 | 2 | 2 | 0 | 0 | 10 N/A | fonction absente |
-| Push / SMS réels | 2 | 0 | 0 | 0 | 2 | 0 | appareil / fournisseur |
+| Push / SMS réels | 2 | 1 | 1 | 0 | 1 | 0 | push : **fonctionnement confirmé par l'équipe** sur appareil (non observé par l'audit) ; SMS : pas de fournisseur |
 
 ## C. Registre des anomalies (cet audit)
 
@@ -98,8 +98,8 @@ Vercel et Resend (consoles non ouvertes) ; statut du dépôt CDP (déduit des ca
 | 8 | P2 | « Secure password change » activé | — | Entreprise | configuration lue = `true` |
 | 9 | P2 | Vercel Pro | paiement | Khady Drame | offre affichée |
 | 10 | P2 | Pousser `20261016100000`, redéployer, build 24 iOS + APK | — | Développeur | `controles.sh` vert ; build sur TestFlight |
-| 11 | P2 | Push réel vérifié sur un iPhone (build 24) | 10 | Équipe | notification reçue et ouverte |
-| 12 | P2 | Fiche App Store : étiquette de confidentialité, captures iPhone et iPad | — | Équipe | soumission acceptée |
+| 11 | — | Push réel : **confirmé par l'équipe** le 16/10/2026 | — | Équipe | fait |
+| 12 | P2 | Fiche App Store **presque vide** (lue le 16/10 : catégorie, description, mots-clés, URL de confidentialité et d'assistance, copyright, questionnaire d'âge 3/30, captures, compte de démonstration, pays, build non associée) + étiquette de confidentialité | — | Khady + développeur | soumission acceptée |
 | 13 | P3 | Activer la CI (`ci-propose.yml`) | — | Développeur | CI verte sur `main` |
 
 ## F. Plan de lancement

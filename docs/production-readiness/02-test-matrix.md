@@ -82,7 +82,7 @@ Suites exécutées le 16/10 : pgTAP (314), `test-admin.mjs` (195), `test-temps-r
 | NOT-04 | Jamais d'e-mail vers les adresses de test ; texte échappé | PASS | `07_rappels_emails` |
 | NOT-05 | Session fermée → appareil muet | PASS | `11_sessions_fermees` |
 | NOT-06 | Lecture à la touche, « tout marquer comme lu » | PASS | `redirections.spec.ts` |
-| NOT-07 | Réception réelle d'un push sur un téléphone | **BLOQUÉ** | pas d'appareil physique ; production : 11 envois « acceptés » par Expo en 30 jours |
+| NOT-07 | Réception réelle d'un push sur un téléphone | **Confirmé par l'équipe** (non observé par l'audit) | production : 11 envois « acceptés » par Expo en 30 jours |
 | NOT-08 | SMS réel | **BLOQUÉ** | pas de fournisseur actif (Twilio en essai) |
 | NOT-09 | E-mail réel | INSPECTÉ | production : 4 e-mails en 7 jours, clé présente (rotation requise, SEC-08) |
 
