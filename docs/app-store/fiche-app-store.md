@@ -33,6 +33,22 @@ compte de démonstration), pays de disponibilité ; aucune build n'est associée
 - **Recommandé — La sortie.** Choisir « Publier manuellement cette version » : rien ne sort sans feu
   vert, même après l'acceptation par Apple.
 
+## Captures (16/10/2026, build 24 au simulateur, base locale)
+
+| Appareil | Fichier | Utilisable |
+|---|---|---|
+| iPhone 6,9" (1320 × 2868) | `captures/iphone-6.9/01-accueil.png` | oui |
+| iPhone 6,9" | `captures/iphone-6.9/02-categories.png` | oui |
+| iPhone 6,9" | `captures/iphone-6.9/03-resultats.png` | oui (fiches de démonstration) |
+| iPhone 6,9" | `captures/iphone-6.9/04-fiche-brouillon.png` | **non** : on y lit « Profil de démonstration » |
+| iPad 13" (2064 × 2752) | `captures/ipad-13/01-accueil.png` | oui |
+| iPad 13" | `captures/ipad-13/02-resultats-brouillon.png` | **non** : 4 résultats, page presque vide |
+| iPad 13" | `captures/ipad-13/03-fiche-brouillon.png` | **non** : « Profil de démonstration » |
+
+Les couvertures des fiches de démonstration sont le logo sur fond sombre : avec de vrais prestataires
+et leurs photos, refaire la série (accueil, résultats, fiche, demande, conversation, réservations),
+en français et en anglais. Apple accepte au minimum une capture par taille d'écran.
+
 ## Textes de la fiche
 
 ### Nom de l’app (Name) — français, 14 / 30
