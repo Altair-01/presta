@@ -1004,6 +1004,8 @@ Le compte n'est exigé qu'au moment de réserver : la découverte du catalogue e
 la consultation des fiches restent ouvertes aux visiteurs.
 
 ## Ce qui est explicitement hors scope pour la version fin octobre
+- **Acompte en ligne (Wave / Orange Money, lot B)** : écarté du lancement le 16/10/2026 (décision de
+  l'éditrice). Le client règle le prestataire directement ; textes alignés (FAQ, vérification, CGU au futur).
 - Statistiques de performance prestataire
 - Abonnement / commission avancée
 - Espace administrateur (reporté juste après la bêta)

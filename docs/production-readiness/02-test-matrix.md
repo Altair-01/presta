@@ -68,7 +68,7 @@ Suites exécutées le 16/10 : pgTAP (314), `test-admin.mjs` (195), `test-temps-r
 
 | Id | Scénario | Statut | Raison |
 |---|---|---|---|
-| PAY-01 à PAY-10 | Initialisation, confirmation serveur, refus, webhooks, idempotence, remboursements, rapprochement, sandbox / production | **N/A** | **Aucune intégration Wave / Orange Money** dans le code ; aucun paiement ne transite |
+| PAY-01 à PAY-10 | Initialisation, confirmation serveur, refus, webhooks, idempotence, remboursements, rapprochement, sandbox / production | **N/A** | **Aucune intégration Wave / Orange Money** ; **acompte en ligne écarté du lancement** (décision du 16/10/2026) |
 | PAY-11 | Le statut d'acompte ne s'écrit pas depuis l'API | PASS | `03_reservations…` (pgTAP) |
 | PAY-12 | Droit à l'acompte (NINEA / RCCM vérifié) interne au serveur | PASS | `25_verification_minimale` |
 

@@ -1647,7 +1647,7 @@ export const en: Record<string, string> = {
   'Si vous en avez un : il permet à l’équipe de vérifier le numéro déclaré plus bas. Photo ou PDF.': 'If you have one: it lets the team check the number declared below. Photo or PDF.',
   'Sur la pièce déposée': 'On the uploaded document',
   'Type de pièce': 'Document type',
-  'Un NINEA ou un RCCM vérifié est nécessaire pour recevoir des acomptes par la plateforme. Sans, le paiement se règle directement avec le client. Ces numéros ne sont visibles que de l’équipe Presta Konnect.': 'A verified NINEA or RCCM is required to receive deposits through the platform. Without one, payment is settled directly with the client. These numbers are only visible to the Presta Konnect team.',
+  "Aucun acompte ne passe encore par la plateforme : le client vous règle directement. Un NINEA ou un RCCM vérifié sera demandé le jour où les acomptes y passeront. Ces numéros ne sont visibles que de l’équipe Presta Konnect.": "No deposit goes through the platform yet: the client pays you directly. A verified NINEA or RCCM will be required once deposits go through it. Only the Presta Konnect team can see these numbers.",
   'Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a examiné votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification.': 'Your documents stay private: only the Presta Konnect team can view them. They are deleted as soon as the team has reviewed your application, at the latest 30 days after upload; only the record of the verification remains.',
   'en attente de vérification': 'awaiting verification',
   'vérifié par l’équipe': 'verified by the team',

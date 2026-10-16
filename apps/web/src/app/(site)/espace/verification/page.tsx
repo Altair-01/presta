@@ -289,7 +289,7 @@ function Entreprise() {
     <section className="carte pile">
       <h3>{t('NINEA ou RCCM')}{t(' · facultatif')}</h3>
       <p className="tertiaire">
-        {t('Un NINEA ou un RCCM vérifié est nécessaire pour recevoir des acomptes par la plateforme. Sans, le paiement se règle directement avec le client. Ces numéros ne sont visibles que de l’équipe Presta Konnect.')}
+        {t('Aucun acompte ne passe encore par la plateforme : le client vous règle directement. Un NINEA ou un RCCM vérifié sera demandé le jour où les acomptes y passeront. Ces numéros ne sont visibles que de l’équipe Presta Konnect.')}
       </p>
       {declare ? (
         <p className="secondaire">

@@ -13,7 +13,7 @@ et **corrigé** une régression du 13/10 (nom des comptes supprimés) et trois �
 **Ce qui empêche l'ouverture au public** n'est pas d'abord du code : une clé d'API exposée à faire
 tourner, l'absence de sauvegardes (offre gratuite de Supabase, comptes au nom du développeur), aucune
 surveillance externe, des mentions légales incomplètes et la formalité CDP, et l'acompte en ligne qui
-n'existe pas encore.
+n'existe pas encore — **écarté du lancement** par décision du 16/10/2026.
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ n'existe pas encore.
 | MON-01 | **P1** | Aucune surveillance externe | panne non détectée | 09 | sonde externe sur `/api/sante` | **Ouvert** | Développeur (15 min) |
 | DP-04 | **P1** (public) | Mentions légales publiées avec `[ADRESSE]`, `[NUMÉRO]` | non-conformité visible | 04 | compléter NINEA, RCCM, adresse, téléphone ; `scripts/juridique.mjs` ; redéployer | **Ouvert** | Khady Drame + avocat |
 | DP-03 | **P1** (public) | Formalité CDP non déposée (le dossier conditionne l'ouverture au récépissé) | sanction, suspension | 04 | dépôt du dossier mis à jour | **Ouvert** | Khady Drame + avocat |
-| PAY-00 | **P1** (si l'acompte est promis au lancement) | Paiement de l'acompte Wave / Orange Money absent | promesse non tenue | 02 §D | lot B, ou lancer sans acompte en ligne (déjà annoncé « hors plateforme » sans NINEA) | **Décision** | Khady Drame |
+| PAY-00 | — | Paiement de l'acompte Wave / Orange Money absent | — | 02 §D | **Décision du 16/10/2026 : lancement sans acompte en ligne** (lot B reporté). Textes alignés : écran de vérification (site, appli) et CGU (« lorsque ce service sera ouvert »), FAQ déjà exacte | **Clos (décision)** | Khady Drame |
 | SEC-01 | P2 | « Secure password change » désactivé en production | prise de compte depuis une session volée | 03 | un réglage du tableau de bord | Ouvert | Entreprise |
 | OPS-02 | P2 | Vercel Hobby (usage non commercial) | conditions d'utilisation | 10 | offre Pro | Ouvert | Khady Drame |
 | DP-02 | P2 | Dossier CDP / politique en retard (téléphone obligatoire, profil, Twilio) | informations inexactes | 04 | mise à jour des textes | Ouvert | Avocat |
@@ -94,7 +94,7 @@ Vercel et Resend (consoles non ouvertes) ; statut du dépôt CDP (déduit des ca
 | 4 | P1 | Surveillance externe de `/api/sante` (alerte à 2 personnes) | — | Développeur | alerte reçue lors d'un essai |
 | 5 | P1 | Mentions légales complètes, textes validés par l'avocat | infos de l'entreprise | Khady Drame + avocat | aucune `[…]` publiée, bandeau « projet » retiré |
 | 6 | P1 | Dossier CDP mis à jour et déposé ; récépissé | 5 | Khady Drame | récépissé |
-| 7 | P1 / décision | Acompte en ligne : intégrer (lot B) **ou** lancer sans, explicitement | décision | Khady Drame | décision écrite ; CGU cohérentes |
+| 7 | — | Acompte en ligne : **écarté du lancement** (16/10) ; CGU à faire valider dans leur rédaction au futur | 5 | Avocat | CGU validées |
 | 8 | P2 | « Secure password change » activé | — | Entreprise | configuration lue = `true` |
 | 9 | P2 | Vercel Pro | paiement | Khady Drame | offre affichée |
 | 10 | P2 | Pousser `20261016100000`, redéployer, build 24 iOS + APK | — | Développeur | `controles.sh` vert ; build sur TestFlight |
@@ -127,10 +127,10 @@ Vercel et Resend (consoles non ouvertes) ; statut du dépôt CDP (déduit des ca
 
 Motifs : quatre conditions P1 non satisfaites qui ne relèvent pas du code — clé d'API exposée à
 faire tourner (SEC-08), absence de sauvegarde automatique (OPS-01), absence de surveillance externe
-(MON-01), mentions légales incomplètes et formalité CDP non accomplie (DP-03 / DP-04) — plus la
-décision sur l'acompte en ligne (PAY-00).
+(MON-01), mentions légales incomplètes et formalité CDP non accomplie (DP-03 / DP-04). L'acompte en ligne
+est écarté du lancement (décision du 16/10) : il ne bloque plus.
 
 La **bêta fermée** (testeurs informés, TestFlight, site en ligne) peut continuer : aucun défaut
 P0, contrôles d'accès solides, corrections de cet audit prêtes. Les points 1, 2 et 4 de la liste E
-se règlent en quelques heures ; une fois faits avec 5, 6 et la décision 7, la décision devient
+se règlent en quelques heures ; une fois faits avec 5 et 6, la décision devient
 **GO SOUS CONDITIONS** (points P2 dans le premier mois).

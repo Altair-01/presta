@@ -67,13 +67,16 @@ tard trente (30) jours après leur dépôt ; une demande de correction ne les ef
 une correction ou refuser la publication, en motivant sa décision.
 
 **NINEA, RCCM et acompte.** Le NINEA et le numéro RCCM ne sont visibles que de l'équipe de la
-Plateforme. Seul un Prestataire dont le NINEA ou le RCCM a été vérifié peut recevoir un
-acompte par la Plateforme ; avec les autres Prestataires, le paiement se règle directement
-entre le Client et le Prestataire, hors de la Plateforme.
+Plateforme. Aucun acompte ne transite aujourd'hui par la Plateforme (article sur les prix et
+le paiement). Lorsque ce service sera ouvert, seul un Prestataire dont le NINEA ou le RCCM aura
+été vérifié pourra recevoir un acompte par la Plateforme ; avec les autres Prestataires, le
+paiement continuera de se régler directement entre le Client et le Prestataire, hors de la
+Plateforme.
 
-> Note de travail (13/10/2026) : l'acompte en ligne n'est pas encore en service (lot B). Faire
-> valider par l'avocat la distinction entre prestataires avec et sans NINEA / RCCM, et la
-> responsabilité de la Plateforme pour un paiement réglé hors ligne.
+> Note de travail (16/10/2026) : décision de l'éditrice — **lancement sans acompte en ligne**
+> (lot B reporté). Faire valider par l'avocat cette rédaction au futur, la distinction entre
+> prestataires avec et sans NINEA / RCCM, et la responsabilité de la Plateforme pour un paiement
+> réglé hors ligne.
 
 **Mention « vérifié ».** Elle signifie que ces éléments ont été contrôlés à la date indiquée ;
 elle ne garantit ni la qualité des prestations, ni les qualifications professionnelles du

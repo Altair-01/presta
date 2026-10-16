@@ -58,7 +58,7 @@ Monorepo pnpm 10 + Turborepo, Node 24, TypeScript 7.
 | Vérification des prestataires (pièces, selfie, NINEA / RCCM réservés à l'équipe, effacement) | Implémentée |
 | Profil (identité, photo et bannière recadrées, mes données) | Implémenté, en ligne depuis le 15/10 (site) ; appli : build 24 |
 | Espace administrateur (tableau de bord, utilisateurs, prestataires, réservations, litiges, modération, journal, paramètres, supervision) | Implémenté (site), dossiers à examiner dans l'appli |
-| **Paiement de l'acompte (Wave / Orange Money)** | **Absent.** Le statut d'acompte est déclaratif et non modifiable par l'API ; la page Paiements de l'admin le dit. |
+| **Paiement de l'acompte (Wave / Orange Money)** | **Absent — écarté du lancement** (décision du 16/10/2026). Le statut d'acompte est déclaratif et non modifiable par l'API ; la page Paiements de l'admin et la FAQ le disent. |
 | **Vérification du téléphone par SMS** | Code prêt, **inactif** (pas de fournisseur SMS en production) |
 | Statistiques prestataire, abonnement, solde en ligne | Hors périmètre (CLAUDE.md) |
 
