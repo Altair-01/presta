@@ -13,13 +13,14 @@ ci-après **« le Client »**,
 
 et
 
-**Galsen Studio X**, [FORME JURIDIQUE], NINEA [NUMÉRO], RCCM [NUMÉRO], dont le siège est situé
-[ADRESSE COMPLÈTE], Sénégal, représentée par [PRÉNOM NOM], en qualité de [FONCTION],
+**Oumar Sonko**, entrepreneur individuel exerçant sous le nom commercial **« Galsen Studio X »**
+(sigle GSX), NINEA 012470308, RCCM SN DKR 2025 A 36217, domicilié HLM Grand Médine, villa n° 279,
+Dakar, Sénégal,
 ci-après **« le Prestataire »**,
 
 ensemble **« les Parties »**.
 
-> Préciser si Galsen Studio X est assujettie à la TVA (prix hors taxes ou toutes taxes comprises)
+> Préciser si le Prestataire est assujetti à la TVA (prix hors taxes ou toutes taxes comprises)
 > et le régime fiscal applicable aux honoraires : à vérifier avec un comptable.
 
 ## Préambule
@@ -159,10 +160,9 @@ outils génériques non spécifiques à la Plateforme, sans pouvoir réutiliser 
 9.6. **Référence.** [Le Prestataire peut citer la Plateforme comme référence, sans en divulguer
 d'élément confidentiel, sauf refus écrit du Client.]
 
-9.7. **Garantie d'éviction.** Le Prestataire garantit disposer de l'ensemble des droits sur les
-éléments spécifiques, notamment que les droits des personnes physiques qui les ont créés pour son
-compte, dont [PRÉNOM NOM], lui ont été valablement cédés, et garantit le Client contre toute action
-de tiers fondée sur ces éléments.
+9.7. **Garantie d'éviction.** Le Prestataire garantit être l'auteur des éléments spécifiques ou,
+pour ceux qu'une autre personne aurait créés pour son compte, en avoir obtenu la cession, et
+garantit le Client contre toute action de tiers fondée sur ces éléments.
 
 > Les éléments produits avec des outils d'assistance (génération de code, maquettes Claude Design)
 > sont compris dans la cession pour autant que des droits y existent ; à mentionner à l'avocat.
@@ -290,7 +290,7 @@ Fait à [VILLE], le [DATE], en deux (2) exemplaires.
 
 | Le Client | Le Prestataire |
 |---|---|
-| Khady Drame, « Presta Konnect » | Galsen Studio X, représentée par [PRÉNOM NOM] |
+| Khady Drame, « Presta Konnect » | Oumar Sonko, « Galsen Studio X » |
 | Signature : | Signature : |
 
 ---
