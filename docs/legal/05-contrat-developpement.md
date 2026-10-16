@@ -67,18 +67,28 @@ feront, le cas échéant, l'objet d'un devis et d'un avenant.
 
 ## Article 4 — Calendrier
 
-4.1. **Site.** Le site prestakonnect.com est **livré et en ligne** à la date de signature.
+4.1. **Début des travaux.** Les travaux ont commencé le **18 septembre 2026**, à la demande du
+Client, avant la signature du présent contrat, qui les couvre depuis cette date (article 17).
 
-4.2. **Applications.** Le Prestataire livre les applications iOS et Android au plus tard le
+4.2. **Site.** Le site prestakonnect.com est **livré et en ligne** à la date de signature.
+
+4.3. **Applications.** Le Prestataire livre les applications iOS et Android au plus tard le
 **31 octobre 2026** : build iOS transmise à Apple (TestFlight) et application Android prête à
 être distribuée.
 
-4.3. **Actions du Client.** La mise à disposition **publique** de la Plateforme dépend ensuite
+4.4. **Actions du Client.** La mise à disposition **publique** de la Plateforme dépend ensuite
 d'actions qui relèvent du Client et que le Prestataire ne peut pas accomplir à sa place (annexe A,
 partie 4) : ouverture et paiement des comptes, validation juridique, formalités auprès de la CDP,
 publication sur les stores. Le Prestataire l'assiste dans la mesure prévue au contrat.
 
-4.4. Un retard dû aux actions du Client, aux délais de revue d'Apple ou de Google, aux démarches
+4.5. **Fonctions en attente.** Les fonctions dont le code est livré mais dont la mise en service
+attend une action du Client (ouverture d'un compte, souscription, validation juridique) sont
+listées à l'**annexe A, partie 5**. Elles sont **réputées livrées** à la livraison de leur code.
+Leur **activation** est assurée par le Prestataire, sans supplément, dans le cadre de la
+maintenance offerte (article 14), dès que le Client a accompli l'action requise ; après la période
+de maintenance offerte, sur devis.
+
+4.6. Un retard dû aux actions du Client, aux délais de revue d'Apple ou de Google, aux démarches
 administratives ou aux services tiers n'est pas imputable au Prestataire et ne retarde pas
 l'exigibilité des échéances de l'annexe B liées à ses propres livraisons.
 
@@ -310,7 +320,7 @@ Fait à [VILLE], le [DATE], en deux (2) exemplaires.
 
 ## Annexe A — Périmètre et livrables
 
-**Partie 1 — Réalisé au 16 octobre 2026**
+**Partie 1 — Réalisé du 18 septembre au 16 octobre 2026**
 
 - Monorepo (`apps/web`, `apps/mobile`, `packages/`, `supabase/`), 218 commits depuis le 18/09/2026.
 - **Site** prestakonnect.com (Next.js, Vercel) : recherche, catalogue, fiches, réservation,
@@ -355,7 +365,31 @@ Relevées par l'audit de préproduction du 16/10/2026 (`docs/production-readines
 7. Le cas échéant, passer le compte Twilio en offre payante pour la vérification du téléphone par
    SMS.
 
+**Partie 5 — Fonctions livrées, bloquées ou en attente d'une action du Client**
+
+État au 16 octobre 2026. Le code de chacune est livré (article 4.5).
+
+| Fonction | État | Ce qui bloque | Action du Client | Activation par le Prestataire |
+|---|---|---|---|---|
+| Vérification du numéro de portable par code SMS (changement de numéro) | Développée et testée ; **masquée** dans le site et les applications | Aucun fournisseur SMS actif (compte Twilio d'essai, qui n'envoie pas vers le Sénégal) | Ouvrir un compte Twilio **payant** à son nom (ou un autre fournisseur accepté par Supabase) | Configuration de Supabase, puis affichage de la fonction (paramètre de l'administration) |
+| Notifications push sur iPhone | Développées ; envois acceptés par Expo | Vérification sur un appareil réel avec la build 24 | Installer la build TestFlight sur un iPhone et autoriser les notifications | Contrôle de la réception et correction éventuelle |
+| Notifications push sur Android | Développées ; clé Firebase déposée | Vérification sur un appareil Android réel | Installer l'APK sur un téléphone Android | Contrôle de la réception et correction éventuelle |
+| Jeton d'accès Expo (sécurisation des envois de notifications) | Code prêt | Jeton non créé | Créer le jeton dans l'organisation Expo de l'entreprise, ou y donner accès | Mise en place du jeton |
+| Publication sur l'App Store | Application prête ; builds sur TestFlight | Fiche App Store incomplète (étiquette de confidentialité, captures iPhone et iPad, textes) ; revue d'Apple | Compléter et soumettre la fiche (compte Apple au nom du Client) | Préparation des captures et des réponses techniques |
+| Publication sur Google Play | APK signée prête | **Aucun compte Google Play** | Ouvrir un compte développeur Google Play au nom de l'entreprise | Préparation et envoi de la première version |
+| Sauvegardes automatiques de la base | Procédure de reprise testée | Projet Supabase en **offre gratuite**, dans le compte du Prestataire | Souscrire l'offre Pro et recevoir le transfert du projet (annexe C) | Transfert et contrôle des sauvegardes |
+| Surveillance de disponibilité du site | Sonde `/api/sante` en ligne | Aucun service de surveillance | Ouvrir un compte (Better Stack, UptimeRobot…) | Configuration des alertes |
+| Mesure d'audience et de performance du site | Prête, **désactivée** | Base légale à trancher par l'avocat | Faire valider par l'avocat, décider de l'activation | Activation (une variable et un redéploiement) |
+| Purge automatique des données selon les durées de conservation | Purges des erreurs et des pièces d'identité en service | Durées à valider par l'avocat (notifications, réservations, conversations…) | Arrêter les durées avec l'avocat | Développement des purges correspondantes |
+| Mentions légales complètes | Pages publiées avec des champs à compléter | Informations de l'entreprise et validation juridique | Fournir NINEA, RCCM, adresse, téléphone ; faire valider | Mise à jour et redéploiement |
+| Adresse `donnees@prestakonnect.com` (exercice des droits) | Demandes déjà reçues dans l'administration | Adresse non créée | La créer chez IONOS | Mise à jour des textes |
+| Envoi des e-mails | En service | Clé d'API Resend à renouveler (audit du 16/10) | Renouveler la clé dans Resend | Mise à jour du coffre et contrôle |
+| Propriété de la Search Console (référencement Google) | En service | Compte Google de l'entreprise absent | Créer un compte Google de l'entreprise | Transfert de la propriété |
+
 ## Annexe B — Calendrier et prix
+
+Début des travaux : **18 septembre 2026**. Site livré à la signature ; applications au plus tard le
+**31 octobre 2026** (article 4).
 
 | Échéance | Événement | Montant |
 |---|---|---|
