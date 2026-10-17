@@ -17,7 +17,9 @@ iOS / Android, base et API Supabase, espace d'administration). Détails : `01` �
 | ANO-025, ANO-026 | **Corrigés** (build 26) : manifeste de confidentialité iOS complet ; voile natif de l'aperçu du sélecteur d'applis, vérifié au simulateur |
 | ANO-021 | **Accepté** : dépend de l'offre Pro de Supabase (OPS-01) |
 | Point E-13 (CI) | **Activé** : `.github/workflows/ci.yml` |
-| SEC-01, SEC-08, OPS-01/02, MON-01, DP-03/04/05, IOS-01, MON-04 | **Ouverts** : réglages, comptes ou décisions de l'entreprise (voir E) |
+| SEC-01 | **Réglé** le 17/10 : « Secure password change » actif (configuration relue par l'API) ; notifications de sécurité par e-mail activées |
+| MON-01 | **Réglé** le 17/10 (déclaré) : UptimeRobot, compte `contact@`, sondes `/api/sante` et accueil toutes les 5 min |
+| SEC-08, OPS-01/02, DP-03/04/05, IOS-01, MON-04 | **Ouverts** : comptes ou décisions de l'entreprise (voir E) |
 
 ## A. Synthèse exécutive
 
