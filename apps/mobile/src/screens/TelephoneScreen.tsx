@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { INDICATIFS, numeroInternational } from '@presta/schemas';
-import { Screen, Typo, Button, Champ, Chip, EnTete, SaisieNumero } from '../components';
+import { numeroInternational } from '@presta/schemas';
+import { Screen, Typo, Button, Champ, ChampTelephone, EnTete, SaisieNumero } from '../components';
 import { spacing } from '../theme';
 import { envoyerCodeTelephone, useCoordonnees, useSmsActif, verifierCodeTelephone } from '../lib/profil';
 import { useSession } from '../lib/useSession';
@@ -96,28 +96,15 @@ export function TelephoneScreen({ navigation }: Props) {
       <EnTete titre={t('Téléphone portable')} sousTitre={contact === undefined ? undefined : actuel} />
       {!envoye ? (
         <>
-          <View style={styles.bloc}>
-            <Typo niveau="footnote" ton="secondaire">
-              {t('Indicatif')}
-            </Typo>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.indicatifs}>
-              {INDICATIFS.map((i) => (
-                <Chip key={i.code} libelle={`${i.code} ${t(i.pays)}`} actif={indicatif === i.code} onPress={() => setIndicatif(i.code)} />
-              ))}
-            </ScrollView>
-          </View>
-          <Champ
+          <ChampTelephone
             libelle={t('Nouveau numéro')}
+            indicatif={indicatif}
+            onIndicatif={setIndicatif}
             value={national}
             onChangeText={(v) => {
               setNational(v);
               setErreur(null);
             }}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            textContentType="telephoneNumber"
-            maxLength={20}
-            placeholder={indicatif === '+221' ? '77 123 45 67' : undefined}
             returnKeyType="send"
             onSubmitEditing={demanderCode}
             erreur={erreur ?? undefined}
@@ -163,6 +150,4 @@ export function TelephoneScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   pile: { gap: spacing.md },
-  bloc: { gap: spacing.xs },
-  indicatifs: { gap: spacing.xs, paddingRight: spacing.md },
 });

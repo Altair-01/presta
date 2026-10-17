@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { connexionIdentifiant, inscription, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
-import { Typo, Button, Champ, Icone, useCaptcha, ZoneCaptcha, messageCaptcha } from '../components';
+import { connexionIdentifiant, inscription, numeroInternational, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
+import { Typo, Button, Champ, ChampTelephone, Icone, useCaptcha, ZoneCaptcha, messageCaptcha } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
@@ -30,6 +30,7 @@ export function AuthScreen({ navigation, route }: Props) {
   const haut = Platform.OS === 'android' ? insets.top : 0;
   const [mode, setMode] = useState(route.params?.mode ?? 'connexion');
   const [nom, setNom] = useState('');
+  const [indicatif, setIndicatif] = useState('+221');
   const [telephone, setTelephone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,7 +50,14 @@ export function AuthScreen({ navigation, route }: Props) {
   async function submit() {
     // Validation côté client — jamais de donnée non validée envoyée au backend.
     const saisie = estInscription
-      ? inscription.safeParse({ nom_complet: nom, telephone, email, password, role })
+      ? inscription.safeParse({
+          nom_complet: nom,
+          // Indicatif choisi + numéro saisi ; une saisie illisible part telle quelle et le schéma la refuse.
+          telephone: numeroInternational(indicatif, telephone) ?? telephone,
+          email,
+          password,
+          role,
+        })
       : connexionIdentifiant.safeParse({ identifiant: email, password });
 
     if (!saisie.success) {
@@ -180,16 +188,14 @@ export function AuthScreen({ navigation, route }: Props) {
             />
           ) : null}
           {estInscription ? (
-            <Champ
+            <ChampTelephone
               libelle={t('Téléphone portable')}
+              indicatif={indicatif}
+              onIndicatif={setIndicatif}
               value={telephone}
               onChangeText={setTelephone}
-              placeholder="77 123 45 67"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
               erreur={erreurs.telephone}
-              aide={t('Jamais affiché aux autres utilisateurs.')}
+              aide={t('Jamais affiché aux autres utilisateurs. Il vous permet aussi de vous connecter.')}
             />
           ) : null}
           <Champ

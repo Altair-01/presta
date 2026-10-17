@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View, TextInput, Pressable, StyleSheet, type TextInputProps } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
@@ -16,6 +16,8 @@ interface ChampProps extends TextInputProps {
   pilule?: boolean;
   /** Dans un formulaire qui mêle les deux : « obligatoire » ou « facultatif » à côté du libellé. */
   requis?: boolean;
+  /** Élément en tête du champ, dans son cadre (l'indicatif d'un numéro de téléphone). */
+  prefixe?: ReactNode;
 }
 
 /**
@@ -23,7 +25,7 @@ interface ChampProps extends TextInputProps {
  * avec un bouton Afficher / Masquer (retour des testeurs, 05/10/2026) : la
  * valeur ne bouge pas, le clavier reste ouvert.
  */
-export function Champ({ libelle, icone, erreur, aide, pilule, requis, style, secureTextEntry, ...rest }: ChampProps) {
+export function Champ({ libelle, icone, erreur, aide, pilule, requis, prefixe, style, secureTextEntry, ...rest }: ChampProps) {
   const { c } = useTheme();
   const [visible, setVisible] = useState(false);
   const motDePasse = !!secureTextEntry;
@@ -45,9 +47,11 @@ export function Champ({ libelle, icone, erreur, aide, pilule, requis, style, sec
           styles.champ,
           pilule && styles.pilule,
           motDePasse && styles.avecBouton,
+          prefixe ? styles.avecPrefixe : null,
           { backgroundColor: c.surface, borderColor: erreur ? c.erreur : c.bordure },
         ]}
       >
+        {prefixe}
         {icone ? <Icone nom={icone} taille={18} couleur={c.texteTertiaire} /> : null}
         <TextInput
           placeholderTextColor={c.texteTertiaire}
@@ -97,6 +101,7 @@ const styles = StyleSheet.create({
   pilule: { minHeight: 48, borderRadius: radius.pilule, gap: spacing.sm },
   // Le bouton touche le bord droit : sa cible fait 44 pt de côté.
   avecBouton: { paddingRight: 0 },
+  avecPrefixe: { paddingLeft: 0 },
   saisie: { flex: 1, paddingVertical: spacing.sm },
   oeil: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

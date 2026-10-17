@@ -3,7 +3,7 @@ import { evenement } from '@/lib/evenements';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { connexionIdentifiant, inscription, VERSION_CONDITIONS } from '@presta/schemas';
+import { connexionIdentifiant, INDICATIFS, inscription, numeroInternational, VERSION_CONDITIONS } from '@presta/schemas';
 import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
 import { connexionParTelephone, ouvrirSession } from '@/app/actions/compte';
 import { useT } from './Langue';
@@ -49,7 +49,14 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
       email: String(f.get('email') ?? '').trim(),
       password: String(f.get('password') ?? ''),
       ...(estInscription
-        ? { nom_complet: String(f.get('nom_complet') ?? '').trim(), telephone: String(f.get('telephone') ?? ''), role }
+        ? {
+            nom_complet: String(f.get('nom_complet') ?? '').trim(),
+            // Indicatif choisi + numéro saisi ; une saisie illisible part telle quelle et le schéma la refuse.
+            telephone:
+              numeroInternational(String(f.get('indicatif') ?? '+221'), String(f.get('telephone') ?? '')) ??
+              String(f.get('telephone') ?? ''),
+            role,
+          }
         : {}),
     };
     // Connexion : un seul champ, e-mail ou numéro de portable.
@@ -196,23 +203,42 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
             />
             {erreurs.nom_complet ? <span className="erreur" id="erreur-nom" role="alert">{erreurs.nom_complet}</span> : null}
           </label>
-          <label className="champ">
-            {t('Téléphone portable')}
-            <input
-              name="telephone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="77 123 45 67"
-              aria-invalid={!!erreurs.telephone}
-              aria-describedby={erreurs.telephone ? 'erreur-telephone' : 'aide-telephone'}
-            />
+          <div className="champ">
+            <span id="libelle-telephone">{t('Téléphone portable')}</span>
+            <div className="ligne" style={{ gap: 8, flexWrap: 'nowrap' }}>
+              <select
+                name="indicatif"
+                defaultValue="+221"
+                aria-label={t('Indicatif')}
+                autoComplete="tel-country-code"
+                style={{ flex: '0 1 auto', width: 'auto', maxWidth: '42%' }}
+              >
+                {INDICATIFS.map((i) => (
+                  <option key={i.code} value={i.code}>
+                    {i.code} {t(i.pays)}
+                  </option>
+                ))}
+              </select>
+              <input
+                name="telephone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                placeholder="77 123 45 67"
+                style={{ flex: '1 1 auto', minWidth: 0 }}
+                aria-labelledby="libelle-telephone"
+                aria-invalid={!!erreurs.telephone}
+                aria-describedby={erreurs.telephone ? 'erreur-telephone' : 'aide-telephone'}
+              />
+            </div>
             {erreurs.telephone ? (
               <span className="erreur" id="erreur-telephone" role="alert">{erreurs.telephone}</span>
             ) : (
-              <span className="tertiaire petit" id="aide-telephone">{t('Jamais affiché aux autres utilisateurs.')}</span>
+              <span className="tertiaire petit" id="aide-telephone">
+                {t('Jamais affiché aux autres utilisateurs. Il vous permet aussi de vous connecter.')}
+              </span>
             )}
-          </label>
+          </div>
         </>
       ) : null}
 

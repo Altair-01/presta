@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { INDICATIFS, numeroInternational } from '@presta/schemas';
-import { Typo } from './Typo';
+import { numeroInternational } from '@presta/schemas';
 import { Button } from './Button';
-import { Champ } from './Champ';
-import { Chip } from './Badge';
-import { spacing } from '../theme';
+import { ChampTelephone } from './ChampTelephone';
 import { declarerTelephone } from '../lib/profil';
 import { t } from '../lib/langue';
 
@@ -33,28 +29,15 @@ export function SaisieNumero({ uid, actuel, onEnregistre }: { uid: string; actue
 
   return (
     <>
-      <View style={styles.bloc}>
-        <Typo niveau="footnote" ton="secondaire">
-          {t('Indicatif')}
-        </Typo>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.indicatifs}>
-          {INDICATIFS.map((i) => (
-            <Chip key={i.code} libelle={`${i.code} ${t(i.pays)}`} actif={indicatif === i.code} onPress={() => setIndicatif(i.code)} />
-          ))}
-        </ScrollView>
-      </View>
-      <Champ
+      <ChampTelephone
         libelle={t('Numéro de portable')}
+        indicatif={indicatif}
+        onIndicatif={setIndicatif}
         value={national}
         onChangeText={(v) => {
           setNational(v);
           setErreur(null);
         }}
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        textContentType="telephoneNumber"
-        maxLength={20}
-        placeholder={indicatif === '+221' ? '77 123 45 67' : undefined}
         returnKeyType="done"
         onSubmitEditing={enregistrer}
         erreur={erreur ?? undefined}
@@ -65,7 +48,3 @@ export function SaisieNumero({ uid, actuel, onEnregistre }: { uid: string; actue
   );
 }
 
-const styles = StyleSheet.create({
-  bloc: { gap: spacing.xs },
-  indicatifs: { gap: spacing.xs, paddingRight: spacing.md },
-});

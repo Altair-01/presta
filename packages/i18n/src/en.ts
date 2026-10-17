@@ -2299,4 +2299,6 @@ export const en: Record<string, string> = {
   "Conservation des litiges clos (années)": "Retention of closed disputes (years)",
   "Conservation des demandes sur les données traitées (années)": "Retention of handled data requests (years)",
   "Tâche planifiée en échec": "Scheduled job failed",
+  // Choix de l'indicatif dans une liste (17/10/2026)
+  "Indicatif : {pays} ({code}). Changer": "Country code: {pays} ({code}). Change",
 };
