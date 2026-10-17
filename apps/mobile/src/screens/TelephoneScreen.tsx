@@ -77,7 +77,7 @@ export function TelephoneScreen({ navigation }: Props) {
 
   if (smsActif === false && session) {
     return (
-      <Screen scroll>
+      <Screen scroll style={styles.pile}>
         <EnTete titre={t('Téléphone portable')} sousTitre={contact === undefined ? undefined : actuel} />
         <SaisieNumero
           uid={session.user.id}
@@ -92,7 +92,7 @@ export function TelephoneScreen({ navigation }: Props) {
   }
 
   return (
-    <Screen scroll>
+    <Screen scroll style={styles.pile}>
       <EnTete titre={t('Téléphone portable')} sousTitre={contact === undefined ? undefined : actuel} />
       {!envoye ? (
         <>
@@ -162,6 +162,7 @@ export function TelephoneScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  pile: { gap: spacing.md },
   bloc: { gap: spacing.xs },
   indicatifs: { gap: spacing.xs, paddingRight: spacing.md },
 });

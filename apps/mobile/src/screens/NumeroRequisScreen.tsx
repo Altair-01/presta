@@ -11,7 +11,7 @@ import { t } from '../lib/langue';
  */
 export function NumeroRequisScreen({ uid, onEnregistre }: { uid: string; onEnregistre: () => void }) {
   return (
-    <Screen scroll>
+    <Screen scroll style={styles.pile}>
       <View style={styles.tete}>
         <Typo niveau="title1" accessibilityRole="header">
           {t('Votre numéro de portable')}
@@ -27,5 +27,6 @@ export function NumeroRequisScreen({ uid, onEnregistre }: { uid: string; onEnreg
 }
 
 const styles = StyleSheet.create({
+  pile: { gap: spacing.lg },
   tete: { gap: spacing.sm, paddingTop: spacing.xl },
 });
