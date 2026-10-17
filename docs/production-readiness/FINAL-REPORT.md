@@ -3,6 +3,22 @@
 **Presta Konnect** — audit de préproduction du 16/10/2026 (site prestakonnect.com, application
 iOS / Android, base et API Supabase, espace d'administration). Détails : `01` à `10` du même dossier.
 
+## Suivi au 17/10/2026
+
+| Id | Statut au 17/10 |
+|---|---|
+| ANO-048, SEC-04, ANO-049 | **En production** (migration `20261016100000`, poussée le 16/10) |
+| SEC-05 | **En production** (build 24, puis 25) |
+| MON-02 | **Corrigé** : la supervision signale une tâche planifiée en échec (migration `20261017120000`, pgTAP 28) |
+| MON-05 | **Corrigé** : `docs/exploitation/incident.md` |
+| PERF-01 | **Corrigé** : accueil à 197 Ko de JavaScript compressé (307 Ko en ligne, même mesure) ; client Supabase et dictionnaire anglais chargés à la demande |
+| DP-01 / ANO-041 | **Partiellement corrigé** : purge quotidienne (notifications, signalements, litiges, demandes sur les données), durées réglables ; réservations et journal à décider avant 2029 |
+| DP-02 | **Textes mis à jour** (numéro obligatoire et connexion par numéro, profil, Twilio à venir) : à valider par l'avocat |
+| ANO-025, ANO-026 | **Corrigés** (build 26) : manifeste de confidentialité iOS complet ; voile natif de l'aperçu du sélecteur d'applis, vérifié au simulateur |
+| ANO-021 | **Accepté** : dépend de l'offre Pro de Supabase (OPS-01) |
+| Point E-13 (CI) | **Activé** : `.github/workflows/ci.yml` |
+| SEC-01, SEC-08, OPS-01/02, MON-01, DP-03/04/05, IOS-01, MON-04 | **Ouverts** : réglages, comptes ou décisions de l'entreprise (voir E) |
+
 ## A. Synthèse exécutive
 
 **État général.** Le produit est techniquement solide : contrôles d'accès en base vérifiés par

@@ -602,7 +602,7 @@ a('ANO-021', 'Contenu des fichiers non vérifié par le serveur', 'Informational
   'UPL-004, UPL-005.', 'Fonctionnement de Supabase Storage (pas d’analyse du contenu).',
   "Faible : le fichier est servi avec le type annoncé, aucun script ne s'exécute (Chromium) ; il reste visible du seul dossier concerné.",
   "Accepté en l'état. À terme : servir les photos publiques réencodées (transformation d'images Supabase), et en-tête nosniff — absent du stockage de Supabase, en production comme en local.",
-  'Ouverte — risque faible accepté', 'Production (passif) : photo publique servie en image/jpeg, sans nosniff.', 'Mission §13', 'UPL-004, UPL-005')
+  'Acceptée (17/10) — dépend de l’offre Pro de Supabase (transformation d’images)', 'Production (passif) : photo publique servie en image/jpeg, sans nosniff. 17/10 : le stockage de Supabase n’analyse pas le contenu et n’envoie pas nosniff ; la seule parade côté serveur (servir des photos réencodées) exige l’offre Pro, attendue pour les sauvegardes (OPS-01).', 'Mission §13', 'UPL-004, UPL-005')
 a('ANO-022', 'Nom de fichier très long : erreur 500 du stockage', 'Low', 'API',
   "Un nom de 1 100 caractères faisait échouer le stockage lui-même (500) au lieu d'un refus.", 'UPL-006.', 'Limite du service de stockage, atteinte avant tout contrôle.',
   'Aucune donnée touchée ; erreur serveur exploitable seulement pour du bruit.', 'Noms limités à 300 caractères dans la règle restrictive de dépôt (les clients en produisent moins de 80).',
@@ -625,12 +625,12 @@ a('ANO-025', 'Manifeste de confidentialité : données collectées non déclaré
   "PrivacyInfo.xcprivacy déclare les API à raison obligatoire, mais une liste vide de données collectées.", 'IOS-006.', 'Manifeste généré par Expo, non complété.',
   "Rapport de confidentialité d'Xcode incomplet ; aucune incidence sur l'étiquette App Store, déclarée à part.",
   "Déclarer e-mail, nom, téléphone, photos, contenus, identifiant (liés à l'utilisateur, non utilisés pour le suivi), en cohérence avec l'étiquette App Store.",
-  'Ouverte — à faire avec la fiche App Store', '', 'Exigence Apple', 'IOS-006')
+  'Corrigée — build 26', 'app.json (ios.privacyManifests) : 12 types de données, liés à la personne, sans suivi, finalité « fonctionnement de l’app », comme l’étiquette de la fiche App Store (docs/app-store/fiche-app-store.md).', 'Exigence Apple', 'IOS-006')
 a('ANO-026', 'Capture du sélecteur d’applis : la dernière page est enregistrée', 'Informational', 'iOS, Android',
   "En passant en arrière-plan, iOS enregistre une image de l'écran (par exemple une conversation) dans le conteneur de l'appli, affichée dans le sélecteur d'applis.",
   'IOS-014.', 'Comportement standard d’iOS.', "Visible par qui tient le téléphone déverrouillé ; lisible sur un appareil extrait.",
   "Facultatif : masquer le contenu (voile ou écran neutre) au passage en arrière-plan, au moins sur la messagerie et les pièces.",
-  'Ouverte — risque faible accepté', '', 'MASTG-TEST-0059, MASTG-TEST-0010', 'IOS-014, AND-012')
+  'Corrigée — build 26', '17/10, simulateur iOS : le voile JavaScript (CacheApercu, depuis le 26/09) arrivait après la photo d’iOS ; un voile natif posé à la désactivation de la scène (module sans-cache-http) donne une capture SplashBoard crème, sans contenu. Android 13+ : setRecentsScreenshotEnabled(false), compilé, non essayé sur appareil.', 'MASTG-TEST-0059, MASTG-TEST-0010', 'IOS-014, AND-012')
 a('ANO-027', 'Photos privées et pièces d’identité restaient dans le cache d’images après déconnexion (Android)', 'Low', 'Android',
   "React Native affiche les images avec Fresco, qui les garde sur le disque (cache/image_cache) : photos des conversations, pièces de litige, pièces d'identité du dossier de vérification. Elles y restaient après la déconnexion.",
   'AND-007 : photo privée retrouvée octet pour octet dans le cache après déconnexion.', 'Cache disque de Fresco jamais vidé.',
@@ -708,7 +708,7 @@ a('ANO-041', 'Durées de conservation annoncées mais non appliquées', 'Medium'
   'RGPD-007 : cron.job ne contient aucune purge.', 'Durées encore entre crochets, non validées ; purge non développée.',
   "Engagement public non tenu ; plus de données exposées en cas d'incident, dont des pièces d'identité.",
   "Faire valider les durées, puis une purge planifiée par une fonction serveur (le stockage interdit d'effacer les fichiers en SQL) : pièces de vérification d'abord.",
-  'Ouverte — validation juridique puis développement', '', 'Loi 2008-12 art. 35', 'RGPD-007')
+  'Partiellement corrigée (17/10)', 'Migration 20261017120000 : tâche quotidienne « conservation » (notifications, signalements traités, litiges clos et leurs pièces, demandes sur les données traitées), durées réglables dans l’administration ; pgTAP 28. Les pièces d’identité sont effacées depuis le 13/10 (validation, 30 jours). Restent les réservations (un avis publié leur est lié) et le journal de l’équipe (inaltérable) : premières échéances en 2029, décision à prendre avant.', 'Loi 2008-12 art. 35', 'RGPD-007')
 a('ANO-042', 'Adresse e-mail non modifiable par la personne', 'Low', 'Web, mobile',
   "Nom, téléphone, fiche et mot de passe se modifient seuls ; l'adresse e-mail non : il faut écrire à l'équipe.", 'RGPD-008.', 'Fonction non développée.',
   'Rectification plus lente ; charge pour l’équipe.', 'Changement d’adresse avec confirmation sur l’ancienne et la nouvelle (Supabase le permet).', 'Corrigée (07/10) — Mon compte (site) et Réglages → Adresse e-mail (appli, build 17), mot de passe actuel exigé ; modèle bilingue « Change Email Address » à coller dans Supabase', 'Retest local (e2e/adresse.spec.ts) : mauvais mot de passe refusé, puis adresse changée par les liens reçus. Constat : Supabase Auth v2.197 en local valide dès le premier lien malgré « Secure email change », d’où le mot de passe exigé', 'Loi 2008-12 art. 68', 'RGPD-008')

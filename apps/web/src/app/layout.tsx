@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import { headers } from 'next/headers';
 import './tailwind.css';
 import { FournisseurLangue } from '@/components/Langue';
+import { en } from '@presta/i18n';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { ADRESSE_SITE, INDEXATION_OUVERTE } from '@/lib/indexation';
 import { estSiteEnLigne } from '@/lib/robots';
@@ -54,7 +55,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
   return (
     <html lang={langue} className={inter.variable}>
       <body>
-        <FournisseurLangue langue={langue}>
+        <FournisseurLangue langue={langue} dictionnaire={langue === 'en' ? en : undefined}>
           <FournisseurToasts>
             {children}
             <SurveillanceSession />

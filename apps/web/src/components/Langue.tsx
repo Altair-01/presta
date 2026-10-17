@@ -3,11 +3,25 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { outils } from '@/lib/outils';
 import { useRouter } from 'next/navigation';
 import { langueDeLAdresse, versionDans } from '@/lib/seo';
-import { libelleCatalogue, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
+import { ajouterDictionnaire, libelleCatalogue, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n/src/noyau';
 
 const Contexte = createContext<Langue>('fr');
 
-export function FournisseurLangue({ langue, children }: { langue: Langue; children: ReactNode }) {
+/**
+ * `dictionnaire` : les traductions de l'interface, transmises par le serveur pour une page en
+ * anglais seulement. Le navigateur ne charge ainsi jamais les 170 Ko du dictionnaire anglais pour
+ * une page en français (PERF-01). Ajoutées avant le rendu des enfants, qui les lisent.
+ */
+export function FournisseurLangue({
+  langue,
+  dictionnaire,
+  children,
+}: {
+  langue: Langue;
+  dictionnaire?: Record<string, string>;
+  children: ReactNode;
+}) {
+  if (dictionnaire) ajouterDictionnaire(langue, dictionnaire);
   return <Contexte.Provider value={langue}>{children}</Contexte.Provider>;
 }
 

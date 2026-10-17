@@ -1,11 +1,15 @@
 package expo.modules.sanscachehttp
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Build
+import android.os.Bundle
 import com.facebook.react.modules.network.OkHttpClientFactory
 import com.facebook.react.modules.network.OkHttpClientProvider
 import expo.modules.core.interfaces.ApplicationLifecycleListener
 import expo.modules.core.interfaces.Package
+import expo.modules.core.interfaces.ReactActivityLifecycleListener
 import java.io.File
 import okhttp3.OkHttpClient
 
@@ -26,6 +30,19 @@ class SansCacheHttpPackage : Package {
         OkHttpClientProvider.setOkHttpClientFactory(object : OkHttpClientFactory {
           override fun createNewNetworkModuleClient(): OkHttpClient = OkHttpClientProvider.createClientBuilder().build()
         })
+      }
+    })
+
+  /**
+   * Aucune page privée dans l'aperçu des applications récentes (ANO-026) : à partir d'Android 13,
+   * le système ne photographie plus l'écran pour cet aperçu. Contrairement à FLAG_SECURE, les
+   * captures d'écran restent permises (on s'en sert pour garder une trace d'un échange). Avant
+   * Android 13, le voile JavaScript (`CacheApercu`) reste la seule protection.
+   */
+  override fun createReactActivityLifecycleListeners(activityContext: Context): List<ReactActivityLifecycleListener> =
+    listOf(object : ReactActivityLifecycleListener {
+      override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) activity.setRecentsScreenshotEnabled(false)
       }
     })
 }

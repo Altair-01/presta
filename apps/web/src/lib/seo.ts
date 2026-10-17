@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { slugifier, type Langue } from '@presta/i18n';
+import { slugifier, type Langue } from '@presta/i18n/src/noyau';
 import { ADRESSE_SITE, INDEXATION_OUVERTE } from './indexation';
 
 /**

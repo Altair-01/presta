@@ -212,13 +212,14 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-041 — Durées de conservation annoncées mais non appliquées
 
-**Gravité** : Medium · **Plateforme** : Serveur · **Statut** : Ouverte — validation juridique puis développement
+**Gravité** : Medium · **Plateforme** : Serveur · **Statut** : Partiellement corrigée (17/10)
 
 - **Constat** : La politique annonce des durées (pièces d'identité supprimées 6 mois après la décision, notifications 12 mois, conversations 3 ans…) ; aucune tâche ne purge quoi que ce soit : tout est gardé sans limite.
 - **Reproduction** : RGPD-007 : cron.job ne contient aucune purge.
 - **Cause** : Durées encore entre crochets, non validées ; purge non développée.
 - **Impact** : Engagement public non tenu ; plus de données exposées en cas d'incident, dont des pièces d'identité.
 - **Correctif** : Faire valider les durées, puis une purge planifiée par une fonction serveur (le stockage interdit d'effacer les fichiers en SQL) : pièces de vérification d'abord.
+- **Retest** : Migration 20261017120000 : tâche quotidienne « conservation » (notifications, signalements traités, litiges clos et leurs pièces, demandes sur les données traitées), durées réglables dans l’administration ; pgTAP 28. Les pièces d’identité sont effacées depuis le 13/10 (validation, 30 jours). Restent les réservations (un avis publié leur est lié) et le journal de l’équipe (inaltérable) : premières échéances en 2029, décision à prendre avant.
 - **Références** : Loi 2008-12 art. 35
 - **Tests** : RGPD-007
 
@@ -572,37 +573,39 @@ Classées par gravité. Chaque anomalie a été reproduite avant toute correctio
 
 ## ANO-021 — Contenu des fichiers non vérifié par le serveur
 
-**Gravité** : Informational · **Plateforme** : API · **Statut** : Ouverte — risque faible accepté
+**Gravité** : Informational · **Plateforme** : API · **Statut** : Acceptée (17/10) — dépend de l’offre Pro de Supabase (transformation d’images)
 
 - **Constat** : Le stockage se fie au type annoncé : du HTML ou du SVG annoncé image/png est accepté, un fichier vide aussi. Le site et l'appli réencodent pourtant toute photo en JPEG et lisent l'en-tête des PDF : seul un client modifié peut le faire.
 - **Reproduction** : UPL-004, UPL-005.
 - **Cause** : Fonctionnement de Supabase Storage (pas d’analyse du contenu).
 - **Impact** : Faible : le fichier est servi avec le type annoncé, aucun script ne s'exécute (Chromium) ; il reste visible du seul dossier concerné.
 - **Correctif** : Accepté en l'état. À terme : servir les photos publiques réencodées (transformation d'images Supabase), et en-tête nosniff — absent du stockage de Supabase, en production comme en local.
-- **Retest** : Production (passif) : photo publique servie en image/jpeg, sans nosniff.
+- **Retest** : Production (passif) : photo publique servie en image/jpeg, sans nosniff. 17/10 : le stockage de Supabase n’analyse pas le contenu et n’envoie pas nosniff ; la seule parade côté serveur (servir des photos réencodées) exige l’offre Pro, attendue pour les sauvegardes (OPS-01).
 - **Références** : Mission §13
 - **Tests** : UPL-004, UPL-005
 
 ## ANO-025 — Manifeste de confidentialité : données collectées non déclarées
 
-**Gravité** : Informational · **Plateforme** : iOS · **Statut** : Ouverte — à faire avec la fiche App Store
+**Gravité** : Informational · **Plateforme** : iOS · **Statut** : Corrigée — build 26
 
 - **Constat** : PrivacyInfo.xcprivacy déclare les API à raison obligatoire, mais une liste vide de données collectées.
 - **Reproduction** : IOS-006.
 - **Cause** : Manifeste généré par Expo, non complété.
 - **Impact** : Rapport de confidentialité d'Xcode incomplet ; aucune incidence sur l'étiquette App Store, déclarée à part.
 - **Correctif** : Déclarer e-mail, nom, téléphone, photos, contenus, identifiant (liés à l'utilisateur, non utilisés pour le suivi), en cohérence avec l'étiquette App Store.
+- **Retest** : app.json (ios.privacyManifests) : 12 types de données, liés à la personne, sans suivi, finalité « fonctionnement de l’app », comme l’étiquette de la fiche App Store (docs/app-store/fiche-app-store.md).
 - **Références** : Exigence Apple
 - **Tests** : IOS-006
 
 ## ANO-026 — Capture du sélecteur d’applis : la dernière page est enregistrée
 
-**Gravité** : Informational · **Plateforme** : iOS, Android · **Statut** : Ouverte — risque faible accepté
+**Gravité** : Informational · **Plateforme** : iOS, Android · **Statut** : Corrigée — build 26
 
 - **Constat** : En passant en arrière-plan, iOS enregistre une image de l'écran (par exemple une conversation) dans le conteneur de l'appli, affichée dans le sélecteur d'applis.
 - **Reproduction** : IOS-014.
 - **Cause** : Comportement standard d’iOS.
 - **Impact** : Visible par qui tient le téléphone déverrouillé ; lisible sur un appareil extrait.
 - **Correctif** : Facultatif : masquer le contenu (voile ou écran neutre) au passage en arrière-plan, au moins sur la messagerie et les pièces.
+- **Retest** : 17/10, simulateur iOS : le voile JavaScript (CacheApercu, depuis le 26/09) arrivait après la photo d’iOS ; un voile natif posé à la désactivation de la scène (module sans-cache-http) donne une capture SplashBoard crème, sans contenu. Android 13+ : setRecentsScreenshotEnabled(false), compilé, non essayé sur appareil.
 - **Références** : MASTG-TEST-0059, MASTG-TEST-0010
 - **Tests** : IOS-014, AND-012

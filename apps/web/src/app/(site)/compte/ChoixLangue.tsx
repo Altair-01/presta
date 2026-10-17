@@ -1,5 +1,5 @@
 'use client';
-import type { Langue } from '@presta/i18n';
+import type { Langue } from '@presta/i18n/src/noyau';
 import { useChangerLangue } from '@/components/Langue';
 
 export function ChoixLangue({ langues, courante }: { langues: { code: Langue; nom: string }[]; courante: Langue }) {

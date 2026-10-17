@@ -314,7 +314,12 @@ Aucune clé privilégiée côté serveur : les règles d'accès (RLS) s'applique
 comme dans l'application.
 
 Langues : le français sert de clé, `packages/i18n/src/en.ts` répond en anglais,
-partagé avec l'application. `pnpm --filter @presta/i18n verifier` liste les
+partagé avec l'application. **Côté navigateur, importer `@presta/i18n/src/noyau`**, jamais
+`@presta/i18n` (17/10/2026, PERF-01) : l'entrée complète embarque le dictionnaire anglais (170 Ko).
+Le layout racine le transmet à `FournisseurLangue` (prop `dictionnaire`) pour une page en anglais
+seulement. Le client Supabase complet (`lib/supabase/client.ts`, temps réel compris) ne se charge
+pas dans les mises en page communes : elles passent par `lib/supabase/session.ts` et un import
+dynamique. Accueil : 197 Ko de JavaScript compressé (307 avant). `pnpm --filter @presta/i18n verifier` liste les
 textes sans traduction ; il doit rester à zéro. Il signale aussi un paramètre de
 l'admin sans libellé dans `admin/parametres/page.tsx` (la base n'en garde qu'un,
 en français). Sur le web, la langue suit le
@@ -1159,6 +1164,14 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
   « Retirer », raison au journal). Il faut le TOTP activé dans Supabase (Authentication →
   Multi-Factor) **avant** de pousser la migration, sinon l'équipe ne peut plus entrer. Tests :
   comptes d'équipe avec facteur (`scripts/totp.mjs`, `e2e/totp.ts`), `supabase/tests/19`.
+- **Conservation** (17/10/2026, ANO-041, migration `20261017120000`) : tâche quotidienne
+  `conservation` (`purger_donnees_conservees()`) — notifications, signalements traités, litiges
+  clos (pièces mises dans `fichiers_a_effacer`), demandes sur les données traitées. Durées dans
+  Paramètres → Confidentialité (`conservation.*`), à caler sur la politique validée. Pas encore de
+  purge des réservations (un avis y est lié en cascade) ni du journal (inaltérable) : à décider
+  avant 2029. La supervision signale aussi une **tâche planifiée en échec** (MON-02, type `tache`).
+  Incident : `docs/exploitation/incident.md`. **CI** : `.github/workflows/ci.yml` (contrôles rapides
+  à chaque push ; base, E2E et audit sur pull request, le lundi ou à la demande).
 - **Supervision** (07/10/2026, ANO-014) : erreurs du site (navigateur : `instrumentation-client.ts`,
   serveur : `instrumentation.ts`) et de l'appli (`lib/remontee.ts`) vers `signaler_erreur()`, qui
   masque e-mails, numéros, identifiants et jetons et borne les rafales ; table

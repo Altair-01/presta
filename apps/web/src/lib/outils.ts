@@ -1,4 +1,4 @@
-import { duree, heure, libelleCatalogue, libelleModele, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n';
+import { duree, heure, libelleCatalogue, libelleModele, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n/src/noyau';
 import type { Mecanique, Prestation, FormeTemps, ReglePrix } from '@presta/types';
 
 /** Tout ce qu'il faut pour écrire dans une langue : textes, montants, dates. */

@@ -43,7 +43,8 @@ préférence de langue décrite à l'article 11.
 |---|---|---|
 | Nom complet, adresse électronique, rôle (client ou prestataire), langue de l'interface | Tous | Inscription |
 | Mot de passe, conservé sous forme d'empreinte, jamais en clair | Tous | Inscription |
-| Numéro de téléphone | Facultatif | Profil |
+| Numéro de téléphone portable : obligatoire ; il sert aussi à vous connecter, avec votre mot de passe | Tous | Inscription (ou première connexion, pour un compte créé avant qu'il soit demandé) |
+| Prénom, nom, nom d'affichage, présentation, ville, région, photo de profil et bannière | Tous, facultatif | Profil |
 | Nom d'entreprise, métier, présentation, région, ville, quartier, zones d'intervention, tarifs, prestations proposées, photos | Prestataires | Fiche |
 | Horaires d'ouverture et jours de fermeture | Prestataires | Disponibilités |
 | **Pièce d'identité (recto et verso) et sa nature, photo de vous tenant la pièce**, justificatif NINEA ou RCCM, photos de réalisations | Prestataires | Dossier de vérification |
@@ -214,6 +215,11 @@ administratives lorsque la loi l'impose.
 
 > **À l'ouverture du paiement en ligne** : ajouter Wave et Orange Money (Sénégal), qui ne nous
 > transmettront que le résultat des opérations.
+>
+> **À l'activation de la vérification du numéro par SMS** : ajouter Twilio Inc. (envoi du code de
+> vérification au numéro saisi ; États-Unis). Tant qu'elle n'est pas active, le numéro est
+> enregistré tel que vous le donnez, sans vérification, et un numéro ne peut servir qu'à un seul
+> compte (17/10/2026).
 
 ## 6. Transferts hors du Sénégal
 

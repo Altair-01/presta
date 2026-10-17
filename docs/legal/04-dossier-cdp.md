@@ -41,7 +41,9 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Finalité** : créer et gérer les comptes, authentifier, sécuriser l'accès.
 - **Personnes** : utilisateurs (clients, prestataires), membres de l'équipe.
 - **Données** : nom complet, adresse électronique, empreinte du mot de passe, rôle, langue,
-  téléphone (facultatif), statut du compte et motif, dates de création et de dernière
+  téléphone portable (obligatoire depuis le 17/10/2026 ; identifiant de connexion avec le mot de
+  passe, un compte par numéro), prénom, nom, nom d'affichage, présentation, ville, région, photo
+  de profil et bannière (facultatifs), statut du compte et motif, dates de création et de dernière
   connexion.
 - **Destinataires** : la personne ; l'équipe (assistance, modération) ; Supabase
   (hébergement), Resend (e-mails de compte) ; Cloudflare (vérification anti-robot à

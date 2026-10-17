@@ -2293,4 +2293,10 @@ export const en: Record<string, string> = {
   "Vous pouvez désormais vous connecter avec ce numéro.": "You can now sign in with this number.",
   "Saisissez votre e-mail ou votre numéro": "Enter your email or your number",
   "E-mail ou numéro de portable invalide": "Invalid email or mobile number",
+  // Supervision des tâches et durées de conservation (17/10/2026)
+  "Conservation des notifications (mois)": "Notification retention (months)",
+  "Conservation des signalements traités (années)": "Retention of handled reports (years)",
+  "Conservation des litiges clos (années)": "Retention of closed disputes (years)",
+  "Conservation des demandes sur les données traitées (années)": "Retention of handled data requests (years)",
+  "Tâche planifiée en échec": "Scheduled job failed",
 };

@@ -1,5 +1,5 @@
 'use client';
-import { LANGUES } from '@presta/i18n';
+import { LANGUES } from '@presta/i18n/src/noyau';
 import { useChangerLangue, useLangue, useT } from './Langue';
 
 /**

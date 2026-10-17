@@ -45,6 +45,10 @@ export default function Parametres() {
       'session.duree_max_jours': t('Durée maximale d’une session sur le site (jours)'),
       'supervision.seuil_erreurs_heure': t('Erreurs en une heure au-delà desquelles l’équipe est alertée'),
       'compte.sms_actif': t('Changement de numéro par SMS (1 : proposé, 0 : masqué)'),
+      'conservation.notifications_mois': t('Conservation des notifications (mois)'),
+      'conservation.signalements_annees': t('Conservation des signalements traités (années)'),
+      'conservation.litiges_annees': t('Conservation des litiges clos (années)'),
+      'conservation.demandes_donnees_annees': t('Conservation des demandes sur les données traitées (années)'),
     })[cle] ?? defaut;
 
   return (

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { fermerSession } from '@/app/actions/compte';
-import { ecouterSession, sessionChangee, sessionNavigateur, supabaseNavigateur } from '@/lib/supabase/client';
+import { ecouterSession, sessionChangee, sessionNavigateur } from '@/lib/supabase/session';
 import { useOutils } from './Langue';
 
 const PRIVEES = /^\/(compte|messages|reservations|favoris|notifications|espace|admin|devis|avis|litiges|nouveau-mot-de-passe)(\/|$)/;
@@ -48,8 +48,9 @@ export function SurveillanceSession() {
 
   useEffect(() => {
     if (!connecte) return;
-    supabaseNavigateur()
-      .rpc('limites_session')
+    // Client complet chargé à la demande : une page publique visitée sans compte ne le charge pas.
+    import('@/lib/supabase/client')
+      .then(({ supabaseNavigateur }) => supabaseNavigateur().rpc('limites_session'))
       .then(({ data }) => {
         const d = (data ?? {}) as { inactivite_minutes?: number; inactivite_equipe_minutes?: number };
         setLimites({ site: (d.inactivite_minutes ?? 60) * 60_000, equipe: (d.inactivite_equipe_minutes ?? 30) * 60_000 });

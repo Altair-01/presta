@@ -1,0 +1,85 @@
+# Intégration continue (activée le 17/10/2026, à partir de docs/production-readiness/ci-propose.yml).
+#
+# Tout tourne sur une base Supabase LOCALE démarrée dans le runner : la production n'est jamais
+# touchée, et le déploiement reste manuel (scripts/deployer-site.sh), après approbation.
+#
+# Le dépôt est privé : ses minutes GitHub Actions sont comptées. Les contrôles rapides (types,
+# lint, tests unitaires, traductions, dépendances) tournent à chaque push ; la base, la suite E2E
+# et la campagne d'audit (environ 40 min) tournent sur une pull request, chaque lundi, ou à la
+# demande (onglet Actions → CI → Run workflow).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  statique:
+    name: Types, lint, tests unitaires, traductions, dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Traductions
+        run: node --no-warnings packages/i18n/verifier.mjs
+      - name: Types (site, appli)
+        run: |
+          (cd apps/web && npx tsc --noEmit -p .)
+          (cd apps/mobile && npx tsc --noEmit -p .)
+      - name: Lint (oxlint)
+        run: pnpm lint
+      - name: Tests unitaires (Vitest)
+        run: pnpm test
+      - name: Audit des dépendances
+        # Bloque sur « critical ». Les alertes « high » du 16/10 (node-forge, braces) sont dans
+        # l'outillage de compilation d'Expo, non livré : les relire à chaque montée de version.
+        run: pnpm audit --prod --audit-level critical
+
+  base-et-e2e:
+    name: Base locale, invariants, E2E, campagne d'audit
+    if: github.event_name != 'push'
+    needs: statique
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+      - name: Base locale
+        run: supabase start
+      - name: Variables du site de développement (base locale)
+        run: |
+          supabase status -o env | sed -n 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p; s/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/p' > apps/web/.env.development.local
+      - name: Fonctions serveur (connexion par numéro, suppression de compte)
+        run: nohup supabase functions serve --no-verify-jwt > /tmp/fonctions.log 2>&1 &
+      - name: Tests de la base (pgTAP)
+        run: supabase test db
+      - name: Invariants de sécurité de la base
+        run: python3 scripts/audit-securite.py
+      - name: Navigateurs Playwright
+        run: cd apps/web && npx playwright install --with-deps chromium
+      - name: Suite E2E (site de développement, base locale)
+        run: cd apps/web && pnpm test:e2e
+      - name: Campagne d'audit (site compilé en production, base locale)
+        run: cd apps/web && pnpm test:audit --project chromium

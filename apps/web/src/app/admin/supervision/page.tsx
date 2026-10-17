@@ -55,6 +55,7 @@ export default function PageSupervision() {
     refus_permissions: t('Refus de permission en série'),
     equipe: t('Changement dans l’équipe'),
     authentification: t('Authentification'),
+    tache: t('Tâche planifiée en échec'),
   };
 
   return (

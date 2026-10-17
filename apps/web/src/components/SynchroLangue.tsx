@@ -1,6 +1,5 @@
 'use client';
 import { useEffect } from 'react';
-import { supabaseNavigateur } from '@/lib/supabase/client';
 import { useLangue } from './Langue';
 
 /**
@@ -18,8 +17,9 @@ export function SynchroLangue({ compte }: { compte: string | null }) {
     } catch {
       // Stockage bloqué : on envoie à chaque visite, sans conséquence.
     }
-    void supabaseNavigateur()
-      .rpc('definir_langue', { langue })
+    // Client chargé à la demande, seulement pour un compte connecté.
+    void import('@/lib/supabase/client')
+      .then(({ supabaseNavigateur }) => supabaseNavigateur().rpc('definir_langue', { langue }))
       .then(({ error }) => {
         if (error) return;
         try {
