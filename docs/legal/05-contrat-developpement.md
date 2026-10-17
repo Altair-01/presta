@@ -1,6 +1,6 @@
 # Contrat de prestation de développement et de cession de droits
 
-> **Projet de travail** (16/10/2026), établi au regard du droit sénégalais et de l'Acte uniforme
+> **Projet de travail** (17/10/2026), établi au regard du droit sénégalais et de l'Acte uniforme
 > OHADA, **à faire relire par un avocat** avant signature. Les champs entre crochets sont à
 > compléter. Les encadrés (lignes `>`) sont des notes de travail, à retirer de la version signée.
 > Ce document n'est pas un avis juridique.
@@ -320,25 +320,32 @@ Fait à [VILLE], le [DATE], en deux (2) exemplaires.
 
 ## Annexe A — Périmètre et livrables
 
-**Partie 1 — Réalisé du 18 septembre au 16 octobre 2026**
+**Partie 1 — Réalisé du 18 septembre au 17 octobre 2026**
 
-- Monorepo (`apps/web`, `apps/mobile`, `packages/`, `supabase/`), 218 commits depuis le 18/09/2026.
+- Monorepo (`apps/web`, `apps/mobile`, `packages/`, `supabase/`), 232 commits depuis le 18/09/2026.
 - **Site** prestakonnect.com (Next.js, Vercel) : recherche, catalogue, fiches, réservation,
   messagerie, clôture, avis, litiges, espaces client et prestataire, profil, référencement
   (pages publiques en français et en anglais), textes légaux, espace d'administration complet
   (rôles, second facteur, journal, modération, litiges, supervision).
 - **Applications iOS et Android** (Expo / React Native) : parcours équivalents, notifications,
-  format tablette ; builds TestFlight 13 à 23.
-- **Base de données** (Supabase) : 89 migrations, règles d'accès sur chaque table, tâches
-  planifiées, e-mails, notifications push ; 314 tests automatisés de la base.
+  format tablette ; builds TestFlight 13 à 25, APK Android jusqu'à la version 19.
+- **Comptes** (17/10/2026) : numéro de portable **obligatoire** pour tout compte (les comptes
+  existants le donnent à leur prochaine connexion) et **connexion par e-mail ou par numéro** avec
+  le mot de passe, sur le site et dans les applications (build 25, APK 19). Un numéro ne peut
+  appartenir qu'à un seul compte ; il est enregistré « non vérifié » tant que la vérification par
+  SMS n'est pas active (partie 5).
+- **Base de données** (Supabase) : 90 migrations, règles d'accès sur chaque table, tâches
+  planifiées, e-mails, notifications push ; 325 tests automatisés de la base.
 - **Qualité** : suites de tests de bout en bout, audits de sécurité (23/09, 01/10), audit de
   préproduction (16/10) et rapport de lancement (`docs/production-readiness/`).
 - **Documents** : textes juridiques en projet, dossier CDP en préparation, documentation technique.
 
 **Partie 2 — Reste à la charge du Prestataire**
 
-- Livraison des applications au plus tard le 31 octobre 2026 : build 24 iOS (TestFlight), APK
-  Android ; mise en production des corrections de l'audit du 16/10/2026.
+- Livraison des applications au plus tard le 31 octobre 2026. Au 17/10/2026, la build 25 iOS est
+  sur TestFlight et l'APK Android version 19 est remis au Client ; les corrections de l'audit du
+  16/10/2026 sont en production. Les builds correctives éventuelles jusqu'à cette date restent à
+  la charge du Prestataire.
 - Remise des comptes et éléments de l'annexe C (article 10).
 - Assistance technique aux actions du Client (partie 4).
 - **Maintenance offerte de six (6) mois** (article 14).
@@ -367,11 +374,11 @@ Relevées par l'audit de préproduction du 16/10/2026 (`docs/production-readines
 
 **Partie 5 — Fonctions livrées, bloquées ou en attente d'une action du Client**
 
-État au 16 octobre 2026. Le code de chacune est livré (article 4.5).
+État au 17 octobre 2026. Le code de chacune est livré (article 4.5).
 
 | Fonction | État | Ce qui bloque | Action du Client | Activation par le Prestataire |
 |---|---|---|---|---|
-| Vérification du numéro de portable par code SMS (changement de numéro) | Développée et testée ; **masquée** dans le site et les applications | Aucun fournisseur SMS actif (compte Twilio d'essai, qui n'envoie pas vers le Sénégal) | Ouvrir un compte Twilio **payant** à son nom (ou un autre fournisseur accepté par Supabase) | Configuration de Supabase, puis affichage de la fonction (paramètre de l'administration) |
+| Vérification du numéro de portable par code SMS | Développée et testée ; **inactive**. En attendant, le numéro (obligatoire) est déclaré sans code et enregistré « non vérifié » ; la connexion par numéro fonctionne déjà | Aucun fournisseur SMS actif (compte Twilio d'essai, qui n'envoie pas vers le Sénégal) | Ouvrir un compte Twilio **payant** à son nom (ou un autre fournisseur accepté par Supabase) | Configuration de Supabase, puis activation de la vérification par code (paramètre de l'administration) |
 | Jeton d'accès Expo (sécurisation des envois de notifications) | Code prêt | Jeton non créé | Créer le jeton dans l'organisation Expo de l'entreprise, ou y donner accès | Mise en place du jeton |
 | Publication sur l'App Store | Application prête ; builds sur TestFlight | Fiche App Store **incomplète** (état lu le 16/10/2026) : catégorie, description, mots-clés, adresses de la politique de confidentialité et de l'assistance, mention de copyright, questionnaire d'âge (3 réponses sur 30), étiquette de confidentialité, captures iPhone et iPad, compte de démonstration et contact pour la revue, pays de disponibilité ; aucune build associée à la version 1.0 ; puis revue d'Apple | Fournir les textes et valider les réponses (compte Apple au nom du Client), soumettre | Captures d'écran, réponses techniques (confidentialité, chiffrement), compte de démonstration, association de la build |
 | Publication sur Google Play | APK signée prête | **Aucun compte Google Play** | Ouvrir un compte développeur Google Play au nom de l'entreprise | Préparation et envoi de la première version |
