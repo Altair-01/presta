@@ -4,6 +4,10 @@
 > OHADA, **à faire relire par un avocat** avant signature. Les champs entre crochets sont à
 > compléter. Les encadrés (lignes `>`) sont des notes de travail, à retirer de la version signée.
 > Ce document n'est pas un avis juridique.
+>
+> **17/10/2026** : à la demande du Client (message du 17/10), le paiement de l'acompte en ligne
+> entre dans le périmètre du premier déploiement, comme lot distinct (article 3.4, annexe A,
+> partie 2 bis). Son prix est à arrêter entre les Parties (article 8.1 ter, annexe B).
 
 ## Entre les soussignés
 
@@ -61,9 +65,14 @@ applications, base de données, espace d'administration, documentation, audits).
 
 3.2. **Travaux restant à réaliser** jusqu'à la bêta : annexe A, partie 2.
 
-3.3. **Hors périmètre** (annexe A, partie 3), notamment le **paiement de l'acompte en ligne**
-(Wave, Orange Money), écarté du lancement par décision du Client du 16 octobre 2026. Ces travaux
-feront, le cas échéant, l'objet d'un devis et d'un avenant.
+3.3. **Hors périmètre** (annexe A, partie 3), notamment le **règlement du solde en ligne**. Ces
+travaux feront, le cas échéant, l'objet d'un devis et d'un avenant.
+
+3.4. **Lot « Acompte en ligne ».** À la demande du Client, le premier déploiement comprend le
+paiement de l'acompte par le client, avec **l'agrégateur de paiement choisi par le Client**
+(annexe A, partie 2 bis). Ce lot dépend d'éléments que seul le Client peut fournir : le choix de
+l'agrégateur, l'ouverture d'un compte marchand à son nom et les règles de l'acompte (annexe A,
+partie 4).
 
 ## Article 4 — Calendrier
 
@@ -75,6 +84,13 @@ Client, avant la signature du présent contrat, qui les couvre depuis cette date
 4.3. **Applications.** Le Prestataire livre les applications iOS et Android au plus tard le
 **31 octobre 2026** : build iOS transmise à Apple (TestFlight) et application Android prête à
 être distribuée.
+
+4.3 bis. **Acompte en ligne.** Le Prestataire livre le lot « Acompte en ligne », testé dans
+l'environnement de test de l'agrégateur, au plus tard **[dix (10)] jours ouvrés** après que le
+Client lui a remis : le nom de l'agrégateur choisi, l'accès à son environnement de test, le taux
+d'acompte et les règles de remboursement. La **mise en service** suit la remise des accès de
+production et la validation par l'avocat des conditions d'utilisation qui décrivent l'acompte. Le
+lot n'est pas lié à la date du 31 octobre 2026 de l'article 4.3.
 
 4.4. **Actions du Client.** La mise à disposition **publique** de la Plateforme dépend ensuite
 d'actions qui relèvent du Client et que le Prestataire ne peut pas accomplir à sa place (annexe A,
@@ -125,7 +141,7 @@ liste de ce qu'elle contient.
 7.2. Le Client dispose de **[dix (10)] jours ouvrés** pour la tester et signaler par écrit les
 anomalies, en distinguant :
 - **bloquantes** : empêchent une fonction essentielle (inscription, recherche, réservation,
-  messagerie, administration) ou exposent des données personnelles ;
+  paiement de l'acompte, messagerie, administration) ou exposent des données personnelles ;
 - **non bloquantes** : toutes les autres.
 
 7.3. Le Prestataire corrige les anomalies bloquantes dans un délai raisonnable ; une nouvelle
@@ -146,8 +162,13 @@ de démarrage de deux cent quarante mille (240 000) francs CFA**, dont le Presta
 quittance par sa signature. Elle s'impute sur le prix. **Le solde restant dû est de trois cent
 soixante mille (360 000) francs CFA.**
 
+8.1 ter. **Lot « Acompte en ligne ».** [Le lot est compris dans le prix global de l'article 8.1. /
+Le lot fait l'objet d'un prix complémentaire forfaitaire de [MONTANT] francs CFA, payable à sa
+recette (annexe B).]
+
 8.2. Les abonnements et consommations des services tiers (Supabase, Vercel, Apple, Google, Expo,
-Resend, Twilio, nom de domaine…) sont **à la charge du Client** et ne sont pas compris dans le prix.
+Resend, Twilio, agrégateur de paiement et ses commissions, nom de domaine…) sont **à la charge du
+Client** et ne sont pas compris dans le prix.
 
 8.3. Les factures sont payables à [trente (30)] jours, par [virement / Wave / Orange Money].
 Tout retard ouvre droit, après mise en demeure restée sans effet pendant quinze (15) jours, à des
@@ -249,7 +270,7 @@ supplémentaire.
   e-mail ou message, les jours ouvrés.
 
 14.3. **Exclusions.** Ne sont pas compris : les **évolutions** et nouvelles fonctions (notamment le
-paiement en ligne), les changements de conception ou de contenu, la reprise de travaux faits par
+règlement du solde en ligne ou un second agrégateur de paiement), les changements de conception ou de contenu, la reprise de travaux faits par
 un tiers, les abonnements et consommations des services tiers (article 8.2), et toute intervention
 due à une utilisation non conforme. Ils font l'objet d'un devis accepté par le Client.
 
@@ -350,9 +371,30 @@ Fait à [VILLE], le [DATE], en deux (2) exemplaires.
 - Assistance technique aux actions du Client (partie 4).
 - **Maintenance offerte de six (6) mois** (article 14).
 
+**Partie 2 bis — Lot « Acompte en ligne » (article 3.4)**
+
+- Paiement de l'acompte par le client, une fois la réservation confirmée par le prestataire, avec
+  **un** agrégateur : celui choisi par le Client (par exemple Wave, Orange Money, ou un agrégateur
+  qui propose les deux).
+- Taux d'acompte fixé par le Client et réglable dans l'administration ; montant **toujours
+  recalculé par le serveur**, jamais lu depuis l'application.
+- Confirmation du paiement par les notifications de l'agrégateur, avec **vérification de leur
+  signature** et une clé d'idempotence par transaction ; aucune donnée bancaire conservée, seules
+  les références de transaction.
+- État du paiement visible par le client, le prestataire et l'équipe (page Paiements de
+  l'administration) ; coordonnées des parties démasquées à l'acompte payé, selon la règle en
+  place.
+- Remboursement selon les règles du Client : déclenché depuis l'administration si l'agrégateur le
+  permet par son API, sinon consigné dans l'administration et effectué depuis l'espace marchand du
+  Client.
+- Écrans du site et des applications, tests automatisés et essais dans l'environnement de test de
+  l'agrégateur, mise à jour de la documentation.
+- Hors lot : les **versements automatiques** de l'acompte aux prestataires, si le circuit retenu
+  par le Client les exige ; ils font l'objet d'un devis.
+
 **Partie 3 — Hors périmètre**
 
-Paiement de l'acompte en ligne (Wave, Orange Money) ; statistiques prestataire ; abonnements et
+Statistiques prestataire ; abonnements et
 commissions ; règlement du solde en ligne ; rédaction ou validation juridique des textes ;
 démarches auprès de la CDP ; contenus éditoriaux et photos ; publicité.
 
@@ -371,6 +413,15 @@ Relevées par l'audit de préproduction du 16/10/2026 (`docs/production-readines
    confidentialité, captures iPhone et iPad, textes), puis soumettre.
 7. Le cas échéant, passer le compte Twilio en offre payante pour la vérification du téléphone par
    SMS.
+8. Pour le lot « Acompte en ligne » :
+   - choisir l'agrégateur de paiement ;
+   - ouvrir **à son nom** le compte marchand (NINEA, RCCM et pièces demandées par l'agrégateur),
+     puis remettre au Prestataire les accès de test, puis de production ;
+   - arrêter le taux d'acompte (30, 40 ou 50 %), les règles de remboursement et le circuit des
+     fonds (encaissement par la plateforme puis reversement, ou versement direct au prestataire) ;
+   - faire valider par l'avocat ce circuit, notamment au regard de la réglementation des services
+     de paiement (BCEAO), et les conditions d'utilisation qui décrivent l'acompte ;
+   - déclarer l'agrégateur dans le dossier CDP.
 
 **Partie 5 — Fonctions livrées, bloquées ou en attente d'une action du Client**
 
@@ -394,15 +445,17 @@ Relevées par l'audit de préproduction du 16/10/2026 (`docs/production-readines
 ## Annexe B — Calendrier et prix
 
 Début des travaux : **18 septembre 2026**. Site livré à la signature ; applications au plus tard le
-**31 octobre 2026** (article 4).
+**31 octobre 2026** (article 4) ; lot « Acompte en ligne » dans les [dix (10)] jours ouvrés qui
+suivent la remise par le Client des éléments de l'article 4.3 bis.
 
 | Échéance | Événement | Montant |
 |---|---|---|
 | 1 | Avance de démarrage, **déjà versée** avant la signature | 240 000 FCFA |
 | 2 | Livraison des applications (au plus tard le 31/10/2026 ; site déjà livré) | [180 000] FCFA |
 | 3 | Recette prononcée et remise des comptes (annexe C) | [180 000] FCFA |
+| 4 | Recette du lot « Acompte en ligne » (article 8.1 ter) | [compris / [MONTANT] FCFA] |
 | — | Maintenance de six (6) mois (article 14) | **offerte** |
-| | **Total** | **600 000 FCFA** |
+| | **Total** | **600 000 FCFA** [+ [MONTANT] FCFA pour le lot « Acompte en ligne »] |
 | | Déjà versé | 240 000 FCFA |
 | | **Solde restant dû** | **360 000 FCFA** |
 
@@ -427,6 +480,7 @@ Début des travaux : **18 septembre 2026**. Site livré à la signature ; applic
 | Firebase (projet `presta-konnect`, notifications Android) | [à vérifier] | transférer au Client si besoin |
 | Cloudflare Turnstile (CAPTCHA) | [à vérifier] | transférer au Client si besoin |
 | Twilio (SMS, compte d'essai) | **Prestataire** | ouvrir le compte au nom du Client |
+| Agrégateur de paiement (compte marchand) | Client, à ouvrir | remettre au Prestataire les accès de test et de production |
 | Google Search Console | **Prestataire** (propriétaire provisoire) | ajouter le Client comme propriétaire, puis retirer le Prestataire |
 | Sauvegardes de la base (copies locales) | **Prestataire** | remettre au Client, puis supprimer les copies du Prestataire |
 | Comptes de démonstration et de test | Prestataire | remettre la liste, sans mots de passe en clair |
