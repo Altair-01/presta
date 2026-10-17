@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { service } from './local';
 import { seConnecter } from './aides';
+import { numeroTest } from './numero-test';
 
 const MAILPIT = 'http://127.0.0.1:54324';
 
@@ -34,7 +35,7 @@ test('adresse e-mail : mot de passe exigé, puis changée par les liens reçus',
   const motDePasse = `E2e-${crypto.randomUUID()}A1`;
   const s = service();
   const { data, error } = await s.auth.admin.createUser({
-    email: ancienne, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: 'E2E adresse', role: 'client' },
+    email: ancienne, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: 'E2E adresse', role: 'client' },
   });
   if (error) throw error;
   try {

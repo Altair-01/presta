@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { anonyme, base, connecte, lire, rest, service, type Compte, codeSiDemande } from './outils';
+import { numeroTest } from '../numero-test';
 
 // Phase 5 — authentification, sessions et jetons, sur la base locale.
 // Les connexions sont comptées (30 par 5 minutes et par adresse IP) : chaque
@@ -26,7 +27,7 @@ async function compteJetable(cle: string) {
   const s = service();
   const email = `audit-${cle}-${Date.now()}@audit.test`;
   const motDePasse = `Audit-${crypto.randomUUID()}A1`;
-  const { data, error } = await s.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `Audit ${cle}`, role: 'client' } });
+  const { data, error } = await s.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: `Audit ${cle}`, role: 'client' } });
   if (error) throw error;
   return { id: data.user.id, email, motDePasse };
 }

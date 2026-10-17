@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { connecte, jour, lire, rest, rpc, service } from './outils';
+import { numeroTest } from '../numero-test';
 
 // Phase 8 — logique métier et fraude : concurrence (double réservation,
 // limites), engagements (devis, avis), et abus directs. Base locale.
@@ -10,7 +11,7 @@ async function clientsJetables(n: number, prefixe: string) {
   for (let i = 0; i < n; i++) {
     const email = `audit-${prefixe}-${i}-${Date.now()}@audit.test`;
     const motDePasse = `Audit-${crypto.randomUUID()}A1`;
-    const { data, error } = await s.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `Audit ${prefixe} ${i}`, role: 'client' } });
+    const { data, error } = await s.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: `Audit ${prefixe} ${i}`, role: 'client' } });
     if (error) throw error;
     const { session } = await connecte({ id: data.user.id, email, motDePasse });
     liste.push({ id: data.user.id, email, motDePasse, jeton: session.access_token });

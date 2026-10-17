@@ -1,6 +1,7 @@
 import { baseLocale, ecrire, service, type Donnees } from './local';
 import { createClient } from '@supabase/supabase-js';
 import { facteurEquipe } from './totp';
+import { numeroTest } from './numero-test';
 
 /**
  * Données jetables : un Super Admin, un Admin, un membre « Opérations », un client et un
@@ -16,7 +17,7 @@ export default async function preparation() {
     const email = `e2e-${cle}-${suffixe}@audit.test`;
     const motDePasse = `E2e-${crypto.randomUUID()}A1`;
     const { data, error } = await s.auth.admin.createUser({
-      email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `E2E ${cle} ${suffixe}`, role },
+      email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: `E2E ${cle} ${suffixe}`, role },
     });
     if (error) throw error;
     comptes[cle] = { id: data.user.id, email, motDePasse };

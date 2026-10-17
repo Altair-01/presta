@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Profil } from '@presta/types';
-import { codeSms, nomComplet, profilPersonnel, type ProfilPersonnel } from '@presta/schemas';
+import { codeSms, nomComplet, profilPersonnel, telephonePortable, type ProfilPersonnel } from '@presta/schemas';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { t } from './langue';
@@ -120,6 +120,42 @@ export async function verifierCodeTelephone(numero: string, code: string): Promi
   if (error.code === 'otp_expired') return t('Ce code a expiré ou n’est pas le bon. Demandez-en un nouveau.');
   if (error.status === 429) return t('Trop d’essais. Patientez quelques minutes avant de réessayer.');
   return t('Code non reconnu. Vérifiez-le, puis réessayez.');
+}
+
+/**
+ * Déclare son numéro de portable, sans code SMS (aucun fournisseur actif) : le numéro est
+ * enregistré « non vérifié ». La base le veut bien formé et unique (un compte par numéro).
+ */
+export async function declarerTelephone(uid: string, numero: string): Promise<string | null> {
+  const lu = telephonePortable.safeParse(numero);
+  if (!lu.success) return t(lu.error.issues[0].message);
+  const { error } = await supabase.from('profils_contact').upsert({ profil_id: uid, telephone: lu.data });
+  if (!error) return null;
+  if (error.code === '23505') return t('Ce numéro est déjà utilisé par un autre compte.');
+  if (error.code === '23514') return t('Numéro de portable invalide');
+  return t('Numéro non enregistré. Vérifiez votre connexion, puis réessayez.');
+}
+
+/**
+ * Connexion par numéro et mot de passe : la fonction serveur `connexion-telephone` retrouve le
+ * compte et laisse Supabase Auth contrôler le mot de passe ; la session revient ici.
+ */
+export async function connexionParTelephone(
+  telephone: string,
+  motDePasse: string,
+  captcha: string | undefined,
+): Promise<'ok' | 'identifiants' | 'captcha' | 'patienter' | 'erreur'> {
+  const { data, error } = await supabase.functions.invoke('connexion-telephone', {
+    body: { telephone, mot_de_passe: motDePasse, captcha },
+  });
+  if (error) {
+    const corps = await (error.context as Response | undefined)?.json?.().catch(() => null);
+    const code = corps?.erreur;
+    return code === 'identifiants' || code === 'captcha' || code === 'patienter' ? code : 'erreur';
+  }
+  if (!data?.access_token || !data?.refresh_token) return 'erreur';
+  const { error: eSession } = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+  return eSession ? 'erreur' : 'ok';
 }
 
 /** Demandes sur ses données (accès, export…), traitées par l'équipe. */

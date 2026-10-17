@@ -2,16 +2,17 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { connexion, inscription, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
+import { connexionIdentifiant, inscription, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
 import { Typo, Button, Champ, Icone, useCaptcha, ZoneCaptcha, messageCaptcha } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
 import { ouvrirTexteJuridique } from '../lib/juridique';
+import { connexionParTelephone } from '../lib/profil';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
-type Erreurs = Partial<Record<'nom_complet' | 'telephone' | 'email' | 'password' | 'general', string>>;
+type Erreurs = Partial<Record<'nom_complet' | 'telephone' | 'email' | 'identifiant' | 'password' | 'general', string>>;
 
 const ROLES: { value: RoleInscription; label: string; hint: string }[] = [
   { value: 'client', label: t('Je réserve'), hint: t('Je cherche un prestataire') },
@@ -49,7 +50,7 @@ export function AuthScreen({ navigation, route }: Props) {
     // Validation côté client — jamais de donnée non validée envoyée au backend.
     const saisie = estInscription
       ? inscription.safeParse({ nom_complet: nom, telephone, email, password, role })
-      : connexion.safeParse({ email, password });
+      : connexionIdentifiant.safeParse({ identifiant: email, password });
 
     if (!saisie.success) {
       const parChamp: Erreurs = {};
@@ -70,19 +71,28 @@ export function AuthScreen({ navigation, route }: Props) {
     }
 
     if (!estInscription) {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: saisie.data.email,
-        password: saisie.data.password,
-        options: { captchaToken },
-      });
+      // E-mail : Supabase Auth directement. Numéro : la fonction serveur retrouve le compte.
+      const lu = saisie.data as ReturnType<typeof connexionIdentifiant.parse>;
+      const resultat =
+        lu.mode === 'email'
+          ? await supabase.auth
+              .signInWithPassword({ email: lu.email, password: lu.password, options: { captchaToken } })
+              .then(({ error }) => (!error ? 'ok' : error.code === 'captcha_failed' ? 'captcha' : 'identifiants'))
+          : await connexionParTelephone(lu.telephone, lu.password, captchaToken);
       captcha.consommer();
       setLoading(false);
-      if (error) {
+      if (resultat !== 'ok') {
         setErreurs({
           general:
-            error.code === 'captcha_failed'
+            resultat === 'captcha'
               ? t('La vérification anti-robot n’a pas abouti. Réessayez.')
-              : t('E-mail ou mot de passe incorrect.'),
+              : resultat === 'patienter'
+                ? t('Trop de tentatives. Patientez quelques minutes avant de réessayer.')
+                : resultat === 'erreur'
+                  ? t('Connexion impossible pour le moment. Vérifiez votre connexion, puis réessayez.')
+                  : lu.mode === 'email'
+                    ? t('E-mail ou mot de passe incorrect.')
+                    : t('Numéro ou mot de passe incorrect.'),
         });
         return;
       }
@@ -183,15 +193,15 @@ export function AuthScreen({ navigation, route }: Props) {
             />
           ) : null}
           <Champ
-            libelle={t('E-mail')}
+            libelle={estInscription ? t('E-mail') : t('E-mail ou téléphone')}
             value={email}
             onChangeText={setEmail}
-            placeholder={t('vous@exemple.sn')}
+            placeholder={estInscription ? t('vous@exemple.sn') : t('vous@exemple.sn ou 77 123 45 67')}
             autoCapitalize="none"
             keyboardType="email-address"
-            autoComplete="email"
-            textContentType="emailAddress"
-            erreur={erreurs.email}
+            autoComplete={estInscription ? 'email' : 'username'}
+            textContentType={estInscription ? 'emailAddress' : 'username'}
+            erreur={erreurs.email ?? erreurs.identifiant}
           />
           <Champ
             libelle={t('Mot de passe')}

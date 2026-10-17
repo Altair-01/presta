@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { INDICATIFS, numeroInternational } from '@presta/schemas';
-import { Screen, Typo, Button, Champ, Chip, EnTete } from '../components';
+import { Screen, Typo, Button, Champ, Chip, EnTete, SaisieNumero } from '../components';
 import { spacing } from '../theme';
-import { envoyerCodeTelephone, useCoordonnees, verifierCodeTelephone } from '../lib/profil';
+import { envoyerCodeTelephone, useCoordonnees, useSmsActif, verifierCodeTelephone } from '../lib/profil';
 import { useSession } from '../lib/useSession';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
@@ -19,11 +19,13 @@ const ESSAIS_MAX = 5;
 /**
  * Changer son numéro de portable : un code part par SMS au nouveau numéro, et le numéro n'est
  * enregistré — vérifié — qu'une fois ce code validé par le serveur (Supabase Auth). Tant que le
- * code n'est pas validé, l'ancien numéro reste celui du compte.
+ * code n'est pas validé, l'ancien numéro reste celui du compte. Sans fournisseur SMS actif
+ * (`compte.sms_actif` à 0), le numéro se déclare directement, non vérifié.
  */
 export function TelephoneScreen({ navigation }: Props) {
   const { session } = useSession();
   const { contact } = useCoordonnees(session?.user.id);
+  const smsActif = useSmsActif();
   const [indicatif, setIndicatif] = useState('+221');
   const [national, setNational] = useState('');
   const [envoye, setEnvoye] = useState<string | null>(null);
@@ -72,6 +74,22 @@ export function TelephoneScreen({ navigation }: Props) {
   const actuel = contact?.telephone
     ? `${contact.telephone} · ${contact.verifie ? t('vérifié') : t('non vérifié')}`
     : t('Aucun numéro enregistré');
+
+  if (smsActif === false && session) {
+    return (
+      <Screen scroll>
+        <EnTete titre={t('Téléphone portable')} sousTitre={contact === undefined ? undefined : actuel} />
+        <SaisieNumero
+          uid={session.user.id}
+          actuel={contact?.telephone}
+          onEnregistre={() => {
+            Alert.alert(t('Numéro enregistré'), t('Vous pouvez désormais vous connecter avec ce numéro.'));
+            navigation.goBack();
+          }}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen scroll>

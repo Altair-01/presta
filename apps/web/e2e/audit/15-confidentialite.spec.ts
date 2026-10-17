@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { base, connecte, jour, lire, PNG, rpc, service, type Compte, codeSiDemande } from './outils';
+import { numeroTest } from '../numero-test';
 
 // Phase 15 — confidentialité : ce que le site dépose et contacte, droit à
 // l'effacement (suppression complète ou anonymisation), droit d'accès
@@ -18,7 +19,7 @@ async function seConnecter(page: Page, compte: Compte) {
 async function compteJetable(prefixe: string, role: 'client' | 'prestataire'): Promise<Compte> {
   const email = `audit-${prefixe}-${Date.now()}@audit.test`;
   const motDePasse = `Audit-${crypto.randomUUID()}A1`;
-  const { data, error } = await service().auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `Audit ${prefixe}`, role } });
+  const { data, error } = await service().auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: `Audit ${prefixe}`, role } });
   if (error) throw error;
   return { id: data.user.id, email, motDePasse };
 }

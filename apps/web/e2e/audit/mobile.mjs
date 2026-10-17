@@ -25,7 +25,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 async function compte(cle, role) {
   const email = `mobile-${cle}-${Date.now()}@audit.test`;
   const motDePasse = `Mobile-${randomUUID().slice(0, 8)}A1`;
-  const { data, error } = await s.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `Mobile ${cle}`, role } });
+  const { data, error } = await s.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: `+22177${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`, nom_complet: `Mobile ${cle}`, role } });
   if (error) throw error;
   const client = createClient(env.API_URL, env.ANON_KEY, options);
   const { error: e } = await client.auth.signInWithPassword({ email, password: motDePasse });

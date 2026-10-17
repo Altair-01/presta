@@ -905,12 +905,33 @@ Migration `20261013150000_profil_complet.sql`, tests `supabase/tests/26_profil.t
   nouveau numéro sans code et le marque confirmé (constaté en local). En local : `[auth.sms]
   enable_confirmations = true`, numéros de test `+221770000001` et `+221770000002`, code `123456`
   (`[auth.sms.test_otp]`), aucun SMS ne part.
-  **Masqué tant qu'aucun fournisseur SMS n'est actif** : paramètre `compte.sms_actif` (0 au départ ;
-  Administration → Paramètres → Sécurité, Super Admin) — à 0, ni l'entrée « Téléphone portable »
-  (appli, site ; `/compte/telephone` renvoie vers `/compte`) ni le critère « Téléphone vérifié » de la
-  complétion. Le passer à 1 une fois Twilio (ou autre) configuré : aucun déploiement nécessaire.
+  **Vérification par SMS en attente d'un fournisseur** : paramètre `compte.sms_actif` (0 au départ ;
+  Administration → Paramètres → Sécurité, Super Admin) — à 0, le numéro se déclare sans code (voir
+  « Numéro obligatoire » ci-dessous) et la complétion ne compte pas « Téléphone vérifié ». Le passer à 1 une fois Twilio (ou autre) configuré : aucun déploiement nécessaire.
   État au 15/10/2026 : compte Twilio d'essai, en attente du passage en payant (l'essai n'envoie
   ni par Verify ni vers le +221 sans upgrade).
+- **Numéro obligatoire et connexion par numéro** (17/10/2026, migration
+  `20261017100000_telephone_connexion.sql`, tests `supabase/tests/27_telephone.test.sql`) :
+  - tout compte a un numéro. Sans lui, l'appli affiche `NumeroRequisScreen` à la place de tout le
+    reste (RootNavigator), et le site mène à `/compte/telephone?retour=…` (`TelephoneRequis` dans le
+    layout, `Moi.telephone`) ; on n'en sort qu'en l'enregistrant ou en se déconnectant ;
+  - tant que `compte.sms_actif` vaut 0, le numéro se **déclare sans code** (`declarerTelephone`,
+    « non vérifié ») ; à 1, il se change par code SMS comme avant ;
+  - en base : format international (`profils_contact_telephone_format`) et **un compte par numéro**
+    (index unique). Un numéro déjà pris à l'inscription est ignoré, et le numéro est redemandé à la
+    connexion. Un numéro **vérifié par SMS** reprend sa place : la déclaration non vérifiée d'un
+    autre compte est retirée (`auth_telephone_confirme`) ;
+  - **connexion** : un seul champ « E-mail ou téléphone » (`connexionIdentifiant`). Un numéro passe
+    par la fonction `connexion-telephone` (sans JWT, `config.toml`). Elle retrouve l'adresse par
+    `email_par_telephone`, réservée à la clé de service, puis appelle Supabase Auth (mot de passe,
+    CAPTCHA, limites). L'adresse n'est jamais renvoyée, et un numéro inconnu reçoit la même réponse.
+    Côté site, c'est l'action serveur `connexionParTelephone` qui l'appelle ;
+  - limite connue : la fonction appelle Supabase Auth depuis ses propres adresses IP. La limite de
+    connexions par IP de Supabase est donc partagée entre toutes les connexions par numéro (le
+    CAPTCHA protège chaque essai) ;
+  - mise en ligne : pousser la migration, puis `supabase functions deploy connexion-telephone
+    --no-verify-jwt`, avant le site et la build qui l'appellent. En local, les tests e2e exigent
+    `supabase functions serve`, et les comptes de test reçoivent un numéro (`e2e/numero-test.ts`).
 - **Préférences** : `preferences_notifications.emails_reservations` coupe les e-mails de demande, de
   confirmation et de rappel (`email_souhaite()` dans `envoyer_email`) ; les e-mails d'alerte et
   d'authentification partent toujours.

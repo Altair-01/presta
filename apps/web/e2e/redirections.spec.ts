@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lire, service } from './local';
 import { seConnecter } from './aides';
+import { numeroTest } from './numero-test';
 
 /**
  * Où l'on arrive : après connexion, après un changement de mot de passe, avec
@@ -14,7 +15,7 @@ async function compteJetable() {
   const email = `e2e-redir-${Date.now()}@audit.test`;
   const motDePasse = `E2e-${crypto.randomUUID()}A1`;
   const { data, error } = await service().auth.admin.createUser({
-    email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: 'E2E redirections', role: 'client' },
+    email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: 'E2E redirections', role: 'client' },
   });
   if (error) throw error;
   return { id: data.user.id, email, motDePasse };

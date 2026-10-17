@@ -13,7 +13,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000002', 'pape@tests.sn', '{"nom_complet": "Pape Test", "role": "prestataire"}'),
   ('a0000000-0000-4000-8000-000000000003', 'ibou@tests.sn', '{"nom_complet": "Ibou Test", "role": "client"}'),
   ('a0000000-0000-4000-8000-000000000004', 'nafi@tests.sn', '{"nom_complet": "Nafi Test", "role": "prestataire"}');
-insert into public.profils_contact (profil_id, telephone) values ('a0000000-0000-4000-8000-000000000001', '+221 77 000 00 01');
+insert into public.profils_contact (profil_id, telephone) values ('a0000000-0000-4000-8000-000000000001', '+221770000001');
 insert into public.prestataires (id, profil_id, category_id, nom_entreprise, region, verifie, verifie_at) values
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002',
    (select id from public.categories where parent_id is not null order by sort_order limit 1), 'Atelier Pape', 'dakar', true, now()),

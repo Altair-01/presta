@@ -2278,4 +2278,19 @@ export const en: Record<string, string> = {
   "Zoom": "Zoom",
   // Recadrage du profil (15/10/2026)
   "Changement de numéro par SMS (1 : proposé, 0 : masqué)": "Text-message phone number change (1: offered, 0: hidden)",
+  // Numéro obligatoire et connexion par numéro (17/10/2026)
+  "Numéro de portable": "Mobile number",
+  "Jamais affiché aux autres utilisateurs. Il vous permet aussi de vous connecter.": "Never shown to other users. You can also use it to sign in.",
+  "Numéro non enregistré. Vérifiez votre connexion, puis réessayez.": "Number not saved. Check your connection, then try again.",
+  "Trop de tentatives. Patientez quelques minutes avant de réessayer.": "Too many attempts. Wait a few minutes before trying again.",
+  "Connexion impossible pour le moment. Vérifiez votre connexion, puis réessayez.": "Unable to sign in right now. Check your connection, then try again.",
+  "Numéro ou mot de passe incorrect.": "Incorrect number or password.",
+  "E-mail ou téléphone": "Email or phone",
+  "vous@exemple.sn ou 77 123 45 67": "you@example.com or 77 123 45 67",
+  "Votre numéro de portable": "Your mobile number",
+  "Il est désormais demandé à chaque compte : l’équipe peut vous joindre au sujet d’une réservation, et vous pouvez vous connecter avec lui.": "Every account now needs one: the team can reach you about a booking, and you can sign in with it.",
+  "Numéro enregistré": "Number saved",
+  "Vous pouvez désormais vous connecter avec ce numéro.": "You can now sign in with this number.",
+  "Saisissez votre e-mail ou votre numéro": "Enter your email or your number",
+  "E-mail ou numéro de portable invalide": "Invalid email or mobile number",
 };

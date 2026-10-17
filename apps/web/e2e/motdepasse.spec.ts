@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { baseLocale, service } from './local';
 import { seConnecter } from './aides';
+import { numeroTest } from './numero-test';
 
 /**
  * Changer son mot de passe depuis une session ouverte. Le serveur (réglage
@@ -17,7 +18,7 @@ async function compteJetable() {
   const email = `e2e-mdp-${Date.now()}@audit.test`;
   const motDePasse = `E2e-${crypto.randomUUID()}A1`;
   const { data, error } = await service().auth.admin.createUser({
-    email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: 'E2E mot de passe', role: 'client' },
+    email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: 'E2E mot de passe', role: 'client' },
   });
   if (error) throw error;
   return { id: data.user.id, email, motDePasse };

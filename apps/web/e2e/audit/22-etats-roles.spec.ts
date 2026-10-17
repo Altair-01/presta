@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { lire, service, type Compte, codeSiDemande } from './outils';
+import { numeroTest } from '../numero-test';
 
 // Audit UX/UI du 05/10/2026 — ce que chaque rôle de l'équipe voit (menu et
 // pages), et les états des écrans : vide, serveur indisponible, hors ligne.
@@ -77,7 +78,7 @@ for (const role of ['admin', 'moderation', 'support', 'finance', 'operations'] a
 async function compteNeuf(browser: Browser) {
   const email = `audit-neuf-${Date.now()}@audit.test`;
   const motDePasse = `Audit-${crypto.randomUUID()}A1`;
-  const { data, error } = await service().auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: 'Audit Neuf', role: 'client' } });
+  const { data, error } = await service().auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: 'Audit Neuf', role: 'client' } });
   if (error) throw error;
   const ctx = await browser.newContext({ locale: 'fr-FR' });
   const page = await ctx.newPage();

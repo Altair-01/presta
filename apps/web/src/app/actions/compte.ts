@@ -1,7 +1,7 @@
 'use server';
 import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
-import { codeSms, connexion, motDePasse, nouvelleAdresse, numeroInternational } from '@presta/schemas';
+import { codeSms, connexion, motDePasse, nouvelleAdresse, numeroInternational, telephonePortable } from '@presta/schemas';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { destinationSure } from '@/lib/destination';
 
@@ -157,6 +157,55 @@ export async function changerAdresse(
   if (!error) return 'ok';
   if (error.code === 'email_exists') return 'prise';
   if (error.code === 'over_email_send_rate_limit' || error.status === 429) return 'patienter';
+  return 'erreur';
+}
+
+/**
+ * Connexion par numéro et mot de passe (17/10/2026) : la fonction serveur `connexion-telephone`
+ * retrouve le compte et laisse Supabase Auth contrôler mot de passe et CAPTCHA ; la session
+ * revient ici et part en cookies HttpOnly. L'adresse e-mail du compte n'est jamais lue ici.
+ */
+export async function connexionParTelephone(
+  numero: string,
+  motDePasse: string,
+  captcha?: string,
+): Promise<'ok' | 'identifiants' | 'captcha' | 'patienter' | 'erreur'> {
+  const telephone = telephonePortable.safeParse(typeof numero === 'string' ? numero : '');
+  if (!telephone.success || typeof motDePasse !== 'string' || !motDePasse) return 'identifiants';
+  const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/connexion-telephone`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+    body: JSON.stringify({
+      telephone: telephone.data,
+      mot_de_passe: motDePasse,
+      captcha: typeof captcha === 'string' && captcha.length <= 4096 ? captcha : undefined,
+    }),
+    cache: 'no-store',
+  }).catch(() => null);
+  if (!r) return 'erreur';
+  const corps = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    return corps.erreur === 'identifiants' || corps.erreur === 'captcha' || corps.erreur === 'patienter' ? corps.erreur : 'erreur';
+  }
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.auth.setSession({ access_token: corps.access_token, refresh_token: corps.refresh_token });
+  return error ? 'erreur' : 'ok';
+}
+
+/**
+ * Déclarer son numéro sans code SMS (aucun fournisseur actif) : enregistré « non vérifié », avec
+ * la session de la personne (RLS) ; la base le veut bien formé et unique.
+ */
+export async function declarerTelephone(numero: string): Promise<'ok' | 'invalide' | 'pris' | 'erreur'> {
+  const lu = telephonePortable.safeParse(typeof numero === 'string' ? numero : '');
+  if (!lu.success) return 'invalide';
+  const supabase = await supabaseServeur();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return 'erreur';
+  const { error } = await supabase.from('profils_contact').upsert({ profil_id: data.user.id, telephone: lu.data });
+  if (!error) return 'ok';
+  if (error.code === '23505') return 'pris';
+  if (error.code === '23514') return 'invalide';
   return 'erreur';
 }
 

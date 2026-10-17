@@ -99,14 +99,16 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
 
       <section className="pile">
         <span className="titre-section">{t('Compte')}</span>
-        {smsActif ? (
-          <Link className="rangee" href="/compte/telephone">
-            <span className="plein">{t('Téléphone portable')}</span>
-            <span className="secondaire">
-              {contact?.telephone ? (contact.telephone_verifie_le ? contact.telephone : t('À vérifier')) : t('À renseigner')}
-            </span>
-          </Link>
-        ) : null}
+        <Link className="rangee" href="/compte/telephone">
+          <span className="plein">{t('Téléphone portable')}</span>
+          <span className="secondaire">
+            {contact?.telephone
+              ? contact.telephone_verifie_le || !smsActif
+                ? contact.telephone
+                : t('À vérifier')
+              : t('À renseigner')}
+          </span>
+        </Link>
         <AdresseCompte email={moi.email} nouvelle={moi.nouvelleAdresse} confirmee={adresse === 'confirmee'} />
         <Link className="rangee" href="/favoris">{t('Mes favoris')}</Link>
         <Link className="rangee" href="/litiges">{t('Mes litiges')}</Link>

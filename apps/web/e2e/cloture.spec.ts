@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lire, service } from './local';
 import { seConnecter } from './aides';
+import { numeroTest } from './numero-test';
 
 /**
  * Clôture bilatérale (docs/cloture/analyse.md) : le prestataire déclare la
@@ -17,7 +18,7 @@ test('clôture : le prestataire déclare, le client confirme, l’équipe voit l
     email: client.email,
     password: client.motDePasse,
     email_confirm: true,
-    user_metadata: { nom_complet: 'Client Clôture E2E', role: 'client' },
+    user_metadata: { telephone: numeroTest(), nom_complet: 'Client Clôture E2E', role: 'client' },
   });
   if (eC) throw eC;
   client.id = cree.user.id;

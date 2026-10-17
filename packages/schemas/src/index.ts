@@ -72,6 +72,28 @@ export const telephonePortable = z
     'Numéro de portable invalide',
   );
 
+/**
+ * Connexion par e-mail ou par numéro de portable (17/10/2026) : un seul champ. Une saisie avec
+ * « @ » est une adresse ; sinon un numéro (sénégalais sans indicatif, ou international).
+ */
+export const connexionIdentifiant = z
+  .object({
+    identifiant: z.string().trim().min(1, 'Saisissez votre e-mail ou votre numéro'),
+    password: z.string().min(1, 'Saisissez votre mot de passe'),
+  })
+  .transform((v, ctx) => {
+    if (v.identifiant.includes('@')) {
+      const email = z.email().safeParse(v.identifiant);
+      if (email.success) return { mode: 'email' as const, email: email.data, password: v.password };
+      ctx.addIssue({ code: 'custom', path: ['identifiant'], message: 'Adresse e-mail invalide' });
+      return z.NEVER;
+    }
+    const telephone = telephonePortable.safeParse(v.identifiant);
+    if (telephone.success) return { mode: 'telephone' as const, telephone: telephone.data, password: v.password };
+    ctx.addIssue({ code: 'custom', path: ['identifiant'], message: 'E-mail ou numéro de portable invalide' });
+    return z.NEVER;
+  });
+
 export const inscription = connexion.extend({
   password: motDePasse,
   nom_complet: nomComplet,

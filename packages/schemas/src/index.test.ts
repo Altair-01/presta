@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { connexion, inscription, motDePasse, nomComplet, nouveauMessage, nouvelleAdresse, valeurParametre } from './index';
+import { connexion, connexionIdentifiant, inscription, motDePasse, nomComplet, nouveauMessage, nouvelleAdresse, valeurParametre } from './index';
 
 describe('schémas de saisie partagés (site et application)', () => {
   it('connexion : adresse nettoyée et vérifiée, mot de passe exigé', () => {
     expect(connexion.parse({ email: '  awa@exemple.sn ', password: 'x' }).email).toBe('awa@exemple.sn');
     expect(connexion.safeParse({ email: 'pas-une-adresse', password: 'x' }).success).toBe(false);
     expect(connexion.safeParse({ email: 'awa@exemple.sn', password: '' }).success).toBe(false);
+  });
+
+  it('connexion par e-mail ou par numéro : un seul champ', () => {
+    expect(connexionIdentifiant.parse({ identifiant: ' awa@exemple.sn ', password: 'x' })).toEqual({ mode: 'email', email: 'awa@exemple.sn', password: 'x' });
+    expect(connexionIdentifiant.parse({ identifiant: '77 123 45 67', password: 'x' })).toEqual({ mode: 'telephone', telephone: '+221771234567', password: 'x' });
+    expect(connexionIdentifiant.parse({ identifiant: '+33 6 12 34 56 78', password: 'x' })).toEqual({ mode: 'telephone', telephone: '+33612345678', password: 'x' });
+    expect(connexionIdentifiant.safeParse({ identifiant: 'awa@', password: 'x' }).success).toBe(false);
+    expect(connexionIdentifiant.safeParse({ identifiant: '12345', password: 'x' }).success).toBe(false);
+    expect(connexionIdentifiant.safeParse({ identifiant: '77 123 45 67', password: '' }).success).toBe(false);
   });
 
   it('mot de passe : 8 caractères, une minuscule, une majuscule, un chiffre', () => {

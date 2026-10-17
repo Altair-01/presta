@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { anonyme, base, connecte, lire, PNG, rest, rpc, service, type CleCompte } from './outils';
+import { numeroTest } from '../numero-test';
 
 // Phase 6 — autorisations, par requêtes directes à l'API. Chaque tentative est
 // vérifiée dans la base après coup (la vérité), pas seulement par le code HTTP.
@@ -363,7 +364,7 @@ test('AUTHZ-020 compte supprimé : son ancien jeton ne lit ni n’écrit plus ri
   const s0 = s();
   const email = `audit-supprime-${Date.now()}@audit.test`;
   const motDePasse = `Audit-${crypto.randomUUID()}A1`;
-  const { data: u } = await s0.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: 'Audit supprimé', role: 'client' } });
+  const { data: u } = await s0.auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: 'Audit supprimé', role: 'client' } });
   const { session } = await connecte({ id: u.user!.id, email, motDePasse });
   const d = lire();
   const b = base();

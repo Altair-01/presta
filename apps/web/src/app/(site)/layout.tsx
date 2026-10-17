@@ -5,6 +5,7 @@ import { HorsLigne } from '@/components/HorsLigne';
 import { Signe } from '@/components/Signe';
 import { ChoixLangue } from '@/components/ChoixLangue';
 import { SynchroLangue } from '@/components/SynchroLangue';
+import { TelephoneRequis } from '@/components/TelephoneRequis';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { lien } from '@/lib/seo';
 import { moiServeur } from '@/lib/session-serveur';
@@ -16,6 +17,7 @@ export default async function Site({ children }: { children: React.ReactNode }) 
     <>
       <Entete moi={moi} />
       <SynchroLangue compte={moi?.id ?? null} />
+      <TelephoneRequis manquant={!!moi && !moi.telephone} />
       <main className="contenu-page">{children}</main>
       {/* L'administration a son propre bandeau (Coque). */}
       <HorsLigne />

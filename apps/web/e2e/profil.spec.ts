@@ -57,7 +57,19 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
   if (error) throw error;
   const uid = data.user.id;
   try {
+    // Compte sans numéro (créé avant qu'on le demande) : le numéro est exigé avant tout.
     await seConnecter(page, { email, motDePasse }, '/compte');
+    await expect(page).toHaveURL(/\/compte\/telephone\?retour=%2Fcompte$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Votre numéro de portable' })).toBeVisible();
+    await page.goto('/reservations');
+    await expect(page).toHaveURL(/\/compte\/telephone/);
+    await page.getByLabel('Numéro de portable').fill('12');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Numéro de portable invalide' })).toBeVisible();
+    await page.getByLabel('Numéro de portable').fill('77 000 00 09');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page).toHaveURL(/\/reservations$/);
+    await page.goto('/compte');
     await expect(page.getByRole('heading', { level: 1, name: 'Awa Diop' })).toBeVisible();
     await expect(page.getByText(/Profil complété à \d+ %/).first()).toBeVisible();
 
@@ -95,8 +107,8 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
     const { data: profil } = await s.from('profils').select('prenom, nom, nom_complet, nom_affichage, bio, ville').eq('id', uid).single();
     expect(profil).toEqual({ prenom: 'Aïssatou', nom: 'Diop', nom_complet: 'Aïssatou Diop', nom_affichage: 'Awa', bio: 'Cliente à Dakar.', ville: 'Dakar' });
 
-    // Téléphone : masqué sans fournisseur SMS (paramètre de l'équipe), proposé une fois activé.
-    await expect(page.getByRole('link', { name: /Téléphone portable/ })).toHaveCount(0);
+    // Téléphone : déclaré sans code tant qu'aucun fournisseur SMS n'est actif, vérifié par code ensuite.
+    await expect(page.getByRole('link', { name: /Téléphone portable \+221770000009/ })).toBeVisible();
     await s.from('parametres').update({ valeur: 1 }).eq('cle', 'compte.sms_actif');
     await page.reload();
     // Un mauvais code est refusé, le bon enregistre le numéro vérifié.
@@ -115,6 +127,15 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
     expect(contact?.telephone_verifie_le).toBeTruthy();
     const { count } = await s.from('notifications').select('id', { count: 'exact', head: true }).eq('destinataire_id', uid).eq('type', 'securite');
     expect(count).toBe(1);
+
+    // Connexion par le numéro, à la place de l'adresse.
+    await page.context().clearCookies();
+    await page.goto('/connexion');
+    await page.getByPlaceholder('vous@exemple.sn').fill('77 000 00 01');
+    await page.getByPlaceholder('Votre mot de passe').fill('Faux-1234');
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Numéro ou mot de passe incorrect.' })).toBeVisible();
+    await seConnecter(page, { email: '77 000 00 01', motDePasse }, '/compte');
 
     // Mes données : une demande, puis le bouton passe « en cours ».
     await page.goto('/compte/donnees');

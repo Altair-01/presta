@@ -3,15 +3,15 @@ import { evenement } from '@/lib/evenements';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { connexion, inscription, VERSION_CONDITIONS } from '@presta/schemas';
+import { connexionIdentifiant, inscription, VERSION_CONDITIONS } from '@presta/schemas';
 import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
-import { ouvrirSession } from '@/app/actions/compte';
+import { connexionParTelephone, ouvrirSession } from '@/app/actions/compte';
 import { useT } from './Langue';
 import { messageCaptcha, useCaptcha, ZoneCaptcha } from './Captcha';
 import { ChampMotDePasse } from './ChampMotDePasse';
 import { destinationSure } from '@/lib/destination';
 
-type Erreurs = Partial<Record<'nom_complet' | 'telephone' | 'email' | 'password' | 'general', string>>;
+type Erreurs = Partial<Record<'nom_complet' | 'telephone' | 'email' | 'identifiant' | 'password' | 'general', string>>;
 
 /**
  * Connexion et inscription : mêmes règles que l'application (schémas partagés,
@@ -52,7 +52,10 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
         ? { nom_complet: String(f.get('nom_complet') ?? '').trim(), telephone: String(f.get('telephone') ?? ''), role }
         : {}),
     };
-    const saisie = (estInscription ? inscription : connexion).safeParse(valeurs);
+    // Connexion : un seul champ, e-mail ou numéro de portable.
+    const saisie = estInscription
+      ? inscription.safeParse(valeurs)
+      : connexionIdentifiant.safeParse({ identifiant: valeurs.email, password: valeurs.password });
     if (!saisie.success) {
       const parChamp: Erreurs = {};
       for (const p of saisie.error.issues) parChamp[p.path[0] as keyof Erreurs] ??= t(p.message);
@@ -70,6 +73,30 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
     // Appel depuis le navigateur, puis la session est remise au serveur, qui
     // la range en cookies HttpOnly : elle ne reste pas ici.
     const supabase = clientIdentification();
+
+    if (!estInscription && 'mode' in saisie.data && saisie.data.mode === 'telephone') {
+      // Numéro : le serveur retrouve le compte et range la session en cookies.
+      const r = await connexionParTelephone(saisie.data.telephone, saisie.data.password, captchaToken);
+      captcha.consommer();
+      if (r !== 'ok') {
+        setEnvoi(false);
+        return setErreurs({
+          general:
+            r === 'captcha'
+              ? t('La vérification anti-robot n’a pas abouti. Réessayez.')
+              : r === 'patienter'
+                ? t('Trop de tentatives. Patientez quelques minutes avant de réessayer.')
+                : r === 'erreur'
+                  ? t('Connexion impossible pour le moment. Vérifiez votre connexion, puis réessayez.')
+                  : t('Numéro ou mot de passe incorrect.'),
+        });
+      }
+      await sessionChangee();
+      setEnvoi(false);
+      router.replace(retour);
+      router.refresh();
+      return;
+    }
 
     if (!estInscription) {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -190,16 +217,20 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
       ) : null}
 
       <label className="champ">
-        {t('E-mail')}
+        {estInscription ? t('E-mail') : t('E-mail ou téléphone')}
         <input
           name="email"
-          type="email"
-          autoComplete="email"
-          placeholder={t('vous@exemple.sn')}
-          aria-invalid={!!erreurs.email}
-          aria-describedby={erreurs.email ? 'erreur-email' : undefined}
+          type={estInscription ? 'email' : 'text'}
+          autoComplete={estInscription ? 'email' : 'username'}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={estInscription ? t('vous@exemple.sn') : t('vous@exemple.sn ou 77 123 45 67')}
+          aria-invalid={!!(erreurs.email ?? erreurs.identifiant)}
+          aria-describedby={erreurs.email ?? erreurs.identifiant ? 'erreur-email' : undefined}
         />
-        {erreurs.email ? <span className="erreur" id="erreur-email" role="alert">{erreurs.email}</span> : null}
+        {erreurs.email ?? erreurs.identifiant ? (
+          <span className="erreur" id="erreur-email" role="alert">{erreurs.email ?? erreurs.identifiant}</span>
+        ) : null}
       </label>
       <ChampMotDePasse
         libelle={t('Mot de passe')}

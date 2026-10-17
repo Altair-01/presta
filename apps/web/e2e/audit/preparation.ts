@@ -1,5 +1,6 @@
 import { anonyme, base, connecte, ecrire, jour, PNG, service, type CleCompte, type Compte } from './outils';
 import { facteurEquipe } from '../totp';
+import { numeroTest } from '../numero-test';
 
 /**
  * Données jetables de l'audit, sur la base LOCALE : deux clients, deux
@@ -23,7 +24,7 @@ export default async function preparation() {
     const email = `audit-${cle.toLowerCase()}-${suffixe}@audit.test`;
     const motDePasse = `Audit-${crypto.randomUUID()}A1`;
     const { data, error } = await s.auth.admin.createUser({
-      email, password: motDePasse, email_confirm: true, user_metadata: { nom_complet: `Audit ${cle} ${suffixe}`, role },
+      email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: `Audit ${cle} ${suffixe}`, role },
     });
     if (error) throw error;
     comptes[cle] = { id: data.user.id, email, motDePasse };

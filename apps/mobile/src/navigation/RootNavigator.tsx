@@ -41,6 +41,8 @@ import { ReglagesScreen } from '../screens/ReglagesScreen';
 import { MotDePasseOublieScreen } from '../screens/MotDePasseOublieScreen';
 import { NouveauMotDePasseScreen } from '../screens/NouveauMotDePasseScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
+import { NumeroRequisScreen } from '../screens/NumeroRequisScreen';
+import { useCoordonnees } from '../lib/profil';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ReglagesNotificationsScreen } from '../screens/ReglagesNotificationsScreen';
 import { AppareilsScreen } from '../screens/AppareilsScreen';
@@ -80,6 +82,8 @@ export function RootNavigator() {
   const { session, loading } = useSession();
   const { vu, marquerVu } = useOnboarding();
   const compte = session?.user.id;
+  // Numéro obligatoire : lu à la connexion. Une lecture en échec (hors ligne) ne bloque rien.
+  const { contact, recharger: rechargerContact } = useCoordonnees(compte);
 
   // Notifications et push écrits par le serveur : dans la langue de
   // l'interface. Changer de langue relance l'application, donc repasse ici.
@@ -132,6 +136,15 @@ export function RootNavigator() {
       <>
         <StatusBar style="dark" />
         <OnboardingScreen onTermine={marquerVu} />
+      </>
+    );
+  }
+
+  if (compte && contact && !contact.telephone) {
+    return (
+      <>
+        <StatusBar style="dark" />
+        <NumeroRequisScreen uid={compte} onEnregistre={rechargerContact} />
       </>
     );
   }
