@@ -1076,9 +1076,12 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
 - **Toute liste qui grandit avec le temps est paginée** : conversations (30), messages
   d'un fil (50), réservations (50, `mes_reservations()`), notifications (100).
 - La recherche lit `recherche_texte` / `recherche_zone`, indexées en trigrammes.
-- **Une table nouvelle reçoit ses droits explicitement** (`grant select … to anon,
-  authenticated`) : en local ils sont accordés d'office, pas sur la base en ligne. Une vue
-  `security_invoker` sur une table sans droit échoue en production seulement.
+- **Une table nouvelle reçoit ses droits explicitement**, dans la migration qui la crée : `grant`
+  à `anon`, `authenticated` **et `service_role`** (fonctions serveur), selon ce qu'il faut. Depuis le
+  30/10/2026, Supabase n'accorde plus rien d'office sur une table nouvelle de `public` (nouveaux
+  projets, `supabase db reset`, CI). La migration `20261020120000_droits_explicites.sql` a fixé
+  les droits de toutes les tables existantes tels qu'en production (local = production depuis le
+  20/10/2026). Une vue `security_invoker` sur une table sans droit échoue.
 - Test : `node scripts/test-temps-reel.mjs` (base locale, variables de `supabase status -o env`).
 
 ## Session web et comptes — depuis le 26/09/2026
