@@ -3,7 +3,7 @@
 -- Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('b0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Diop", "role": "client", "telephone": "+221771112233"}'),
@@ -48,6 +48,23 @@ select is(
     where profil_id in ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000003')),
   'b0000000-0000-4000-8000-000000000001=∅,b0000000-0000-4000-8000-000000000003=+221771112233',
   'un numéro vérifié par SMS est retiré de la déclaration non vérifiée d’un autre compte');
+
+-- Traçabilité (20261020100000) : historique masqué et notifications.
+select is((select source || ' ' || nouveau from public.historique_telephone where profil_id = 'b0000000-0000-4000-8000-000000000001'
+            order by id limit 1), 'inscription +2217••••••33', 'l’inscription ouvre l’historique, numéro masqué');
+select is((select source || ' ' || nouveau from public.historique_telephone where profil_id = 'b0000000-0000-4000-8000-000000000002'),
+  'declaration +2217••••••66', 'une déclaration sans SMS est consignée');
+select is((select titre from public.notifications where destinataire_id = 'b0000000-0000-4000-8000-000000000002' and type = 'securite'),
+  'Numéro de téléphone enregistré', 'la personne est prévenue de la déclaration');
+select is((select string_agg(source, ',' order by id) from public.historique_telephone where profil_id = 'b0000000-0000-4000-8000-000000000001'),
+  'inscription,retrait', 'le retrait par une vérification ailleurs est consigné');
+select is((select titre from public.notifications where destinataire_id = 'b0000000-0000-4000-8000-000000000001' and type = 'securite'),
+  'Numéro de téléphone retiré', 'et le titulaire précédent en est prévenu');
+
+select set_config('request.jwt.claims', '{"sub": "b0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+set local role authenticated;
+select is((select count(*)::int from public.historique_telephone), 1, 'chacun ne lit que son propre historique');
+reset role;
 
 select * from finish();
 rollback;

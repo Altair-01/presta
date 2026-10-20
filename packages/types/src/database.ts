@@ -899,6 +899,41 @@ export type Database = {
         }
         Relationships: []
       }
+      historique_telephone: {
+        Row: {
+          ancien: string | null
+          cree_le: string
+          id: number
+          nouveau: string | null
+          profil_id: string
+          source: string
+        }
+        Insert: {
+          ancien?: string | null
+          cree_le?: string
+          id?: never
+          nouveau?: string | null
+          profil_id: string
+          source: string
+        }
+        Update: {
+          ancien?: string | null
+          cree_le?: string
+          id?: never
+          nouveau?: string | null
+          profil_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historique_telephone_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       journal_admin: {
         Row: {
           acteur_id: string | null
@@ -2639,6 +2674,7 @@ export type Database = {
         }
         Returns: string
       }
+      email_par_telephone: { Args: { numero: string }; Returns: string }
       email_souhaite: { Args: { personne: string }; Returns: boolean }
       email_texte: {
         Args: {
@@ -2887,6 +2923,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      numero_masque: { Args: { numero: string }; Returns: string }
       objet_reservation: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
         Returns: string
@@ -2964,6 +3001,10 @@ export type Database = {
       purger_appareils_invalides: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      purger_donnees_conservees: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       push_souhaite: {
         Args: { categorie: string; personne: string }

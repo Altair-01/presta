@@ -49,6 +49,7 @@ export default function Parametres() {
       'conservation.signalements_annees': t('Conservation des signalements traités (années)'),
       'conservation.litiges_annees': t('Conservation des litiges clos (années)'),
       'conservation.demandes_donnees_annees': t('Conservation des demandes sur les données traitées (années)'),
+      'conservation.historique_telephone_mois': t('Conservation de l’historique des numéros de téléphone (mois)'),
     })[cle] ?? defaut;
 
   return (

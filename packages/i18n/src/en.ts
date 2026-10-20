@@ -2301,4 +2301,6 @@ export const en: Record<string, string> = {
   "Tâche planifiée en échec": "Scheduled job failed",
   // Choix de l'indicatif dans une liste (17/10/2026)
   "Indicatif : {pays} ({code}). Changer": "Country code: {pays} ({code}). Change",
+  // Historique des numéros (20/10/2026)
+  "Conservation de l’historique des numéros de téléphone (mois)": "Phone number history retention (months)",
 };

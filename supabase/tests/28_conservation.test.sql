@@ -43,7 +43,7 @@ insert into public.demandes_donnees (profil_id, email, type, statut, echeance, t
   ('d0000000-0000-4000-8000-000000000001', 'awa@tests.sn', 'export', 'recue', current_date, null, now() - interval '4 years');
 
 select is(public.purger_donnees_conservees(),
-  '{"litiges": 1, "notifications": 1, "signalements": 1, "demandes_donnees": 1}'::jsonb,
+  '{"litiges": 1, "notifications": 1, "signalements": 1, "demandes_donnees": 1, "historique_telephone": 0}'::jsonb,
   'la purge supprime ce qui a dépassé sa durée');
 select is((select titre from public.notifications where destinataire_id = 'd0000000-0000-4000-8000-000000000001'), 'Récente',
   'une notification récente reste');
@@ -58,7 +58,7 @@ select is((select count(*)::int from public.fichiers_a_effacer where bucket = 'l
 select is((select statut from public.demandes_donnees where profil_id = 'd0000000-0000-4000-8000-000000000001'), 'recue',
   'une demande non traitée reste, quel que soit son âge');
 select is(public.purger_donnees_conservees(),
-  '{"litiges": 0, "notifications": 0, "signalements": 0, "demandes_donnees": 0}'::jsonb,
+  '{"litiges": 0, "notifications": 0, "signalements": 0, "demandes_donnees": 0, "historique_telephone": 0}'::jsonb,
   'rejouée, la purge ne fait plus rien');
 select is((select count(*)::int from cron.job where jobname = 'conservation'), 1, 'la purge est planifiée chaque jour');
 

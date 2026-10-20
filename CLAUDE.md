@@ -931,6 +931,12 @@ Migration `20261013150000_profil_complet.sql`, tests `supabase/tests/26_profil.t
     `email_par_telephone`, réservée à la clé de service, puis appelle Supabase Auth (mot de passe,
     CAPTCHA, limites). L'adresse n'est jamais renvoyée, et un numéro inconnu reçoit la même réponse.
     Côté site, c'est l'action serveur `connexionParTelephone` qui l'appelle ;
+  - **traçabilité** (20/10/2026, migration `20261020100000`) : chaque changement de numéro est
+    consigné dans `historique_telephone` (numéros masqués `+2217••••••67`, source : inscription,
+    déclaration, SMS, retrait), lisible par la seule personne, purgé après 12 mois
+    (`conservation.historique_telephone_mois`) ; une déclaration ou un retrait donne une
+    notification `securite`. Dans un déclencheur `security definer`, `current_user` est le
+    propriétaire de la fonction : l'origine d'une écriture se lit dans `auth.role()` ;
   - limite connue : la fonction appelle Supabase Auth depuis ses propres adresses IP. La limite de
     connexions par IP de Supabase est donc partagée entre toutes les connexions par numéro (le
     CAPTCHA protège chaque essai) ;

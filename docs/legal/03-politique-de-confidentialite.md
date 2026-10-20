@@ -247,6 +247,7 @@ de ces garanties à [donnees@prestakonnect.com].
 | Historique d'une réservation et dossier de clôture | [3] ans après la clôture, puis supprimés avec la réservation ; conservés tels quels à la suppression du compte, pour la preuve |
 | Avis publiés | Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte |
 | Notifications | [12] mois |
+| Historique des changements de votre numéro de téléphone (numéros masqués : début et deux derniers chiffres) | [12] mois |
 | Identifiants de notification des appareils | Jusqu'à la déconnexion, ou dès que l'appareil n'est plus joignable |
 | Signalements et litiges | [3] ans après leur clôture |
 | Demandes d'exercice des droits | [3] ans après la réponse |

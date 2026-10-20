@@ -126,7 +126,8 @@ test('profil : identité, photo, téléphone vérifié par code, mes données', 
     expect(contact?.telephone).toBe('+221770000001');
     expect(contact?.telephone_verifie_le).toBeTruthy();
     const { count } = await s.from('notifications').select('id', { count: 'exact', head: true }).eq('destinataire_id', uid).eq('type', 'securite');
-    expect(count).toBe(1);
+    // Deux avertissements : le numéro déclaré à l'arrivée, puis le numéro vérifié par code.
+    expect(count).toBe(2);
 
     // Connexion par le numéro, à la place de l'adresse.
     await page.context().clearCookies();
