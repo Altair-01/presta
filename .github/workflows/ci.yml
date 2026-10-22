@@ -67,7 +67,14 @@ jobs:
         with:
           version: 2.119.0
       - name: Base locale
-        run: supabase start
+        # Seulement les services utiles aux tests (moins d'images à télécharger), et nouvel essai
+        # si le registre limite les téléchargements anonymes (« toomanyrequests », 19/10/2026).
+        run: |
+          for essai in 1 2 3; do
+            supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta && exit 0
+            echo "Essai $essai échoué, nouvel essai dans 60 s"; supabase stop --no-backup || true; sleep 60
+          done
+          exit 1
       - name: Variables du site de développement (base locale)
         run: |
           supabase status -o env | sed -n 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p; s/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/p' > apps/web/.env.development.local
