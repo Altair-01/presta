@@ -64,7 +64,7 @@ export function Carrousel({ libelle, children }: { libelle: string; children: Re
   );
 }
 
-/** Une case du carrousel : largeur fixe, alignée au début au défilement. */
+/** Une case du carrousel : largeur fixe, alignée au début au défilement ; toutes de la hauteur de la plus haute (grid : la carte remplit la case). */
 export function CaseCarrousel({ children }: { children: ReactNode }) {
-  return <div className="w-[min(82vw,290px)] shrink-0 snap-start">{children}</div>;
+  return <div className="grid w-[min(82vw,290px)] shrink-0 snap-start">{children}</div>;
 }
