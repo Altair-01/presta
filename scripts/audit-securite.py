@@ -17,6 +17,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import re
 import secrets
 import subprocess
@@ -119,6 +120,21 @@ try:
 
     # Un prestataire vérifié appartenant à quelqu'un d'autre, et sa conversation avec A.
     _, fiches = lignes('prestataires', SERVICE, '&verifie=eq.true&limit=1')
+    if not fiches or os.environ.get('AUDIT_FICHE_TEMPORAIRE'):
+        # Base neuve (CI, `supabase db reset`) : aucune fiche publiée. On en crée une, effacée à la
+        # fin avec son compte.
+        email = f'audit-v-{secrets.token_hex(3)}@audit.test'
+        s, d = http('POST', '/auth/v1/admin/users', {
+            'email': email, 'password': MDP, 'email_confirm': True,
+            'user_metadata': {'role': 'prestataire', 'nom_complet': 'Audit V'}}, cle=SERVICE)
+        assert s in (200, 201), d
+        comptes['v'] = {'id': d['id'], 'email': email}
+        _, metiers = lignes('categories', SERVICE, '&parent_id=not.is.null&slug=not.like.autre-*&limit=1')
+        s, fiches = http('POST', '/rest/v1/prestataires', {
+            'profil_id': d['id'], 'category_id': metiers[0]['id'], 'nom_entreprise': 'Atelier Audit',
+            'region': 'dakar', 'verifie': True, 'verifie_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())},
+            cle=SERVICE, entetes={'Prefer': 'return=representation'})
+        assert s in (200, 201) and fiches, fiches
     autre_fiche = fiches[0]['id']
     s, conv = http('POST', '/rest/v1/rpc/ouvrir_conversation', {'prestataire': autre_fiche}, jeton=ja)
     http('POST', '/rest/v1/messages', {'conversation_id': conv, 'auteur_id': A['user']['id'],
