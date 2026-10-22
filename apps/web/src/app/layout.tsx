@@ -14,7 +14,9 @@ import { Mesure } from '@/components/Mesure';
 
 // Inter (charte « Orange ») : servie par le site lui-même (next/font la télécharge à la
 // compilation), aucune requête vers Google depuis le navigateur.
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-inter', display: 'swap' });
+// Police variable : un seul fichier pour toutes les graisses (400 à 800), préchargé et utilisé aussitôt.
+// Cinq fichiers statiques faisaient précharger une graisse que la page n'affichait pas (avertissement du 22/10/2026).
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const viewport: Viewport = { themeColor: '#FFFAF5' };
 
