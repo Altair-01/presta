@@ -16,9 +16,10 @@ import { COOKIE_CONSENTEMENT, lireConsentement } from '@/lib/consentement';
 
 // Inter (charte « Orange ») : servie par le site lui-même (next/font la télécharge à la
 // compilation), aucune requête vers Google depuis le navigateur.
-// Police variable : un seul fichier pour toutes les graisses (400 à 800), préchargé et utilisé aussitôt.
-// Cinq fichiers statiques faisaient précharger une graisse que la page n'affichait pas (avertissement du 22/10/2026).
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Police variable : un seul fichier pour toutes les graisses. Pas de préchargement : Firefox le
+// signalait « non utilisé » alors que la page s'en sert (22/10/2026) ; la feuille de style la charge
+// aussitôt, et la police de repli calibrée (« Inter Fallback ») évite tout saut de mise en page.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', preload: false });
 
 export const viewport: Viewport = { themeColor: '#FFFAF5' };
 
