@@ -37,15 +37,19 @@ test('RGPD-001 cookies : seulement ceux que la politique annonce, protégés', a
   const visiteur = await context.cookies();
   await seConnecter(page, d.comptes.clientA);
   const connecte_ = await context.cookies();
-  // Annoncés par la politique (section 11) : session, limites de session, langue.
+  // Annoncés par la politique (section 11) : session, limites de session, langue, choix des cookies
+  // (bandeau du 22/10/2026 ; les tests partent d'un choix déjà fait, e2e/consentement.ts).
+  const annonces = ['langue', 'consentement'];
   const session = connecte_.filter((c) => /^sb-.*-auth-token|^presta-(activite|ouverture)$/.test(c.name));
-  const autres = connecte_.filter((c) => !/^sb-.*-auth-token|^presta-(activite|ouverture)$/.test(c.name) && c.name !== 'langue');
+  const autres = connecte_.filter((c) => !/^sb-.*-auth-token|^presta-(activite|ouverture)$/.test(c.name) && !annonces.includes(c.name));
   const duree = (c: { expires: number }) => (c.expires > 0 ? Math.round((c.expires * 1000 - Date.now()) / 864e5) : 0);
   test.info().annotations.push({
     type: 'constat',
     description: `visiteur : ${visiteur.map((c) => c.name).join(', ') || 'aucun cookie'} ; connecté : ${connecte_.map((c) => `${c.name} (HttpOnly ${c.httpOnly}, SameSite ${c.sameSite}, ${duree(c)} j, domaine ${c.domain})`).join(' ; ')}`,
   });
-  expect(visiteur.filter((c) => c.name !== 'langue'), 'cookies posés à un simple visiteur').toEqual([]);
+  expect(visiteur.filter((c) => !annonces.includes(c.name)), 'cookies posés à un simple visiteur').toEqual([]);
+  const choix = connecte_.find((c) => c.name === 'consentement');
+  if (choix) expect(duree(choix), 'consentement : six mois au plus').toBeLessThanOrEqual(183);
   expect(session.length).toBeGreaterThan(0);
   for (const c of session) {
     expect(c.httpOnly, `${c.name} lisible par les scripts`).toBe(true);
