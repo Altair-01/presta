@@ -75,6 +75,11 @@ jobs:
             echo "Essai $essai échoué, nouvel essai dans 60 s"; supabase stop --no-backup || true; sleep 60
           done
           exit 1
+      - name: Fiches de démonstration (accueil, recherche, fiches, plan du site)
+        # Une base neuve n'a aucun prestataire : plusieurs tests E2E en supposent, avec photos.
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/demo-prestataires.py --creer --local
       - name: Variables du site de développement (base locale)
         run: |
           supabase status -o env | sed -n 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p; s/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/p' > apps/web/.env.development.local
