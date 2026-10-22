@@ -140,7 +140,8 @@ def creer(base, cle, local=False):
             continue
 
         email = f"{cat}@{DOMAINE}"
-        motdepasse = secrets.token_urlsafe(12)
+        # Tiré au hasard, complété pour satisfaire la règle (minuscule, majuscule, chiffre) à coup sûr.
+        motdepasse = secrets.token_urlsafe(12) + "aA1"
         compte = appel(base, cle, "POST", "/auth/v1/admin/users", {
             "email": email,
             "password": motdepasse,
