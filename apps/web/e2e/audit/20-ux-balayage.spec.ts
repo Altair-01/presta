@@ -2,6 +2,7 @@ import { test, type Browser, type BrowserContext } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { lire, rpc, service, connecte, type Compte } from './outils';
+import { choixCookiesFait } from '../consentement';
 
 // Audit UX/UI du 05/10/2026 — balayage de toutes les pages, par rôle et par
 // taille d'écran. Ce test mesure, il ne juge pas : le rapport
@@ -49,7 +50,7 @@ const DOSSIER = join(__dirname, '.ux-captures');
 
 /** Session d'un compte, ouverte une fois par le formulaire (avec le CAPTCHA d'essai). */
 async function session(browser: Browser, compte: Compte): Promise<Awaited<ReturnType<BrowserContext['storageState']>>> {
-  const ctx = await browser.newContext({ locale: 'fr-FR' });
+  const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
   const page = await ctx.newPage();
   await page.goto('/connexion?retour=%2Fcompte');
   await page.getByPlaceholder('vous@exemple.sn').fill(compte.email);
@@ -70,7 +71,8 @@ async function mesurer(browser: Browser, role: string, chemins: string[], ecrans
       isMobile: e.mobile,
       hasTouch: e.mobile,
       deviceScaleFactor: e.mobile ? 2 : 1,
-      storageState: etat,
+      // Session d'un rôle (choix des cookies compris), sinon visiteur au choix déjà fait.
+      storageState: etat ?? choixCookiesFait,
     });
     const page = await ctx.newPage();
     let consoleErreurs: string[] = [];

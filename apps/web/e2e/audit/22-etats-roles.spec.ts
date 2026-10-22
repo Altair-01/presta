@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { lire, service, type Compte, codeSiDemande } from './outils';
 import { numeroTest } from '../numero-test';
+import { choixCookiesFait } from '../consentement';
 
 // Audit UX/UI du 05/10/2026 — ce que chaque rôle de l'équipe voit (menu et
 // pages), et les états des écrans : vide, serveur indisponible, hors ligne.
@@ -51,7 +52,7 @@ for (const role of ['admin', 'moderation', 'support', 'finance', 'operations'] a
     const d = lire();
     const { data } = await service().from('admin_role_permissions').select('permission_cle').eq('role_cle', role);
     const permissions = new Set((data ?? []).map((l) => l.permission_cle as string));
-    const ctx = await browser.newContext({ locale: 'fr-FR' });
+    const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
     const page = await ctx.newPage();
     await seConnecter(page, d.comptes[role], '/admin');
     // Menu : exactement les entrées permises.
@@ -80,7 +81,7 @@ async function compteNeuf(browser: Browser) {
   const motDePasse = `Audit-${crypto.randomUUID()}A1`;
   const { data, error } = await service().auth.admin.createUser({ email, password: motDePasse, email_confirm: true, user_metadata: { telephone: numeroTest(), nom_complet: 'Audit Neuf', role: 'client' } });
   if (error) throw error;
-  const ctx = await browser.newContext({ locale: 'fr-FR' });
+  const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
   const page = await ctx.newPage();
   await seConnecter(page, { id: data.user.id, email, motDePasse });
   return { page, ctx, id: data.user.id };
@@ -126,7 +127,7 @@ test('ETAT-001 compte neuf : chaque liste vide dit pourquoi et quoi faire', asyn
 
 test('ETAT-002 serveur indisponible : un message et « Réessayer », pas un écran blanc', async ({ browser }) => {
   const d = lire();
-  const ctx = await browser.newContext({ locale: 'fr-FR' });
+  const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
   const page = await ctx.newPage();
   await seConnecter(page, d.comptes.clientA);
   const sans: string[] = [];
@@ -142,7 +143,7 @@ test('ETAT-002 serveur indisponible : un message et « Réessayer », pas un éc
 
 test('ETAT-003 administration, serveur indisponible : message et « Réessayer »', async ({ browser }) => {
   const d = lire();
-  const ctx = await browser.newContext({ locale: 'fr-FR' });
+  const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
   const page = await ctx.newPage();
   await seConnecter(page, d.comptes.super, '/admin');
   const sans: string[] = [];
@@ -158,7 +159,7 @@ test('ETAT-003 administration, serveur indisponible : message et « Réessayer �
 
 test('ETAT-004 connexion coupée : un bandeau le dit aussitôt, et disparaît au retour du réseau', async ({ browser }) => {
   const d = lire();
-  const ctx = await browser.newContext({ locale: 'fr-FR' });
+  const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
   const page = await ctx.newPage();
   await seConnecter(page, d.comptes.clientA, '/reservations');
   const bandeau = page.getByRole('status').filter({ hasText: 'Hors ligne' });
@@ -172,7 +173,7 @@ test('ETAT-004 connexion coupée : un bandeau le dit aussitôt, et disparaît au
 
 test('ETAT-005 prestataire, serveur indisponible : message sur chaque écran de l’espace', async ({ browser }) => {
   const d = lire();
-  const ctx = await browser.newContext({ locale: 'fr-FR' });
+  const ctx = await browser.newContext({ storageState: choixCookiesFait, locale: 'fr-FR' });
   const page = await ctx.newPage();
   await seConnecter(page, d.comptes.prestaA, '/espace');
   const sans: string[] = [];

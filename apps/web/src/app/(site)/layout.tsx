@@ -6,6 +6,7 @@ import { Signe } from '@/components/Signe';
 import { ChoixLangue } from '@/components/ChoixLangue';
 import { SynchroLangue } from '@/components/SynchroLangue';
 import { TelephoneRequis } from '@/components/TelephoneRequis';
+import { GererCookies } from '@/components/BandeauCookies';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { lien } from '@/lib/seo';
 import { moiServeur } from '@/lib/session-serveur';
@@ -35,6 +36,7 @@ export default async function Site({ children }: { children: React.ReactNode }) 
             <Link href="/conditions" className="hover:text-foreground">{t('Conditions')}</Link>
             <Link href="/confidentialite" className="hover:text-foreground">{t('Confidentialité')}</Link>
             <Link href="/mentions-legales" className="hover:text-foreground">{t('Mentions légales')}</Link>
+            <GererCookies />
           </nav>
           <span className="flex-1 max-sm:hidden" />
           <a className="lien" href={`mailto:${ADRESSE_CONTACT}`}>

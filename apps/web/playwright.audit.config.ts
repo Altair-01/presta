@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { choixCookiesFait } from './e2e/consentement';
 
 /**
  * Campagne d'audit (docs/audit) : le site en mode PRODUCTION sur la base LOCALE,
@@ -18,6 +19,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3400',
     locale: 'fr-FR',
+    storageState: choixCookiesFait,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

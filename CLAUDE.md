@@ -444,6 +444,13 @@ erreur. `deployer-site.sh` refuse désormais de compiler dans ce cas.
   identifiant, et Vercel ne garde ces événements que sur l'offre Pro.
 - Tests : `e2e/seo.spec.ts`, `supabase/tests/23_seo.test.sql`, `lib/seo.test.ts`.
 
+**Bandeau de consentement** (22/10/2026, `components/BandeauCookies.tsx`, `lib/consentement.ts`) : à la
+première visite, « Refuser » et « Accepter » de même forme, sans bloquer la page ; choix gardé six
+mois dans le cookie `consentement` (`mesure` | `refus`), lu par le layout racine ; « Gérer les
+cookies » (pied de page) le rouvre. GPC ou Do Not Track valent refus, sans bandeau. La mesure ne se
+charge qu'avec `consentement=mesure`. Les tests partent d'un choix fait (`e2e/consentement.ts`) ;
+le bandeau a son test (`e2e/cookies.spec.ts`).
+
 Mesure d'audience et de performance (Vercel Web Analytics et Speed Insights,
 06/10/2026) : **prête, inactive** tant que l'avocat n'a pas tranché son
 fondement (politique de confidentialité, 2.5 ; consentement peut-être requis).
@@ -954,7 +961,7 @@ Migration `20261013150000_profil_complet.sql`, tests `supabase/tests/26_profil.t
   (bannière, photo, complétion `completionProfil`) ; site `/compte`, `/compte/profil`,
   `/compte/telephone`, `/compte/donnees`.
 - Pas de thème sombre ni « système » (choix de charte), pas de recadrage imposé, pas de préférence
-  SMS (aucun fournisseur), pas de bandeau cookies (cookies de session strictement nécessaires).
+  SMS (aucun fournisseur).
 
 ## Photos des fiches
 Bucket Supabase Storage `fiches`, lecture publique. Chaque prestataire écrit dans

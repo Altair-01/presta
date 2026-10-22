@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lire } from './local';
 import { seConnecter } from './aides';
+import { choixCookiesFait } from './consentement';
 
 /** Un client signale une fiche → file de modération → examen → action → journal. */
 test('signaler une fiche, puis la traiter en modération', async ({ page, browser }) => {
@@ -16,7 +17,7 @@ test('signaler une fiche, puis la traiter en modération', async ({ page, browse
   await expect(page.getByRole('heading', { name: 'Merci' })).toBeVisible();
 
   // L'équipe le voit dans les actions requises, puis dans la file.
-  const contexte = await browser.newContext();
+  const contexte = await browser.newContext({ storageState: choixCookiesFait });
   const admin = await contexte.newPage();
   await seConnecter(admin, d.comptes.super);
   await admin.getByRole('link', { name: /Signalements graves à traiter/ }).click();

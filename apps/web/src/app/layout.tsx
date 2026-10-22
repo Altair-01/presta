@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import './tailwind.css';
 import { FournisseurLangue } from '@/components/Langue';
 import { en } from '@presta/i18n';
@@ -11,6 +11,8 @@ import { MESURE_ACTIVE } from '@/lib/mesure';
 import { SurveillanceSession } from '@/components/SurveillanceSession';
 import { FournisseurToasts } from '@/components/Toasts';
 import { Mesure } from '@/components/Mesure';
+import { BandeauCookies } from '@/components/BandeauCookies';
+import { COOKIE_CONSENTEMENT, lireConsentement } from '@/lib/consentement';
 
 // Inter (charte « Orange ») : servie par le site lui-même (next/font la télécharge à la
 // compilation), aucune requête vers Google depuis le navigateur.
@@ -51,9 +53,11 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Racine commune : la plateforme (site) et l'espace administrateur (admin). */
 export default async function Racine({ children }: { children: React.ReactNode }) {
   const langue = await langueServeur();
-  // Mesure d'audience et de performance : une fois activée (lib/mesure.ts), et
-  // sur le site en ligne seulement (en local, Vercel ne sert pas ses scripts).
-  const mesure = MESURE_ACTIVE && estSiteEnLigne((await headers()).get('host'));
+  // Choix de la personne sur les traceurs facultatifs (bandeau de la première visite).
+  const consentement = lireConsentement((await cookies()).get(COOKIE_CONSENTEMENT)?.value);
+  // Mesure d'audience et de performance : une fois activée (lib/mesure.ts), sur le site en ligne
+  // seulement (en local, Vercel ne sert pas ses scripts), et après l'accord de la personne.
+  const mesure = MESURE_ACTIVE && consentement === 'mesure' && estSiteEnLigne((await headers()).get('host'));
   return (
     <html lang={langue} className={inter.variable}>
       <body>
@@ -61,6 +65,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
           <FournisseurToasts>
             {children}
             <SurveillanceSession />
+            <BandeauCookies choix={consentement} />
           </FournisseurToasts>
         </FournisseurLangue>
         {mesure ? <Mesure /> : null}

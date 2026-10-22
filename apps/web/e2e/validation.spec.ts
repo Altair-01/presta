@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lire } from './local';
 import { seConnecter } from './aides';
+import { choixCookiesFait } from './consentement';
 
 /**
  * Parcours de la mission : connexion admin → tableau de bord → prestataire en
@@ -28,7 +29,7 @@ test('valider un prestataire, de bout en bout', async ({ page, browser }) => {
   await expect(page.getByText(/Dossier à examiner, envoyé le/)).toHaveCount(0);
 
   // Le Super Admin retrouve l'action dans le journal.
-  const autre = await browser.newContext();
+  const autre = await browser.newContext({ storageState: choixCookiesFait });
   const admin = await autre.newPage();
   await seConnecter(admin, d.comptes.super, '/admin/journal');
   await admin.getByLabel('Action').selectOption('prestataire.valider');

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lire, service } from './local';
 import { seConnecter } from './aides';
+import { choixCookiesFait } from './consentement';
 
 /** Un client ouvre un litige → l'équipe ajoute une note interne puis tranche → le client voit la décision. */
 test('litige : ouverture, examen, décision', async ({ page, browser }) => {
@@ -18,7 +19,7 @@ test('litige : ouverture, examen, décision', async ({ page, browser }) => {
   await expect(page.getByRole('heading', { name: 'Qualité insuffisante' })).toBeVisible();
   const adresse = page.url();
 
-  const contexte = await browser.newContext();
+  const contexte = await browser.newContext({ storageState: choixCookiesFait });
   const admin = await contexte.newPage();
   await seConnecter(admin, d.comptes.super);
   await admin.getByRole('link', { name: /Litiges à traiter/ }).click();

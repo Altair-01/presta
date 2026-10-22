@@ -129,8 +129,11 @@ reconnue par une empreinte calculée à partir de la requête, effacée au bout 
 n'êtes suivi ni d'un jour à l'autre, ni d'un site à l'autre. Les résultats ne sont consultés
 que sous forme de statistiques. L'espace de l'équipe n'est pas mesuré.
 
-**Pour refuser cette mesure**, activez dans votre navigateur le signal « Global Privacy
-Control » ou l'option « Ne pas me pister » : le site ne charge alors aucun de ces outils.
+**Cette mesure n'a lieu qu'avec votre accord**, donné ou refusé dans le bandeau qui s'affiche à
+votre première visite (refuser est aussi simple qu'accepter) ; vous changez d'avis à tout moment
+par le lien « Gérer les cookies » en bas de page. Votre choix est retenu six mois, puis la
+question vous est reposée. Si votre navigateur envoie le signal « Global Privacy Control » ou
+« Ne pas me pister », cela vaut refus : rien n'est demandé ni chargé.
 
 > **À valider avant d'activer la mesure** (variable `MESURE_AUDIENCE` du site, inactive au
 > 6 octobre 2026) :
@@ -156,7 +159,7 @@ Control » ou l'option « Ne pas me pister » : le site ne charge alors aucun de
 | Examiner les litiges | Exécution du contrat |
 | Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; [À VALIDER : intérêt de la preuve, ou obligation légale] |
 | Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe, détecter les erreurs et les pannes | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
-| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12] |
+| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | Votre consentement, recueilli par le bandeau de la première visite et retirable à tout moment |
 | Répondre à vos demandes sur vos données | Obligation légale |
 | Tenir la comptabilité, lorsque des paiements seront ouverts | Obligation légale |
 
@@ -317,11 +320,17 @@ aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 | `sb-…-auth-token-code-verifier` | Sécuriser le lien « mot de passe oublié » | Le temps de la réinitialisation |
 | `presta-activite`, `presta-ouverture` | Fermer la session après une période d'inactivité ou au-delà d'une durée maximale fixées par l'équipe (illisibles par les scripts de la page) | 90 jours au plus |
 | `langue` | Retenir la langue choisie (français ou anglais) | Un an |
+| `consentement` | Retenir votre choix sur la mesure d'audience (accepter ou refuser) | Six mois |
 
-Aucun cookie tiers, publicitaire ou de mesure d'audience : la mesure du site (2.5) n'en dépose
-aucun et n'écrit rien sur l'appareil. Ces cookies étant nécessaires au
-service demandé, aucun consentement n'est recueilli ; vous pouvez les effacer dans votre
-navigateur, ce qui vous déconnecte.
+Aucun cookie tiers ni publicitaire. La mesure d'audience (2.5) ne dépose aucun cookie et n'écrit
+rien sur l'appareil ; elle n'est chargée qu'avec votre accord, demandé à la première visite et
+modifiable par le lien « Gérer les cookies » en bas de page. Les cookies ci-dessus sont
+nécessaires au service ; vous pouvez les effacer dans votre navigateur, ce qui vous déconnecte.
+
+Les photos des fiches sont servies par notre hébergeur de fichiers (Supabase), protégé par
+Cloudflare, qui peut tenter de déposer un cookie technique anti-abus (`__cf_bm`, 30 minutes) ;
+la plupart des navigateurs le refusent d'office, car il vient d'un autre site que
+prestakonnect.com, sans conséquence sur l'affichage.
 
 Sur les formulaires d'inscription, de connexion et de mot de passe oublié, la vérification
 anti-robot s'exécute dans un cadre servi par Cloudflare (voir la section 5).

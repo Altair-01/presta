@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { lire, service } from './local';
 import { seConnecter } from './aides';
 import { numeroTest } from './numero-test';
+import { choixCookiesFait } from './consentement';
 
 /**
  * Clôture bilatérale (docs/cloture/analyse.md) : le prestataire déclare la
@@ -43,7 +44,7 @@ test('clôture : le prestataire déclare, le client confirme, l’équipe voit l
     await expect.poll(async () => (await etat())?.etat_prestation).toBe('declaree_terminee');
 
     // Le client confirme depuis sa liste, récapitulatif et engagement sous les yeux.
-    const contexte = await browser.newContext();
+    const contexte = await browser.newContext({ storageState: choixCookiesFait });
     const pageClient = await contexte.newPage();
     await seConnecter(pageClient, client, '/reservations');
     await pageClient.getByRole('link', { name: 'Confirmer la prestation' }).click();
@@ -59,7 +60,7 @@ test('clôture : le prestataire déclare, le client confirme, l’équipe voit l
     await contexte.close();
 
     // L'équipe voit la clôture, le dossier intact, la chaîne intacte.
-    const contexteEquipe = await browser.newContext();
+    const contexteEquipe = await browser.newContext({ storageState: choixCookiesFait });
     const equipe = await contexteEquipe.newPage();
     await seConnecter(equipe, d.comptes.super, `/admin/reservations/${resa!.id}`);
     await expect(equipe.getByRole('heading', { name: 'Dossier de clôture' })).toBeVisible();

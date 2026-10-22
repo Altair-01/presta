@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { choixCookiesFait } from './consentement';
 
 /** Le site public : la recherche d'abord, la connexion visible, la langue en bas de page. */
 test('accueil : recherche, métiers, connexion', async ({ page }) => {
@@ -30,7 +31,7 @@ test('recherche : une date passée ne filtre rien, et la page le dit', async ({ 
 
 test('langue : automatique, puis au choix en bas de page', async ({ page, browser }) => {
   // Sans choix : la langue du navigateur.
-  const anglophone = await browser.newContext({ locale: 'en-GB' });
+  const anglophone = await browser.newContext({ storageState: choixCookiesFait, locale: 'en-GB' });
   const p = await anglophone.newPage();
   await p.goto('/');
   await expect(p.getByRole('heading', { level: 1 })).toContainText('The right professional');

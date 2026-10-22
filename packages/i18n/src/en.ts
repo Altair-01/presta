@@ -2303,4 +2303,9 @@ export const en: Record<string, string> = {
   "Indicatif : {pays} ({code}). Changer": "Country code: {pays} ({code}). Change",
   // Historique des numéros (20/10/2026)
   "Conservation de l’historique des numéros de téléphone (mois)": "Phone number history retention (months)",
+  // Bandeau de consentement (22/10/2026)
+  "Vos choix sur ce site": "Your choices on this site",
+  "Nous utilisons des cookies nécessaires au fonctionnement du site (session, langue). Avec votre accord, nous mesurons aussi la fréquentation et la rapidité des pages, sans publicité ni revente : cela nous aide à améliorer le service.": "We use cookies the site needs to work (session, language). With your consent, we also measure page visits and speed, with no advertising and no resale: it helps us improve the service.",
+  "En savoir plus": "Learn more",
+  "Gérer les cookies": "Manage cookies",
 };

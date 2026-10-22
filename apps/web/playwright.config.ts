@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { choixCookiesFait } from './e2e/consentement';
 
 /**
  * Tests de bout en bout de l'espace administrateur, sur la base LOCALE
@@ -20,6 +21,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3300',
     locale: 'fr-FR',
+    storageState: choixCookiesFait,
     trace: 'retain-on-failure',
   },
   projects: [
