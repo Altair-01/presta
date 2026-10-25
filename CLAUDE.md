@@ -444,6 +444,14 @@ erreur. `deployer-site.sh` refuse désormais de compiler dans ce cas.
   identifiant, et Vercel ne garde ces événements que sur l'offre Pro.
 - Tests : `e2e/seo.spec.ts`, `supabase/tests/23_seo.test.sql`, `lib/seo.test.ts`.
 
+**Site en construction** (25/10/2026, `lib/construction.ts`, branché dans `proxy.ts`) : `CONSTRUCTION=active`
+dans les variables du projet Vercel (ordinaire : `vercel env add CONSTRUCTION production --no-sensitive`),
+puis `deployer-site.sh` ; le retirer et redéployer pour rouvrir. Toute page publique répond 503
+(`Retry-After`, `noindex` : Google garde les pages connues) avec une page autonome sans script, en
+français ou en anglais. Restent ouverts : `/api` (sonde), `/auth`, textes juridiques (l'appli les
+ouvre), `/admin` et ce qui y mène (connexion, mot de passe, `/compte/telephone`). Aperçu complet :
+`CONSTRUCTION_APERCU=<clé>`, puis `/?apercu=<clé>` (cookie 30 jours, `/?apercu=fin` le retire).
+
 **Bandeau de consentement** (22/10/2026, `components/BandeauCookies.tsx`, `lib/consentement.ts`) : à la
 première visite, « Refuser » et « Accepter » de même forme, sans bloquer la page ; choix gardé six
 mois dans le cookie `consentement` (`mesure` | `refus`), lu par le layout racine ; « Gérer les

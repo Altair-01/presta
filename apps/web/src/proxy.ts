@@ -6,6 +6,7 @@ import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
 import { CLE_CAPTCHA, ORIGINE_TURNSTILE } from './lib/captcha';
 import { estLectureAutomatique, estRobotAdmis, estSiteEnLigne } from './lib/robots';
 import { langueDeLAdresse, versionDans } from './lib/seo';
+import { CLE_APERCU, CONSTRUCTION_ACTIVE, COOKIE_APERCU, pageConstruction, resteOuvert } from './lib/construction';
 
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exemple.supabase.co');
 
@@ -122,6 +123,37 @@ export async function proxy(requete: NextRequest) {
   // production est concerné ; les aperçus de déploiement gardent leur adresse.
   if (requete.headers.get('host') === ANCIENNE_ADRESSE) {
     return NextResponse.redirect(new URL(requete.nextUrl.pathname + requete.nextUrl.search, ADRESSE_SITE), 308);
+  }
+
+  // Site en construction (lib/construction.ts) : page d'attente partout, sauf ce dont
+  // l'application et l'équipe ont besoin, et sauf pour qui a la clé d'aperçu.
+  if (CONSTRUCTION_ACTIVE) {
+    const apercu = requete.nextUrl.searchParams.get('apercu');
+    if (apercu && CLE_APERCU && (apercu === CLE_APERCU || apercu === 'fin')) {
+      const sans = new URL(requete.nextUrl);
+      sans.searchParams.delete('apercu');
+      const redirection = NextResponse.redirect(sans);
+      if (apercu === 'fin') redirection.cookies.delete(COOKIE_APERCU);
+      else redirection.cookies.set(COOKIE_APERCU, CLE_APERCU, { ...optionsCookies, maxAge: 60 * 60 * 24 * 30 });
+      return redirection;
+    }
+    const admis = CLE_APERCU !== '' && requete.cookies.get(COOKIE_APERCU)?.value === CLE_APERCU;
+    if (!admis && !resteOuvert(requete.nextUrl.pathname)) {
+      const choix = requete.cookies.get('langue')?.value;
+      const langue =
+        langueDeLAdresse(requete.nextUrl.pathname) ??
+        (choix === 'en' || (!choix && (requete.headers.get('accept-language') ?? '').trim().toLowerCase().startsWith('en')) ? 'en' : 'fr');
+      return new NextResponse(pageConstruction(langue), {
+        status: 503,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Retry-After': '86400',
+          'X-Robots-Tag': 'noindex',
+          'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        },
+      });
+    }
   }
 
   // Pages publiques en deux langues (lib/seo.ts) : la langue suit l'adresse. Qui a
