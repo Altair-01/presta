@@ -64,7 +64,10 @@ select is((select count(*)::int from cron.job where jobname = 'conservation'), 1
 
 -- Durée réglable : à 1 mois, la notification de 2 mois part aussi.
 update public.parametres set valeur = '1' where cle = 'conservation.notifications_mois';
-select is((public.purger_donnees_conservees() ->> 'notifications')::int, 1, 'la durée suit le paramètre');
+-- (Compté sur la seule personne de l'essai : la base peut avoir d'autres notifications de plus d'un mois.)
+select public.purger_donnees_conservees();
+select is((select count(*)::int from public.notifications where destinataire_id = 'd0000000-0000-4000-8000-000000000001'), 0,
+  'la durée suit le paramètre');
 
 -- Une tâche planifiée en échec donne une alerte.
 insert into cron.job_run_details (jobid, runid, job_pid, database, username, command, status, return_message, start_time, end_time)
