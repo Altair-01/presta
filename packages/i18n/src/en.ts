@@ -1876,6 +1876,8 @@ export const en: Record<string, string> = {
   "Jour non modifié. Vérifiez votre connexion.": "Day not changed. Check your connection.",
   "Impossible de charger ces informations.": "This information couldn’t be loaded.",
   "Cette page n’a pas pu s’afficher.": "This page couldn’t be displayed.",
+  "Cet écran n’a pas pu s’afficher.": "This screen couldn’t be displayed.",
+  "L’équipe a été prévenue. Réessayez ; si le problème continue, fermez puis rouvrez l’application.": "The team has been notified. Try again; if the problem continues, close and reopen the app.",
   "Vérifiez votre connexion, puis réessayez. Si le problème continue, écrivez-nous.": "Check your connection, then try again. If the problem continues, write to us.",
   "Cette page n’existe pas.": "This page doesn’t exist.",
   "Le lien est peut-être ancien, ou la fiche n’est plus publiée.": "The link may be old, or the profile is no longer published.",

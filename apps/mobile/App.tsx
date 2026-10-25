@@ -9,6 +9,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { CacheApercu } from './src/components/CacheApercu';
+import { FiletErreur } from './src/components/FiletErreur';
 import { FournisseurCoinFenetre } from './modules/coin-fenetre';
 
 export default function App() {
@@ -26,7 +27,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <FournisseurCoinFenetre>
-        <RootNavigator />
+        <FiletErreur>
+          <RootNavigator />
+        </FiletErreur>
         <CacheApercu />
       </FournisseurCoinFenetre>
     </SafeAreaProvider>

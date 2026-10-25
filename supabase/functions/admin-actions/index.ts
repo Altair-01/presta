@@ -33,7 +33,7 @@ function niveau(jeton: string): string | null {
   }
 }
 
-Deno.serve(async (requete) => {
+async function traiter(requete: Request): Promise<Response> {
   if (requete.method !== 'POST') return reponse(405, { erreur: 'methode' });
   const jeton = requete.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
   if (!jeton) return reponse(401, { erreur: 'session' });
@@ -63,7 +63,10 @@ Deno.serve(async (requete) => {
       .select('id, bucket, chemin')
       .order('id')
       .limit(500);
-    if (eFile) return reponse(500, { erreur: 'base' });
+    if (eFile) {
+    console.error('[admin-actions] base', eFile);
+    return reponse(500, { erreur: 'base' });
+  }
     let effaces = 0;
     for (const seau of [...new Set((file ?? []).map((f) => f.bucket))]) {
       const lot = (file ?? []).filter((f) => f.bucket === seau);
@@ -84,7 +87,10 @@ Deno.serve(async (requete) => {
   if (action === 'retirer_facteur') {
     const motif = typeof raison === 'string' ? raison : null;
     const { data, error } = await admin.rpc('admin_retirer_facteur', { acteur: acteur.id, personne, raison: motif, ip, agent });
-    if (error) return reponse(500, { erreur: 'base' });
+    if (error) {
+    console.error('[admin-actions] base', error);
+    return reponse(500, { erreur: 'base' });
+  }
     const resultat = data as { erreur?: string };
     if (resultat.erreur) {
       const statut = resultat.erreur === 'permission_refusee' ? 403 : resultat.erreur === 'introuvable' ? 404 : 422;
@@ -108,7 +114,10 @@ Deno.serve(async (requete) => {
   const { data, error } = await admin.rpc('admin_bloquer', {
     acteur: acteur.id, personne, bloquer, raison: typeof raison === 'string' ? raison : null, ip, agent,
   });
-  if (error) return reponse(500, { erreur: 'base' });
+  if (error) {
+    console.error('[admin-actions] base', error);
+    return reponse(500, { erreur: 'base' });
+  }
   const resultat = data as { erreur?: string; avant?: string };
   if (resultat.erreur) {
     const statut = resultat.erreur === 'permission_refusee' ? 403 : resultat.erreur === 'introuvable' ? 404 : 422;
@@ -127,4 +136,18 @@ Deno.serve(async (requete) => {
     return reponse(502, { erreur: 'authentification' });
   }
   return reponse(200, { resultat: bloquer ? 'bloque' : 'debloque' });
+}
+
+// Toute panne imprévue (réseau, réponse illisible) : une réponse JSON que les applications savent
+// lire (« erreur »), et le détail dans les journaux de la fonction (tableau de bord Supabase →
+// Edge Functions → Logs), jamais dans la réponse.
+Deno.serve(async (requete) => {
+  try {
+    const r = await traiter(requete);
+    if (r.status >= 500) console.error(`[%s] réponse %d`, 'admin-actions', r.status);
+    return r;
+  } catch (e) {
+    console.error('[%s] erreur imprévue', 'admin-actions', e);
+    return reponse(500, { erreur: 'serveur' });
+  }
 });

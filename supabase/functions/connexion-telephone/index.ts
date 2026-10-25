@@ -25,7 +25,7 @@ function reponse(statut: number, corps: Record<string, unknown>) {
 /** Même règle que la base (profils_contact_telephone_format). */
 const FORMAT = /^\+[1-9][0-9]{7,14}$/;
 
-Deno.serve(async (requete) => {
+async function traiter(requete: Request): Promise<Response> {
   if (requete.method !== 'POST') return reponse(405, { erreur: 'methode' });
   let corps: { telephone?: unknown; mot_de_passe?: unknown; captcha?: unknown };
   try {
@@ -40,7 +40,10 @@ Deno.serve(async (requete) => {
 
   const admin = createClient(URL_SUPABASE, CLE_SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: email, error } = await admin.rpc('email_par_telephone', { numero: telephone });
-  if (error) return reponse(500, { erreur: 'serveur' });
+  if (error) {
+    console.error('[connexion-telephone] serveur', error);
+    return reponse(500, { erreur: 'serveur' });
+  }
 
   const r = await fetch(`${URL_SUPABASE}/auth/v1/token?grant_type=password`, {
     method: 'POST',
@@ -57,5 +60,24 @@ Deno.serve(async (requete) => {
   }
   if (session.error_code === 'captcha_failed') return reponse(400, { erreur: 'captcha' });
   if (r.status === 429) return reponse(429, { erreur: 'patienter' });
+  // Supabase Auth en panne : ce n'est pas un mauvais mot de passe, ne pas le laisser croire.
+  if (r.status >= 500) {
+    console.error('[connexion-telephone] Supabase Auth a répondu %d', r.status);
+    return reponse(503, { erreur: 'serveur' });
+  }
   return reponse(400, { erreur: 'identifiants' });
+}
+
+// Toute panne imprévue (réseau, réponse illisible) : une réponse JSON que les applications savent
+// lire (« erreur »), et le détail dans les journaux de la fonction (tableau de bord Supabase →
+// Edge Functions → Logs), jamais dans la réponse.
+Deno.serve(async (requete) => {
+  try {
+    const r = await traiter(requete);
+    if (r.status >= 500) console.error(`[%s] réponse %d`, 'connexion-telephone', r.status);
+    return r;
+  } catch (e) {
+    console.error('[%s] erreur imprévue', 'connexion-telephone', e);
+    return reponse(500, { erreur: 'serveur' });
+  }
 });

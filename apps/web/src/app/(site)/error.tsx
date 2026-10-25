@@ -9,7 +9,7 @@ import { remonterErreur } from '@/lib/remontee';
  * détail technique, avec de quoi réessayer. Le détail reste dans les journaux
  * du serveur, sous l'empreinte de l'erreur.
  */
-export default function Erreur({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Erreur({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const { t } = useOutils();
   // Supervision (ANO-014). Une erreur du serveur (digest) est déjà remontée par instrumentation.ts.
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function Erreur({ error, reset }: { error: Error & { digest?: str
       <h1>{t('Cette page n’a pas pu s’afficher.')}</h1>
       <p>{t('Vérifiez votre connexion, puis réessayez. Si le problème continue, écrivez-nous.')}</p>
       <div className="ligne">
-        <button className="bouton plein" onClick={reset}>
+        <button className="bouton plein" onClick={() => retry()}>
           {t('Réessayer')}
         </button>
         <Link className="bouton vide" href="/">

@@ -1207,6 +1207,13 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
   La page dit aussi si la clé Resend est posée dans Vault (jamais sa valeur), combien d'e-mails
   sont partis et ce que Resend en a dit (`etat_emails`, 08/10/2026) : sans clé, rien ne part,
   alertes comprises, et rien d'autre ne le signale.
+- **Erreurs imprévues** (25/10/2026) : jamais de message technique à l'écran, toujours une phrase
+  traduite et de quoi réessayer ; le détail part à la Supervision. Appli : `FiletErreur` autour de
+  la navigation (un écran qui plante ne ferme plus l'appli). Site : `(site)/error.tsx` (aussi pour
+  l'admin) et `global-error.tsx` (mise en page racine), bouton `retry()` — pas `reset()`, qui
+  réaffiche sans recharger les données. Fonctions serveur : toute panne répond `{ erreur }` en JSON et
+  s'écrit dans leurs journaux (`console.error`, tableau de bord → Edge Functions → Logs) ;
+  `connexion-telephone` répond 503 `serveur` si Supabase Auth est en panne (pas « identifiants »).
 
 ## Non négociables sécurité
 - RLS activée sur toute nouvelle table, sans exception, dès la migration qui la crée.

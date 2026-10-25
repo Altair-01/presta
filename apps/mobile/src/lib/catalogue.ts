@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Categorie } from '@presta/types';
 import { supabase } from './supabase';
 import { t } from './langue';
+import { remonterErreur } from './remontee';
 
 export type Metier = Categorie & { nbPrestataires: number };
 export type Famille = Categorie & { metiers: Metier[] };
@@ -51,8 +52,11 @@ export function useCatalogue() {
     chargerCatalogue()
       .then(setFamilles)
       .catch((e: unknown) => {
+        // Le message technique (en anglais, « Network request failed »…) part à la Supervision,
+        // pas à l'écran.
+        remonterErreur(e, 'catalogue');
         setFamilles(null);
-        setErreur(e instanceof Error ? e.message : t('Catalogue indisponible'));
+        setErreur(t('Catalogue indisponible'));
       });
   }, []);
 
