@@ -9,6 +9,9 @@
 #   4. Le lint ne relève aucune erreur (oxlint), et les tests unitaires
 #      passent (Vitest) — ANO-044.
 #   5. Les tests de la base (pgTAP) passent, sur la base locale.
+#   6. Aucune faille critique dans les dépendances livrées (pnpm audit) —
+#      26/10/2026 : la CI l'avait vu, le déploiement du 25/10 était passé quand
+#      même (Next.js, exécution de code à distance).
 #
 # Appelé par deployer-site.sh, build-ios.sh et build-android.sh.
 # PRESTA_SANS_TESTS_BASE=1 saute seulement l'étape 4, quand la base locale
@@ -61,6 +64,18 @@ elif [ "${PRESTA_SANS_TESTS_BASE:-}" = "1" ]; then
 else
   echo "La base locale n'est pas démarrée : supabase start, ou PRESTA_SANS_TESTS_BASE=1." >&2
   exit 1
+fi
+
+echo "  · Failles des dépendances"
+# Bloque sur « critical », comme la CI. Sans réseau, le registre ne répond pas : on le dit,
+# sans bloquer (l'audit n'est alors pas fait, la CI le refera).
+if ! sortie="$(pnpm audit --prod --audit-level critical 2>&1)"; then
+  if printf '%s' "$sortie" | grep -q "critical"; then
+    printf '%s\n' "$sortie" | grep -E "critical|Package|Patched|More info" >&2
+    echo "Faille critique dans une dépendance : mettre à jour avant de déployer." >&2
+    exit 1
+  fi
+  echo "    audit impossible (registre injoignable ?) — la CI le refera" >&2
 fi
 
 echo "  ✓ Tout est en ordre"

@@ -368,6 +368,11 @@ depuis `apps/web` casse la résolution des paquets du monorepo) :
 Retirer le fichier de développement le temps de la compilation n'est pas une
 précaution : Next le lirait sinon, et la production pointerait la base locale.
 
+**Garde-fous du déploiement** (26/10/2026) : `deployer-site.sh` refuse un site ou des paquets
+modifiés sans commit, et un commit dont la CI a échoué ; `controles.sh` refuse aussi une faille
+critique dans les dépendances livrées (`pnpm audit --prod --audit-level critical`, comme la CI).
+Le 25/10, la CI était rouge (Next.js, exécution de code à distance) et le déploiement était passé.
+
 **Migrations en production : `./scripts/pousser-migrations.sh`** plutôt que `supabase db push`
 (07/10/2026, ANO-045) : sauvegarde de la production (schéma, puis données de `public` et `auth`)
 dans `~/Developer/presta-cles/sauvegardes/<date>/`, puis `db push`. Retour arrière (site, base,

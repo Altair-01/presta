@@ -15,6 +15,25 @@ if [ -s "$HOME/.nvm/nvm.sh" ]; then
   . "$HOME/.nvm/nvm.sh"
   nvm use 24 >/dev/null
 fi
+# On déploie ce qui est dans le dépôt, pas un état de travail : sinon la production ferait
+# tourner un code que ni Git ni la CI n'ont vu (26/10/2026).
+if [ -n "$(git status --porcelain -- apps/web packages pnpm-lock.yaml)" ]; then
+  echo "✗ Modifications non commitées dans le site ou les paquets :" >&2
+  git status --short -- apps/web packages pnpm-lock.yaml >&2
+  echo "Commitez et poussez d'abord." >&2
+  exit 1
+fi
+# La CI du commit déployé : rouge, on s'arrête ; pas encore finie ou introuvable, on le dit.
+if command -v gh >/dev/null 2>&1; then
+  ci="$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" -L 1 --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"' 2>/dev/null || true)"
+  case "$ci" in
+    "completed success") ;;
+    "completed "*) echo "✗ La CI a échoué sur ce commit ($ci) : gh run list --workflow ci.yml" >&2; exit 1 ;;
+    "") echo "  (CI introuvable pour ce commit : pas encore poussé ?)" >&2 ;;
+    *) echo "  (CI encore en cours sur ce commit : les contrôles locaux font foi)" >&2 ;;
+  esac
+fi
+
 # Contrôles avant mise en production : rien ne part si l'un échoue.
 ./scripts/controles.sh
 
