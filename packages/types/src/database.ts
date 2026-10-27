@@ -1914,6 +1914,7 @@ export type Database = {
           validation_rappel_le: string | null
           validee_le: string | null
           vue_le: string | null
+          activite_ligne: Json | null
           etat_de_cloture: Json | null
           fin_creneau: string | null
           montant_reservation: number | null
@@ -2258,6 +2259,10 @@ export type Database = {
     Functions: {
       a_la_permission: { Args: { permission: string }; Returns: boolean }
       acompte_possible: { Args: { prestataire: string }; Returns: boolean }
+      activite_ligne: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: Json
+      }
       admin_actions_requises: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2960,6 +2965,7 @@ export type Database = {
         }
         Returns: string
       }
+      mon_activite: { Args: Record<PropertyKey, never>; Returns: Json }
       mon_entreprise: { Args: Record<PropertyKey, never>; Returns: Json }
       mon_litige: { Args: { litige: string }; Returns: Json }
       montant_reservation: {

@@ -64,12 +64,15 @@ function CarteDemande({
   pourLeClient,
   uid,
   onChange,
+  garderPosition,
 }: {
   reservation: ReservationListee;
   horodatage: string;
   pourLeClient: boolean;
   uid?: string;
   onChange: () => void;
+  /** Avant un changement de hauteur voulu (historique ouvert) : le fil ne saute pas en bas. */
+  garderPosition?: () => void;
 }) {
   const { c } = useTheme();
   const [annulation, setAnnulation] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
@@ -156,7 +159,7 @@ function CarteDemande({
           {annulation.erreur}
         </Typo>
       ) : null}
-      <Historique reservationId={r.id} />
+      <Historique reservationId={r.id} avantChangement={garderPosition} />
     </View>
   );
 }
@@ -576,6 +579,9 @@ export function FilScreen({ route, navigation, integre }: Props) {
                     pourLeClient={jeSuisClient}
                     uid={uid}
                     onChange={recharger}
+                    garderPosition={() => {
+                      garderPosition.current = true;
+                    }}
                   />
                 ) : null;
               }

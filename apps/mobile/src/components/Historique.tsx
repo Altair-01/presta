@@ -13,21 +13,24 @@ import { Button } from './Button';
  * chaînée à la précédente par son empreinte. Chargé à l'ouverture ; lisible par les deux parties
  * (`historique_reservation`), sans IP, navigateur ni identité.
  */
-export function Historique({ reservationId }: { reservationId: string }) {
+export function Historique({ reservationId, avantChangement }: { reservationId: string; avantChangement?: () => void }) {
   const { c } = useTheme();
   const [ouvert, setOuvert] = useState(false);
   const [etapes, setEtapes] = useState<EvenementHistorique[] | null>(null);
   const [echec, setEchec] = useState(false);
 
+  // Chaque changement de hauteur est annoncé (un fil de messages ne doit pas sauter en bas).
   async function charger() {
     setEchec(false);
     const { data, error } = await supabase.rpc('historique_reservation', { reservation: reservationId });
+    avantChangement?.();
     if (error) return setEchec(true);
     setEtapes((data ?? []) as EvenementHistorique[]);
   }
 
   function basculer() {
     if (!ouvert && !etapes) void charger();
+    avantChangement?.();
     setOuvert(!ouvert);
   }
 
