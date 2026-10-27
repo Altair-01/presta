@@ -390,8 +390,9 @@ Le 25/10, la CI était rouge (Next.js, exécution de code à distance) et le dé
 dans `~/Developer/presta-cles/sauvegardes/<date>/`, puis `db push`. Retour arrière (site, base,
 fonctions, applis) : `docs/exploitation/retour-arriere.md`.
 
-**Un push sur `main` ne déploie pas** (07/10/2026) : `apps/web/vercel.json`,
-`git.deploymentEnabled.main = false`. Le projet Vercel est relié au dépôt GitHub,
+**Un push ne déploie pas** (07/10/2026 pour `main`, toutes les branches depuis le 27/10/2026) :
+`apps/web/vercel.json`, `git.deploymentEnabled = false` — une branche poussée faisait sinon un
+déploiement de prévisualisation, construit avec les variables du projet. Le projet Vercel est relié au dépôt GitHub,
 et jusque-là chaque push partait en production dans la minute, sans les contrôles
 du script (`scripts/controles.sh` : migrations en production, traductions, types,
 tests de la base) et parfois avant la migration dont le code dépendait. Le site ne
