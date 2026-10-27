@@ -106,7 +106,7 @@ update public.reservations set reponse_attendue_avant = now() + interval '6 hour
  where id in ('c0000000-0000-4000-8000-000000000010', 'c0000000-0000-4000-8000-000000000011');
 -- La seconde a déjà un devis : rien à relancer.
 insert into public.propositions (reservation_id, lignes, total_fcfa, valable_jusqu_au)
-values ('c0000000-0000-4000-8000-000000000011', '[{"libelle": "Prestation", "montant": 10000}]', 10000, now() + interval '7 days');
+values ('c0000000-0000-4000-8000-000000000011', '[{"libelle": "Prestation", "montant_fcfa": 10000}]', 10000, now() + interval '7 days');
 set local session_replication_role = origin;
 delete from public.notifications where destinataire_id = 'a0000000-0000-4000-8000-000000000002';
 
