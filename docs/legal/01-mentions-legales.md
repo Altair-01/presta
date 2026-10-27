@@ -2,7 +2,7 @@
 
 > **Projet à valider.** Les champs entre crochets doivent être complétés par l'éditeur ;
 > le document doit être relu par un avocat inscrit au barreau du Sénégal avant publication.
-> Version 0.3 — 1er octobre 2026.
+> Version 0.4 — 27 octobre 2026.
 
 Les présentes mentions concernent le site **prestakonnect.com** et les applications mobiles
 **Presta Konnect** pour iPhone et Android (ensemble, les « Services »).

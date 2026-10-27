@@ -1,7 +1,7 @@
 # Conditions générales d'utilisation
 
 > **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat inscrit
-> au barreau du Sénégal indispensable avant publication. Version 0.3 — 1er octobre 2026.
+> au barreau du Sénégal indispensable avant publication. Version 0.4 — 27 octobre 2026.
 
 **Dernière mise à jour** : [DATE DE PUBLICATION]
 
@@ -49,7 +49,17 @@ L'inscription est réservée aux personnes physiques majeures (18 ans révolus) 
 morales régulièrement constituées, représentées par une personne habilitée.
 
 À l'inscription, l'Utilisateur indique s'il s'inscrit comme Client ou comme Prestataire. Il
-garantit l'exactitude des informations fournies et les tient à jour. Il est responsable de la
+garantit l'exactitude des informations fournies et les tient à jour.
+
+**Numéro de téléphone.** Tout compte comporte un numéro de téléphone portable, qui appartient
+à l'Utilisateur et ne peut être associé qu'à un seul compte. Un compte qui n'en a pas le
+renseigne à sa connexion suivante avant d'accéder aux Services. L'Utilisateur se connecte avec
+son adresse électronique ou ce numéro, et son mot de passe. Il est averti dans les Services
+lorsque son numéro est enregistré après l'inscription, changé ou retiré. Lorsque la vérification par SMS sera
+ouverte, un numéro vérifié par son titulaire sur un autre compte sera retiré du compte qui
+l'avait déclaré sans vérification.
+
+L'Utilisateur est responsable de la
 confidentialité de son mot de passe et de l'activité menée depuis son compte ; toute
 utilisation frauduleuse est signalée sans délai à contact@prestakonnect.com.
 
@@ -73,10 +83,11 @@ le paiement). Lorsque ce service sera ouvert, seul un Prestataire dont le NINEA 
 paiement continuera de se régler directement entre le Client et le Prestataire, hors de la
 Plateforme.
 
-> Note de travail (16/10/2026) : décision de l'éditrice — **lancement sans acompte en ligne**
-> (lot B reporté). Faire valider par l'avocat cette rédaction au futur, la distinction entre
-> prestataires avec et sans NINEA / RCCM, et la responsabilité de la Plateforme pour un paiement
-> réglé hors ligne.
+> Note de travail (27/10/2026) : l'acompte en ligne fait partie du premier déploiement (décision
+> de l'éditrice du 17/10/2026), mais n'ouvrira qu'une fois l'agrégateur de paiement choisi et
+> son compte marchand ouvert. D'ici là, la rédaction reste au futur. Faire valider par l'avocat
+> cette rédaction, la distinction entre prestataires avec et sans NINEA / RCCM, et la
+> responsabilité de la Plateforme pour un paiement réglé hors ligne.
 
 **Mention « vérifié ».** Elle signifie que ces éléments ont été contrôlés à la date indiquée ;
 elle ne garantit ni la qualité des prestations, ni les qualifications professionnelles du
@@ -105,6 +116,20 @@ Les Utilisateurs s'engagent à n'y échanger que ce qui est utile à la prestati
 injurieux, discriminatoires ou menaçants, ni sollicitation étrangère à l'objet des Services.
 Un message peut être signalé à l'équipe (article 9) : seul le message signalé lui est alors
 transmis.
+
+**Coordonnées masquées.** Tant qu'aucune réservation n'est confirmée entre eux, les
+coordonnées écrites dans une conversation, une demande ou un devis (numéros de téléphone,
+adresses électroniques, liens vers des messageries ou des réseaux sociaux, pseudonymes) sont
+remplacées automatiquement par la mention « [coordonnées masquées] », et le texte d'origine
+n'est pas conservé. Ces échanges restent ainsi dans les Services, où ils sont protégés et
+peuvent servir en cas de litige. La Plateforme garde trace, sans leur contenu, des messages
+ainsi masqués ; des tentatives répétées de contournement peuvent conduire aux mesures de
+l'article 12. Une fois la réservation confirmée, les parties peuvent échanger leurs
+coordonnées.
+
+> Note de travail (27/10/2026) : à l'ouverture de l'acompte en ligne, le démasquage pourra
+> n'intervenir qu'au paiement de l'acompte (Prestataires dont le NINEA ou le RCCM est vérifié).
+> Faire valider par l'avocat cette restriction des échanges et sa proportionnalité.
 
 Chaque Utilisateur peut **bloquer** un autre Utilisateur depuis leur conversation. Plus aucun
 message, photo, document ni devis ne peut alors être échangé entre eux, dans un sens comme

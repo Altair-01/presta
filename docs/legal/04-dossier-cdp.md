@@ -4,7 +4,7 @@
 > personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires
 > officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur
 > ce document. Le régime applicable à chaque traitement est à **confirmer avec la CDP et
-> l'avocat**. Version 0.3 — 1er octobre 2026.
+> l'avocat**. Version 0.4 — 27 octobre 2026.
 
 ## 1. Pourquoi, et quand
 
@@ -44,7 +44,8 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
   téléphone portable (obligatoire depuis le 17/10/2026 ; identifiant de connexion avec le mot de
   passe, un compte par numéro), prénom, nom, nom d'affichage, présentation, ville, région, photo
   de profil et bannière (facultatifs), statut du compte et motif, dates de création et de dernière
-  connexion.
+  connexion ; historique des changements de numéro (date, origine, numéros masqués), lisible par
+  la seule personne, [12] mois.
 - **Destinataires** : la personne ; l'équipe (assistance, modération) ; Supabase
   (hébergement), Resend (e-mails de compte) ; Cloudflare (vérification anti-robot à
   l'inscription, à la connexion et à la réinitialisation : adresse IP et caractéristiques
@@ -109,7 +110,11 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Finalité** : permettre aux parties d'échanger avant et pendant une prestation.
 - **Personnes** : clients, prestataires.
 - **Données** : messages, photos, vidéos, documents PDF, accusés de lecture ; personnes
-  bloquées (auteur, personne bloquée, date).
+  bloquées (auteur, personne bloquée, date). **Coordonnées masquées** (09/10/2026) : tant
+  qu'aucune réservation n'est confirmée, les coordonnées écrites sont remplacées par
+  « [coordonnées masquées] » sans que le texte d'origine soit gardé ; chaque masquage est noté
+  sans texte (auteur, conversation, source, date), et l'équipe n'en voit que le nombre par
+  personne (lutte contre le contournement de la plateforme).
 - **Destinataires** : les deux participants seulement. L'équipe voit le seul message qui lui
   est signalé ; l'export d'une personne pour sa propre demande d'accès comprend les messages
   qu'elle a écrits. Stockage privé, liens signés d'une heure. Un blocage n'est visible que de
@@ -259,9 +264,18 @@ Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 Ces engagements figurent dans la politique ; ils doivent être tenus par le code avant
 l'ouverture au public :
 
-1. **Purge des pièces de vérification** [6] mois après la décision (tâche planifiée).
-2. **Purge des notifications** de plus de [12] mois.
-3. **Purge ou anonymisation** des conversations et réservations au-delà de [3] ans.
-4. Adresse **donnees@** créée et reliée au traitement des demandes (module « Données
-   personnelles » de l'espace d'administration).
-5. Mention de la date de version des CGU acceptée à l'inscription.
+Fait (état au 27/10/2026) :
+
+- **Pièces de vérification** effacées à la validation, au plus tard 30 jours après le dépôt
+  (tâche quotidienne, 13/10/2026).
+- **Purge quotidienne** (17/10/2026) des notifications, signalements traités, litiges clos,
+  demandes sur les données traitées et historique des numéros, selon les durées réglées dans
+  l'administration (Paramètres → Confidentialité) : il suffit d'y reporter les durées arrêtées.
+- **Version des CGU acceptée** enregistrée à l'inscription, avec sa date.
+- Module « Données personnelles » de l'administration (file des demandes, échéance de 30 jours).
+
+Reste à faire :
+
+1. **Purge ou anonymisation** des réservations, conversations et historiques au-delà de [3]
+   ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
+2. Adresse **donnees@** à créer chez IONOS, puis à indiquer dans la politique.

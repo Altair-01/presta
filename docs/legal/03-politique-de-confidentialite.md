@@ -2,7 +2,7 @@
 
 > **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat
 > indispensable, et formalités auprès de la CDP à accomplir avant l'ouverture au public
-> (voir le dossier CDP). Version 0.3 — 1er octobre 2026.
+> (voir le dossier CDP). Version 0.4 — 27 octobre 2026.
 
 **Dernière mise à jour** : [DATE DE PUBLICATION]
 
@@ -77,6 +77,18 @@ garde que le nombre de messages et leur empreinte, jamais leur contenu.
 > suppression d'un compte (preuve). Sa seule voie d'effacement est la suppression de la
 > réservation, à l'échéance de la durée de conservation (purge à mettre en place). Durée, et
 > conservation après suppression du compte, à confirmer au regard du droit d'effacement.
+
+**Historique de votre numéro de téléphone** : chaque enregistrement, changement ou retrait de
+votre numéro, avec sa date et son origine (inscription, déclaration, vérification par SMS,
+retrait) ; les numéros n'y figurent que masqués (début et deux derniers chiffres). Vous seul
+le consultez.
+
+**Coordonnées masquées dans les conversations** : tant qu'aucune réservation n'est confirmée,
+les coordonnées écrites dans un message, une demande ou un devis sont remplacées par
+« [coordonnées masquées] », et le texte d'origine n'est pas conservé (CGU, article 6). Chaque
+masquage est noté, sans le texte : l'auteur, la conversation et la date. L'équipe voit
+seulement combien de fois une personne a tenté d'en transmettre, pour repérer les
+contournements répétés.
 
 Si vous activez les notifications sur votre téléphone : **l'identifiant de notification** de
 l'appareil et sa plateforme (iOS ou Android), et un journal technique des envois (date,
@@ -174,7 +186,8 @@ avis qui le concernent, signés du **prénom et des initiales** de leur auteur.
 
 **Votre interlocuteur seul** : votre nom, la demande que vous lui adressez (dont le lieu de
 la prestation) et le contenu de votre conversation. Votre adresse électronique et votre
-téléphone ne lui sont pas communiqués par les Services.
+téléphone ne lui sont pas communiqués par les Services ; et tant qu'aucune réservation n'est
+confirmée entre vous, les coordonnées écrites dans la conversation sont masquées (2.3).
 
 **Vous seul** : votre adresse électronique, votre téléphone, vos notifications, vos favoris,
 les personnes que vous avez bloquées, la liste de vos réservations. Pour un prestataire : son
@@ -250,6 +263,7 @@ de ces garanties à [donnees@prestakonnect.com].
 | Historique d'une réservation et dossier de clôture | [3] ans après la clôture, puis supprimés avec la réservation ; conservés tels quels à la suppression du compte, pour la preuve |
 | Avis publiés | Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte |
 | Notifications | [12] mois |
+| Trace des coordonnées masquées (auteur, conversation, date, sans le texte) | [À CONFIRMER : durée de la conversation] |
 | Historique des changements de votre numéro de téléphone (numéros masqués : début et deux derniers chiffres) | [12] mois |
 | Identifiants de notification des appareils | Jusqu'à la déconnexion, ou dès que l'appareil n'est plus joignable |
 | Signalements et litiges | [3] ans après leur clôture |
@@ -312,7 +326,8 @@ aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 
 ## 11. Cookies et stockage sur votre appareil
 
-**Sur le site**, seuls deux types de cookies sont posés, tous deux nécessaires :
+**Sur le site**, seuls les cookies suivants sont posés, tous nécessaires au service ou à
+l'enregistrement de vos choix :
 
 | Cookie | Rôle | Durée |
 |---|---|---|

@@ -426,7 +426,7 @@ export const ADRESSE_SITE_PUBLIC = 'https://prestakonnect.com';
  * présentées à l'inscription, gardée avec le profil comme preuve de
  * l'acceptation. Suit docs/legal (scripts/juridique.mjs le vérifie).
  */
-export const VERSION_CONDITIONS = '0.3';
+export const VERSION_CONDITIONS = '0.4';
 
 /**
  * Nom d'un client tel que le voit un prestataire : son nom, sinon « Client
