@@ -349,3 +349,21 @@ export function momentDemande(r: ReservationListee): string {
   if (r.hors_calendrier) return t('À livrer pour le {date}', { date: dateCourte(r.date_evenement) });
   return resumeCreneau(r);
 }
+
+/**
+ * Adresse précise d'une réservation si on a le droit de la lire (D4) : le client toujours, le
+ * prestataire après confirmation ou si le client l'a partagée. null sinon, ou pendant le chargement.
+ */
+export function useAdresse(reservationId: string, statut: string) {
+  const [adresse, setAdresse] = useState<string | null>(null);
+  useEffect(() => {
+    let vivant = true;
+    supabase.rpc('adresse_reservation', { reservation: reservationId }).then(({ data }) => {
+      if (vivant) setAdresse((data as string | null) ?? null);
+    });
+    return () => {
+      vivant = false;
+    };
+  }, [reservationId, statut]);
+  return adresse;
+}

@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
-import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, QuestionDemande } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, QuestionDemande, ChampsAdresse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -73,6 +73,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   const [quantite, setQuantite] = useState('');
   const [options, setOptions] = useState<Record<string, number>>({});
   const [message, setMessage] = useState('');
+  // D4 : la zone part avec la demande, l'adresse précise à la confirmation (sauf partage).
+  const [zone, setZone] = useState('');
+  const [partageAdresse, setPartageAdresse] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const enAttenteDeCompte = useRef(false);
@@ -221,6 +224,8 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
         options_choisies: Object.entries(options).map(([id, n]) => ({ id, quantite: n })),
         quantite: demandeQuantite ? Number(quantite) : null,
         lieu: lieu ? reponsesEnvoyees[lieu.cle].slice(0, 200) : null,
+        zone: zone.trim() || null,
+        partage_adresse: partageAdresse,
         nb_personnes: personnes ? Number(reponsesEnvoyees[personnes.cle]) || null : null,
         message: message.trim() || null,
         serie_frequence: serie?.frequence ?? null,
@@ -425,6 +430,12 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                   </View>
                 );
               })}
+            </View>
+          ) : null}
+
+          {p.champs.some((q) => q.type === 'lieu') ? (
+            <View style={styles.section}>
+              <ChampsAdresse zone={zone} onZone={setZone} partage={partageAdresse} onPartage={setPartageAdresse} />
             </View>
           ) : null}
 

@@ -1254,6 +1254,13 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
 - Aucune donnée bancaire stockée côté application — uniquement des références de transaction Wave/Orange Money.
 - Aucun secret, clé API ou token dans le code versionné.
 
+## Adresse du client (D4, 28/10/2026)
+L'adresse précise n'est lisible du prestataire qu'**après confirmation**, ou plus tôt si le client la
+partage (`partage_adresse`). Elle vit dans `reservations_adresses` (RLS, aucune écriture par l'API) ;
+`reservations.lieu` porte la **zone** avant confirmation et reprend l'adresse à la confirmation (builds
+anciennes comprises). Les réponses « lieu » des modèles en sont retirées. Lecture :
+`adresse_reservation(id)`. Détail et reprise des données : `docs/product/08-d4-adresse.md`.
+
 ## Audit fonctionnel (27/10/2026)
 `docs/product/` : inventaire vérifié dans le code (01), parcours (02), roadmap P0 / P1 / P2 et décisions
 en attente D1 à D5 (03), plan (04), validation (05).
