@@ -25,6 +25,7 @@ import { Connecte } from '@/components/Connecte';
 import { Signaler } from '@/components/Signaler';
 import { Visionneuse } from '@/components/Visionneuse';
 import { AnnulerDemande } from '@/components/AnnulerDemande';
+import { Historique } from '@/components/Historique';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
 
@@ -86,6 +87,7 @@ function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: Reserva
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </span>
       {pourLeClient && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={onChange} /> : null}
+      <Historique reservationId={r.id} o={o} />
     </article>
   );
 }

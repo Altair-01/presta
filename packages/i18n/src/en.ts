@@ -2331,4 +2331,18 @@ export const en: Record<string, string> = {
   "{n} prestataires n’ont pas publié leurs horaires : la date est à confirmer avec eux.": "{n} providers haven’t published their hours: the date needs to be confirmed with them.",
   "Un prestataire n’a pas publié ses horaires : la date est à confirmer avec lui.": "One provider hasn’t published their hours: the date needs to be confirmed with them.",
   "Voir aussi les dates à confirmer": "Also show dates to be confirmed",
+  // Historique d'une réservation (28/10/2026)
+  "Historique ouvert": "History started",
+  "Devis envoyé": "Quote sent",
+  "Devis refusé": "Quote declined",
+  "Étape enregistrée": "Step recorded",
+  "par le client": "by the client",
+  "par l’équipe Presta Konnect": "by the Presta Konnect team",
+  "automatiquement": "automatically",
+  "Historique de la réservation": "Booking history",
+  "Historique indisponible. Vérifiez votre connexion, puis réessayez.": "History unavailable. Check your connection, then try again.",
+  "Aucune étape enregistrée pour l’instant.": "No step recorded yet.",
+  "sans réponse avant l’échéance": "no reply before the deadline",
+  "empreinte": "fingerprint",
+  "Chaque étape est enregistrée par le serveur et liée à la précédente par son empreinte : une modification serait détectée.": "Each step is recorded by the server and linked to the previous one by its fingerprint: any change would be detected.",
 };

@@ -50,3 +50,36 @@ test('demande à date passée : plus de « Confirmer », « Refuser » la clôt'
     await s.auth.admin.deleteUser(clientId);
   }
 });
+
+/** Lot P1-1 : l'historique certifié se lit depuis le fil, par le client comme par le prestataire. */
+test('historique : le client et le prestataire lisent les étapes de la réservation', async ({ page }) => {
+  const d = lire();
+  const s = service();
+  const client = { email: `historique-${Date.now()}@audit.test`, motDePasse: `Historique-${Date.now()}A1` };
+  const { data: cree, error: eC } = await s.auth.admin.createUser({
+    email: client.email,
+    password: client.motDePasse,
+    email_confirm: true,
+    user_metadata: { telephone: numeroTest(), nom_complet: 'Client Historique E2E', role: 'client' },
+  });
+  if (eC) throw eC;
+  const demain = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  const { data: resa, error } = await s
+    .from('reservations')
+    .insert({ client_id: cree.user.id, prestataire_id: d.fiche2, date_evenement: demain, message: 'Historique E2E' })
+    .select('id, conversation_id')
+    .single();
+  if (error) throw error;
+  try {
+    await seConnecter(page, d.comptes.presta2, `/messages/${resa!.conversation_id}`);
+    await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+    await expect.poll(async () => (await s.from('reservations').select('statut').eq('id', resa!.id).single()).data?.statut).toBe('confirmee');
+    await page.getByText('Historique de la réservation').click();
+    await expect(page.getByText('Demande envoyée')).toBeVisible();
+    await expect(page.getByText('Réservation confirmée')).toBeVisible();
+    await expect(page.getByText(/empreinte [0-9a-f]{4} [0-9a-f]{4}/).first()).toBeVisible();
+  } finally {
+    await s.from('reservations').delete().eq('id', resa!.id);
+    await s.auth.admin.deleteUser(cree.user.id);
+  }
+});

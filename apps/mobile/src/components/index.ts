@@ -29,3 +29,4 @@ export { PhotoProfil, Banniere, RATIO_BANNIERE } from './ImageProfil';
 export { Recadrage } from './Recadrage';
 export { SaisieNumero } from './SaisieNumero';
 export { ChampTelephone } from './ChampTelephone';
+export { Historique } from './Historique';
