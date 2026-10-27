@@ -17,7 +17,8 @@ prestataire sans horaires reste réservable.
 
 | Suite | Commande | Résultat |
 |---|---|---|
-| Nouveaux tests de base (P0-1 à P0-3) | `supabase test db supabase/tests/30_audit_fonctionnel.test.sql` | 17 / 17 |
+| Nouveaux tests de base (P0-1 à P0-3) | `supabase test db supabase/tests/30_audit_fonctionnel.test.sql` | 18 / 18 |
+| Non-régression des parcours | `supabase test db supabase/tests/31_types_reservation.test.sql` | 11 / 11 |
 | Toute la base | `supabase test db` | PASS (toutes suites) |
 | Unitaires | `pnpm test` | 42 / 42 (dont 9 nouveaux : `packages/schemas/src/reservations.test.ts`) |
 | Lint | `pnpm lint` | 0 erreur |
@@ -31,13 +32,20 @@ Cas négatifs couverts : confirmation d'une date passée, d'un jour fermé depui
 demande déjà chiffrée, d'une date passée, deuxième passage (pas de doublon) ; lecture de la table des
 relances par l'API ; appel de la fonction interne par `anon`.
 
-## Non vérifié
+## Vérifications complémentaires (demande du 27/10, après la PR #1)
 
-- **Écrans de l'appli** : compilés (TypeScript), non vus au simulateur — `apps/mobile/.env` vise la
-  production, qui n'a pas encore les migrations. À vérifier sur la build 28, base locale ou après mise en
-  production.
-- **Relances en conditions réelles** (push) : vérifiées en base (notifications écrites), pas sur un
-  téléphone.
+| Point | Résultat |
+|---|---|
+| 1. Migrations et builds distribuées | Colonnes ajoutées en fin de résultat, ignorées par les builds ≤ 27 ; `hint` inchangé (`creneau_indisponible`), motif en plus dans `detail` ; relances en type `nouvelle_demande`, connu de toutes les builds. Constat : un **nouveau statut** ferait planter l'écran Réservations des builds ≤ 27 — repli ajouté pour la 28 (commit 8579c74), contrainte pour D2 |
+| 2. « Libre » sur les builds ≤ 27 | Confirmé : elles l'affichent tant qu'elles ne sont pas remplacées ; le tri de la recherche, serveur, vaut pour toutes. Seule parade : la build 28 |
+| 3. Affichage appli | **iPhone 17e** et **iPad Pro 11"** (simulateurs, build Debug sur la base locale) : cartes « À confirmer » (rond creux), fiche (phrase + cases pointillées), ordre de la recherche. Défaut trouvé et corrigé : « À confirmer › » débordait de la case (64 → 72 points, sans flèche). Même build face à la production (sans la migration) : ancien affichage, sans erreur. **Non fait** : Android (l'émulateur a été supprimé lors du ménage du disque) et appareils réels |
+| 4. Délivrabilité des relances | La relance part dans la file de pg_net vers `https://exp.host/…` avec le jeton du téléphone du prestataire et le titre « Demande à traiter » (test pgTAP, transaction annulée). La réception sur un téléphone ne se vérifie qu'avec une build installée sur un appareil |
+| 5. Cohérence des états | `demandeDepassee()` (site, appli) reprend la règle de `creneau_disponible` / `motif_creneau_refuse` (date passée ; même jour : heure de début atteinte ; hors calendrier exclu) ; `etatAffiche()` partagé par les deux applications ; Dakar = UTC partout (`now() at time zone 'Africa/Dakar'`, `toISOString`, `getUTCHours`) |
+| 6. Non-régression directe, série, urgence, devis | Aucun test de base ne les couvrait : `supabase/tests/31_types_reservation.test.sql` ajouté (11/11) — directe confirmée d'office, jour pris refusé (motif « pris »), date passée (motif « date passée »), série de 3 confirmée par la première, urgence jamais confirmée d'office puis confirmable, devis envoyé puis accepté au prix du devis |
+| 7. Dates et fuseaux | Cas limites testés (Vitest) : minuit, heure de début atteinte à la minute près ; relance bornée à l'échéance ± 12 h / 1 jour, en `timestamptz` |
+
+Observation hors périmètre, non corrigée : au simulateur, toucher « Passer » sur l'introduction ne
+réagissait pas (iPhone et iPad), « Continuer » si. À reproduire à la main avant d'en faire une anomalie.
 
 ## Anomalies et limites restantes
 
