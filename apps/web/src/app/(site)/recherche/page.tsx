@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('Rechercher'), robots: NON_INDEXEE };
 }
 
-type Parametres = { q?: string; zone?: string; region?: string; jour?: string; urgence?: string; budget?: string; note?: string };
+type Parametres = { q?: string; zone?: string; region?: string; jour?: string; urgence?: string; budget?: string; note?: string; dispo?: string };
 
 export default async function Recherche({ searchParams }: { searchParams: Promise<Parametres> }) {
   const p = await searchParams;
@@ -39,19 +39,44 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
       budget_max: p.budget ? Number(p.budget) : undefined,
       note_min: p.note ? Number(p.note) : undefined,
       urgence: p.urgence === '1' || undefined,
+      // D1 (27/10/2026) : disponibilité établie seulement (libre ce jour-là, horaires publiés).
+      dispo_seulement: (p.dispo === '1' && Boolean(jour)) || undefined,
       limite: 50,
     }),
   ]);
   // Un critère mal formé (date, nombre) ne trouve rien ; une vraie panne s'affiche comme telle.
   if (error && !error.code?.startsWith('22')) throw new Error('Recherche impossible');
   const resultats = (data ?? []) as FicheListee[];
+  // Rien d'établi ce jour-là : combien de prestataires restent « à confirmer », pour proposer de
+  // les montrer (seulement quand le filtre a tout écarté).
+  const filtreDispo = p.dispo === '1' && Boolean(jour);
+  const aConfirmer =
+    filtreDispo && !error && resultats.length === 0
+      ? (
+          ((
+            await supabase.rpc('rechercher_prestataires', {
+              terme: p.q?.trim() ? termeDeRecherche(o.langue, p.q.trim()) : undefined,
+              zone: p.zone?.trim() || undefined,
+              region: p.region || undefined,
+              jour,
+              budget_max: p.budget ? Number(p.budget) : undefined,
+              note_min: p.note ? Number(p.note) : undefined,
+              urgence: p.urgence === '1' || undefined,
+              limite: 50,
+            })
+          ).data ?? []) as FicheListee[]
+        ).filter((r) => r.etat_jour === 'libre').length
+      : 0;
+  const sansFiltreDispo = `/recherche?${new URLSearchParams(
+    Object.entries(p).filter(([cle, v]) => cle !== 'dispo' && typeof v === 'string' && v) as [string, string][],
+  ).toString()}`;
   // Suggestions du champ « Quoi » : familles et métiers du catalogue.
   const familles = new Map((categories ?? []).filter((c) => !c.parent_id).map((c) => [c.id, o.catalogue(c.label)]));
   const suggestions = (categories ?? []).map((c) => ({
     libelle: o.catalogue(c.label),
     famille: c.parent_id ? familles.get(c.parent_id) : undefined,
   }));
-  const criteres = Boolean(p.q || p.zone || p.region || p.jour || p.urgence || p.budget || p.note);
+  const criteres = Boolean(p.q || p.zone || p.region || p.jour || p.urgence || p.budget || p.note || p.dispo);
 
   return (
     <div className="page">
@@ -131,6 +156,10 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
               <input type="checkbox" name="urgence" value="1" defaultChecked={p.urgence === '1'} />
               <span>{t('C’est urgent')}</span>
             </label>
+            <label className="bascule" style={{ alignItems: 'center', minHeight: 46 }}>
+              <input type="checkbox" name="dispo" value="1" defaultChecked={p.dispo === '1'} />
+              <span>{t('Disponibles seulement (avec une date)')}</span>
+            </label>
           </div>
         </details>
       </form>
@@ -139,6 +168,18 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
         <div className="vide">
           <h2>{t('La recherche n’a pas abouti')}</h2>
           <p>{t('Un incident de connexion. Vos critères sont conservés.')}</p>
+        </div>
+      ) : resultats.length === 0 && aConfirmer > 0 ? (
+        <div className="vide">
+          <h2>{t('Aucune disponibilité confirmée ce jour-là')}</h2>
+          <p>
+            {aConfirmer > 1
+              ? t('{n} prestataires n’ont pas publié leurs horaires : la date est à confirmer avec eux.', { n: aConfirmer })
+              : t('Un prestataire n’a pas publié ses horaires : la date est à confirmer avec lui.')}
+          </p>
+          <Link className="bouton vide" href={sansFiltreDispo}>
+            {t('Voir aussi les dates à confirmer')}
+          </Link>
         </div>
       ) : resultats.length === 0 ? (
         <div className="vide">

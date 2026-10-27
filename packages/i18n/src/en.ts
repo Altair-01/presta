@@ -2325,4 +2325,10 @@ export const en: Record<string, string> = {
   "Date passée sans réponse du prestataire · vous pouvez annuler la demande": "Date passed without a reply from the provider · you can cancel the request",
   // Statut de réservation inconnu de cette version (27/10/2026)
   "Close": "Closed",
+  // D1 : disponibilité établie (27/10/2026)
+  "Disponibles seulement (avec une date)": "Available only (with a date)",
+  "Aucune disponibilité confirmée ce jour-là": "No confirmed availability that day",
+  "{n} prestataires n’ont pas publié leurs horaires : la date est à confirmer avec eux.": "{n} providers haven’t published their hours: the date needs to be confirmed with them.",
+  "Un prestataire n’a pas publié ses horaires : la date est à confirmer avec lui.": "One provider hasn’t published their hours: the date needs to be confirmed with them.",
+  "Voir aussi les dates à confirmer": "Also show dates to be confirmed",
 };

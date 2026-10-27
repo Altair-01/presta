@@ -16,7 +16,7 @@ import {
   aujourdhui,
 } from '../components';
 import { radius, spacing, useTheme } from '../theme';
-import { useRecherche, type Filtres as FiltresRecherche } from '../lib/recherche';
+import { useNombreAConfirmer, useRecherche, type Filtres as FiltresRecherche } from '../lib/recherche';
 import { useRegions, nomRegion } from '../lib/regions';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
@@ -32,6 +32,11 @@ export function ResultatsScreen({ route, navigation }: Props) {
   const { c } = useTheme();
   const [feuille, setFeuille] = useState(false);
   const actifs = nbFiltres(filtres);
+  // D1 : rien d'établi ce jour-là, mais des prestataires « à confirmer » : on propose de les montrer.
+  const aConfirmer = useNombreAConfirmer(
+    { terme, zone, region, jour, ...filtres },
+    !!filtres.dispo_seulement && resultats?.length === 0,
+  );
 
   const appliquer = (f: FiltresRecherche) =>
     navigation.setParams({
@@ -128,6 +133,22 @@ export function ResultatsScreen({ route, navigation }: Props) {
             />
           ) : resultats === null ? (
             <Chargement />
+          ) : aConfirmer > 0 ? (
+            <View style={styles.vide}>
+              <Etat
+                icone="calendar-outline"
+                titre={t('Aucune disponibilité confirmée ce jour-là')}
+                explication={
+                  aConfirmer > 1
+                    ? t('{n} prestataires n’ont pas publié leurs horaires : la date est à confirmer avec eux.', { n: aConfirmer })
+                    : t('Un prestataire n’a pas publié ses horaires : la date est à confirmer avec lui.')
+                }
+                action={{
+                  label: t('Voir aussi les dates à confirmer'),
+                  onPress: () => appliquer({ ...filtres, dispo_seulement: undefined }),
+                }}
+              />
+            </View>
           ) : (
             <View style={styles.vide}>
               <Etat
