@@ -2,7 +2,7 @@
 -- d'une confirmation (P0-2), relance du prestataire (P0-3). Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Test", "role": "client"}'),
@@ -109,8 +109,17 @@ insert into public.propositions (reservation_id, lignes, total_fcfa, valable_jus
 values ('c0000000-0000-4000-8000-000000000011', '[{"libelle": "Prestation", "montant_fcfa": 10000}]', 10000, now() + interval '7 days');
 set local session_replication_role = origin;
 delete from public.notifications where destinataire_id = 'a0000000-0000-4000-8000-000000000002';
+-- Un téléphone enregistré pour Pape : la relance doit partir vers Expo, pas seulement s'écrire.
+insert into public.appareils (jeton, profil_id, plateforme) values ('ExponentPushToken[relance-audit]', 'a0000000-0000-4000-8000-000000000002', 'ios');
 
 select public.relancer_prestataires();
+select ok(
+  exists (select 1 from net.http_request_queue q
+           where q.url like 'https://exp.host/%'
+             and convert_from(q.body, 'utf8') like '%ExponentPushToken[relance-audit]%'
+             and convert_from(q.body, 'utf8') like '%Demande à traiter%'),
+  'la relance part vers l''API push d''Expo, vers son téléphone (file de pg_net, jamais envoyée : transaction annulée)'
+);
 select is(
   (select count(*)::int from public.notifications where destinataire_id = 'a0000000-0000-4000-8000-000000000002'),
   1, 'à moins de 12 h de l''échéance : un rappel au prestataire (pas pour la demande déjà chiffrée)'

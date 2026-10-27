@@ -92,7 +92,8 @@ export function ProchainesDates({
                 minimumFontScale={0.75}
                 style={{ color: etat === 'libre' ? c.succes : etat === 'pris' ? c.erreur : etat === 'a_confirmer' ? c.texteSecondaire : couleurs.texte, fontWeight: '700' }}
               >
-                {actif ? `${libelle} ›` : libelle}
+                {/* Pas de flèche sur « À confirmer » : le mot ne tiendrait plus dans la case. */}
+                {actif && etat === 'libre' ? `${libelle} ›` : libelle}
               </Typo>
             </Pressable>
           );
@@ -109,7 +110,9 @@ const styles = StyleSheet.create({
   jours: { gap: spacing.xs, paddingHorizontal: spacing.ecran },
   joursColonne: { paddingHorizontal: 0 },
   jour: {
-    width: 64,
+    // 72 : « À confirmer » tient sur une ligne sans descendre sous 11 pt (27/10/2026).
+    width: 72,
+    paddingHorizontal: 4,
     minHeight: 76,
     borderRadius: radius.champ,
     borderWidth: 1,
