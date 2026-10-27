@@ -2323,4 +2323,6 @@ export const en: Record<string, string> = {
   "La date de cette demande est passée : elle ne peut plus être confirmée. Refusez-la pour la clore, ou écrivez au client.": "This request’s date has passed: it can no longer be accepted. Decline it to close it, or message the client.",
   "Date passée sans réponse · refusez la demande pour la clore": "Date passed without a reply · decline the request to close it",
   "Date passée sans réponse du prestataire · vous pouvez annuler la demande": "Date passed without a reply from the provider · you can cancel the request",
+  // Statut de réservation inconnu de cette version (27/10/2026)
+  "Close": "Closed",
 };
