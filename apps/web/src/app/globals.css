@@ -271,6 +271,8 @@ a.carte:hover { background: var(--surface-haute); }
 .legende span { display: inline-flex; align-items: center; gap: 6px; }
 .legende span::before { content: ''; width: 12px; height: 12px; border-radius: 4px; border: 1px dashed var(--trait); }
 .legende .libre::before { border: 1px solid var(--laiton); background: var(--surface-haute); }
+.calendrier button.a_confirmer:not(.choisi) { border-style: dashed; border-color: var(--creme-3); }
+.legende .a_confirmer::before { border-style: dashed; border-color: var(--creme-3); }
 .legende .pris::before { border: 1px solid rgba(176, 74, 74, 0.5); }
 
 /* Conversation */
@@ -367,6 +369,11 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
 a.jour-dispo.libre:hover { background: var(--surface-haute); border-color: var(--lien); }
 /* Un jour libre se choisit : une flèche le dit, en plus de la phrase sous le titre. */
 a.jour-dispo.libre span:last-child::after { content: ' →' / ''; }
+/* À confirmer : libre, mais sans horaires publiés. Trait pointillé (la forme le dit, pas seulement la couleur) ;
+   pas de flèche, le libellé tiendrait sur deux lignes. */
+.jour-dispo.a_confirmer { background: var(--surface-haute); border: 1px dashed var(--creme-3); color: var(--creme-2); }
+a.jour-dispo.a_confirmer:hover { border-color: var(--lien); }
+.jour-dispo.a_confirmer span:last-child { font-size: 12px; white-space: nowrap; }
 .jour-dispo.pris { border-color: rgba(176, 74, 74, 0.5); color: var(--erreur); }
 
 /* Avertissement avant déconnexion pour inactivité : en bas de l'écran, au-dessus de tout. */

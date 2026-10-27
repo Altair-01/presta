@@ -1,5 +1,6 @@
 import { View, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import type { ReactNode } from 'react';
+import { etatAffiche } from '@presta/schemas';
 import type { JourCalendrier } from '@presta/types';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
@@ -12,7 +13,7 @@ const ENTETES = Array.from({ length: 7 }, (_, i) =>
   new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'narrow' }).toUpperCase(),
 );
 const MOIS = Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(locale(), { month: 'long' }));
-const LIBELLES = { libre: t('libre'), pris: t('déjà réservé'), ferme: t('fermé'), passe: t('passé') };
+const LIBELLES = { libre: t('libre'), a_confirmer: t('à confirmer'), pris: t('déjà réservé'), ferme: t('fermé'), passe: t('passé') };
 
 interface CalendrierProps {
   annee: number;
@@ -97,11 +98,12 @@ export function Calendrier({
         ...cases.map((jour, i) => {
           if (!jour) return <View key={`v${i}`} style={styles.cellule} />;
           const info = jours?.[jour];
-          const etat = info?.etat ?? (jour < aujourdHui ? 'passe' : 'libre');
+          // « À confirmer » : libre, mais sans horaires publiés ce jour-là (27/10/2026) ; il se choisit.
+          const etat = (info ? etatAffiche(info) : null) ?? (jour < aujourdHui ? 'passe' : 'libre');
           const choisi = jour === debut || jour === fin;
           const dansPeriode = !!(debut && fin && jour > debut && jour < fin);
-          const selectionnable = etat === 'libre' || (toutSelectionnable && etat !== 'passe');
-          const s = choisi ? c.jours.choisi : c.jours[etat === 'ferme' ? 'passe' : etat];
+          const selectionnable = etat === 'libre' || etat === 'a_confirmer' || (toutSelectionnable && etat !== 'passe');
+          const s = choisi ? c.jours.choisi : c.jours[etat === 'ferme' ? 'passe' : etat === 'a_confirmer' ? 'libre' : etat];
 
           return (
             <View key={jour} style={styles.cellule}>
@@ -118,7 +120,7 @@ export function Calendrier({
                   {
                     backgroundColor: dansPeriode ? c.surfaceHaute : s.fond,
                     borderColor: s.bordure,
-                    borderStyle: etat === 'passe' && !choisi ? 'dashed' : 'solid',
+                    borderStyle: (etat === 'passe' || etat === 'a_confirmer') && !choisi ? 'dashed' : 'solid',
                     opacity: etat === 'ferme' && !choisi ? 0.45 : 1,
                   },
                 ]}
@@ -159,14 +161,15 @@ export function Calendrier({
 
       {jours !== null && !sansLegende ? (
         <View style={styles.legende}>
-          {(['libre', 'pris', 'ferme'] as const).map((e) => (
+          {(['libre', ...(Object.values(jours).some((j) => etatAffiche(j) === 'a_confirmer') ? (['a_confirmer'] as const) : []), 'pris', 'ferme'] as const).map((e) => (
             <View key={e} style={styles.legendeItem}>
               <View
                 style={[
                   styles.puce,
                   {
-                    backgroundColor: c.jours[e === 'ferme' ? 'passe' : e].fond,
-                    borderColor: c.jours[e === 'ferme' ? 'passe' : e].bordure,
+                    backgroundColor: c.jours[e === 'ferme' ? 'passe' : e === 'a_confirmer' ? 'libre' : e].fond,
+                    borderColor: c.jours[e === 'ferme' ? 'passe' : e === 'a_confirmer' ? 'libre' : e].bordure,
+                    borderStyle: e === 'a_confirmer' ? 'dashed' : 'solid',
                   },
                 ]}
               />

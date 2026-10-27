@@ -55,6 +55,11 @@ export type JourCalendrier = {
   etat: 'passe' | 'ferme' | 'pris' | 'libre';
   ouvertures: [number, number][];
   occupations: [number, number][];
+  /**
+   * Horaires publiés ce jour-là (semaine type ou exception). Sans eux, un jour « libre » n'est
+   * qu'une disponibilité supposée : on l'affiche « À confirmer », jamais « Libre » (27/10/2026).
+   */
+  horaires_publies: boolean;
 };
 export type TypeNotification =
   | 'nouvelle_demande'

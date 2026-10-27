@@ -16,6 +16,8 @@ export type FicheListee = {
   nb_avis: number;
   photo: string | null;
   etat_jour?: string | null;
+  /** Horaires publiés ce jour-là (27/10/2026) : sans eux, « libre » se lit « à confirmer ». */
+  horaires_publies?: boolean | null;
 };
 
 /** Un prestataire dans une liste : couverture, métier, lieu, note et tarif. */
@@ -40,7 +42,8 @@ export function CarteFiche({ p, o }: { p: FicheListee; o: Outils }) {
         {p.a_partir_de_fcfa !== null ? (
           <span className="laiton chiffres">{o.t('dès {prix}', { prix: o.fcfa(p.a_partir_de_fcfa) })}</span>
         ) : null}
-        {p.etat_jour === 'libre' ? <span className="succes">{o.t('Disponible ce jour')}</span> : null}
+        {p.etat_jour === 'libre' && p.horaires_publies !== false ? <span className="succes">{o.t('Disponible ce jour')}</span> : null}
+        {p.etat_jour === 'libre' && p.horaires_publies === false ? <span className="secondaire">{o.t('Date à confirmer')}</span> : null}
         {p.etat_jour === 'pris' ? <span className="tertiaire">{o.t('Complet')}</span> : null}
         {p.etat_jour === 'ferme' ? <span className="tertiaire">{o.t('Fermé ce jour')}</span> : null}
       </div>

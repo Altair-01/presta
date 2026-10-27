@@ -2310,4 +2310,17 @@ export const en: Record<string, string> = {
   "Nous utilisons des cookies nécessaires au fonctionnement du site (session, langue). Avec votre accord, nous mesurons aussi la fréquentation et la rapidité des pages, sans publicité ni revente : cela nous aide à améliorer le service.": "We use cookies the site needs to work (session, language). With your consent, we also measure page visits and speed, with no advertising and no resale: it helps us improve the service.",
   "En savoir plus": "Learn more",
   "Gérer les cookies": "Manage cookies",
+  // Audit fonctionnel (27/10/2026) : disponibilités à confirmer, demandes à date passée
+  "à confirmer": "to be confirmed",
+  "À confirmer": "To confirm",
+  "Date à confirmer": "Date to be confirmed",
+  "Ce prestataire n’a pas encore publié ses horaires : chaque date est à confirmer avec lui.": "This provider hasn’t published their hours yet: every date needs to be confirmed with them.",
+  "Touchez un jour pour faire votre demande à cette date.": "Tap a day to send your request for that date.",
+  "Choisissez un jour pour faire votre demande à cette date.": "Choose a day to send your request for that date.",
+  "La date de cette demande est passée : elle ne peut plus être confirmée.": "This request’s date has passed: it can no longer be accepted.",
+  "Cette date n’est plus ouverte chez le prestataire. Écrivez-lui pour en convenir d’une autre.": "This date is no longer open with the provider. Message them to agree on another one.",
+  "Cette date est fermée dans vos disponibilités : rouvrez-la pour confirmer, ou proposez une autre date.": "This date is closed in your availability: reopen it to accept, or suggest another date.",
+  "La date de cette demande est passée : elle ne peut plus être confirmée. Refusez-la pour la clore, ou écrivez au client.": "This request’s date has passed: it can no longer be accepted. Decline it to close it, or message the client.",
+  "Date passée sans réponse · refusez la demande pour la clore": "Date passed without a reply · decline the request to close it",
+  "Date passée sans réponse du prestataire · vous pouvez annuler la demande": "Date passed without a reply from the provider · you can cancel the request",
 };

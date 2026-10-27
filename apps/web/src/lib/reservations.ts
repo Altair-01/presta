@@ -1,3 +1,4 @@
+import { refusCreneau } from '@presta/schemas';
 import type { Reservation } from '@presta/types';
 import type { Outils } from './outils';
 
@@ -89,6 +90,23 @@ export function etatDeFin(o: Outils, r: Reservation, pourLePrestataire: boolean)
   }
   if (r.etat_prestation === 'contestee') return o.t('Contestée · l’équipe Presta Konnect examine le litige');
   return null;
+}
+
+/**
+ * Créneau refusé à la confirmation (par le prestataire, ou par l'acceptation d'un devis) : le
+ * serveur dit pourquoi dans `details` depuis le 27/10/2026 (date passée, hors des horaires, pris).
+ */
+export function messageCreneauRefuse(o: Outils, details: string | null | undefined, pourLeClient = false): string {
+  const motif = refusCreneau(details);
+  if (motif === 'date_passee') return o.t('La date de cette demande est passée : elle ne peut plus être confirmée.');
+  if (motif === 'ferme') {
+    return pourLeClient
+      ? o.t('Cette date n’est plus ouverte chez le prestataire. Écrivez-lui pour en convenir d’une autre.')
+      : o.t('Cette date est fermée dans vos disponibilités : rouvrez-la pour confirmer, ou proposez une autre date.');
+  }
+  return pourLeClient
+    ? o.t('Ce créneau vient d’être pris. Écrivez au prestataire.')
+    : o.t('Ce créneau vient d’être confirmé pour une autre réservation.');
 }
 
 /** Message lisible d'une déclaration ou d'une confirmation refusée par le serveur. */

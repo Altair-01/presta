@@ -1,5 +1,5 @@
 'use client';
-import { nomClient } from '@presta/schemas';
+import { demandeDepassee, nomClient } from '@presta/schemas';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -26,6 +26,12 @@ function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): st
   }
   switch (r.statut) {
     case 'en_attente':
+      // Créneau commencé sans réponse : il ne se confirme plus (27/10/2026).
+      if (demandeDepassee(r)) {
+        return pourLePrestataire
+          ? t('Date passée sans réponse · refusez la demande pour la clore')
+          : t('Date passée sans réponse du prestataire · vous pouvez annuler la demande');
+      }
       if (pourLePrestataire) {
         return r.signalee_sans_reponse_le
           ? t('Sans réponse depuis 48 h · le client et l’équipe sont prévenus')
@@ -97,7 +103,9 @@ function Liste({ moi }: { moi: User }) {
   }
   if (reservations === null) return <Chargement />;
   const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
-  const aRepondre = (r: ReservationListee) => estPrestataire(r) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
+  // Une demande à date passée ne se confirme plus : elle ne compte pas parmi celles à traiter.
+  const aRepondre = (r: ReservationListee) =>
+    estPrestataire(r) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 && !demandeDepassee(r);
   const triees = [...reservations.filter(aRepondre), ...reservations.filter((r) => !aRepondre(r))];
   const nbATraiter = reservations.filter(aRepondre).length;
 

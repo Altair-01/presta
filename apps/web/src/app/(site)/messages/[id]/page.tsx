@@ -1,5 +1,5 @@
 'use client';
-import { nomClient } from '@presta/schemas';
+import { demandeDepassee, nomClient } from '@presta/schemas';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -12,6 +12,7 @@ import {
   erreurCloture,
   libelleSerie,
   libelleStatut,
+  messageCreneauRefuse,
   momentDemande,
   natureDemande,
   resumeCreneau,
@@ -104,7 +105,7 @@ function CarteDevis({ p, horodatage, pourLeClient, o, onRepondu }: { p: Proposit
         devis_expire: t('Ce devis a expiré. Demandez-en un nouveau au prestataire.'),
         devis_clos: t('Ce devis a déjà reçu une réponse.'),
         demande_close: t('Cette demande est close.'),
-        creneau_indisponible: t('Ce créneau vient d’être pris. Écrivez au prestataire.'),
+        creneau_indisponible: messageCreneauRefuse(o, error.details, true),
         bloque: t('Vous ne pouvez plus écrire dans cette conversation.'),
       };
       return setErreur((error.hint && messages[error.hint]) || t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'));
@@ -347,6 +348,8 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const aRepondre = !jeSuisClient ? reservations.find((r) => r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1) ?? null : null;
   const devisEnAttente = aRepondre ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null : null;
   const surDevis = aRepondre?.prestation_mecanique === 'devis';
+  // Créneau déjà commencé : le serveur refuserait la confirmation (27/10/2026). Reste « Refuser ».
+  const depassee = aRepondre ? demandeDepassee(aRepondre) : false;
   const aujourdhui = new Date().toISOString().slice(0, 10);
   // Le jour venu, le prestataire déclare la prestation terminée ; le client la
   // confirme, ou signale un problème (docs/cloture/analyse.md).
@@ -375,7 +378,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         encours: false,
         erreur:
           error.hint === 'creneau_indisponible'
-            ? t('Ce créneau vient d’être confirmé pour une autre réservation.')
+            ? messageCreneauRefuse(o, error.details)
             : t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'),
       });
     }
@@ -511,7 +514,9 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         {aRepondre ? (
           <div className="carte pile" style={{ padding: 14 }}>
             <p className="secondaire petit">
-              {devisEnAttente
+              {depassee
+                ? t('La date de cette demande est passée : elle ne peut plus être confirmée. Refusez-la pour la clore, ou écrivez au client.')
+                : devisEnAttente
                 ? t('Devis envoyé. Le client peut l’accepter tant qu’il est valable.')
                 : surDevis
                   ? t('Cette demande attend votre devis.')
@@ -519,7 +524,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
             </p>
             {action.erreur ? <p className="erreur" role="alert">{action.erreur}</p> : null}
             <div className="ligne">
-              {devisEnAttente || surDevis ? (
+              {depassee ? null : devisEnAttente || surDevis ? (
                 <Link className={`bouton ${devisEnAttente ? 'vide' : 'plein'}`} href={`/devis/${aRepondre.id}`}>
                   {devisEnAttente ? t('Modifier le devis') : t('Envoyer un devis')}
                 </Link>

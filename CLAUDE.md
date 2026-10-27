@@ -111,6 +111,11 @@ l'instant).
 - **Délai de réponse de 48 h** : passé ce délai, une demande sans réponse est
   signalée au client et aux admins (notification). Elle n'est ni annulée ni
   relancée automatiquement ; l'équipe décide de la suite.
+  Le prestataire est relancé (27/10/2026, tâche `relancer-prestataires`) : à 12 h de
+  l'échéance, puis à l'échéance, en notification `nouvelle_demande`. Une demande dont
+  le créneau a commencé ne se confirme plus (`demandeDepassee()`) : les écrans
+  retirent « Confirmer », et le refus du serveur dit pourquoi (`detail` :
+  `date_passee`, `ferme`, `pris`, sous le `hint` `creneau_indisponible`).
 - **Messagerie** : au plus `messagerie.messages_par_minute` (30) messages écrits par une
   personne en une minute (déclencheur `messages_debit`, hint `trop_vite`, ANO-009 ; verrou par
   auteur depuis le 27/10/2026 : 40 envois simultanés, 30 passent). Une pièce jointe ne se dépose
@@ -152,6 +157,11 @@ l'instant).
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
   hebdomadaire, le prestataire est réputé toujours disponible. Seules les
   réservations confirmées occupent un créneau.
+  Un jour « libre » sans horaires publiés (ni semaine type, ni exception ce jour-là)
+  s'affiche **« À confirmer »**, jamais « Libre » ni « Disponible » (27/10/2026,
+  `horaires_publies` rendu par `calendrier_prestataire` et `rechercher_prestataires`,
+  `etatAffiche()` de `@presta/schemas`) ; la recherche classe les horaires publiés
+  devant. Le jour reste choisissable.
 - **Fin de prestation et clôture** (depuis le 06/10/2026, section « Clôture d'une
   réservation » plus bas) : le prestataire déclare la prestation terminée, dès le
   jour de la prestation ; le client la confirme, ou signale un problème (litige),
@@ -1242,6 +1252,10 @@ Documentation : `docs/admin/` (architecture, RBAC, modules, sécurité, journal,
 - Un utilisateur ne peut pas changer son propre rôle ; seul un admin le peut.
 - Aucune donnée bancaire stockée côté application — uniquement des références de transaction Wave/Orange Money.
 - Aucun secret, clé API ou token dans le code versionné.
+
+## Audit fonctionnel (27/10/2026)
+`docs/product/` : inventaire vérifié dans le code (01), parcours (02), roadmap P0 / P1 / P2 et décisions
+en attente D1 à D5 (03), plan (04), validation (05).
 
 ## État d'avancement
 Voir le projet Jira **SCRUM** (omzosonko.atlassian.net) : épiques par phase,

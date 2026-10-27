@@ -16,6 +16,8 @@ export type ResultatRecherche = {
   nb_avis: number;
   /** null quand la recherche ne porte sur aucun jour. */
   etat_jour: EtatJour | null;
+  /** Horaires publiés ce jour-là (27/10/2026) ; absent d'un serveur plus ancien. */
+  horaires_publies?: boolean | null;
   /** Première photo de la fiche, s'il y en a une. */
   photo: string | null;
   region: string;

@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
+import { demandeDepassee } from '@presta/schemas';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -405,6 +406,8 @@ export function FilScreen({ route, navigation, integre }: Props) {
     : null;
   // Sur devis, on ne confirme pas sans avoir chiffré.
   const surDevis = aRepondre?.prestation_mecanique === 'devis';
+  // Créneau déjà commencé : le serveur refuserait la confirmation (27/10/2026). Reste « Refuser ».
+  const depassee = aRepondre ? demandeDepassee(aRepondre) : false;
   // Le jour venu, le prestataire déclare la prestation terminée ; le client la
   // confirme, ou signale un problème (docs/cloture/analyse.md).
   const aCloturer = reservations.find((r) => aDeclarer(r, uid)) ?? null;
@@ -618,7 +621,9 @@ export function FilScreen({ route, navigation, integre }: Props) {
         {aRepondre ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
             <Typo niveau="footnote" ton="secondaire">
-              {devisEnAttente
+              {depassee
+                ? t('La date de cette demande est passée : elle ne peut plus être confirmée. Refusez-la pour la clore, ou écrivez au client.')
+                : devisEnAttente
                 ? t('Devis envoyé. Le client peut l’accepter tant qu’il est valable.')
                 : surDevis
                   ? t('Cette demande attend votre devis.')
@@ -629,6 +634,9 @@ export function FilScreen({ route, navigation, integre }: Props) {
                 {reponse.erreur}
               </Typo>
             ) : null}
+            {depassee ? (
+              <Button variante="secondaire" label={t('Refuser')} icone="close-circle-outline" loading={reponse.encours} onPress={() => repondre('refusee')} />
+            ) : (
             <View style={styles.actions}>
               <View style={styles.plein}>
                 {devisEnAttente || surDevis ? (
@@ -657,7 +665,8 @@ export function FilScreen({ route, navigation, integre }: Props) {
                 />
               </View>
             </View>
-            {!devisEnAttente && !surDevis ? (
+            )}
+            {!depassee && !devisEnAttente && !surDevis ? (
               <Button
                 variante="discret"
                 compact
