@@ -22,12 +22,17 @@ function reponse(statut: number, corps: Record<string, unknown>) {
   });
 }
 
-/** Vide un dossier du stockage (les chemins de l'application sont à un niveau). */
-async function viderDossier(admin: SupabaseClient, seau: string, dossier: string) {
+/**
+ * Vide un dossier du stockage, sous-dossiers compris (`fiches/<uid>/vignettes`). Le stockage liste
+ * un sous-dossier sans identifiant : on y descend, puis on efface les fichiers du niveau.
+ */
+async function viderDossier(admin: SupabaseClient, seau: string, dossier: string): Promise<void> {
   for (;;) {
     const { data, error } = await admin.storage.from(seau).list(dossier, { limit: 100 });
     if (error) throw error;
-    const fichiers = (data ?? []).filter((o) => o.id).map((o) => `${dossier}/${o.name}`);
+    const entrees = data ?? [];
+    for (const sous of entrees.filter((o) => !o.id)) await viderDossier(admin, seau, `${dossier}/${sous.name}`);
+    const fichiers = entrees.filter((o) => o.id).map((o) => `${dossier}/${o.name}`);
     if (!fichiers.length) return;
     const { error: e } = await admin.storage.from(seau).remove(fichiers);
     if (e) throw e;
@@ -56,6 +61,9 @@ async function traiter(requete: Request): Promise<Response> {
 
   try {
     await viderDossier(admin, 'fiches', personne.id);
+    // Photo et bannière (compartiment public) : supprimées dans les deux cas, anonymisation
+    // comprise — une ancienne adresse ne doit plus rien montrer.
+    await viderDossier(admin, 'profils', personne.id);
     if (etat.fiche) await viderDossier(admin, 'verifications', etat.fiche);
     // Sans historique, les conversations partent avec le compte : leurs pièces aussi.
     if (!etat.historique) for (const c of etat.conversations) await viderDossier(admin, 'messages', c);

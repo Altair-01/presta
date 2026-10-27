@@ -11,6 +11,7 @@
 // clé de service, qui ne quitte pas ce serveur. Si ce second temps échoue, le
 // statut est remis comme avant, et l'échec reste au journal.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { purgerFichiers } from '../_shared/purge.ts';
 
 const URL_SUPABASE = Deno.env.get('SUPABASE_URL')!;
 const CLE_SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -58,24 +59,13 @@ async function traiter(requete: Request): Promise<Response> {
     // retiré, et rien d'autre.
     const { data: membre } = await admin.from('admin_membres').select('profil_id').eq('profil_id', acteur.id).maybeSingle();
     if (!membre) return reponse(403, { erreur: 'permission_refusee' });
-    const { data: file, error: eFile } = await admin
-      .from('fichiers_a_effacer')
-      .select('id, bucket, chemin')
-      .order('id')
-      .limit(500);
-    if (eFile) {
-    console.error('[admin-actions] base', eFile);
-    return reponse(500, { erreur: 'base' });
-  }
-    let effaces = 0;
-    for (const seau of [...new Set((file ?? []).map((f) => f.bucket))]) {
-      const lot = (file ?? []).filter((f) => f.bucket === seau);
-      const { error: eRetrait } = await admin.storage.from(seau).remove(lot.map((f) => f.chemin));
-      if (eRetrait) continue;
-      await admin.from('fichiers_a_effacer').delete().in('id', lot.map((f) => f.id));
-      effaces += lot.length;
+    try {
+      const { effaces, restants, echecs } = await purgerFichiers(admin, acteur.id);
+      return reponse(200, { resultat: 'purge', effaces, restants, echecs: echecs.length });
+    } catch (e) {
+      console.error('[admin-actions] purge', e);
+      return reponse(500, { erreur: 'base' });
     }
-    return reponse(200, { resultat: 'purge', effaces, restants: (file?.length ?? 0) - effaces });
   }
 
   if ((action !== 'bloquer' && action !== 'debloquer' && action !== 'retirer_facteur') || typeof personne !== 'string' || !UUID.test(personne)) {

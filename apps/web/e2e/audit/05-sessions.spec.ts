@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { anonyme, base, connecte, lire, rest, service, type Compte, codeSiDemande } from './outils';
 import { numeroTest } from '../numero-test';
@@ -21,6 +22,24 @@ async function sessionDesCookies(context: BrowserContext) {
   const valeur = cookies.map((c) => c.value).join('');
   const json = valeur.startsWith('base64-') ? Buffer.from(valeur.slice(7), 'base64url').toString() : decodeURIComponent(valeur);
   return { cookies, session: JSON.parse(json) as { access_token: string; refresh_token: string } };
+}
+
+/**
+ * Recule l'heure de connexion de la session (base locale), puis rend son jeton échu : le serveur
+ * la renouvelle à la requête suivante, et le nouveau jeton porte l'heure reculée (`amr`).
+ */
+async function vieillirConnexion(context: BrowserContext, intervalle: string) {
+  const { cookies, session } = await sessionDesCookies(context);
+  const { session_id } = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url').toString()) as { session_id: string };
+  if (!/^[0-9a-f-]{36}$/.test(session_id) || !/^\d+ (days|hours)$/.test(intervalle)) throw new Error('valeur inattendue');
+  execSync(
+    `docker exec supabase_db_presta psql -U postgres -c "update auth.mfa_amr_claims set created_at = now() - interval '${intervalle}', updated_at = now() - interval '${intervalle}' where session_id = '${session_id}'"`,
+  );
+  const echu = 'base64-' + Buffer.from(JSON.stringify({ ...session, expires_at: 1 })).toString('base64url');
+  await context.clearCookies({ name: /^sb-.*-auth-token(\.\d+)?$/ });
+  const nom = cookies[0].name.replace(/\.\d+$/, '');
+  const morceaux = echu.match(/.{1,3180}/g)!;
+  await context.addCookies(morceaux.map((value, i) => ({ ...cookies[0], name: morceaux.length > 1 ? `${nom}.${i}` : nom, value })));
 }
 
 async function compteJetable(cle: string) {
@@ -167,12 +186,15 @@ test('SES-009 mot de passe oublié : même réponse, que le compte existe ou non
   expect(Boolean(existant.error)).toBe(Boolean(inconnu.error));
 });
 
-test('SES-010 durée maximale de session dépassée : fermeture côté serveur', async ({ page, context }) => {
+test('SES-010 durée maximale : l’heure signée de la connexion fait foi, pas un cookie', async ({ page, context }) => {
   const d = lire();
   await seConnecter(page, d.comptes.prestaB, '/reservations');
+  // Un cookie d'ouverture réécrit « à l'instant » ne remet plus la session à neuf (revue du
+  // 27/10/2026, PK-02) : c'est l'heure de la connexion, signée dans le jeton (`amr`), qui compte.
   const ouverture = (await context.cookies()).find((c) => c.name === 'presta-ouverture');
   expect(ouverture).toBeTruthy();
-  await context.addCookies([{ ...ouverture!, value: String(Math.floor(Date.now() / 1000) - 31 * 86400) }]);
+  await context.addCookies([{ ...ouverture!, value: String(Math.floor(Date.now() / 1000)) }]);
+  await vieillirConnexion(context, '31 days');
   await page.goto('/reservations');
   await expect(page).toHaveURL(/\/connexion\?.*raison=duree/);
 });
@@ -180,12 +202,15 @@ test('SES-010 durée maximale de session dépassée : fermeture côté serveur',
 test('SES-011 équipe : 40 minutes d’inactivité ferment /admin, pas l’espace d’un client', async ({ page, context }) => {
   const d = lire();
   await seConnecter(page, d.comptes.super, '/admin');
+  // L'inactivité ne remonte pas avant la connexion : on la recule d'abord (revue du 27/10/2026).
+  await vieillirConnexion(context, '2 hours');
   const activite = (await context.cookies()).find((c) => c.name === 'presta-activite')!;
   await context.addCookies([{ ...activite, value: String(Math.floor(Date.now() / 1000) - 40 * 60) }]);
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/connexion\?.*raison=inactivite/);
 
   await seConnecter(page, d.comptes.clientA, '/compte');
+  await vieillirConnexion(context, '2 hours');
   const activite2 = (await context.cookies()).find((c) => c.name === 'presta-activite')!;
   await context.addCookies([{ ...activite2, value: String(Math.floor(Date.now() / 1000) - 40 * 60) }]);
   await page.goto('/compte');

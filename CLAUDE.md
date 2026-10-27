@@ -112,7 +112,9 @@ l'instant).
   signalée au client et aux admins (notification). Elle n'est ni annulée ni
   relancée automatiquement ; l'équipe décide de la suite.
 - **Messagerie** : au plus `messagerie.messages_par_minute` (30) messages écrits par une
-  personne en une minute (déclencheur `messages_debit`, hint `trop_vite`, ANO-009).
+  personne en une minute (déclencheur `messages_debit`, hint `trop_vite`, ANO-009 ; verrou par
+  auteur depuis le 27/10/2026 : 40 envois simultanés, 30 passent). Une pièce jointe ne se dépose
+  plus dans le dossier d'une conversation bloquée (`depot_message_permis`).
   **Coordonnées masquées** (09/10/2026, contre le contournement) : tant qu'aucune
   réservation n'est confirmée dans la conversation, le serveur remplace numéros
   (sénégalais ou avec indicatif), e-mails, liens WhatsApp / Telegram / réseaux sociaux
@@ -856,8 +858,15 @@ Réduction du dossier CDP (migration `20261013100000_verification_minimale.sql`,
   alors en brouillon et le prestataire est prévenu). Les réalisations restent.
 - **Fichiers** : la base retire la ligne (l'équipe ne peut plus lire le fichier : règle
   `verifications_lecture`) et met le chemin dans `fichiers_a_effacer` ; la base n'a pas le droit
-  d'effacer un objet du stockage, c'est la fonction `admin-actions` (action `purger_fichiers`,
-  tout membre de l'équipe) qui le fait, appelée après chaque décision (site et appli).
+  d'effacer un objet du stockage. La file est vidée par `admin-actions` (action `purger_fichiers`,
+  après chaque décision, site et appli) et, sans attendre personne, par la tâche horaire
+  `purge-fichiers` (27/10/2026, revue PK-03) : `lancer_purge_fichiers()` appelle la fonction
+  `purger-fichiers` (pg_net, jeton `purge_fichiers_jeton` tiré par la migration dans Vault, vérifié
+  par la base) ; elle lit l'adresse du projet dans Vault (`url_projet`, posé à la main, comme la clé
+  Resend : sans lui, rien ne part). Chaque purge va au journal (`fichiers.purger`) ; un fichier en
+  attente depuis 48 h déclenche une alerte de supervision (type `stockage`). La même tâche met à
+  effacer les pièces de messages et de litiges jamais publiées après 24 h (déposées depuis le
+  27/10). Code partagé : `supabase/functions/_shared/purge.ts`.
   Sauvegardes Supabase : environ 7 jours de plus, dit dans la politique de confidentialité.
 - **Attestation** : `examiner_verification(…, mode, piece)` — mode `document`, `telephone` ou
   `visio` (sans enregistrement), type de pièce ; gardée dans `verifications` et au journal.
@@ -1112,7 +1121,13 @@ Le badge vérifié retombe si le nom d'entreprise, le métier ou la région chan
 - **Limites de session du site** (Paramètres → Sécurité, `limites_session()`) : déconnexion après
   60 min d'inactivité (30 min dans /admin), durée maximale de 30 jours. Appliquées deux fois : par
   `proxy.ts` à chaque requête (cookies HttpOnly `presta-activite` et `presta-ouverture` ; la session est
-  fermée côté serveur puis renvoi vers `/connexion?raison=inactivite|duree`), et dans la page par
+  fermée côté serveur puis renvoi vers `/connexion?raison=inactivite|duree`), et dans la page.
+  **L'ouverture se lit dans le jeton** (claim `amr`, signé par Supabase Auth,
+  gardé au renouvellement, `lib/supabase/jeton.ts`), pas dans un cookie que l'on peut effacer ou
+  réécrire (27/10/2026, revue PK-02) ; l'activité ne remonte jamais avant l'ouverture, et un cookie
+  absent ou daté du futur ne vaut pas « à l'instant ». Limite : le cookie d'activité, lui, n'est pas
+  signé ; contre un jeton volé, seul compte le réglage côté Supabase (Auth → Sessions, offre Pro).
+  Tests : `e2e/audit/05-sessions.spec.ts` (SES-010, SES-011 vieillissent la connexion en base). Dans la page,
   `SurveillanceSession` (avertissement une minute avant, activité partagée entre onglets, signal
   `/api/activite` au plus une fois par minute). Ne comptent pas comme activité : le préchargement des
   liens et le renouvellement du jeton (`/api/session`) — sinon un onglet oublié resterait connecté.

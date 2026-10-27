@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { bornerDuree, optionsCookies } from './lib/supabase/cookies';
+import { heureAuthentification } from './lib/supabase/jeton';
 import { ADRESSE_SITE, ANCIENNE_ADRESSE } from './lib/indexation';
 import { CLE_CAPTCHA, ORIGINE_TURNSTILE } from './lib/captcha';
 import { estLectureAutomatique, estRobotAdmis, estSiteEnLigne } from './lib/robots';
@@ -39,6 +40,12 @@ async function limites(client: SupabaseClient): Promise<Limites> {
   // En cas d'échec, les valeurs par défaut, et on réessaie vite.
   limitesEnCache = { valeurs, jusqua: Date.now() + (error ? 60_000 : 5 * 60_000) };
   return valeurs;
+}
+
+/** Horodatage d'un cookie de session : absent, illisible ou dans le futur, il ne compte pas. */
+function horodatage(requete: NextRequest, nom: string, maintenant: number): number | null {
+  const valeur = Number(requete.cookies.get(nom)?.value);
+  return Number.isFinite(valeur) && valeur > 0 && valeur <= maintenant ? valeur : null;
 }
 
 /**
@@ -204,8 +211,14 @@ export async function proxy(requete: NextRequest) {
   const maintenant = Math.floor(Date.now() / 1000);
   if (user) {
     const l = await limites(clientSession as unknown as SupabaseClient);
-    const derniere = Number(requete.cookies.get(COOKIE_ACTIVITE)?.value) || maintenant;
-    const ouverture = Number(requete.cookies.get(COOKIE_OUVERTURE)?.value) || maintenant;
+    // Ouverture : l'heure signée du jeton d'abord. Dernière activité : jamais avant l'ouverture,
+    // et un cookie manquant ne vaut pas « à l'instant » — sans lui, c'est l'ouverture qui compte.
+    const {
+      data: { session },
+    } = await clientSession.auth.getSession();
+    const ouverture =
+      heureAuthentification(session?.access_token) ?? horodatage(requete, COOKIE_OUVERTURE, maintenant) ?? maintenant;
+    const derniere = Math.max(horodatage(requete, COOKIE_ACTIVITE, maintenant) ?? ouverture, ouverture);
     // L'espace d'administration a sa propre limite, plus courte.
     const inactivite = chemin.startsWith('/admin') ? l.inactiviteEquipe : l.inactivite;
     const raison = maintenant - ouverture > l.dureeMax ? 'duree' : maintenant - derniere > inactivite ? 'inactivite' : null;

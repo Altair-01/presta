@@ -447,3 +447,7 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # Connexion par numéro : appelée sans session (voir la fonction).
 [functions.connexion-telephone]
 verify_jwt = false
+
+# Tâche horaire purge-fichiers : appelée par la base (pg_net), avec le jeton de Vault.
+[functions.purger-fichiers]
+verify_jwt = false

@@ -84,6 +84,11 @@ try {
     const u = await compte('seul');
     const { error: eUp } = await u.c.storage.from('fiches').upload(`${u.id}/photo.jpg`, new Blob([new Uint8Array([255, 216, 255])], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
     verifier(!eUp, `photo déposée${eUp ? ' : ' + eUp.message : ''}`);
+    // Vignette (sous-dossier) et photo de profil (autre compartiment) : revue du 27/10/2026, PK-01.
+    const jpeg = () => new Blob([new Uint8Array([255, 216, 255])], { type: 'image/jpeg' });
+    const { error: eVi } = await u.c.storage.from('fiches').upload(`${u.id}/vignettes/photo.jpg`, jpeg(), { contentType: 'image/jpeg' });
+    const { error: ePr } = await u.c.storage.from('profils').upload(`${u.id}/${'a'.repeat(32)}.jpg`, jpeg(), { contentType: 'image/jpeg' });
+    verifier(!eVi && !ePr, `vignette et photo de profil déposées${eVi || ePr ? ' : ' + (eVi ?? ePr).message : ''}`);
     const anonyme = await fetch(`${API_URL}/functions/v1/supprimer-compte`, { method: 'POST', headers: { apikey: ANON_KEY } });
     verifier(anonyme.status === 401, `sans session : refusé (${anonyme.status})`);
     const r = await supprimer(u.c);
@@ -92,6 +97,9 @@ try {
     verifier(!lu?.user, 'le compte n’existe plus');
     const { data: fichiers } = await admin.storage.from('fiches').list(u.id);
     verifier(!fichiers?.length, 'ses photos sont effacées');
+    const { data: vignettes } = await admin.storage.from('fiches').list(`${u.id}/vignettes`);
+    const { data: photoProfil } = await admin.storage.from('profils').list(u.id);
+    verifier(!vignettes?.length && !photoProfil?.length, 'ses vignettes et sa photo de profil aussi');
     const { data: profil } = await admin.from('profils').select('id').eq('id', u.id).maybeSingle();
     verifier(!profil, 'son profil est effacé');
   }
