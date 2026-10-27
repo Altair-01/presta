@@ -51,6 +51,9 @@ if [ -f "$DEV" ]; then mv "$DEV" "$DE_COTE"; fi
 # réponse au clavier et bloque le script.
 export NO_UPDATE_NOTIFIER=1
 
+# Repartir d'un fichier vierge : `vercel pull` garde une variable retirée du projet
+# (« Kept … defined locally »), et le site restait en construction (27/10/2026).
+rm -f .vercel/.env.production.local
 npx vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
 # Une variable « sensible » ne se télécharge pas : la build lirait « [SENSITIVE] »
 # à sa place, sans erreur (INDEXATION, 12/10/2026). Le site compile ici, il lui
