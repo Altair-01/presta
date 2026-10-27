@@ -38,7 +38,8 @@ export function OnboardingScreen({ onTermine }: { onTermine: () => void }) {
 
   return (
     <Screen padded={false}>
-      <View style={[styles.contenu, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.md }]}>
+      {/* Le haut est déjà dans la zone sûre de Screen : seul le bas en a besoin (27/10/2026). */}
+      <View style={[styles.contenu, { paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.barre}>
           <Pressable onPress={onTermine} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Passer l’introduction')}>
             <Typo niveau="subheadline" ton="secondaire">
