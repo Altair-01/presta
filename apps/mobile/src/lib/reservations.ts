@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
+import { refusCreneau } from '@presta/schemas';
 import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
@@ -159,10 +160,25 @@ export async function repondreDemande(
 ): Promise<string | null> {
   const { error } = await supabase.from('reservations').update({ statut }).eq('id', id);
   if (!error) return null;
-  if (error.hint === 'creneau_indisponible') {
-    return t('Ce créneau vient d’être confirmé pour une autre réservation.');
-  }
+  if (error.hint === 'creneau_indisponible') return messageCreneauRefuse(error.details);
   return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
+}
+
+/**
+ * Créneau refusé à la confirmation (par le prestataire, ou par l'acceptation d'un devis) : le
+ * serveur dit pourquoi dans `details` depuis le 27/10/2026 (date passée, hors des horaires, pris).
+ */
+export function messageCreneauRefuse(details: string | null | undefined, pourLeClient = false): string {
+  const motif = refusCreneau(details);
+  if (motif === 'date_passee') return t('La date de cette demande est passée : elle ne peut plus être confirmée.');
+  if (motif === 'ferme') {
+    return pourLeClient
+      ? t('Cette date n’est plus ouverte chez le prestataire. Écrivez-lui pour en convenir d’une autre.')
+      : t('Cette date est fermée dans vos disponibilités : rouvrez-la pour confirmer, ou proposez une autre date.');
+  }
+  return pourLeClient
+    ? t('Ce créneau vient d’être pris. Écrivez au prestataire.')
+    : t('Ce créneau vient d’être confirmé pour une autre réservation.');
 }
 
 /**

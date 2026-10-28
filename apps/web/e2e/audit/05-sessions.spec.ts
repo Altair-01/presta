@@ -1,6 +1,5 @@
-import { execSync } from 'node:child_process';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { anonyme, base, connecte, lire, rest, service, type Compte, codeSiDemande } from './outils';
+import { anonyme, base, connecte, lire, rest, service, type Compte, codeSiDemande, vieillirConnexion } from './outils';
 import { numeroTest } from '../numero-test';
 
 // Phase 5 — authentification, sessions et jetons, sur la base locale.
@@ -22,24 +21,6 @@ async function sessionDesCookies(context: BrowserContext) {
   const valeur = cookies.map((c) => c.value).join('');
   const json = valeur.startsWith('base64-') ? Buffer.from(valeur.slice(7), 'base64url').toString() : decodeURIComponent(valeur);
   return { cookies, session: JSON.parse(json) as { access_token: string; refresh_token: string } };
-}
-
-/**
- * Recule l'heure de connexion de la session (base locale), puis rend son jeton échu : le serveur
- * la renouvelle à la requête suivante, et le nouveau jeton porte l'heure reculée (`amr`).
- */
-async function vieillirConnexion(context: BrowserContext, intervalle: string) {
-  const { cookies, session } = await sessionDesCookies(context);
-  const { session_id } = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url').toString()) as { session_id: string };
-  if (!/^[0-9a-f-]{36}$/.test(session_id) || !/^\d+ (days|hours)$/.test(intervalle)) throw new Error('valeur inattendue');
-  execSync(
-    `docker exec supabase_db_presta psql -U postgres -c "update auth.mfa_amr_claims set created_at = now() - interval '${intervalle}', updated_at = now() - interval '${intervalle}' where session_id = '${session_id}'"`,
-  );
-  const echu = 'base64-' + Buffer.from(JSON.stringify({ ...session, expires_at: 1 })).toString('base64url');
-  await context.clearCookies({ name: /^sb-.*-auth-token(\.\d+)?$/ });
-  const nom = cookies[0].name.replace(/\.\d+$/, '');
-  const morceaux = echu.match(/.{1,3180}/g)!;
-  await context.addCookies(morceaux.map((value, i) => ({ ...cookies[0], name: morceaux.length > 1 ? `${nom}.${i}` : nom, value })));
 }
 
 async function compteJetable(cle: string) {

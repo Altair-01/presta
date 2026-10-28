@@ -440,3 +440,4 @@ export function nomClient(nom: string | null | undefined, id: string | null | un
 }
 
 export * from './profil';
+export * from './reservations';

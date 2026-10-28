@@ -13,11 +13,15 @@ import { vignette } from '../lib/photos';
  * Disponibilité d'un jour donné : point plein, point creux ou mot barré —
  * l'état se lit sans distinguer le vert du laiton.
  */
-export function IndicateurDispo({ etat, aujourdhui }: { etat: EtatJour; aujourdhui: boolean }) {
+export function IndicateurDispo({ etat, aujourdhui, horairesPublies }: { etat: EtatJour; aujourdhui: boolean; horairesPublies?: boolean | null }) {
   const { c } = useTheme();
-  const libre = etat === 'libre';
+  // Sans horaires publiés, « libre » n'est qu'une disponibilité supposée (27/10/2026).
+  const aConfirmer = etat === 'libre' && horairesPublies === false;
+  const libre = etat === 'libre' && !aConfirmer;
   const couleur = libre ? c.succes : etat === 'pris' ? c.erreur : c.texteSecondaire;
-  const libelle = libre
+  const libelle = aConfirmer
+    ? t('Date à confirmer')
+    : libre
     ? aujourdhui
       ? t('Disponible aujourd’hui')
       : t('Disponible ce jour')
@@ -61,16 +65,23 @@ interface CarteProps {
  * Disponibilité du jour recherché, en bas de carte : la forme change autant que la
  * couleur (rond vert « Libre », carré rouge « Complet », carré éteint « Fermé »).
  */
-function Dispo({ etat }: { etat: EtatJour }) {
+function Dispo({ etat, horairesPublies }: { etat: EtatJour; horairesPublies?: boolean | null }) {
   const { c } = useTheme();
   if (etat === 'passe') return null;
-  const libre = etat === 'libre';
+  // Sans horaires publiés : rond creux « À confirmer », jamais « Libre » (27/10/2026).
+  const aConfirmer = etat === 'libre' && horairesPublies === false;
+  const libre = etat === 'libre' && !aConfirmer;
   const couleur = libre ? c.succes : etat === 'pris' ? c.erreur : c.texteSecondaire;
   return (
     <View style={styles.dispoCarte}>
-      <View style={[libre ? styles.rond : styles.carre, { backgroundColor: couleur }]} />
+      <View
+        style={[
+          libre || aConfirmer ? styles.rond : styles.carre,
+          aConfirmer ? { borderWidth: 1.5, borderColor: couleur } : { backgroundColor: couleur },
+        ]}
+      />
       <Typo niveau="footnote" couleur={couleur} style={styles.gras}>
-        {libre ? t('Libre') : etat === 'pris' ? t('Complet') : t('Fermé')}
+        {aConfirmer ? t('À confirmer') : libre ? t('Libre') : etat === 'pris' ? t('Complet') : t('Fermé')}
       </Typo>
     </View>
   );
@@ -148,7 +159,7 @@ export function CartePrestataire({ prestataire: p, onOuvrir, largeur }: CartePro
           ) : (
             <View />
           )}
-          {p.etat_jour ? <Dispo etat={p.etat_jour} /> : null}
+          {p.etat_jour ? <Dispo etat={p.etat_jour} horairesPublies={p.horaires_publies} /> : null}
         </View>
       </View>
     </Pressable>

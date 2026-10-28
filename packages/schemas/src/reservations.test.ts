@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { demandeDepassee, etatAffiche, jourChoisissable, refusCreneau } from './reservations';
+
+describe('etatAffiche', () => {
+  it('« libre » sans horaires publiés devient « à confirmer »', () => {
+    expect(etatAffiche({ etat: 'libre', horaires_publies: false })).toBe('a_confirmer');
+    expect(etatAffiche({ etat: 'libre', horaires_publies: true })).toBe('libre');
+  });
+  it('garde l’état du serveur quand il ne dit rien des horaires (serveur d’avant)', () => {
+    expect(etatAffiche({ etat: 'libre' })).toBe('libre');
+  });
+  it('complet, fermé et passé ne changent pas ; sans date, rien', () => {
+    expect(etatAffiche({ etat: 'pris', horaires_publies: false })).toBe('pris');
+    expect(etatAffiche({ etat: 'ferme', horaires_publies: false })).toBe('ferme');
+    expect(etatAffiche({ etat: 'passe' })).toBe('passe');
+    expect(etatAffiche({ etat: null })).toBeNull();
+  });
+  it('un jour à confirmer reste choisissable', () => {
+    expect(jourChoisissable('a_confirmer')).toBe(true);
+    expect(jourChoisissable('pris')).toBe(false);
+  });
+});
+
+describe('demandeDepassee', () => {
+  const midi = new Date('2026-10-27T12:00:00Z');
+  const demande = { statut: 'en_attente', type_creneau: 'journee', heure_debut: null, date_evenement: '2026-10-26' };
+  it('date passée : dépassée', () => expect(demandeDepassee(demande, midi)).toBe(true));
+  it('journée d’aujourd’hui : encore confirmable', () =>
+    expect(demandeDepassee({ ...demande, date_evenement: '2026-10-27' }, midi)).toBe(false));
+  it('horaire d’aujourd’hui : dépassée dès l’heure de début (heure de Dakar = UTC)', () => {
+    const horaire = { ...demande, date_evenement: '2026-10-27', type_creneau: 'horaire' };
+    expect(demandeDepassee({ ...horaire, heure_debut: '11:30:00' }, midi)).toBe(true);
+    expect(demandeDepassee({ ...horaire, heure_debut: '12:00:00' }, midi)).toBe(true);
+    expect(demandeDepassee({ ...horaire, heure_debut: '14:00:00' }, midi)).toBe(false);
+  });
+  it('ni une demande close, ni une demande hors calendrier', () => {
+    expect(demandeDepassee({ ...demande, statut: 'confirmee' }, midi)).toBe(false);
+    expect(demandeDepassee({ ...demande, hors_calendrier: true }, midi)).toBe(false);
+  });
+});
+
+describe('refusCreneau', () => {
+  it('lit le motif du serveur, « pris » par défaut', () => {
+    expect(refusCreneau('date_passee')).toBe('date_passee');
+    expect(refusCreneau('ferme')).toBe('ferme');
+    expect(refusCreneau(undefined)).toBe('pris');
+    expect(refusCreneau('autre')).toBe('pris');
+  });
+});

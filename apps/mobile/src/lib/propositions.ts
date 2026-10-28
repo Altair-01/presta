@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { LigneDevis, Proposition } from '@presta/types';
 import { supabase } from './supabase';
+import { messageCreneauRefuse } from './reservations';
 import { t } from './langue';
 
 /** Un devis envoyé dont la validité est passée n'engage plus le prestataire. */
@@ -86,7 +87,7 @@ export async function repondreDevis(propositionId: string, accepter: boolean): P
   if (error.hint === 'devis_expire') return t('Ce devis a expiré. Demandez-en un nouveau au prestataire.');
   if (error.hint === 'devis_clos') return t('Ce devis a déjà reçu une réponse.');
   if (error.hint === 'demande_close') return t('Cette demande est close.');
-  if (error.hint === 'creneau_indisponible') return t('Ce créneau vient d’être pris. Écrivez au prestataire.');
+  if (error.hint === 'creneau_indisponible') return messageCreneauRefuse(error.details, true);
   if (error.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
   return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
 }

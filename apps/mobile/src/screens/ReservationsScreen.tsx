@@ -1,6 +1,7 @@
 import { useCallback, useState, type ComponentProps } from 'react';
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { demandeDepassee } from '@presta/schemas';
 import {
   Screen,
   Typo,
@@ -47,6 +48,12 @@ function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
   }
   switch (r.statut) {
     case 'en_attente':
+      // Créneau commencé sans réponse : il ne se confirme plus (27/10/2026).
+      if (demandeDepassee(r)) {
+        return pourLePrestataire
+          ? t('Date passée sans réponse · refusez la demande pour la clore')
+          : t('Date passée sans réponse du prestataire · vous pouvez annuler la demande');
+      }
       if (pourLePrestataire) {
         return r.signalee_sans_reponse_le
           ? t('Sans réponse depuis 48 h · le client et l’équipe sont prévenus')
@@ -107,8 +114,12 @@ export function ReservationsScreen() {
   // Les demandes reçues encore sans réponse passent en tête : c'est la seule
   // chose que le prestataire doit traiter.
   // Une série se décide sur sa première date : les suivantes suivent.
+  // Une demande à date passée ne se confirme plus : elle ne compte pas parmi celles à traiter,
+  // mais le prestataire peut la refuser pour la clore.
   const aRepondre = (r: ReservationListee) =>
-    estLePrestataire(r, uid) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
+    estLePrestataire(r, uid) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 && !demandeDepassee(r);
+  const aClore = (r: ReservationListee) =>
+    estLePrestataire(r, uid) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 && demandeDepassee(r);
   const aTraiter = (reservations ?? []).filter(aRepondre);
   const triees = [...aTraiter, ...(reservations ?? []).filter((r) => !aRepondre(r))];
 
@@ -305,6 +316,16 @@ export function ReservationsScreen() {
                     />
                   </View>
                 </View>
+              ) : null}
+              {aClore(item) ? (
+                <Button
+                  variante="discret"
+                  compact
+                  icone="close-circle-outline"
+                  label={t('Refuser')}
+                  loading={reponse?.id === item.id && !reponse.erreur}
+                  onPress={() => repondre(item, 'refusee')}
+                />
               ) : null}
               {reponse?.id === item.id && reponse.erreur ? (
                 <Typo niveau="footnote" ton="erreur">

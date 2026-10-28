@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { etatAffiche, jourChoisissable } from '@presta/schemas';
 import type { JourCalendrier } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { iso } from '@/lib/calendrier';
@@ -109,15 +110,26 @@ export function Calendrier({
         ))}
         {Array.from({ length: nbJours }, (_, i) => {
           const jour = iso(new Date(mois.a, mois.m, i + 1));
-          const etat = toutSelectionnable ? (jour >= aujourdhui ? 'libre' : 'passe') : jours?.[jour]?.etat ?? 'passe';
+          // « À confirmer » : libre, mais sans horaires publiés ce jour-là (27/10/2026) ; il se choisit.
+          const etat = toutSelectionnable
+            ? jour >= aujourdhui
+              ? 'libre'
+              : 'passe'
+            : (jours?.[jour] ? etatAffiche(jours[jour]) : null) ?? 'passe';
           const choisi = jour === debut || jour === fin || (debut && fin && jour > debut && jour < fin);
-          const libelle = { libre: o.t('libre'), pris: o.t('déjà réservé'), ferme: o.t('fermé'), passe: o.t('passé') }[etat];
+          const libelle = {
+            libre: o.t('libre'),
+            a_confirmer: o.t('à confirmer'),
+            pris: o.t('déjà réservé'),
+            ferme: o.t('fermé'),
+            passe: o.t('passé'),
+          }[etat];
           return (
             <button
               key={jour}
               type="button"
-              className={`${etat}${choisi ? ' choisi' : ''}`}
-              disabled={etat !== 'libre'}
+              className={`${etat === 'a_confirmer' ? 'libre a_confirmer' : etat}${choisi ? ' choisi' : ''}`}
+              disabled={!jourChoisissable(etat)}
               aria-pressed={Boolean(choisi)}
               aria-label={`${o.dateCourte(jour)}, ${libelle}`}
               onClick={() => onChoisir(jour)}
@@ -130,6 +142,9 @@ export function Calendrier({
       {!toutSelectionnable ? (
         <p className="tertiaire legende">
           <span className="libre">{o.t('libre')}</span>
+          {jours && Object.values(jours).some((j) => etatAffiche(j) === 'a_confirmer') ? (
+            <span className="libre a_confirmer">{o.t('à confirmer')}</span>
+          ) : null}
           <span className="pris">{o.t('déjà réservé')}</span>
           <span className="ferme">{o.t('fermé')}</span>
         </p>

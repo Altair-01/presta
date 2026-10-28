@@ -10,6 +10,9 @@ import { pagesAdmin, seConnecter } from './aides';
  * dialogue nommées. Ne remplace pas un essai avec un lecteur d'écran.
  */
 test('accessibilité : structure et noms accessibles de chaque page', async ({ page }) => {
+  // Toutes les pages, compilées à la première visite par le site de développement : plus d'une
+  // minute en CI (28 s en local). Le délai suit (CI du 27/10/2026).
+  test.setTimeout(180_000);
   const d = lire();
   await seConnecter(page, d.comptes.super);
   for (const [adresse, titre] of pagesAdmin(d)) {

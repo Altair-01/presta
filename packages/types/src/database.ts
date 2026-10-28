@@ -883,18 +883,21 @@ export type Database = {
           bucket: string
           chemin: string
           depuis: string
+          essais: number
           id: number
         }
         Insert: {
           bucket: string
           chemin: string
           depuis?: string
+          essais?: number
           id?: never
         }
         Update: {
           bucket?: string
           chemin?: string
           depuis?: string
+          essais?: number
           id?: never
         }
         Relationships: []
@@ -2528,6 +2531,7 @@ export type Database = {
         Args: { au: string; du: string; presta: string }
         Returns: {
           etat: string
+          horaires_publies: boolean
           jour: string
           occupations: Json
           ouvertures: Json
@@ -2590,6 +2594,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      consigner_purge_fichiers: {
+        Args: {
+          acteur: string
+          echecs: Json
+          effaces: number
+          restants: number
+        }
+        Returns: undefined
+      }
       consigner_suppression_compte: {
         Args: { mode: string }
         Returns: undefined
@@ -2639,6 +2652,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      depot_message_permis: { Args: { chemin: string }; Returns: boolean }
       details_reservation: {
         Args: {
           langue: string
@@ -2754,8 +2768,13 @@ export type Database = {
         | { Args: { h: string }; Returns: string }
         | { Args: { h: string; langue: string }; Returns: string }
       historique_reservation: { Args: { reservation: string }; Returns: Json }
+      horaires_publies: {
+        Args: { jour: string; presta: string }
+        Returns: boolean
+      }
       html_echappe: { Args: { t: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      jeton_purge_valide: { Args: { jeton: string }; Returns: boolean }
       jour_court:
         | { Args: { d: string }; Returns: string }
         | { Args: { d: string; langue: string }; Returns: string }
@@ -2772,6 +2791,10 @@ export type Database = {
           ressource_id: string
           resultat?: string
         }
+        Returns: undefined
+      }
+      lancer_purge_fichiers: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       langue_de: { Args: { personne: string }; Returns: string }
@@ -3030,6 +3053,7 @@ export type Database = {
         Returns: {
           a_partir_de_fcfa: number
           etat_jour: string
+          horaires_publies: boolean
           id: string
           metier: string
           nb_avis: number
@@ -3041,6 +3065,10 @@ export type Database = {
           slug: string
           ville: string
         }[]
+      }
+      reperer_pieces_orphelines: {
+        Args: { deposees_depuis?: string }
+        Returns: number
       }
       repondre_devis: {
         Args: { accepter: boolean; proposition: string }
