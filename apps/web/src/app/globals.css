@@ -610,3 +610,9 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
 /* Report d'une réservation (28/10/2026) : la proposition se distingue du reste de la carte. */
 .carte.report { border-color: var(--laiton); background: var(--surface-haute); padding: 14px; }
 .carte.report .ligne .champ { flex: 1; min-width: 140px; }
+
+/* Statistiques du prestataire (28/10/2026) : tuiles égales, 2 colonnes sur téléphone, 4 sur ordinateur. */
+.grille-stats { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+@media (min-width: 900px) { .grille-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tuile-stat { padding: 14px; gap: 4px; }
+.tuile-stat strong { font-size: 24px; }

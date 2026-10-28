@@ -92,7 +92,21 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
 - À améliorer : quand le modèle pose une question « lieu », le champ « Quartier ou commune » (D4)
   arrive plus bas, après les options ; les rapprocher.
 
+## Lot P1-5 — Statistiques du prestataire (28/10/2026)
+
+- `20261028160000_mes_statistiques.sql` : `mes_statistiques(depuis, jusqua)` (security definer,
+  `auth.uid()`, null pour un client, période de deux ans au plus), calculée en base sur ses seules
+  réservations. Définitions écrites dans la migration et à l'écran : taux d'acceptation = confirmées ÷
+  (confirmées + refusées) ; délai de réponse = médiane, depuis l'historique certifié (réponses du
+  prestataire, réservations directes exclues) ; clients récurrents = au moins deux prestations
+  terminées ; montants **convenus** (prix acceptés), jamais présentés comme encaissés.
+- Écrans : page secondaire « Mes statistiques », ouverte depuis « Mon activité » (site
+  `/espace/statistiques`, appli `StatistiquesScreen`) ; périodes 30 jours / 3 mois / 12 mois
+  (`bornesPeriode`, partagé) ; une valeur absente s'affiche « pas encore de donnée », discrètement.
+- Vérifié : pgTAP `36_statistiques` (13/13), Vitest, E2E site, iPhone (simulateur) sur données réelles
+  locales.
+- Builds ≤ 27 : aucune incidence.
+
 ## Reste à faire, dans l'ordre
 
-1. Lot P1-5 — statistiques.
-2. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.
+1. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.

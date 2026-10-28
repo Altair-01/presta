@@ -254,3 +254,16 @@ test('réserver à nouveau : réponses reprises, date à choisir, option retiré
     await s.auth.admin.deleteUser(cree.user.id);
   }
 });
+
+/** Lot P1-5 : les statistiques s'ouvrent depuis « Mon activité » et suivent la période choisie. */
+test('statistiques : accessibles depuis Mon activité, par période', async ({ page }) => {
+  const d = lire();
+  await seConnecter(page, d.comptes.presta2, '/reservations');
+  await page.getByRole('link', { name: 'Mes statistiques' }).click();
+  await expect(page).toHaveURL(/\/espace\/statistiques/);
+  await expect(page.getByText('Demandes reçues')).toBeVisible();
+  await expect(page.getByText('Taux d’acceptation')).toBeVisible();
+  await page.getByRole('button', { name: '12 mois' }).click();
+  await expect(page.getByRole('button', { name: '12 mois' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/pas des sommes encaissées/)).toBeVisible();
+});

@@ -15,6 +15,7 @@ type Props = {
   onRecharger: () => void;
   onOuvrir: (reservationId: string) => void;
   onDisponibilites: () => void;
+  onStatistiques: () => void;
   onToutes: () => void;
 };
 
@@ -110,7 +111,7 @@ function echeance(iso: string): string {
  * l'espace Réservations. Ce qui demande une action d'abord ; sur tablette, deux colonnes (l'action
  * à gauche, l'agenda à droite) plutôt qu'une liste étirée.
  */
-export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponibilites, onToutes }: Props) {
+export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponibilites, onStatistiques, onToutes }: Props) {
   // Deux colonnes dès la tablette (iPad en portrait compris) : une liste étirée ne se lit pas.
   const { tablette } = useMiseEnPage();
   if (erreur) {
@@ -188,6 +189,7 @@ export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponi
       <Bloc titre={t('Prochains rendez-vous')} icone="calendar-outline" bloc={activite.a_venir} vide={t('Rien de prévu dans les 7 prochains jours.')} onOuvrir={onOuvrir} />
       <View style={styles.raccourcis}>
         <Button variante="secondaire" compact icone="time-outline" label={t('Mes disponibilités')} onPress={onDisponibilites} />
+        <Button variante="secondaire" compact icone="stats-chart-outline" label={t('Mes statistiques')} onPress={onStatistiques} />
         <Button variante="discret" compact icone="list-outline" label={t('Toutes mes réservations')} onPress={onToutes} />
       </View>
     </>

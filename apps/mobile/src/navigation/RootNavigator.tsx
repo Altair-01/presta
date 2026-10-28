@@ -41,6 +41,7 @@ import { ReglagesScreen } from '../screens/ReglagesScreen';
 import { MotDePasseOublieScreen } from '../screens/MotDePasseOublieScreen';
 import { NouveauMotDePasseScreen } from '../screens/NouveauMotDePasseScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
+import { StatistiquesScreen } from '../screens/StatistiquesScreen';
 import { NumeroRequisScreen } from '../screens/NumeroRequisScreen';
 import { useCoordonnees } from '../lib/profil';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
@@ -162,6 +163,7 @@ export function RootNavigator() {
         <Stack.Screen name="Demande" component={DemandeScreen} />
         <Stack.Screen name="MaFiche" component={MaFicheScreen} />
         <Stack.Screen name="MesDisponibilites" component={MesDisponibilitesScreen} />
+        <Stack.Screen name="Statistiques" component={StatistiquesScreen} />
         <Stack.Screen name="MesPrestations" component={MesPrestationsScreen} />
         <Stack.Screen name="Prestation" component={PrestationScreen} />
         <Stack.Screen name="Fil" component={FilScreen} />

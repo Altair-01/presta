@@ -3076,6 +3076,10 @@ export type Database = {
           id: string
         }[]
       }
+      mes_statistiques: {
+        Args: { depuis: string; jusqua: string }
+        Returns: Json
+      }
       moment_reservation: {
         Args: {
           langue: string
