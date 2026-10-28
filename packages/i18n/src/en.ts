@@ -2404,4 +2404,7 @@ export const en: Record<string, string> = {
   "Une proposition de report est déjà en cours.": "A reschedule request is already pending.",
   "au {date}": "to {date}",
   "avec les dates suivantes": "with the following dates",
+  "Préavis d’un report (heures avant le début du créneau)": "Reschedule notice (hours before the slot starts)",
+  "Reports acceptés au plus par réservation": "Maximum accepted reschedules per booking",
+  "Durée de validité d’une proposition de report (heures)": "How long a reschedule request stays valid (hours)",
 };
