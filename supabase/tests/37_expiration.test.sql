@@ -3,7 +3,7 @@
 -- Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Test", "role": "client"}'),
@@ -24,8 +24,8 @@ insert into public.reservations (id, prestataire_id, client_id, date_evenement) 
 insert into public.reservations (id, prestataire_id, client_id, date_evenement, type_creneau, heure_debut, duree_heures) values
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', current_date + 3, 'horaire', '00:00', 1);
 select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
-insert into public.reservations (id, prestataire_id, client_id, date_evenement, prestation_id, serie_frequence, serie_occurrences) values
-  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', current_date + 4, 'e0000000-0000-4000-8000-000000000001', 'hebdo', 3);
+insert into public.reservations (id, prestataire_id, client_id, date_evenement, prestation_id, serie_frequence, serie_occurrences, zone, lieu) values
+  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', current_date + 4, 'e0000000-0000-4000-8000-000000000001', 'hebdo', 3, 'Fann', '5 rue Z');
 reset role;
 -- Reculées dans le temps (une demande ne se crée pas dans le passé) : la journée à hier, l'horaire à
 -- ce matin minuit, la première date de la série à hier (les suivantes restent à venir).
@@ -62,6 +62,10 @@ set local role authenticated;
 update public.reservations set statut = 'confirmee' where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang = 2;
 select is((select array_agg(statut order by serie_rang) from public.reservations where serie_id = 'c0000000-0000-4000-8000-000000000004'),
   array['expiree', 'confirmee', 'confirmee'], 'la confirmer confirme la date suivante');
+-- PK-10 (revue du 28/10/2026) : 1re date expirée, la suivante confirmée — son adresse se lit.
+select is(public.adresse_reservation((select id from public.reservations where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang = 2)),
+  '5 rue Z', 'PK-10 : le prestataire lit l''adresse d''une date confirmée après l''expiration de la 1re');
+select is(public.adresse_reservation('c0000000-0000-4000-8000-000000000004'), null, 'PK-10 : pas celle de la date expirée');
 select throws_ok($$ update public.reservations set statut = 'expiree' where id = 'c0000000-0000-4000-8000-000000000003' $$,
   null, null, 'l''API ne peut pas écrire ce statut');
 select is(public.fil_ouvert('c0000000-0000-4000-8000-000000000001'), false, 'le fil d''une demande expirée est en lecture seule');
