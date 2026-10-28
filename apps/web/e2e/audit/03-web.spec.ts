@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lire, service, type Compte, codeSiDemande } from './outils';
+import { lire, service, type Compte, codeSiDemande, vieillirConnexion } from './outils';
 
 // Phase 3 — tests fonctionnels du site, en mode production, sur la base locale.
 // Chaque test porte l'identifiant de la matrice (docs/audit/2026-10-01).
@@ -150,6 +150,8 @@ test('WEB-012 deux onglets : la déconnexion dans l’un vaut pour l’autre', a
 test('WEB-013 inactivité dépassée : la session est fermée côté serveur', async ({ page, context }) => {
   const d = lire();
   await seConnecter(page, d.comptes.clientB, '/reservations');
+  // L'inactivité ne remonte pas avant la connexion (PK-02) : la connexion recule d'abord.
+  await vieillirConnexion(context, '3 hours');
   // L'heure de la dernière activité recule de deux heures (limite : une heure).
   const cookies = await context.cookies();
   const activite = cookies.find((c) => c.name === 'presta-activite');
