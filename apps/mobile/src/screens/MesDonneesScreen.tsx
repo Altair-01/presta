@@ -103,5 +103,5 @@ export function MesDonneesScreen() {
 
 const styles = StyleSheet.create({
   bloc: { borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
-  groupe: { gap: spacing.xs, marginTop: spacing.sm },
+  groupe: { gap: spacing.xs },
 });
