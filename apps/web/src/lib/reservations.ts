@@ -9,7 +9,7 @@ export type ReservationListee = Reservation & {
 };
 
 export const SELECTION_RESERVATION =
-  '*, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
+  '*, tete_de_serie, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
 
 /** « sam. 3 oct. · 14h00 – 17h00 (3 h) », « Sat 3 Oct · 14:00 – 17:00 (3 h) » */
 export function resumeCreneau(

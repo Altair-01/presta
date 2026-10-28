@@ -17,7 +17,7 @@ export type ReservationListee = Reservation & {
 };
 
 const SELECTION =
-  '*, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
+  '*, tete_de_serie, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
 
 type Brut = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string; categories: { label: string } | null } | null;
@@ -161,6 +161,8 @@ export async function repondreDemande(
   const { error } = await supabase.from('reservations').update({ statut }).eq('id', id);
   if (!error) return null;
   if (error.hint === 'creneau_indisponible') return messageCreneauRefuse(error.details);
+  // PK-18 : une date d'une série qui n'est pas sa tête (liste rechargée entre-temps).
+  if (error.hint === 'pas_tete_de_serie') return t('Répondez d’abord à la première date encore en attente de cette série.');
   return t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.');
 }
 

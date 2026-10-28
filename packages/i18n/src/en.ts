@@ -2412,6 +2412,7 @@ export const en: Record<string, string> = {
   "Préavis d’un report (heures avant le début du créneau)": "Reschedule notice (hours before the slot starts)",
   "Reports acceptés au plus par réservation": "Maximum accepted reschedules per booking",
   "Afficher les étapes suivantes": "Show later steps",
+  "Répondez d’abord à la première date encore en attente de cette série.": "First answer the earliest date of this series that is still pending.",
   "Propositions de report au plus par réservation (tous statuts)": "Maximum reschedule requests per booking (any status)",
   "L’autre partie agit sur cette réservation en ce moment. Réessayez dans un instant.": "The other party is acting on this booking right now. Try again in a moment.",
   "Durée de validité d’une proposition de report (heures)": "How long a reschedule request stays valid (hours)",

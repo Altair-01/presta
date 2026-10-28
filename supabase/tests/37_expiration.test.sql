@@ -3,7 +3,7 @@
 -- Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(30);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Test", "role": "client"}'),
@@ -54,6 +54,33 @@ select ok(exists (select 1 from public.evenements_reservation where reservation_
 select is((public.verifier_chaine_reservation('c0000000-0000-4000-8000-000000000001') ->> 'intacte')::boolean, true, 'chaîne intacte');
 select is(public.expirer_demandes(), 0, 'rejouée : rien de plus');
 
+-- ─── PK-20 : la série continue, le prestataire est prévenu ───────────────────
+select is((select count(*)::int from public.notifications
+            where type = 'nouvelle_demande' and titre = 'La série continue'
+              and reservation_id = (select id from public.reservations where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang = 2)),
+  1, 'PK-20 : la nouvelle tête est annoncée au prestataire');
+select is((select count(*)::int from public.reservations
+            where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang > 1
+              and reponse_attendue_avant = (select reponse_attendue_avant from public.reservations where id = 'c0000000-0000-4000-8000-000000000004')),
+  2, 'PK-20 : l''échéance de la demande n''est pas remise à zéro');
+
+-- ─── PK-18 : seule la tête se confirme, et le serveur le dit ─────────────────
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+set local role authenticated;
+select throws_ok($$ update public.reservations set statut = 'confirmee'
+                     where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang = 3 $$,
+  'P0001', 'Répondez à la première date encore en attente de cette série', 'PK-18 : la 3e date ne se confirme pas avant la 2e');
+select throws_ok($$ update public.reservations set statut = 'refusee'
+                     where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang = 3 $$,
+  'P0001', null, 'PK-18 : ni ne se refuse');
+select is((select array_agg(public.tete_de_serie(r) order by serie_rang) from public.reservations r
+            where serie_id = 'c0000000-0000-4000-8000-000000000004'), array[true, true, false],
+  'PK-18 : la colonne calculée, sur toute la série (la 1re expirée ne bloque pas)');
+-- Une page d'une seule ligne (la date la plus lointaine) : la tête reste fausse, la 2e date n'y est pas.
+select is((select public.tete_de_serie(x) from public.mes_reservations(1) x), false,
+  'PK-18 : liste paginée sans la tête — le serveur dit quand même « pas la tête »');
+reset role;
+
 -- ─── La deuxième date devient la tête ─────────────────────────────────────────
 select ok(public.tete_de_serie((select r from public.reservations r where serie_id = 'c0000000-0000-4000-8000-000000000004' and serie_rang = 2)),
   'la deuxième date est la tête de la série');
@@ -69,6 +96,37 @@ select is(public.adresse_reservation('c0000000-0000-4000-8000-000000000004'), nu
 select throws_ok($$ update public.reservations set statut = 'expiree' where id = 'c0000000-0000-4000-8000-000000000003' $$,
   null, null, 'l''API ne peut pas écrire ce statut');
 select is(public.fil_ouvert('c0000000-0000-4000-8000-000000000001'), false, 'le fil d''une demande expirée est en lecture seule');
+
+-- ─── PK-19 : une seule règle « dépassée », date de fin comprise ──────────────
+reset role;
+insert into public.prestations (id, prestataire_id, titre, mecanique, forme, regle_prix, prix_fcfa) values
+  ('e0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Robe', 'demande', 'delai', 'fixe', 8000);
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+set local role authenticated;
+insert into public.reservations (id, prestataire_id, client_id, date_evenement, prestation_id) values
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', current_date + 5, 'e0000000-0000-4000-8000-000000000002'),
+  ('c0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', current_date + 6, 'e0000000-0000-4000-8000-000000000002');
+reset role;
+alter table public.reservations disable trigger user;
+update public.reservations set type_creneau = 'periode', date_evenement = current_date - 3, date_fin = current_date - 1 where id = 'c0000000-0000-4000-8000-000000000005';
+update public.reservations set type_creneau = 'periode', date_evenement = current_date - 3, date_fin = current_date where id = 'c0000000-0000-4000-8000-000000000006';
+alter table public.reservations enable trigger user;
+select ok(public.demande_depassee((select r from public.reservations r where id = 'c0000000-0000-4000-8000-000000000005')),
+  'PK-19 : livraison dont la période a fini hier : dépassée');
+select ok(not public.demande_depassee((select r from public.reservations r where id = 'c0000000-0000-4000-8000-000000000006')),
+  'PK-19 : livraison dont la période finit aujourd''hui : pas dépassée');
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
+set local role authenticated;
+select ok(not (public.mon_activite() -> 'a_repondre' -> 'elements') @> jsonb_build_array(jsonb_build_object('id', 'c0000000-0000-4000-8000-000000000005')),
+  'PK-19 : Mon activité ne demande plus de répondre à une livraison dépassée');
+select ok((public.mon_activite() -> 'a_repondre' -> 'elements') @> jsonb_build_array(jsonb_build_object('id', 'c0000000-0000-4000-8000-000000000006')),
+  'PK-19 : … mais toujours à celle du jour');
+select throws_ok($$ update public.reservations set statut = 'confirmee' where id = 'c0000000-0000-4000-8000-000000000005' $$,
+  'P0001', 'La date de cette demande est passée', 'PK-19 : la confirmation suit la même règle (PK-15)');
+reset role;
+select is(public.expirer_demandes(), 1, 'PK-19 : l''expiration aussi (la livraison dépassée seule)');
+select is((select statut from public.reservations where id = 'c0000000-0000-4000-8000-000000000006'), 'en_attente',
+  'PK-19 : la livraison du jour reste en attente');
 
 select * from finish();
 rollback;

@@ -114,7 +114,13 @@ l'instant).
   **Statut `expiree`** (28/10/2026, D2) prêt mais **inactif** : la tâche `expirer-demandes` ne fait
   rien tant que `reservation.expiration_active` vaut 0 — ne le passer à 1 que lorsqu'aucune build
   ≤ 27 n'est plus utilisée (statut inconnu pour elles). Série : la tête est la première date encore
-  en attente (`tete_de_serie()`, `teteDeSerie()`).
+  en attente (`tete_de_serie()`, `teteDeSerie()`). Les écrans lisent la colonne calculée
+  `tete_de_serie` (toute la série, pas la page chargée) ; le serveur refuse de confirmer ou refuser
+  une autre date (hint `pas_tete_de_serie`), sauf la propagation (`presta.propagation`). Une seule règle
+  « dépassée », `demande_depassee(r)` (hors calendrier : dernier jour, `date_fin` comprise), pour la
+  confirmation, l'expiration, « Mon activité » et les relances. L'échéance de 48 h est celle de la
+  demande : elle ne repart pas quand une date expire ; le prestataire est prévenu que la série continue
+  (revue du 28/10/2026, PK-18 à PK-20).
   Le prestataire est relancé (27/10/2026, tâche `relancer-prestataires`) : à 12 h de
   l'échéance, puis à l'échéance, en notification `nouvelle_demande`. Une demande dont
   le créneau a commencé ne se confirme plus (`demandeDepassee()`) : les écrans

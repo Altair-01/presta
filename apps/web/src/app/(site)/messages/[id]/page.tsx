@@ -405,7 +405,9 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         erreur:
           error.hint === 'creneau_indisponible'
             ? messageCreneauRefuse(o, error.details)
-            : t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'),
+            : error.hint === 'pas_tete_de_serie'
+              ? t('Répondez d’abord à la première date encore en attente de cette série.')
+              : t('Réponse non enregistrée. Vérifiez votre connexion, puis réessayez.'),
       });
     }
     setAction({ encours: false });

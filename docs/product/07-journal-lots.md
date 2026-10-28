@@ -127,6 +127,20 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
 - **Activation** : seulement quand plus aucune build ≤ 27 n'est en usage (leur écran Réservations
   tomberait sur un statut inconnu), en passant le paramètre à 1. Aucun déploiement nécessaire.
 
+## Revue GitHub des PR #5 à #7 (28/10/2026)
+
+- PK-21 (#5) : la quantité générale n'est reprise que si la règle de prix actuelle la demande, dans
+  les bornes du serveur.
+- PK-18 (#7) : tête d'une série calculée par le serveur sur toute la série (colonne `tete_de_serie`
+  lue par les écrans) ; confirmer ou refuser une autre date est refusé (`pas_tete_de_serie`).
+- PK-19 (#7) : `demande_depassee(r)`, règle unique (confirmation PK-15, expiration, Mon activité,
+  relances), `date_fin` comprise.
+- PK-20 (#7) : l'échéance reste celle de la demande ; quand la tête expire et que la série continue,
+  notification `nouvelle_demande` « La série continue ».
+- CI : connexion des tests E2E attendue à l'hydratation (envoi natif avant hydratation sur le site de
+  développement de la CI) ; WEB-011 tolère un retour interrompu par une redirection.
+- Migration `20261028170500_series_tete_depassee.sql` ; tests 37 (30), Vitest.
+
 ## Reste à faire, dans l'ordre
 
 1. Décisions de mise en ligne (fusions, migrations, site, build 28), puis activation de D2.
