@@ -35,6 +35,7 @@ export type RootStackParamList = {
   Demande: { prestataireId: string; prestationId?: string; date?: string; depuis?: string };
   MaFiche: undefined;
   MesDisponibilites: undefined;
+  Statistiques: undefined;
   MesPrestations: undefined;
   Prestation: { prestationId?: string };
   // Une conversation, ou une réservation (notification, liste des réservations)

@@ -444,3 +444,4 @@ export * from './reservations';
 export * from './historique';
 export * from './reports';
 export * from './reprise';
+export * from './statistiques';

@@ -187,3 +187,21 @@ export type BlocActivite = { nombre: number; elements: LigneActivite[] };
 
 /** Tableau de bord du prestataire ; null pour qui n'a pas de fiche. */
 export type MonActivite = Record<'a_repondre' | 'aujourdhui' | 'a_venir' | 'devis' | 'clotures' | 'litiges', BlocActivite>;
+
+/** Statistiques du prestataire sur une période (`mes_statistiques()`, 28/10/2026). null : pas de donnée. */
+export type MesStatistiques = {
+  depuis: string;
+  jusqua: string;
+  demandes_recues: number;
+  confirmees: number;
+  refusees: number;
+  taux_acceptation: number | null;
+  delai_reponse_minutes: number | null;
+  reponses_mesurees: number;
+  terminees: number;
+  clients_recurrents: number;
+  avis: number;
+  note_moyenne: number | null;
+  montant_convenu_fcfa: number | null;
+  sans_prix_convenu: number;
+};

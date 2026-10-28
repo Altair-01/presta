@@ -113,6 +113,9 @@ export function MonActivite({ activite, o, onToutes }: { activite: Activite; o: 
             <Link className="bouton vide petit" href="/espace/disponibilites">
               {t('Mes disponibilités')}
             </Link>
+            <Link className="bouton vide petit" href="/espace/statistiques">
+              {t('Mes statistiques')}
+            </Link>
             <button className="bouton discret petit" type="button" onClick={onToutes}>
               {t('Toutes mes réservations')}
             </button>

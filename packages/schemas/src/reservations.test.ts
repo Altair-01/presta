@@ -103,3 +103,14 @@ describe('reprise', () => {
     expect(reprise({ prestation_id: 'autre', reponses: {}, options_choisies: [], quantite: null }, p)).toBeNull();
   });
 });
+
+import { bornesPeriode } from './statistiques';
+
+describe('bornesPeriode', () => {
+  const m = new Date('2026-10-28T10:00:00Z');
+  it('30 jours, 3 mois, 12 mois jusqu’à aujourd’hui', () => {
+    expect(bornesPeriode('30j', m)).toEqual({ depuis: '2026-09-29', jusqua: '2026-10-28' });
+    expect(bornesPeriode('3m', m)).toEqual({ depuis: '2026-07-28', jusqua: '2026-10-28' });
+    expect(bornesPeriode('12m', m)).toEqual({ depuis: '2025-10-28', jusqua: '2026-10-28' });
+  });
+});

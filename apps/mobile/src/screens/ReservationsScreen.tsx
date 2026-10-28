@@ -199,6 +199,7 @@ export function ReservationsScreen() {
           onRecharger={activite.recharger}
           onOuvrir={(id) => navigation.navigate('Fil', { reservationId: id })}
           onDisponibilites={() => navigation.navigate('MesDisponibilites')}
+          onStatistiques={() => navigation.navigate('Statistiques')}
           onToutes={() => setVue('liste')}
         />
       </Screen>
