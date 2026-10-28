@@ -14,7 +14,7 @@ import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement, Historique } from '../components';
 import { useBloqueParMoi } from '../lib/blocages';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
@@ -64,12 +64,15 @@ function CarteDemande({
   pourLeClient,
   uid,
   onChange,
+  garderPosition,
 }: {
   reservation: ReservationListee;
   horodatage: string;
   pourLeClient: boolean;
   uid?: string;
   onChange: () => void;
+  /** Avant un changement de hauteur voulu (historique ouvert) : le fil ne saute pas en bas. */
+  garderPosition?: () => void;
 }) {
   const { c } = useTheme();
   const [annulation, setAnnulation] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
@@ -156,6 +159,7 @@ function CarteDemande({
           {annulation.erreur}
         </Typo>
       ) : null}
+      <Historique reservationId={r.id} avantChangement={garderPosition} />
     </View>
   );
 }
@@ -575,6 +579,9 @@ export function FilScreen({ route, navigation, integre }: Props) {
                     pourLeClient={jeSuisClient}
                     uid={uid}
                     onChange={recharger}
+                    garderPosition={() => {
+                      garderPosition.current = true;
+                    }}
                   />
                 ) : null;
               }

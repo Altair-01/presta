@@ -1840,6 +1840,32 @@ export type Database = {
         }
         Relationships: []
       }
+      relances_demandes: {
+        Row: {
+          a_echeance_le: string | null
+          avant_echeance_le: string | null
+          reservation_id: string
+        }
+        Insert: {
+          a_echeance_le?: string | null
+          avant_echeance_le?: string | null
+          reservation_id: string
+        }
+        Update: {
+          a_echeance_le?: string | null
+          avant_echeance_le?: string | null
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relances_demandes_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           acompte_statut: string
@@ -1888,9 +1914,11 @@ export type Database = {
           validation_rappel_le: string | null
           validee_le: string | null
           vue_le: string | null
+          activite_ligne: Json | null
           etat_de_cloture: Json | null
           fin_creneau: string | null
           montant_reservation: number | null
+          motif_creneau_refuse: string | null
           objet_reservation: string | null
           raisons_de_ne_pas_cloturer: string[] | null
           resume_creneau: string | null
@@ -2231,6 +2259,10 @@ export type Database = {
     Functions: {
       a_la_permission: { Args: { permission: string }; Returns: boolean }
       acompte_possible: { Args: { prestataire: string }; Returns: boolean }
+      activite_ligne: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: Json
+      }
       admin_actions_requises: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2615,6 +2647,17 @@ export type Database = {
         Args: { conversation: string }
         Returns: boolean
       }
+      creneau_dans_les_horaires: {
+        Args: {
+          date_debut: string
+          date_fin: string
+          duree_heures: number
+          heure_debut: string
+          presta: string
+          type_creneau: string
+        }
+        Returns: boolean
+      }
       creneau_disponible: {
         Args: {
           date_debut: string
@@ -2922,6 +2965,7 @@ export type Database = {
         }
         Returns: string
       }
+      mon_activite: { Args: Record<PropertyKey, never>; Returns: Json }
       mon_entreprise: { Args: Record<PropertyKey, never>; Returns: Json }
       mon_litige: { Args: { litige: string }; Returns: Json }
       montant_reservation: {
@@ -2929,6 +2973,10 @@ export type Database = {
         Returns: number
       }
       motif_contient: { Args: { saisie: string }; Returns: string }
+      motif_creneau_refuse: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: string
+      }
       nom_client: { Args: { profil: string }; Returns: string }
       nombre_non_lus: { Args: Record<PropertyKey, never>; Returns: number }
       noter_masquage: {
@@ -3065,6 +3113,10 @@ export type Database = {
           slug: string
           ville: string
         }[]
+      }
+      relancer_prestataires: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       reperer_pieces_orphelines: {
         Args: { deposees_depuis?: string }

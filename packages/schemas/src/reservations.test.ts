@@ -47,3 +47,20 @@ describe('refusCreneau', () => {
     expect(refusCreneau('autre')).toBe('pris');
   });
 });
+
+import { auteurEvenement, empreinteCourte, estTacite, libelleEvenement } from './historique';
+
+describe('historique', () => {
+  it('nomme chaque étape, et reste lisible pour un type inconnu', () => {
+    expect(libelleEvenement('devis_envoye')).toBe('Devis envoyé');
+    expect(libelleEvenement('report_inconnu')).toBe('Étape enregistrée');
+  });
+  it('dit qui a agi, sans identité', () => {
+    expect(auteurEvenement('systeme')).toBe('automatiquement');
+    expect(auteurEvenement(null)).toBeNull();
+  });
+  it('repère une confirmation tacite et abrège l’empreinte', () => {
+    expect(estTacite({ type: 'prestation_validee', methode: 'tacite' })).toBe(true);
+    expect(empreinteCourte('3f9a01c2ffff')).toBe('3f9a 01c2');
+  });
+});
