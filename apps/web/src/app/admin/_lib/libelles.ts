@@ -198,6 +198,8 @@ export function libelleTypeNotification(o: Outils, type: string): string {
       demande_sans_reponse: t('Demande sans réponse'),
       prestation_terminee: t('Prestation terminée'),
       reservation_annulee: t('Réservation annulée'),
+      demande_expiree: t('Demande expirée'),
+      report: t('Report proposé'),
     }[type] ?? type
   );
 }

@@ -52,7 +52,9 @@ export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 
 
 const styles = StyleSheet.create({
   plein: { flex: 1 },
-  padded: { paddingHorizontal: spacing.ecran },
+  // Les blocs d'un écran ne se touchent jamais (un champ collé à son bouton, 28/10/2026) ; un écran
+  // qui règle lui-même ses écarts passe le sien par `style`.
+  padded: { paddingHorizontal: spacing.ecran, gap: spacing.md },
   // Tablette : le contenu se centre à sa largeur de lecture ; le fond reste pleine largeur.
   centre: { width: '100%', alignSelf: 'center' },
 });

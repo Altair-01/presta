@@ -81,7 +81,7 @@ export function ProfilScreen() {
 
   if (!session) {
     return (
-      <Screen scroll sousTabBar>
+      <Screen scroll sousTabBar style={styles.sansEcart}>
         <EnTete racine titre={t('Profil')} />
         <View style={[styles.carte, { backgroundColor: c.surface }]}>
           <Typo niveau="title3">{t('Bienvenue sur Presta Konnect')}</Typo>
@@ -116,7 +116,7 @@ export function ProfilScreen() {
   const deuxColonnes = mep.large && (profil?.role === 'prestataire' || !!facteurAValider || voitDossiers);
 
   return (
-    <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'}>
+    <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'} style={styles.sansEcart}>
       <EnTete racine titre={t('Profil')} />
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
         <Banniere url={profil?.banniere_url} />
@@ -288,6 +288,8 @@ export function ProfilScreen() {
 
 const styles = StyleSheet.create({
   plein: { flex: 1 },
+  // Écarts réglés bloc par bloc (marges des groupes).
+  sansEcart: { gap: 0 },
   carte: { borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
   actions: { marginTop: spacing.sm, gap: spacing.xs },
   identite: { borderRadius: radius.carte, overflow: 'hidden' },

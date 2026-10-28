@@ -1,7 +1,7 @@
 import { useCallback, useState, type ComponentProps } from 'react';
 import { StyleSheet, FlatList, View, Pressable } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { demandeDepassee } from '@presta/schemas';
+import { demandeDepassee, teteDeSerie } from '@presta/schemas';
 import {
   Screen,
   Typo,
@@ -39,12 +39,12 @@ import { useNav } from '../navigation/hooks';
 import { locale, t } from '../lib/langue';
 
 /** Ligne d'état sous la carte : ce qu'on attend, et de qui. */
-function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
+function noteDe(r: ReservationListee, pourLePrestataire: boolean, tete = true): string {
   // Fin de la prestation : déclarée, à confirmer, ou contestée.
   const fin = etatDeFin(r, pourLePrestataire);
   if (fin) return fin;
   // Dates suivantes d'une série : elles suivent la première.
-  if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
+  if (!tete && r.serie_rang && r.serie_occurrences) {
     const rang = t('Date {rang} sur {total}', { rang: r.serie_rang, total: r.serie_occurrences });
     if (r.statut === 'en_attente') return t('{rang} · suit la réponse à la première date', { rang: rang });
     if (r.statut === 'confirmee') return t('{rang} · date confirmée', { rang: rang });
@@ -93,6 +93,8 @@ function noteDe(r: ReservationListee, pourLePrestataire: boolean): string {
       return pourLePrestataire ? t('Demande refusée') : t('Date indisponible chez ce prestataire');
     case 'annulee':
       return t('Réservation annulée');
+    case 'expiree':
+      return pourLePrestataire ? t('Expirée sans réponse') : t('Expirée sans réponse du prestataire · vous pouvez en faire une autre');
     case 'terminee':
       if (pourLePrestataire) return t('Prestation terminée');
       return r.avis ? t('Prestation terminée · votre avis : {note}/5', { note: r.avis.note }) : t('Prestation terminée');
@@ -125,9 +127,9 @@ export function ReservationsScreen() {
   // Une demande à date passée ne se confirme plus : elle ne compte pas parmi celles à traiter,
   // mais le prestataire peut la refuser pour la clore.
   const aRepondre = (r: ReservationListee) =>
-    estLePrestataire(r, uid) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 && !demandeDepassee(r);
+    estLePrestataire(r, uid) && r.statut === 'en_attente' && teteDeSerie(r, reservations ?? []) && !demandeDepassee(r);
   const aClore = (r: ReservationListee) =>
-    estLePrestataire(r, uid) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 && demandeDepassee(r);
+    estLePrestataire(r, uid) && r.statut === 'en_attente' && teteDeSerie(r, reservations ?? []) && demandeDepassee(r);
   const aTraiter = (reservations ?? []).filter(aRepondre);
   const triees = [...aTraiter, ...(reservations ?? []).filter((r) => !aRepondre(r))];
 
@@ -277,7 +279,7 @@ export function ReservationsScreen() {
                 {[resumeCreneau(item), item.categorie].filter(Boolean).join(' · ')}
               </Typo>
               <Typo niveau="footnote" ton="tertiaire">
-                {noteDe(item, estLePrestataire(item, uid))}
+                {noteDe(item, estLePrestataire(item, uid), teteDeSerie(item, reservations ?? []))}
               </Typo>
 
               {aConfirmer(item, uid) ? (
@@ -329,7 +331,7 @@ export function ReservationsScreen() {
                 />
               ) : null}
 
-              {annulableParLeClient(item, uid) ? (
+              {annulableParLeClient(item, uid, reservations ?? []) ? (
                 <Button
                   variante="discret"
                   compact

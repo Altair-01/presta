@@ -1,7 +1,7 @@
 'use client';
 import type { Reprise } from '@presta/schemas';
 import { evenement } from '@/lib/evenements';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ChampDemande, JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
@@ -148,6 +148,7 @@ export function Demande({
   const serieOuverte = p.accepte_recurrence && !urgence && !livraison && periode === 'journee';
   const serie = serieOuverte && repetition ? { frequence: repetition, occurrences: fois } : null;
   const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
+  const premierLieu = questions.find((q) => q.type === 'lieu')?.cle;
   const demandeQuantite = p.regle_prix === 'unite' || (p.regle_prix === 'heure' && !rendezVous);
   const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ? o.modele(p.unite) : t('unités') }) : t('Nombre d’heures');
   const heures = rendezVous && debut && jours[debut] && p.duree_minutes ? heuresPossibles(jours[debut], p.duree_minutes) : [];
@@ -396,7 +397,32 @@ export function Demande({
               </label>
             ) : null}
             {questions.map((q) => (
-              <Question key={q.cle} champ={q} valeur={reponses[q.cle] ?? ''} onChange={(v) => setReponses((r) => ({ ...r, [q.cle]: v }))} />
+              <Fragment key={q.cle}>
+                <Question champ={q} valeur={reponses[q.cle] ?? ''} onChange={(v) => setReponses((r) => ({ ...r, [q.cle]: v }))} />
+                {/* D4 : la zone et le partage suivent la question du lieu, pas les options. */}
+                {q.cle === premierLieu ? (
+                  <div className="pile">
+                    <label className="champ">
+                      <span>
+                        {t('Quartier ou commune')}
+                        <Mention requis={false} />
+                      </span>
+                      <input value={zone} maxLength={120} placeholder={t('Ex. : Mermoz, Pikine, Thiès')} onChange={(e) => setZone(e.target.value)} />
+                    </label>
+                    <label className="bascule">
+                      <input type="checkbox" checked={partageAdresse} onChange={(e) => setPartageAdresse(e.target.checked)} />
+                      <span>
+                        {t('Partager mon adresse dès la demande')}
+                        <span className="tertiaire petit" style={{ display: 'block' }}>
+                          {partageAdresse
+                            ? t('Le prestataire voit votre adresse précise dès maintenant.')
+                            : t('Le prestataire voit le quartier ; l’adresse précise lui est donnée à la confirmation.')}
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                ) : null}
+              </Fragment>
             ))}
           </section>
         ) : null}
@@ -436,29 +462,6 @@ export function Demande({
               </label>
             ))}
           </section>
-        ) : null}
-
-        {p.champs.some((q) => q.type === 'lieu') ? (
-          <div className="pile">
-            <label className="champ">
-              <span>
-                {t('Quartier ou commune')}
-                <Mention requis={false} />
-              </span>
-              <input value={zone} maxLength={120} placeholder={t('Ex. : Mermoz, Pikine, Thiès')} onChange={(e) => setZone(e.target.value)} />
-            </label>
-            <label className="bascule">
-              <input type="checkbox" checked={partageAdresse} onChange={(e) => setPartageAdresse(e.target.checked)} />
-              <span>
-                {t('Partager mon adresse dès la demande')}
-                <span className="tertiaire petit" style={{ display: 'block' }}>
-                  {partageAdresse
-                    ? t('Le prestataire voit votre adresse précise dès maintenant.')
-                    : t('Le prestataire voit le quartier ; l’adresse précise lui est donnée à la confirmation.')}
-                </span>
-              </span>
-            </label>
-          </div>
         ) : null}
 
         <label className="champ">

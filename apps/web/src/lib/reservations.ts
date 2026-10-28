@@ -9,7 +9,7 @@ export type ReservationListee = Reservation & {
 };
 
 export const SELECTION_RESERVATION =
-  '*, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
+  '*, tete_de_serie, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!reservations_client_id_fkey(nom_complet), avis(note)';
 
 /** « sam. 3 oct. · 14h00 – 17h00 (3 h) », « Sat 3 Oct · 14:00 – 17:00 (3 h) » */
 export function resumeCreneau(
@@ -42,7 +42,7 @@ export function momentDemande(o: Outils, r: Reservation): string {
 
 export function libelleStatut(o: Outils, statut: Reservation['statut']): string {
   return (
-    { en_attente: o.t('En attente'), confirmee: o.t('Confirmée'), refusee: o.t('Refusée'), annulee: o.t('Annulée'), terminee: o.t('Terminée') } as Record<string, string>
+    { en_attente: o.t('En attente'), confirmee: o.t('Confirmée'), refusee: o.t('Refusée'), annulee: o.t('Annulée'), terminee: o.t('Terminée'), expiree: o.t('Expirée') } as Record<string, string>
   )[statut] ?? statut;
 }
 

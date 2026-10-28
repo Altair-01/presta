@@ -89,8 +89,8 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
   l'administration (le test E2E `anglais` le signalait).
 - Vérifié : Vitest (reprise), E2E site (réponse reprise, mention, option désactivée absente), iPhone
   (simulateur) : bouton, formulaire prérempli, sans date, lieu redemandé.
-- À améliorer : quand le modèle pose une question « lieu », le champ « Quartier ou commune » (D4)
-  arrive plus bas, après les options ; les rapprocher.
+- Corrigé le 28/10 : « Quartier ou commune » (D4) suit désormais la question « lieu », avant les
+  options (site et appli).
 
 ## Lot P1-5 — Statistiques du prestataire (28/10/2026)
 
@@ -107,6 +107,54 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
   locales.
 - Builds ≤ 27 : aucune incidence.
 
+## D2 — Statut `expiree`, préparé et inactif (28/10/2026)
+
+- `20261028170000_expiration_demandes.sql` : statut `expiree` ; tâche horaire `expirer-demandes`
+  qui **ne fait rien tant que `reservation.expiration_active` vaut 0** (Paramètres → Réservations,
+  Super Admin ; défaut 0). L'API ne peut pas écrire ce statut (garde inchangée).
+- Règle : une demande en attente expire quand son créneau a commencé — horaire : heure de début
+  passée ; journée, période, livraison, urgence : premier jour passé (même règle que le refus
+  `date_passee`). Effets : prestation et clôture « annulées », fil en lecture seule, événement
+  `expiree` dans l'historique certifié, notification `demande_expiree` aux deux parties.
+- Série : seules les dates passées expirent ; la première date encore en attente devient la tête
+  (`tete_de_serie()` en base, `teteDeSerie()` dans les écrans) : c'est à elle que le prestataire
+  répond et que le client annule, et sa réponse vaut pour les suivantes. `mon_activite` et
+  `relancer_prestataires` suivent la même règle.
+- Écrans : statut « Expirée » (couleurs d'« annulée »), lignes d'état, notification ; le repli des
+  statuts inconnus (build 28) reste en place.
+- Vérifié : pgTAP `37_expiration` (15/15) et toutes les suites ; Vitest 52 ; E2E (12) ; iPhone
+  (simulateur, expiration activée sur la base locale le temps de l'essai, remise à 0).
+- **Activation** : seulement quand plus aucune build ≤ 27 n'est en usage (leur écran Réservations
+  tomberait sur un statut inconnu), en passant le paramètre à 1. Aucun déploiement nécessaire.
+
+## Revue GitHub des PR #5 à #7 (28/10/2026)
+
+- PK-21 (#5) : la quantité générale n'est reprise que si la règle de prix actuelle la demande, dans
+  les bornes du serveur.
+- PK-18 (#7) : tête d'une série calculée par le serveur sur toute la série (colonne `tete_de_serie`
+  lue par les écrans) ; confirmer ou refuser une autre date est refusé (`pas_tete_de_serie`).
+- PK-19 (#7) : `demande_depassee(r)`, règle unique (confirmation PK-15, expiration, Mon activité,
+  relances), `date_fin` comprise.
+- PK-20 (#7) : l'échéance reste celle de la demande ; quand la tête expire et que la série continue,
+  notification `nouvelle_demande` « La série continue ».
+- CI : connexion des tests E2E attendue à l'hydratation (envoi natif avant hydratation sur le site de
+  développement de la CI) ; WEB-011 tolère un retour interrompu par une redirection.
+- PK-22 (#7, confirmé) : `tete_de_serie` était `security definer` ; une ligne fabriquée (série d'autrui)
+  révélait une date en attente. Passée aux droits de l'appelant (`20261028170600`) ; les parties et les
+  usages internes (fonctions privilégiées) voient toujours toute la série.
+- PK-17 = PK-19 (`mon_activite` des PR #2 à #8) : corrigé par `20261028170500` ; livrer #7 dans la même
+  mise en production, sinon reporter cette correction dans une migration séparée.
+- PK-20 validé par la revue : notification formulée comme un rappel, délai inchangé.
+- Migrations `20261028170500_series_tete_depassee.sql`, `20261028170600_tete_de_serie_invoker.sql` ;
+  tests 37 (33), Vitest.
+
 ## Reste à faire, dans l'ordre
 
-1. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.
+1. Décisions de mise en ligne (fusions, migrations, site, build 28), puis activation de D2.
+
+## Retouches de l'appli (28/10/2026)
+
+- `Screen` espace ses blocs de 16 pt (champ collé à son bouton dans « Signaler un problème » et une
+  dizaine d'autres écrans) ; le Profil garde ses marges.
+- « Réserver à nouveau » : plus de page « Votre demande » avant le formulaire (chargement différé).
+- Un lien compact (`Button` discret) n'a plus de marge intérieure : il s'aligne sur le texte de sa carte.

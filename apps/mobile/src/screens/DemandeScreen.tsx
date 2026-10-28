@@ -50,11 +50,13 @@ export function DemandeScreen({ route, navigation }: Props) {
       });
   }, [depuis, prestataireId]);
 
+  // Sans titre ni indicateur immédiat : le formulaire (ou le choix de la prestation) arrive en
+  // général avant la fin de l'animation, et ne doit pas suivre une première page « Votre demande ».
   if (prestations === undefined || ancienne === undefined) {
     return (
       <Screen>
-        <EnTete titre={t('Votre demande')} />
-        <Chargement />
+        <EnTete titre="" />
+        <Chargement differe />
       </Screen>
     );
   }

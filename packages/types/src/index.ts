@@ -73,7 +73,8 @@ export type TypeNotification =
   | 'prestation_declaree'
   | 'validation_rappel'
   | 'securite'
-  | 'report';
+  | 'report'
+  | 'demande_expiree';
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */
@@ -110,7 +111,7 @@ export type NouvelAvis = Tables['avis']['Insert'];
  * des contraintes des migrations.
  */
 export type RoleProfil = 'client' | 'prestataire' | 'admin';
-export type StatutReservation = 'en_attente' | 'confirmee' | 'refusee' | 'annulee' | 'terminee';
+export type StatutReservation = 'en_attente' | 'confirmee' | 'refusee' | 'annulee' | 'terminee' | 'expiree';
 export type StatutAcompte = 'non_paye' | 'paye';
 /** journee : une date · horaire : date + heure + durée · periode : plusieurs jours. */
 export type TypeCreneau = 'journee' | 'horaire' | 'periode';

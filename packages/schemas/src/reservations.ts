@@ -55,3 +55,18 @@ export type RefusCreneau = 'date_passee' | 'ferme' | 'pris';
 export function refusCreneau(detail: string | null | undefined): RefusCreneau {
   return detail === 'date_passee' || detail === 'ferme' ? detail : 'pris';
 }
+
+type DateDeSerie = { serie_id?: string | null; serie_rang?: number | null; statut: string; tete_de_serie?: boolean | null };
+
+/**
+ * Tête d'une série (D2, 28/10/2026) : la première date encore en attente — la première date, sauf si
+ * elle a expiré. C'est à elle qu'on répond (ou qu'on annule), et la réponse vaut pour les suivantes.
+ * Le serveur la calcule sur TOUTE la série (colonne `tete_de_serie`, demandée par les écrans) : c'est
+ * elle qui fait foi — une liste paginée peut ne pas contenir la première date (revue PK-18). Sans elle
+ * (réponse d'un serveur plus ancien), repli sur `toutes`, les réservations connues de l'écran.
+ */
+export function teteDeSerie(r: DateDeSerie, toutes: readonly DateDeSerie[]): boolean {
+  if (!r.serie_id) return true;
+  if (typeof r.tete_de_serie === 'boolean') return r.tete_de_serie;
+  return !toutes.some((x) => x.serie_id === r.serie_id && (x.serie_rang ?? 0) < (r.serie_rang ?? 0) && x.statut === 'en_attente');
+}

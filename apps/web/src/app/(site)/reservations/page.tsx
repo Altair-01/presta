@@ -1,5 +1,5 @@
 'use client';
-import { demandeDepassee, nomClient } from '@presta/schemas';
+import { demandeDepassee, nomClient, teteDeSerie } from '@presta/schemas';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -15,13 +15,13 @@ import { MonActivite } from '@/components/MonActivite';
 import type { MonActivite as Activite } from '@presta/types';
 
 /** La ligne d'état sous chaque réservation, selon le côté où l'on se trouve. */
-function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): string {
+function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean, tete = true): string {
   const { t, fcfa } = o;
   const date = (d: string) => new Date(d).toLocaleString(o.locale, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   // Fin de la prestation : déclarée, à confirmer, ou contestée.
   const fin = etatDeFin(o, r, pourLePrestataire);
   if (fin) return fin;
-  if (r.serie_rang && r.serie_rang > 1 && r.serie_occurrences) {
+  if (!tete && r.serie_rang && r.serie_occurrences) {
     const rang = t('Date {rang} sur {total}', { rang: r.serie_rang, total: r.serie_occurrences });
     if (r.statut === 'en_attente') return t('{rang} · suit la réponse à la première date', { rang });
     if (r.statut === 'confirmee') return t('{rang} · date confirmée', { rang });
@@ -53,6 +53,8 @@ function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): st
       return pourLePrestataire ? t('Demande refusée') : t('Date indisponible chez ce prestataire');
     case 'annulee':
       return t('Réservation annulée');
+    case 'expiree':
+      return pourLePrestataire ? t('Expirée sans réponse') : t('Expirée sans réponse du prestataire · vous pouvez en faire une autre');
     case 'terminee':
       return !pourLePrestataire && r.avis ? t('Prestation terminée · votre avis : {note}/5', { note: r.avis.note }) : t('Prestation terminée');
   }
@@ -134,7 +136,7 @@ function Liste({ moi }: { moi: User }) {
   const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
   // Une demande à date passée ne se confirme plus : elle ne compte pas parmi celles à traiter.
   const aRepondre = (r: ReservationListee) =>
-    estPrestataire(r) && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 && !demandeDepassee(r);
+    estPrestataire(r) && r.statut === 'en_attente' && teteDeSerie(r, reservations) && !demandeDepassee(r);
   const triees = [...reservations.filter(aRepondre), ...reservations.filter((r) => !aRepondre(r))];
   const nbATraiter = reservations.filter(aRepondre).length;
 
@@ -168,7 +170,7 @@ function Liste({ moi }: { moi: User }) {
                 <span className="secondaire">
                   {[resumeCreneau(o, r), o.catalogue(r.prestation_titre ?? r.prestataire?.categories?.label)].filter(Boolean).join(' · ')}
                 </span>
-                <span className="tertiaire">{noteDe(o, r, pro)}</span>
+                <span className="tertiaire">{noteDe(o, r, pro, teteDeSerie(r, reservations))}</span>
                 <div className="ligne">
                   {r.conversation_id ? (
                     <Link className={`bouton ${aRepondre(r) ? 'plein' : 'vide'} petit`} href={`/messages/${r.conversation_id}`}>
@@ -195,7 +197,7 @@ function Liste({ moi }: { moi: User }) {
                     </Link>
                   ) : null}
                 </div>
-                {!pro && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={charger} /> : null}
+                {!pro && r.statut === 'en_attente' && teteDeSerie(r, reservations) ? <AnnulerDemande reservation={r} onAnnulee={charger} /> : null}
               </article>
             );
           })}

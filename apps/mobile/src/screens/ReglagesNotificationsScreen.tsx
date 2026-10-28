@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   plein: { flex: 1 },
   bloc: { borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  groupe: { gap: spacing.xs, marginTop: spacing.xs },
+  groupe: { gap: spacing.xs },
   rangee: {
     flexDirection: 'row',
     alignItems: 'center',

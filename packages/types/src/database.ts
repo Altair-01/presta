@@ -1995,6 +1995,7 @@ export type Database = {
           preavis_report: number | null
           raisons_de_ne_pas_cloturer: string[] | null
           resume_creneau: string | null
+          tete_de_serie: boolean | null
           voit_la_reservation: boolean | null
         }
         Insert: {
@@ -2905,6 +2906,7 @@ export type Database = {
         Returns: undefined
       }
       exiger: { Args: { permission: string }; Returns: undefined }
+      expirer_demandes: { Args: Record<PropertyKey, never>; Returns: number }
       expirer_pieces_identite: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3369,6 +3371,10 @@ export type Database = {
       soumettre_verification: { Args: { piece?: string }; Returns: undefined }
       suivre_envois_push: { Args: Record<PropertyKey, never>; Returns: number }
       superviser: { Args: Record<PropertyKey, never>; Returns: undefined }
+      tete_de_serie: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: boolean
+      }
       texte_erreur_masque: {
         Args: { longueur: number; t: string }
         Returns: string

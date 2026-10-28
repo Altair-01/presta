@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
-import { demandeDepassee } from '@presta/schemas';
+import { demandeDepassee, teteDeSerie } from '@presta/schemas';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,6 +66,7 @@ function CarteDemande({
   uid,
   onChange,
   garderPosition,
+  toutes,
 }: {
   reservation: ReservationListee;
   horodatage: string;
@@ -74,6 +75,8 @@ function CarteDemande({
   onChange: () => void;
   /** Avant un changement de hauteur voulu (historique ouvert) : le fil ne saute pas en bas. */
   garderPosition?: () => void;
+  /** Les réservations du fil, pour reconnaître la tête d'une série (D2). */
+  toutes?: ReservationListee[];
 }) {
   const { c } = useTheme();
   const adresse = useAdresse(r.id, r.statut);
@@ -154,7 +157,7 @@ function CarteDemande({
         {t('Envoyée le {date}', { date: new Date(horodatage).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })}
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </Typo>
-      {pourLeClient && annulableParLeClient(r, uid) ? (
+      {pourLeClient && annulableParLeClient(r, uid, toutes) ? (
         <Button
           variante="discret"
           compact
@@ -411,7 +414,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
   // Une série se décide sur sa première date : les suivantes suivent.
   const aRepondre =
     reservations.find(
-      (r) => r.statut === 'en_attente' && estLePrestataire(r, uid) && (r.serie_rang ?? 1) === 1,
+      (r) => r.statut === 'en_attente' && estLePrestataire(r, uid) && teteDeSerie(r, reservations),
     ) ?? null;
   // En tête : la demande qui attend la réponse du prestataire (les boutons
   // du bas portent sur elle), sinon la réservation en cours, sinon la dernière.
@@ -593,6 +596,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
                     garderPosition={() => {
                       garderPosition.current = true;
                     }}
+                    toutes={reservations}
                   />
                 ) : null;
               }
