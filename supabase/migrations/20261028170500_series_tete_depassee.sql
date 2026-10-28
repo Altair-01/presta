@@ -145,10 +145,10 @@ begin
         values (presta_profil, 'nouvelle_demande',
                 public.selon_langue(langue, 'La série continue', 'The series continues'),
                 public.selon_langue(langue,
-                  'Prochaine date de la série de ' || public.nom_client(d.client_id) || ' : le '
-                    || to_char(suite.date_evenement, 'DD/MM/YYYY') || '. Elle attend toujours votre réponse.',
-                  'Next date in ' || public.nom_client(d.client_id) || '''s series: '
-                    || to_char(suite.date_evenement, 'DD/MM/YYYY') || '. It is still waiting for your reply.'),
+                  'Rappel : la demande de série de ' || public.nom_client(d.client_id) || ' attend toujours votre réponse ; '
+                    || 'prochaine date le ' || to_char(suite.date_evenement, 'DD/MM/YYYY') || '. Le délai de réponse de la demande ne change pas.',
+                  'Reminder: ' || public.nom_client(d.client_id) || '''s series request is still waiting for your reply; '
+                    || 'next date ' || to_char(suite.date_evenement, 'DD/MM/YYYY') || '. The request''s reply deadline is unchanged.'),
                 suite.id);
       end if;
       suite := null;

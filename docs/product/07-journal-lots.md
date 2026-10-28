@@ -139,7 +139,14 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
   notification `nouvelle_demande` « La série continue ».
 - CI : connexion des tests E2E attendue à l'hydratation (envoi natif avant hydratation sur le site de
   développement de la CI) ; WEB-011 tolère un retour interrompu par une redirection.
-- Migration `20261028170500_series_tete_depassee.sql` ; tests 37 (30), Vitest.
+- PK-22 (#7, confirmé) : `tete_de_serie` était `security definer` ; une ligne fabriquée (série d'autrui)
+  révélait une date en attente. Passée aux droits de l'appelant (`20261028170600`) ; les parties et les
+  usages internes (fonctions privilégiées) voient toujours toute la série.
+- PK-17 = PK-19 (`mon_activite` des PR #2 à #8) : corrigé par `20261028170500` ; livrer #7 dans la même
+  mise en production, sinon reporter cette correction dans une migration séparée.
+- PK-20 validé par la revue : notification formulée comme un rappel, délai inchangé.
+- Migrations `20261028170500_series_tete_depassee.sql`, `20261028170600_tete_de_serie_invoker.sql` ;
+  tests 37 (33), Vitest.
 
 ## Reste à faire, dans l'ordre
 

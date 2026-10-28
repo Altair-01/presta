@@ -3,7 +3,7 @@
 -- Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(33);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Test", "role": "client"}'),
@@ -76,6 +76,19 @@ select throws_ok($$ update public.reservations set statut = 'refusee'
 select is((select array_agg(public.tete_de_serie(r) order by serie_rang) from public.reservations r
             where serie_id = 'c0000000-0000-4000-8000-000000000004'), array[true, true, false],
   'PK-18 : la colonne calculée, sur toute la série (la 1re expirée ne bloque pas)');
+-- PK-22 : un tiers ne tire rien d'une ligne fabriquée ; les parties lisent toujours la bonne valeur.
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+select is(public.tete_de_serie(jsonb_populate_record(null::public.reservations,
+            '{"serie_id": "c0000000-0000-4000-8000-000000000004", "serie_rang": 3}')),
+  public.tete_de_serie(jsonb_populate_record(null::public.reservations,
+            '{"serie_id": "c0000000-0000-4000-8000-0000000000ff", "serie_rang": 3}')),
+  'PK-22 : pour un tiers, une série d''autrui répond comme une série inexistante');
+select ok(not (select p.prosecdef from pg_proc p where p.proname = 'tete_de_serie'), 'PK-22 : tete_de_serie aux droits de l''appelant');
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
+select is((select array_agg(public.tete_de_serie(r) order by serie_rang) from public.reservations r
+            where serie_id = 'c0000000-0000-4000-8000-000000000004'), array[true, true, false],
+  'PK-22 : le client de la série lit la même tête que le prestataire');
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
 -- Une page d'une seule ligne (la date la plus lointaine) : la tête reste fausse, la 2e date n'y est pas.
 select is((select public.tete_de_serie(x) from public.mes_reservations(1) x), false,
   'PK-18 : liste paginée sans la tête — le serveur dit quand même « pas la tête »');
