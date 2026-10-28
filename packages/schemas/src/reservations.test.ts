@@ -114,6 +114,8 @@ describe('reprise', () => {
   const p = {
     id: 'p1',
     champs: [{ cle: 'type', type: 'texte' }, { cle: 'lieu', type: 'lieu' }],
+    regle_prix: 'unite',
+    forme: 'journee',
     prestation_options: [{ id: 'o1', actif: true, quantite_max: 2 }, { id: 'o2', actif: false, quantite_max: 5 }],
   };
   it('reprend les réponses et options encore valables, jamais le lieu', () => {
@@ -122,6 +124,14 @@ describe('reprise', () => {
   });
   it('rien pour une autre prestation', () => {
     expect(reprise({ prestation_id: 'autre', reponses: {}, options_choisies: [], quantite: null }, p)).toBeNull();
+  });
+  it('quantité générale : seulement si la règle actuelle la demande, et dans les bornes (PK-21)', () => {
+    const ancienne = { prestation_id: 'p1', reponses: {}, options_choisies: [], quantite: 3 };
+    expect(reprise(ancienne, { ...p, regle_prix: 'fixe' })?.quantite).toBe('');
+    expect(reprise(ancienne, { ...p, regle_prix: 'heure', forme: 'creneau' })?.quantite).toBe('');
+    expect(reprise(ancienne, { ...p, regle_prix: 'heure', forme: 'journee' })?.quantite).toBe('3');
+    expect(reprise({ ...ancienne, quantite: 20000 }, p)?.quantite).toBe('');
+    expect(reprise({ ...ancienne, quantite: 0 }, p)?.quantite).toBe('');
   });
 });
 
