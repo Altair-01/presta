@@ -1,7 +1,9 @@
 // « Réserver à nouveau » (lot P1-4, 28/10/2026) : ce qu'une ancienne réservation peut préremplir
 // dans une nouvelle demande. Rien n'est recopié qui n'existe plus : seules les questions encore
 // posées par la prestation et les options encore actives (quantité ramenée au maximum actuel). Ni la
-// date, ni le prix : ils sont toujours ceux du jour (calendrier et règle de prix actuels).
+// date, ni le prix : ils sont toujours ceux du jour (calendrier et règle de prix actuels). La quantité
+// générale n'est reprise que si la règle de prix actuelle la demande encore, et dans les bornes du
+// serveur ; sinon le champ reste vide et se redemande (revue du 28/10/2026, PK-21).
 
 type AncienneReservation = {
   prestation_id: string | null;
@@ -13,6 +15,8 @@ type AncienneReservation = {
 type PrestationActuelle = {
   id: string;
   champs: unknown;
+  regle_prix?: string;
+  forme?: string;
   prestation_options: { id: string; actif: boolean; quantite_max: number }[];
 };
 
@@ -38,5 +42,18 @@ export function reprise(ancienne: AncienneReservation, p: PrestationActuelle): R
     const max = id ? actives.get(id) : undefined;
     if (id && max) options[id] = Math.max(1, Math.min(max, Number(quantite) || 1));
   }
-  return { reponses, options, quantite: ancienne.quantite ? String(ancienne.quantite) : '' };
+  return { reponses, options, quantite: quantiteReprise(ancienne.quantite, p) };
+}
+
+/** Bornes de `reservations.quantite` en base. */
+const QUANTITE_MAX = 10000;
+
+/** Même règle que les formulaires : à l'unité, ou à l'heure hors rendez-vous. */
+function quantiteDemandee(p: PrestationActuelle): boolean {
+  return p.regle_prix === 'unite' || (p.regle_prix === 'heure' && p.forme !== 'creneau');
+}
+
+function quantiteReprise(quantite: number | null, p: PrestationActuelle): string {
+  if (!quantite || !Number.isInteger(quantite) || !quantiteDemandee(p)) return '';
+  return quantite >= 1 && quantite <= QUANTITE_MAX ? String(quantite) : '';
 }
