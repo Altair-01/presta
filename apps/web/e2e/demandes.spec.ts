@@ -119,3 +119,35 @@ test('mon activité : la demande à traiter est en tête, et mène au fil', asyn
     await s.auth.admin.deleteUser(cree.user.id);
   }
 });
+
+/** D4 : le prestataire voit le quartier ; l'adresse précise seulement après sa confirmation. */
+test('adresse : le quartier avant confirmation, l’adresse après', async ({ page }) => {
+  const d = lire();
+  const s = service();
+  const client = { email: `adresse-${Date.now()}@audit.test`, motDePasse: `Adresse-${Date.now()}A1` };
+  const { data: cree, error: eC } = await s.auth.admin.createUser({
+    email: client.email,
+    password: client.motDePasse,
+    email_confirm: true,
+    user_metadata: { telephone: numeroTest(), nom_complet: 'Client Adresse E2E', role: 'client' },
+  });
+  if (eC) throw eC;
+  const dans = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  const { data: resa, error } = await s
+    .from('reservations')
+    .insert({ client_id: cree.user.id, prestataire_id: d.fiche2, date_evenement: dans, lieu: '14 rue Secrète E2E', zone: 'Mermoz' })
+    .select('id, conversation_id')
+    .single();
+  if (error) throw error;
+  try {
+    await seConnecter(page, d.comptes.presta2, `/messages/${resa!.conversation_id}`);
+    await expect(page.getByText('Mermoz').first()).toBeVisible();
+    await expect(page.getByText('communiquée à la confirmation')).toBeVisible();
+    await expect(page.getByText('14 rue Secrète E2E')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+    await expect(page.getByText('14 rue Secrète E2E').first()).toBeVisible();
+  } finally {
+    await s.from('reservations').delete().eq('id', resa!.id);
+    await s.auth.admin.deleteUser(cree.user.id);
+  }
+});

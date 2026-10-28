@@ -1889,6 +1889,7 @@ export type Database = {
           message: string | null
           nb_personnes: number | null
           options_choisies: NonNullable<Json>
+          partage_adresse: boolean
           prestataire_id: string
           prestation_id: string | null
           prestation_mecanique: string | null
@@ -1914,6 +1915,7 @@ export type Database = {
           validation_rappel_le: string | null
           validee_le: string | null
           vue_le: string | null
+          zone: string | null
           activite_ligne: Json | null
           etat_de_cloture: Json | null
           fin_creneau: string | null
@@ -1946,6 +1948,7 @@ export type Database = {
           message?: string | null
           nb_personnes?: number | null
           options_choisies?: NonNullable<Json>
+          partage_adresse?: boolean
           prestataire_id: string
           prestation_id?: string | null
           prestation_mecanique?: string | null
@@ -1971,6 +1974,7 @@ export type Database = {
           validation_rappel_le?: string | null
           validee_le?: string | null
           vue_le?: string | null
+          zone?: string | null
         }
         Update: {
           acompte_statut?: string
@@ -1994,6 +1998,7 @@ export type Database = {
           message?: string | null
           nb_personnes?: number | null
           options_choisies?: NonNullable<Json>
+          partage_adresse?: boolean
           prestataire_id?: string
           prestation_id?: string | null
           prestation_mecanique?: string | null
@@ -2019,6 +2024,7 @@ export type Database = {
           validation_rappel_le?: string | null
           validee_le?: string | null
           vue_le?: string | null
+          zone?: string | null
         }
         Relationships: [
           {
@@ -2054,6 +2060,35 @@ export type Database = {
             columns: ["prestation_id"]
             isOneToOne: false
             referencedRelation: "prestations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservations_adresses: {
+        Row: {
+          adresse: string
+          cree_le: string
+          partage_anticipe: boolean
+          reservation_id: string
+        }
+        Insert: {
+          adresse: string
+          cree_le?: string
+          partage_anticipe?: boolean
+          reservation_id: string
+        }
+        Update: {
+          adresse?: string
+          cree_le?: string
+          partage_anticipe?: boolean
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_adresses_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
             referencedColumns: ["id"]
           },
         ]
@@ -2551,6 +2586,7 @@ export type Database = {
         Returns: undefined
       }
       admin_zones: { Args: Record<PropertyKey, never>; Returns: Json }
+      adresse_reservation: { Args: { reservation: string }; Returns: string }
       adresse_site: { Args: Record<PropertyKey, never>; Returns: string }
       alerter: {
         Args: { cle: string; resume: string; titre: string; type: string }
@@ -2914,6 +2950,7 @@ export type Database = {
           message: string | null
           nb_personnes: number | null
           options_choisies: NonNullable<Json>
+          partage_adresse: boolean
           prestataire_id: string
           prestation_id: string | null
           prestation_mecanique: string | null
@@ -2939,6 +2976,7 @@ export type Database = {
           validation_rappel_le: string | null
           validee_le: string | null
           vue_le: string | null
+          zone: string | null
         }[]
         SetofOptions: {
           from: "*"
@@ -3032,6 +3070,7 @@ export type Database = {
         Returns: boolean
       }
       peut_cloturer: { Args: { reservation: string }; Returns: Json }
+      peut_lire_adresse: { Args: { reservation: string }; Returns: boolean }
       photo_de_son_profil: {
         Args: { proprietaire: string; url: string }
         Returns: boolean

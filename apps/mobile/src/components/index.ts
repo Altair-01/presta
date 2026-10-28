@@ -31,3 +31,4 @@ export { SaisieNumero } from './SaisieNumero';
 export { ChampTelephone } from './ChampTelephone';
 export { Historique } from './Historique';
 export { MonActivite } from './MonActivite';
+export { ChampsAdresse } from './ChampsAdresse';

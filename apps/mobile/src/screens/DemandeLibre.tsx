@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TypeCreneau } from '@presta/types';
 import { demandeReservation } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, ChampsAdresse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
@@ -47,6 +47,9 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
   const [duree, setDuree] = useState(2);
   const [heure, setHeure] = useState<number | null>(null);
   const [lieu, setLieu] = useState('');
+  // D4 : la zone part avec la demande, l'adresse précise à la confirmation (sauf partage).
+  const [zone, setZone] = useState('');
+  const [partageAdresse, setPartageAdresse] = useState(false);
   const [personnes, setPersonnes] = useState('');
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
@@ -100,6 +103,8 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
       ...(mode === 'horaire' ? { heure_debut: heure === null ? '' : hhmm(heure), duree_heures: duree } : {}),
       ...(mode === 'periode' ? { date_fin: fin ?? '' } : {}),
       lieu: lieu.trim() || undefined,
+      zone: zone.trim() || undefined,
+      partage_adresse: partageAdresse,
       nb_personnes: personnes ? Number(personnes) : undefined,
       message: message.trim() || undefined,
     });
@@ -218,7 +223,8 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
 
           <View style={styles.section}>
             <Typo niveau="headline">{t('Précisions pour le prestataire')}</Typo>
-            <Champ libelle={t('Lieu')} requis={false} value={lieu} onChangeText={setLieu} placeholder={t('Quartier, salle, adresse')} maxLength={200} />
+            <Champ libelle={t('Adresse précise')} requis={false} value={lieu} onChangeText={setLieu} placeholder={t('Rue, salle, repère')} maxLength={200} />
+            <ChampsAdresse zone={zone} onZone={setZone} partage={partageAdresse} onPartage={setPartageAdresse} />
             <Champ
               libelle={t('Nombre de personnes')}
               requis={false}

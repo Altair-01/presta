@@ -2365,4 +2365,14 @@ export const en: Record<string, string> = {
   "{prix} · valable jusqu’au {date}": "{prix} · valid until {date}",
   "À déclarer terminée une fois réalisée": "To mark complete once done",
   "À répondre": "To answer",
+  // D4 : adresse communiquée à la confirmation (28/10/2026)
+  "Adresse": "Address",
+  "Adresse précise": "Exact address",
+  "Ex. : Mermoz, Pikine, Thiès": "E.g. Mermoz, Pikine, Thiès",
+  "Le prestataire voit le quartier ; l’adresse précise lui est donnée à la confirmation.": "The provider sees the neighbourhood; the exact address is shared once the booking is confirmed.",
+  "Le prestataire voit votre adresse précise dès maintenant.": "The provider sees your exact address right away.",
+  "Partager mon adresse dès la demande": "Share my address with the request",
+  "Quartier ou commune": "Neighbourhood or town",
+  "Rue, salle, repère": "Street, venue, landmark",
+  "communiquée à la confirmation": "shared once confirmed",
 };
