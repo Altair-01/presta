@@ -2,7 +2,7 @@
 -- d'une confirmation (P0-2), relance du prestataire (P0-3). Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000001', 'awa@tests.sn',  '{"nom_complet": "Awa Test", "role": "client"}'),
@@ -44,6 +44,11 @@ select is(
 select is(
   (select horaires_publies from public.rechercher_prestataires(terme => 'Zz Atelier Sans', jour => current_date + 3)),
   false, 'et le dit'
+);
+select is(
+  (select array_agg(nom_entreprise) from public.rechercher_prestataires(terme => 'Zz Atelier', jour => current_date + 3, dispo_seulement => true)),
+  array['Zz Atelier Avec Horaires'],
+  'D1 : « disponibles seulement » ne garde que la disponibilité établie'
 );
 select ok(not has_function_privilege('anon', 'public.horaires_publies(uuid, date)', 'execute'),
   'la fonction interne n''est pas exposée');

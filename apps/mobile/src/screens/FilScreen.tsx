@@ -14,12 +14,13 @@ import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement } from '../components';
+import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement, Historique, Report } from '../components';
 import { useBloqueParMoi } from '../lib/blocages';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
 import {
   chargerReservationsDe,
+  useAdresse,
   natureDemande,
   momentDemande,
   repondreDemande,
@@ -64,14 +65,18 @@ function CarteDemande({
   pourLeClient,
   uid,
   onChange,
+  garderPosition,
 }: {
   reservation: ReservationListee;
   horodatage: string;
   pourLeClient: boolean;
   uid?: string;
   onChange: () => void;
+  /** Avant un changement de hauteur voulu (historique ouvert) : le fil ne saute pas en bas. */
+  garderPosition?: () => void;
 }) {
   const { c } = useTheme();
+  const adresse = useAdresse(r.id, r.statut);
   const [annulation, setAnnulation] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
 
   // Tant que le prestataire n'a pas répondu, le client peut retirer sa demande.
@@ -105,8 +110,16 @@ function CarteDemande({
       : []),
     // Questions et réponses du modèle de métier, dans la langue de l'interface.
     ...reponses.map((x) => [tm(x.libelle), tm(x.valeur)] as [string, string]),
-    // Demande libre, sans prestation : les anciens champs.
-    ...(!r.prestation_titre && r.lieu ? [[t('Lieu'), r.lieu] as [string, string]] : []),
+    // Lieu (D4) : la zone dès la demande ; l'adresse précise si on peut la lire, sinon la mention
+    // qu'elle viendra à la confirmation. Une demande d'avant le 28/10 n'a que `lieu`.
+    ...(r.zone ? [[t('Quartier'), r.zone] as [string, string]] : []),
+    ...(adresse
+      ? [[t('Adresse'), adresse] as [string, string]]
+      : !r.zone && r.lieu
+        ? [[t('Lieu'), r.lieu] as [string, string]]
+        : !pourLeClient && r.statut === 'en_attente'
+          ? [[t('Adresse'), t('communiquée à la confirmation')] as [string, string]]
+          : []),
     ...(!r.prestation_titre && r.nb_personnes ? [[t('Personnes'), String(r.nb_personnes)] as [string, string]] : []),
     ...(r.quantite ? [[t('Quantité'), String(r.quantite)] as [string, string]] : []),
     ...(options.length
@@ -156,6 +169,8 @@ function CarteDemande({
           {annulation.erreur}
         </Typo>
       ) : null}
+      <Report r={r} uid={uid} onChange={onChange} />
+      <Historique reservationId={r.id} avantChangement={garderPosition} />
     </View>
   );
 }
@@ -575,6 +590,9 @@ export function FilScreen({ route, navigation, integre }: Props) {
                     pourLeClient={jeSuisClient}
                     uid={uid}
                     onChange={recharger}
+                    garderPosition={() => {
+                      garderPosition.current = true;
+                    }}
                   />
                 ) : null;
               }

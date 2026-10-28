@@ -25,6 +25,8 @@ import { Connecte } from '@/components/Connecte';
 import { Signaler } from '@/components/Signaler';
 import { Visionneuse } from '@/components/Visionneuse';
 import { AnnulerDemande } from '@/components/AnnulerDemande';
+import { Historique } from '@/components/Historique';
+import { Report } from '@/components/Report';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
 
@@ -44,8 +46,21 @@ function statutDevis(o: Outils, p: Proposition) {
 }
 
 /** La demande telle qu'elle a été envoyée, figée par le serveur. */
-function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; o: Outils; onChange: () => void }) {
+function CarteDemande({ r, horodatage, pourLeClient, moi, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; moi: string; o: Outils; onChange: () => void }) {
   const { t, fcfa } = o;
+  // Adresse précise si on a le droit de la lire (D4 : client, ou prestataire après confirmation ou partage).
+  const [adresse, setAdresse] = useState<string | null>(null);
+  useEffect(() => {
+    let vivant = true;
+    supabaseNavigateur()
+      .rpc('adresse_reservation', { reservation: r.id })
+      .then(({ data }) => {
+        if (vivant) setAdresse((data as string | null) ?? null);
+      });
+    return () => {
+      vivant = false;
+    };
+  }, [r.id, r.statut]);
   const reponses = (r.reponses_libellees ?? []) as { libelle: string; valeur: string }[];
   const options = (r.options_choisies ?? []) as { libelle: string; quantite: number }[];
   const estimation =
@@ -60,7 +75,16 @@ function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: Reserva
     ...(libelleSerie(o, r.serie_frequence, r.serie_occurrences) ? [[t('Répétition'), libelleSerie(o, r.serie_frequence, r.serie_occurrences)!] as [string, string]] : []),
     // Questions et réponses du modèle de métier, dans la langue de l'interface.
     ...reponses.map((x) => [o.modele(x.libelle), o.modele(x.valeur)] as [string, string]),
-    ...(!r.prestation_titre && r.lieu ? [[t('Lieu'), r.lieu] as [string, string]] : []),
+    // Lieu (D4) : la zone dès la demande ; l'adresse précise si on peut la lire, sinon la mention
+    // qu'elle viendra à la confirmation. Une demande d'avant le 28/10 n'a que `lieu`.
+    ...(r.zone ? [[t('Quartier'), r.zone] as [string, string]] : []),
+    ...(adresse
+      ? [[t('Adresse'), adresse] as [string, string]]
+      : !r.zone && r.lieu
+        ? [[t('Lieu'), r.lieu] as [string, string]]
+        : !pourLeClient && r.statut === 'en_attente'
+          ? [[t('Adresse'), t('communiquée à la confirmation')] as [string, string]]
+          : []),
     ...(!r.prestation_titre && r.nb_personnes ? [[t('Personnes'), String(r.nb_personnes)] as [string, string]] : []),
     ...(r.quantite ? [[t('Quantité'), String(r.quantite)] as [string, string]] : []),
     ...(options.length ? [[t('Options'), options.map((x) => (x.quantite > 1 ? `${o.modele(x.libelle)} × ${x.quantite}` : o.modele(x.libelle))).join(', ')] as [string, string]] : []),
@@ -86,6 +110,8 @@ function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: Reserva
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </span>
       {pourLeClient && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={onChange} /> : null}
+      <Report r={r} moi={moi} o={o} onChange={onChange} />
+      <Historique reservationId={r.id} o={o} />
     </article>
   );
 }
@@ -485,7 +511,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         {messages.map((m) => {
           if (m.type === 'demande') {
             const r = m.reservation_id ? parId.get(m.reservation_id) : undefined;
-            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onChange={chargerContexte} /> : null;
+            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} moi={moi.id} o={o} onChange={chargerContexte} /> : null;
           }
           if (m.type === 'proposition' && m.proposition_id && parDevis.get(m.proposition_id)) {
             return <CarteDevis key={m.id} p={parDevis.get(m.proposition_id)!} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onRepondu={chargerContexte} />;

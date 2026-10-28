@@ -77,3 +77,35 @@ export function useRecherche(
   useEffect(charger, [charger]);
   return { resultats, erreur, recharger: charger };
 }
+
+/**
+ * « Disponibles seulement » n'a rien trouvé (D1, 27/10/2026 : disponibilité établie) : combien de
+ * prestataires restent « à confirmer » ce jour-là, pour proposer de les montrer. Une requête,
+ * seulement quand `actif`.
+ */
+export function useNombreAConfirmer(criteres: Criteres, actif: boolean) {
+  const [nombre, setNombre] = useState(0);
+  const { terme, zone, region, jour, budget_max, note_min, urgence } = criteres;
+  useEffect(() => {
+    if (!actif || !jour) return setNombre(0);
+    let vivant = true;
+    supabase
+      .rpc('rechercher_prestataires', {
+        terme: terme?.trim() ? termeDeRecherche(langue(), terme.trim()) : undefined,
+        zone: zone?.trim() || undefined,
+        region: region ?? undefined,
+        jour,
+        budget_max,
+        note_min,
+        urgence: urgence || undefined,
+        limite: 50,
+      })
+      .then(({ data }) => {
+        if (vivant) setNombre(((data ?? []) as ResultatRecherche[]).filter((r) => r.etat_jour === 'libre').length);
+      });
+    return () => {
+      vivant = false;
+    };
+  }, [actif, terme, zone, region, jour, budget_max, note_min, urgence]);
+  return nombre;
+}

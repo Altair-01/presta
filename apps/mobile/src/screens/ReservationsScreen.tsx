@@ -11,7 +11,10 @@ import {
   EnTete,
   PastilleStatut,
   FiletStatut,
+  Segment,
+  MonActivite,
 } from '../components';
+import { useMonActivite } from '../lib/activite';
 import { mise, radius, size, spacing, useTheme } from '../theme';
 import { useMiseEnPage } from '../lib/miseEnPage';
 import { FilScreen } from './FilScreen';
@@ -104,6 +107,11 @@ export function ReservationsScreen() {
   const { session } = useSession();
   const { reservations, erreur, recharger, plusAnciennes } = useMesReservations();
   const uid = session?.user.id;
+  // « Mon activité » (D6) : pour un prestataire, le tableau de bord ouvre l'espace Réservations.
+  const activite = useMonActivite();
+  const prestataire = !!activite.activite;
+  const [vue, setVue] = useState<'activite' | 'liste'>('activite');
+  const surActivite = prestataire && vue === 'activite';
 
   const [reponse, setReponse] = useState<{ id: string; erreur?: string } | null>(null);
   // Grand écran : la liste à gauche, la réservation choisie à droite (son fil, qui
@@ -123,13 +131,20 @@ export function ReservationsScreen() {
   const aTraiter = (reservations ?? []).filter(aRepondre);
   const triees = [...aTraiter, ...(reservations ?? []).filter((r) => !aRepondre(r))];
 
-  useFocusEffect(useCallback(() => recharger(), [recharger]));
+  const rechargerActivite = activite.recharger;
+  useFocusEffect(
+    useCallback(() => {
+      recharger();
+      rechargerActivite();
+    }, [recharger, rechargerActivite]),
+  );
 
   async function repondre(r: ReservationListee, statut: 'confirmee' | 'refusee') {
     setReponse({ id: r.id });
     const erreur = await repondreDemande(r.id, statut);
     setReponse(erreur ? { id: r.id, erreur } : null);
     recharger();
+    rechargerActivite();
   }
 
   async function annuler(r: ReservationListee) {
@@ -162,6 +177,34 @@ export function ReservationsScreen() {
     );
   }
 
+  const selecteur = prestataire ? (
+    <Segment
+      options={[
+        { valeur: 'activite', libelle: t('Mon activité') },
+        { valeur: 'liste', libelle: t('Réservations') },
+      ]}
+      valeur={vue}
+      onChange={setVue}
+    />
+  ) : null;
+
+  if (surActivite) {
+    return (
+      <Screen sousTabBar largeur="large">
+        <EnTete racine titre={t('Réservations')} />
+        <View style={styles.selecteur}>{selecteur}</View>
+        <MonActivite
+          activite={activite.activite ?? undefined}
+          erreur={activite.erreur}
+          onRecharger={activite.recharger}
+          onOuvrir={(id) => navigation.navigate('Fil', { reservationId: id })}
+          onDisponibilites={() => navigation.navigate('MesDisponibilites')}
+          onToutes={() => setVue('liste')}
+        />
+      </Screen>
+    );
+  }
+
   const active = large ? choisie ?? triees[0]?.id ?? null : null;
   const liste = (
       <FlatList
@@ -172,17 +215,20 @@ export function ReservationsScreen() {
         onEndReachedThreshold={0.5}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListHeaderComponent={
-          <EnTete
-            racine
-            titre={t('Réservations')}
-            sousTitre={
-              aTraiter.length
-                ? aTraiter.length > 1
-                  ? t('{n} demandes attendent votre réponse', { n: aTraiter.length })
-                  : t('{n} demande attend votre réponse', { n: aTraiter.length })
-                : undefined
-            }
-          />
+          <View>
+            <EnTete
+              racine
+              titre={t('Réservations')}
+              sousTitre={
+                aTraiter.length
+                  ? aTraiter.length > 1
+                    ? t('{n} demandes attendent votre réponse', { n: aTraiter.length })
+                    : t('{n} demande attend votre réponse', { n: aTraiter.length })
+                  : undefined
+              }
+            />
+            {selecteur ? <View style={styles.selecteur}>{selecteur}</View> : null}
+          </View>
         }
         ListEmptyComponent={
           erreur ? (
@@ -376,5 +422,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.xs, paddingTop: spacing.xs },
   plein: { flex: 1 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  selecteur: { paddingBottom: spacing.sm },
   nom: { flex: 1 },
 });

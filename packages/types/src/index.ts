@@ -71,7 +71,9 @@ export type TypeNotification =
   | 'litige'
   | 'rappel'
   | 'prestation_declaree'
-  | 'validation_rappel';
+  | 'validation_rappel'
+  | 'securite'
+  | 'report';
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */
@@ -172,3 +174,16 @@ export type PrestataireCatalogue = Prestataire & {
   categorie: Pick<Categorie, 'id' | 'key' | 'label'> | null;
   notes: PrestataireNotes | null;
 };
+
+/** Une réservation dans « Mon activité » (`mon_activite()`, 28/10/2026) : ni contact, ni adresse. */
+export type LigneActivite = Pick<
+  Reservation,
+  | 'id' | 'conversation_id' | 'statut' | 'date_evenement' | 'type_creneau' | 'heure_debut' | 'duree_heures' | 'date_fin'
+  | 'prestation_titre' | 'prestation_mecanique' | 'urgence' | 'hors_calendrier' | 'serie_occurrences'
+  | 'reponse_attendue_avant' | 'signalee_sans_reponse_le' | 'etat_prestation' | 'validation_echeance' | 'prix_convenu_fcfa'
+> & { client: string; total_fcfa?: number; valable_jusqu_au?: string; litige_id?: string; litige_statut?: string };
+
+export type BlocActivite = { nombre: number; elements: LigneActivite[] };
+
+/** Tableau de bord du prestataire ; null pour qui n'a pas de fiche. */
+export type MonActivite = Record<'a_repondre' | 'aujourdhui' | 'a_venir' | 'devis' | 'clotures' | 'litiges', BlocActivite>;

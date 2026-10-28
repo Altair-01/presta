@@ -122,6 +122,9 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
   const [repetition, setRepetition] = useState<Frequence | null>(null);
   const [fois, setFois] = useState(4);
   const [message, setMessage] = useState('');
+  // D4 : la zone part avec la demande, l'adresse précise à la confirmation (sauf partage).
+  const [zone, setZone] = useState('');
+  const [partageAdresse, setPartageAdresse] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [recharge, setRecharge] = useState(0);
@@ -232,6 +235,8 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
         options_choisies: Object.entries(options).map(([id, n]) => ({ id, quantite: n })),
         quantite: demandeQuantite ? Number(quantite) : null,
         lieu: lieu ? envoyees[lieu.cle].slice(0, 200) : null,
+        zone: zone.trim() || null,
+        partage_adresse: partageAdresse,
         nb_personnes: personnes ? Number(envoyees[personnes.cle]) || null : null,
         message: message.trim() || null,
         serie_frequence: serie?.frequence ?? null,
@@ -417,6 +422,29 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
               </label>
             ))}
           </section>
+        ) : null}
+
+        {p.champs.some((q) => q.type === 'lieu') ? (
+          <div className="pile">
+            <label className="champ">
+              <span>
+                {t('Quartier ou commune')}
+                <Mention requis={false} />
+              </span>
+              <input value={zone} maxLength={120} placeholder={t('Ex. : Mermoz, Pikine, Thiès')} onChange={(e) => setZone(e.target.value)} />
+            </label>
+            <label className="bascule">
+              <input type="checkbox" checked={partageAdresse} onChange={(e) => setPartageAdresse(e.target.checked)} />
+              <span>
+                {t('Partager mon adresse dès la demande')}
+                <span className="tertiaire petit" style={{ display: 'block' }}>
+                  {partageAdresse
+                    ? t('Le prestataire voit votre adresse précise dès maintenant.')
+                    : t('Le prestataire voit le quartier ; l’adresse précise lui est donnée à la confirmation.')}
+                </span>
+              </span>
+            </label>
+          </div>
         ) : null}
 
         <label className="champ">

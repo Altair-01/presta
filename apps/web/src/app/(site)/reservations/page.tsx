@@ -11,6 +11,8 @@ import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { AnnulerDemande } from '@/components/AnnulerDemande';
 import { Chargement } from '@/components/Chargement';
+import { MonActivite } from '@/components/MonActivite';
+import type { MonActivite as Activite } from '@presta/types';
 
 /** La ligne d'état sous chaque réservation, selon le côté où l'on se trouve. */
 function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean): string {
@@ -65,6 +67,14 @@ function Liste({ moi }: { moi: User }) {
   const [reservations, setReservations] = useState<ReservationListee[] | null>(null);
   const [toutCharge, setToutCharge] = useState(false);
   const [echec, setEchec] = useState(false);
+  // « Mon activité » (D6) : pour un prestataire, le tableau de bord ouvre la page ; null pour un client.
+  const [activite, setActivite] = useState<Activite | null | undefined>(undefined);
+  const [vue, setVue] = useState<'activite' | 'liste'>('activite');
+  useEffect(() => {
+    supabaseNavigateur()
+      .rpc('mon_activite')
+      .then(({ data, error }) => setActivite(error ? null : ((data ?? null) as unknown as Activite | null)));
+  }, []);
   // Par pages de 50, dans l'ordre d'un index (date, puis identifiant).
   const page = useCallback(async (apres: ReservationListee | null) => {
     const { data, error } = await supabaseNavigateur()
@@ -101,7 +111,26 @@ function Liste({ moi }: { moi: User }) {
       </div>
     );
   }
-  if (reservations === null) return <Chargement />;
+  if (reservations === null || activite === undefined) return <Chargement />;
+  const onglets = activite ? (
+    <div className="onglets-vue" role="group" aria-label={t('Affichage')}>
+      <button type="button" aria-pressed={vue === 'activite'} onClick={() => setVue('activite')}>
+        {t('Mon activité')}
+      </button>
+      <button type="button" aria-pressed={vue === 'liste'} onClick={() => setVue('liste')}>
+        {t('Réservations')}
+      </button>
+    </div>
+  ) : null;
+  if (activite && vue === 'activite') {
+    return (
+      <div className="page">
+        <h1>{t('Réservations')}</h1>
+        {onglets}
+        <MonActivite activite={activite} o={o} onToutes={() => setVue('liste')} />
+      </div>
+    );
+  }
   const estPrestataire = (r: ReservationListee) => r.prestataire?.profil_id === moi.id;
   // Une demande à date passée ne se confirme plus : elle ne compte pas parmi celles à traiter.
   const aRepondre = (r: ReservationListee) =>
@@ -112,6 +141,7 @@ function Liste({ moi }: { moi: User }) {
   return (
     <div className="page etroite">
       <h1>{t('Réservations')}</h1>
+      {onglets}
       {nbATraiter ? (
         <p className="laiton">
           {nbATraiter > 1 ? t('{n} demandes attendent votre réponse', { n: nbATraiter }) : t('{n} demande attend votre réponse', { n: nbATraiter })}
