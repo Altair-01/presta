@@ -12,21 +12,25 @@ import { Button } from './Button';
 /**
  * Historique certifié d'une réservation (lot P1-1) : chaque étape enregistrée par le serveur,
  * chaînée à la précédente par son empreinte. Chargé à l'ouverture ; lisible par les deux parties
- * (`historique_reservation`), sans IP, navigateur ni identité.
+ * (`historique_reservation_page`), sans IP, navigateur ni identité.
  */
 export function Historique({ reservationId, avantChangement }: { reservationId: string; avantChangement?: () => void }) {
   const { c } = useTheme();
   const [ouvert, setOuvert] = useState(false);
   const [etapes, setEtapes] = useState<EvenementHistorique[] | null>(null);
+  const [suivant, setSuivant] = useState<number | null>(null);
   const [echec, setEchec] = useState(false);
 
-  // Chaque changement de hauteur est annoncé (un fil de messages ne doit pas sauter en bas).
-  async function charger() {
+  // Par pages de 50, dans l'ordre de la chaîne (revue du 28/10/2026, PK-16). Chaque changement de
+  // hauteur est annoncé (un fil de messages ne doit pas sauter en bas).
+  async function charger(apres = 0) {
     setEchec(false);
-    const { data, error } = await supabase.rpc('historique_reservation', { reservation: reservationId });
+    const { data, error } = await supabase.rpc('historique_reservation_page', { reservation: reservationId, apres, limite: 50 });
     avantChangement?.();
     if (error) return setEchec(true);
-    setEtapes((data ?? []) as EvenementHistorique[]);
+    const page = data as { evenements: EvenementHistorique[]; suivant: number | null };
+    setEtapes((avant) => [...(apres ? avant ?? [] : []), ...page.evenements]);
+    setSuivant(page.suivant);
   }
 
   function basculer() {
@@ -54,7 +58,7 @@ export function Historique({ reservationId, avantChangement }: { reservationId: 
           <Typo niveau="footnote" ton="erreur">
             {t('Historique indisponible. Vérifiez votre connexion, puis réessayez.')}
           </Typo>
-          <Button variante="discret" compact label={t('Réessayer')} onPress={() => void charger()} />
+          <Button variante="discret" compact label={t('Réessayer')} onPress={() => void charger(etapes ? (suivant ?? 0) : 0)} />
         </View>
       ) : etapes === null ? (
         <Typo niveau="footnote" ton="tertiaire">
@@ -88,6 +92,9 @@ export function Historique({ reservationId, avantChangement }: { reservationId: 
               );
             })}
           </View>
+          {suivant !== null ? (
+            <Button variante="discret" compact label={t('Afficher les étapes suivantes')} onPress={() => void charger(suivant)} />
+          ) : null}
           <Typo niveau="caption1" ton="tertiaire">
             {t('Chaque étape est enregistrée par le serveur et liée à la précédente par son empreinte : une modification serait détectée.')}
           </Typo>
