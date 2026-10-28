@@ -111,6 +111,10 @@ l'instant).
 - **Délai de réponse de 48 h** : passé ce délai, une demande sans réponse est
   signalée au client et aux admins (notification). Elle n'est ni annulée ni
   relancée automatiquement ; l'équipe décide de la suite.
+  **Statut `expiree`** (28/10/2026, D2) prêt mais **inactif** : la tâche `expirer-demandes` ne fait
+  rien tant que `reservation.expiration_active` vaut 0 — ne le passer à 1 que lorsqu'aucune build
+  ≤ 27 n'est plus utilisée (statut inconnu pour elles). Série : la tête est la première date encore
+  en attente (`tete_de_serie()`, `teteDeSerie()`).
   Le prestataire est relancé (27/10/2026, tâche `relancer-prestataires`) : à 12 h de
   l'échéance, puis à l'échéance, en notification `nouvelle_demande`. Une demande dont
   le créneau a commencé ne se confirme plus (`demandeDepassee()`) : les écrans

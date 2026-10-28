@@ -39,6 +39,7 @@ export default function Parametres() {
       'report.preavis_heures': t('Préavis d’un report (heures avant le début du créneau)'),
       'report.max_par_reservation': t('Reports acceptés au plus par réservation'),
       'report.validite_heures': t('Durée de validité d’une proposition de report (heures)'),
+      'reservation.expiration_active': t('Expiration automatique des demandes dépassées (0 : non, 1 : oui ; seulement quand plus aucune version 27 ou antérieure de l’appli n’est utilisée)'),
       'moderation.signalements_par_jour': t('Signalements par personne et par jour'),
       'messagerie.messages_par_minute': t('Messages qu’une personne peut envoyer par minute'),
       'litiges.delai_ouverture_jours': t('Délai pour ouvrir un litige après la prestation (jours)'),

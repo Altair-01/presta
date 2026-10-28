@@ -107,6 +107,27 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
   locales.
 - Builds ≤ 27 : aucune incidence.
 
+## D2 — Statut `expiree`, préparé et inactif (28/10/2026)
+
+- `20261028170000_expiration_demandes.sql` : statut `expiree` ; tâche horaire `expirer-demandes`
+  qui **ne fait rien tant que `reservation.expiration_active` vaut 0** (Paramètres → Réservations,
+  Super Admin ; défaut 0). L'API ne peut pas écrire ce statut (garde inchangée).
+- Règle : une demande en attente expire quand son créneau a commencé — horaire : heure de début
+  passée ; journée, période, livraison, urgence : premier jour passé (même règle que le refus
+  `date_passee`). Effets : prestation et clôture « annulées », fil en lecture seule, événement
+  `expiree` dans l'historique certifié, notification `demande_expiree` aux deux parties.
+- Série : seules les dates passées expirent ; la première date encore en attente devient la tête
+  (`tete_de_serie()` en base, `teteDeSerie()` dans les écrans) : c'est à elle que le prestataire
+  répond et que le client annule, et sa réponse vaut pour les suivantes. `mon_activite` et
+  `relancer_prestataires` suivent la même règle.
+- Écrans : statut « Expirée » (couleurs d'« annulée »), lignes d'état, notification ; le repli des
+  statuts inconnus (build 28) reste en place.
+- Vérifié : pgTAP `37_expiration` (15/15) et toutes les suites ; Vitest 52 ; E2E (12) ; iPhone
+  (simulateur, expiration activée sur la base locale le temps de l'essai, remise à 0).
+- **Activation** : seulement quand plus aucune build ≤ 27 n'est en usage (leur écran Réservations
+  tomberait sur un statut inconnu), en passant le paramètre à 1. Aucun déploiement nécessaire.
+
 ## Reste à faire, dans l'ordre
 
-1. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.
+1. Décisions de mise en ligne (fusions, migrations, site, build 28), puis activation de D2.
+2. Rapprocher « Quartier ou commune » de la question « Lieu » dans le formulaire de demande.

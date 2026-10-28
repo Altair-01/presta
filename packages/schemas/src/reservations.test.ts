@@ -114,3 +114,14 @@ describe('bornesPeriode', () => {
     expect(bornesPeriode('12m', m)).toEqual({ depuis: '2025-10-28', jusqua: '2026-10-28' });
   });
 });
+
+import { teteDeSerie } from './reservations';
+
+describe('teteDeSerie', () => {
+  const s = (rang: number, statut: string) => ({ serie_id: 's1', serie_rang: rang, statut });
+  it('la première date, puis la suivante quand elle a expiré', () => {
+    expect(teteDeSerie(s(2, 'en_attente'), [s(1, 'en_attente'), s(2, 'en_attente')])).toBe(false);
+    expect(teteDeSerie(s(2, 'en_attente'), [s(1, 'expiree'), s(2, 'en_attente')])).toBe(true);
+    expect(teteDeSerie({ statut: 'en_attente' }, [])).toBe(true);
+  });
+});

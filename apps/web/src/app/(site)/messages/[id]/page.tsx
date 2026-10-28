@@ -1,5 +1,5 @@
 'use client';
-import { demandeDepassee, nomClient } from '@presta/schemas';
+import { demandeDepassee, nomClient, teteDeSerie } from '@presta/schemas';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
@@ -46,7 +46,7 @@ function statutDevis(o: Outils, p: Proposition) {
 }
 
 /** La demande telle qu'elle a été envoyée, figée par le serveur. */
-function CarteDemande({ r, horodatage, pourLeClient, moi, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; moi: string; o: Outils; onChange: () => void }) {
+function CarteDemande({ r, horodatage, pourLeClient, moi, tete, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; moi: string; tete: boolean; o: Outils; onChange: () => void }) {
   const { t, fcfa } = o;
   // Adresse précise si on a le droit de la lire (D4 : client, ou prestataire après confirmation ou partage).
   const [adresse, setAdresse] = useState<string | null>(null);
@@ -109,7 +109,7 @@ function CarteDemande({ r, horodatage, pourLeClient, moi, o, onChange }: { r: Re
         {t('Envoyée le {date}', { date: o.dateHeure(horodatage) })}
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </span>
-      {pourLeClient && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={onChange} /> : null}
+      {pourLeClient && r.statut === 'en_attente' && tete ? <AnnulerDemande reservation={r} onAnnulee={onChange} /> : null}
       <Report r={r} moi={moi} o={o} onChange={onChange} />
       <Historique reservationId={r.id} o={o} />
     </article>
@@ -371,7 +371,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const enCours =
     reservations.filter((r) => r.statut === 'en_attente' || r.statut === 'confirmee').sort((a, b) => a.date_evenement.localeCompare(b.date_evenement))[0] ?? null;
   const courante = enCours ?? reservations[0] ?? null;
-  const aRepondre = !jeSuisClient ? reservations.find((r) => r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1) ?? null : null;
+  const aRepondre = !jeSuisClient ? reservations.find((r) => r.statut === 'en_attente' && teteDeSerie(r, reservations)) ?? null : null;
   const devisEnAttente = aRepondre ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null : null;
   const surDevis = aRepondre?.prestation_mecanique === 'devis';
   // Créneau déjà commencé : le serveur refuserait la confirmation (27/10/2026). Reste « Refuser ».
@@ -511,7 +511,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         {messages.map((m) => {
           if (m.type === 'demande') {
             const r = m.reservation_id ? parId.get(m.reservation_id) : undefined;
-            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} moi={moi.id} o={o} onChange={chargerContexte} /> : null;
+            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} moi={moi.id} tete={teteDeSerie(r, reservations)} o={o} onChange={chargerContexte} /> : null;
           }
           if (m.type === 'proposition' && m.proposition_id && parDevis.get(m.proposition_id)) {
             return <CarteDevis key={m.id} p={parDevis.get(m.proposition_id)!} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onRepondu={chargerContexte} />;

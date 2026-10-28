@@ -50,7 +50,7 @@ export interface Palette {
   bordure: string;
 
   statuts: Record<
-    'en_attente' | 'confirmee' | 'refusee' | 'annulee' | 'terminee',
+    'en_attente' | 'confirmee' | 'refusee' | 'annulee' | 'terminee' | 'expiree',
     StatutCouleurs
   >;
   jours: Record<'passe' | 'libre' | 'pris' | 'choisi', StatutCouleurs>;
@@ -105,6 +105,7 @@ export const dark: Palette = {
     confirmee: { fond: 'rgba(95,191,139,0.16)', bordure: '#5FBF8B', texte: '#5FBF8B' },
     refusee: { fond: 'rgba(224,138,138,0.14)', bordure: '#E08A8A', texte: '#E08A8A' },
     annulee: { fond: 'transparent', bordure: 'rgba(244,239,227,0.30)', texte: '#BDB5A4' },
+    expiree: { fond: 'transparent', bordure: 'rgba(244,239,227,0.30)', texte: '#BDB5A4' },
     terminee: { fond: '#242C6E', bordure: '#343E8E', texte: '#BDB5A4' },
   },
   jours: {
@@ -160,6 +161,7 @@ export const light: Palette = {
     confirmee: { fond: '#E4F3EA', bordure: '#2E9463', texte: '#1F7A4F' },
     refusee: { fond: '#FBEDED', bordure: '#C25C5C', texte: '#B04A4A' },
     annulee: { fond: '#FFFFFF', bordure: 'rgba(13,40,30,0.22)', texte: '#4A4F7A' },
+    expiree: { fond: '#FFFFFF', bordure: 'rgba(13,40,30,0.22)', texte: '#4A4F7A' },
     terminee: { fond: '#ECF1EC', bordure: 'rgba(13,40,30,0.16)', texte: '#4A4F7A' },
   },
   jours: {
@@ -221,6 +223,7 @@ export const orange: Palette = {
     confirmee: { fond: '#E4F3EA', bordure: '#2E9463', texte: '#1F7A4F' },
     refusee: { fond: '#FBEDED', bordure: '#C25C5C', texte: '#B04A4A' },
     annulee: { fond: '#FFFFFF', bordure: 'rgba(53,21,15,0.22)', texte: '#80665B' },
+    expiree: { fond: '#FFFFFF', bordure: 'rgba(53,21,15,0.22)', texte: '#80665B' },
     terminee: { fond: '#FFF4E6', bordure: 'rgba(53,21,15,0.14)', texte: '#80665B' },
   },
   jours: {

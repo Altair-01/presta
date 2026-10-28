@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { refusCreneau } from '@presta/schemas';
+import { refusCreneau, teteDeSerie } from '@presta/schemas';
 import type { Reservation } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
@@ -217,8 +217,9 @@ export function confirmerAnnulation(r: Pick<Reservation, 'serie_occurrences'>): 
 }
 
 /** Le client peut encore retirer cette demande (une série se décide sur sa première date). */
-export function annulableParLeClient(r: ReservationListee, uid?: string): boolean {
-  return !!uid && r.client_id === uid && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1;
+/** `toutes` : les réservations de l'écran, pour reconnaître la tête d'une série (D2). */
+export function annulableParLeClient(r: ReservationListee, uid?: string, toutes?: readonly ReservationListee[]): boolean {
+  return !!uid && r.client_id === uid && r.statut === 'en_attente' && (toutes ? teteDeSerie(r, toutes) : (r.serie_rang ?? 1) === 1);
 }
 
 // ─── Clôture (docs/cloture/analyse.md) ───────────────────────────────────────

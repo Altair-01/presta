@@ -42,7 +42,7 @@ export function momentDemande(o: Outils, r: Reservation): string {
 
 export function libelleStatut(o: Outils, statut: Reservation['statut']): string {
   return (
-    { en_attente: o.t('En attente'), confirmee: o.t('Confirmée'), refusee: o.t('Refusée'), annulee: o.t('Annulée'), terminee: o.t('Terminée') } as Record<string, string>
+    { en_attente: o.t('En attente'), confirmee: o.t('Confirmée'), refusee: o.t('Refusée'), annulee: o.t('Annulée'), terminee: o.t('Terminée'), expiree: o.t('Expirée') } as Record<string, string>
   )[statut] ?? statut;
 }
 

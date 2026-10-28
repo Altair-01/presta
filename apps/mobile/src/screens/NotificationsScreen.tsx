@@ -20,6 +20,7 @@ const accents: Record<TypeNotification, (c: Palette) => string> = {
   validation_rappel: (c) => c.avertissement,
   securite: (c) => c.avertissement,
   report: (c) => c.laiton,
+  demande_expiree: (c) => c.texteSecondaire,
 };
 // Un type ajouté plus tard côté serveur ne doit pas faire tomber l'écran.
 const accent = (type: string, c: Palette) => (accents[type as TypeNotification] ?? ((p: Palette) => p.info))(c);

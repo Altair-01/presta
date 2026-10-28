@@ -10,6 +10,7 @@ export const libellesStatut: Record<StatutReservation, string> = {
   refusee: t('Refusée'),
   annulee: t('Annulée'),
   terminee: t('Terminée'),
+  expiree: t('Expirée'),
 };
 
 /**

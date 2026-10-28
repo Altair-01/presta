@@ -2430,4 +2430,10 @@ export const en: Record<string, string> = {
   "pas encore de donnée": "no data yet",
   "{n} prestation(s) sans prix convenu": "{n} service(s) without an agreed price",
   "{n} refusée(s)": "{n} declined",
+  // D2 : demandes expirées (28/10/2026)
+  "Expirée": "Expired",
+  "Expirée sans réponse": "Expired without a reply",
+  "Expirée sans réponse du prestataire · vous pouvez en faire une autre": "Expired without a reply from the provider · you can send another one",
+  "Demande expirée": "Request expired",
+  "Expiration automatique des demandes dépassées (0 : non, 1 : oui ; seulement quand plus aucune version 27 ou antérieure de l’appli n’est utilisée)": "Automatic expiry of past requests (0: no, 1: yes; only once no app version 27 or earlier is in use)",
 };
