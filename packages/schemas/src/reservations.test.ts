@@ -64,3 +64,25 @@ describe('historique', () => {
     expect(empreinteCourte('3f9a01c2ffff')).toBe('3f9a 01c2');
   });
 });
+
+import { heureSaisie, messageReport, reportPossible } from './reports';
+
+describe('reports', () => {
+  const r = { statut: 'confirmee', date_evenement: '2026-10-30', heure_debut: null, etat_prestation: 'a_venir' };
+  const midi = new Date('2026-10-27T12:00:00Z');
+  it('se propose avant le début, pas après ni sur une urgence', () => {
+    expect(reportPossible(r, midi)).toBe(true);
+    expect(reportPossible({ ...r, date_evenement: '2026-10-27', heure_debut: '11:00:00' }, midi)).toBe(false);
+    expect(reportPossible({ ...r, urgence: true }, midi)).toBe(false);
+    expect(reportPossible({ ...r, etat_prestation: 'declaree_terminee' }, midi)).toBe(false);
+  });
+  it('lit une heure saisie', () => {
+    expect(heureSaisie('9h05')).toBe('09:05:00');
+    expect(heureSaisie('14:30')).toBe('14:30:00');
+    expect(heureSaisie('25:00')).toBeNull();
+  });
+  it('traduit les refus du serveur', () => {
+    expect(messageReport('reports_epuises')).toContain('atteint');
+    expect(messageReport('inconnu')).toContain('Vérifiez');
+  });
+});

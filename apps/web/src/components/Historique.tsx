@@ -44,6 +44,7 @@ export function Historique({ reservationId, o }: { reservationId: string; o: Out
                 <span className="etape">
                   <strong>{t(libelleEvenement(e.type))}</strong>
                   {e.details?.total_fcfa ? <span className="chiffres"> · {o.fcfa(e.details.total_fcfa)}</span> : null}
+                  {e.details?.nouvelle_date ? <span className="chiffres"> · {t('au {date}', { date: o.dateCourte(e.details.nouvelle_date) })}</span> : null}
                   {estTacite(e) ? (
                     <span> · {t('sans réponse avant l’échéance')}</span>
                   ) : auteurEvenement(e.role) ? (

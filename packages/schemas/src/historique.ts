@@ -29,6 +29,11 @@ const LIBELLES: Record<string, string> = {
   litige_ouvert: 'Litige ouvert',
   litige_clos: 'Litige clos',
   cloturee: 'Réservation clôturée',
+  report_propose: 'Report proposé',
+  report_accepte: 'Report accepté',
+  report_refuse: 'Report refusé',
+  report_retire: 'Report retiré',
+  report_expire: 'Report expiré',
 };
 
 /** Libellé (français, à passer à t()) d'un événement ; « Étape enregistrée » pour un type inconnu. */
