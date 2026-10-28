@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
@@ -43,13 +44,19 @@ export function Etat({ icone, titre, explication, action, recours }: EtatProps) 
   );
 }
 
-export function Chargement() {
+/**
+ * `differe` : rien pendant 400 ms, puis l'indicateur. Un chargement court passe inaperçu au lieu
+ * d'apparaître comme une page de plus avant l'écran attendu (« Réserver à nouveau », 28/10/2026).
+ */
+export function Chargement({ differe }: { differe?: boolean }) {
   const { c } = useTheme();
-  return (
-    <View style={styles.etat}>
-      <ActivityIndicator color={c.laitonTexte} />
-    </View>
-  );
+  const [visible, setVisible] = useState(!differe);
+  useEffect(() => {
+    if (!differe) return;
+    const minuteur = setTimeout(() => setVisible(true), 400);
+    return () => clearTimeout(minuteur);
+  }, [differe]);
+  return <View style={styles.etat}>{visible ? <ActivityIndicator color={c.laitonTexte} /> : null}</View>;
 }
 
 const styles = StyleSheet.create({
