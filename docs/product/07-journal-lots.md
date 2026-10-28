@@ -75,8 +75,24 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
 - Builds ≤ 27 : elles voient la réservation à sa nouvelle date ; la notification `report` prend la
   couleur de repli ; elles ne peuvent ni proposer ni répondre (pas d'écran).
 
+## Lot P1-4 — Réserver à nouveau (28/10/2026)
+
+- Aucun changement SQL : la demande passe par le parcours normal (créneau et prix relus par le serveur).
+- `@presta/schemas/reprise.ts` : ce qu'une réservation passée préremplit — réponses aux questions
+  encore posées (jamais le lieu, D4), options encore actives (quantité ramenée au maximum actuel),
+  quantité. Ni date ni prix.
+- Site : lien « Réserver à nouveau » sur une réservation terminée (client) →
+  `/prestataires/<id>/reserver?depuis=<réservation>` ; la page lit l'ancienne réservation sous les
+  règles d'accès (le client seulement), annonce la reprise, ou dit que la prestation n'est plus
+  proposée et fait choisir. Appli : même bouton, paramètre `depuis` de l'écran Demande.
+- Corrigé au passage (lot 3) : libellés anglais des trois paramètres de report dans
+  l'administration (le test E2E `anglais` le signalait).
+- Vérifié : Vitest (reprise), E2E site (réponse reprise, mention, option désactivée absente), iPhone
+  (simulateur) : bouton, formulaire prérempli, sans date, lieu redemandé.
+- À améliorer : quand le modèle pose une question « lieu », le champ « Quartier ou commune » (D4)
+  arrive plus bas, après les options ; les rapprocher.
+
 ## Reste à faire, dans l'ordre
 
-1. Lot P1-4 — réserver à nouveau.
-2. Lot P1-5 — statistiques.
-3. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.
+1. Lot P1-5 — statistiques.
+2. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.

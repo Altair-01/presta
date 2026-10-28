@@ -179,6 +179,11 @@ function Liste({ moi }: { moi: User }) {
                           : t('Messages')}
                     </Link>
                   ) : null}
+                  {r.statut === 'terminee' && !pro ? (
+                    <Link className="bouton vide petit" href={`/prestataires/${r.prestataire_id}/reserver?depuis=${r.id}`}>
+                      {t('Réserver à nouveau')}
+                    </Link>
+                  ) : null}
                   {r.statut === 'terminee' && !pro && !r.avis ? (
                     <Link className="bouton vide petit" href={`/avis/${r.id}`}>
                       {t('Laisser un avis')}

@@ -309,6 +309,16 @@ export function ReservationsScreen() {
                 </View>
               ) : null}
 
+              {item.statut === 'terminee' && !estLePrestataire(item, uid) ? (
+                <Button
+                  variante="discret"
+                  compact
+                  icone="refresh-outline"
+                  label={t('Réserver à nouveau')}
+                  onPress={() => navigation.navigate('Demande', { prestataireId: item.prestataire_id, depuis: item.id })}
+                />
+              ) : null}
+
               {item.statut === 'confirmee' || item.statut === 'terminee' || item.statut === 'annulee' ? (
                 <Button
                   variante="discret"

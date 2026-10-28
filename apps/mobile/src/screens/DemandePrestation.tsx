@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
+import type { Reprise } from '@presta/schemas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
@@ -25,6 +26,8 @@ interface Props {
   onChanger?: () => void;
   /** Jour déjà choisi sur la fiche (« Prochaines dates »). */
   date?: string;
+  /** « Réserver à nouveau » : réponses, options et quantité d'une réservation passée (jamais la date). */
+  reprise?: Reprise;
 }
 
 /** Messages des garde-fous du serveur, dits du côté du client. */
@@ -50,7 +53,7 @@ function jourLocal(d: Date): string {
  * un créneau pour un rendez-vous, une journée pour un événement, une date de
  * livraison pour une commande, rien du tout pour une urgence.
  */
-export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger, date }: Props) {
+export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger, date, reprise }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const clavier = useHauteurClavier();
@@ -69,9 +72,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
   const [debut, setDebut] = useState<string | null>(date ?? null);
   const [fin, setFin] = useState<string | null>(null);
   const [heure, setHeure] = useState<number | null>(null);
-  const [reponses, setReponses] = useState<Record<string, string>>({});
-  const [quantite, setQuantite] = useState('');
-  const [options, setOptions] = useState<Record<string, number>>({});
+  const [reponses, setReponses] = useState<Record<string, string>>(reprise?.reponses ?? {});
+  const [quantite, setQuantite] = useState(reprise?.quantite ?? '');
+  const [options, setOptions] = useState<Record<string, number>>(reprise?.options ?? {});
   const [message, setMessage] = useState('');
   // D4 : la zone part avec la demande, l'adresse précise à la confirmation (sauf partage).
   const [zone, setZone] = useState('');
@@ -272,6 +275,11 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
       <KeyboardAvoidingView style={styles.plein}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={tc(p.titre)} sousTitre={sousTitre} />
+          {reprise ? (
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Reprise de votre précédente réservation. Le tarif et les disponibilités sont ceux d’aujourd’hui : choisissez une nouvelle date.')}
+            </Typo>
+          ) : null}
           {onChanger ? <Button label={t('Choisir une autre prestation')} variante="discret" compact onPress={onChanger} /> : null}
 
           {p.accepte_urgence ? (
