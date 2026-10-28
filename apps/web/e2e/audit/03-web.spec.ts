@@ -1,15 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lire, service, type Compte, codeSiDemande, vieillirConnexion } from './outils';
+import { envoyerConnexion } from '../aides';
 
 // Phase 3 — tests fonctionnels du site, en mode production, sur la base locale.
 // Chaque test porte l'identifiant de la matrice (docs/audit/2026-10-01).
 
 async function seConnecter(page: Page, compte: Compte, retour = '/') {
   await page.goto(`/connexion?retour=${encodeURIComponent(retour)}`);
-  await page.getByPlaceholder('vous@exemple.sn').fill(compte.email);
-  await page.getByPlaceholder('Votre mot de passe').fill(compte.motDePasse);
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(new RegExp(retour === '/' ? '/$' : retour.replace(/[/?]/g, '\\$&')));
+  await envoyerConnexion(page, compte, new RegExp(retour === '/' ? '/$' : retour.replace(/[/?]/g, '\\$&')));
   await codeSiDemande(page, compte);
 }
 
@@ -128,8 +126,14 @@ test('WEB-011 retour arrière après déconnexion : rien de privé ne réappara�
   await page.goto('/compte');
   await page.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.goBack();
-  await page.goBack();
+  // Un retour peut être interrompu par la redirection d'une page réservée (net::ERR_ABORTED) : ce
+  // n'est pas un échec, c'est le site qui refuse la page. Ce qui compte est vérifié ensuite.
+  for (let i = 0; i < 2; i++) {
+    await page.goBack().catch((e: Error) => {
+      if (!/ERR_ABORTED|frame was detached/.test(e.message)) throw e;
+    });
+    await page.waitForLoadState();
+  }
   await expect(page.getByText(`Audit A ${d.suffixe}`)).toHaveCount(0);
 });
 
