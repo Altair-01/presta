@@ -1866,6 +1866,75 @@ export type Database = {
           },
         ]
       }
+      reports: {
+        Row: {
+          ancienne_date: string
+          ancienne_heure: string | null
+          auteur_id: string | null
+          cree_le: string
+          id: string
+          message: string | null
+          nouvelle_date: string
+          nouvelle_heure: string | null
+          portee: string
+          propose_par: string
+          repondu_le: string | null
+          reservation_id: string
+          statut: string
+          tardif: boolean
+          valable_jusqu_au: string
+        }
+        Insert: {
+          ancienne_date: string
+          ancienne_heure?: string | null
+          auteur_id?: string | null
+          cree_le?: string
+          id?: string
+          message?: string | null
+          nouvelle_date: string
+          nouvelle_heure?: string | null
+          portee?: string
+          propose_par: string
+          repondu_le?: string | null
+          reservation_id: string
+          statut?: string
+          tardif?: boolean
+          valable_jusqu_au: string
+        }
+        Update: {
+          ancienne_date?: string
+          ancienne_heure?: string | null
+          auteur_id?: string | null
+          cree_le?: string
+          id?: string
+          message?: string | null
+          nouvelle_date?: string
+          nouvelle_heure?: string | null
+          portee?: string
+          propose_par?: string
+          repondu_le?: string | null
+          reservation_id?: string
+          statut?: string
+          tardif?: boolean
+          valable_jusqu_au?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_auteur_id_fkey"
+            columns: ["auteur_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           acompte_statut: string
@@ -1917,11 +1986,13 @@ export type Database = {
           vue_le: string | null
           zone: string | null
           activite_ligne: Json | null
+          debut_creneau: string | null
           etat_de_cloture: Json | null
           fin_creneau: string | null
           montant_reservation: number | null
           motif_creneau_refuse: string | null
           objet_reservation: string | null
+          preavis_report: number | null
           raisons_de_ne_pas_cloturer: string[] | null
           resume_creneau: string | null
           voit_la_reservation: boolean | null
@@ -2706,6 +2777,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      debut_creneau: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: string
+      }
       decaler_serie: {
         Args: { frequence: string; jour: string; rang: number }
         Returns: string
@@ -2834,6 +2909,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      expirer_reports: { Args: Record<PropertyKey, never>; Returns: number }
       fcfa_texte:
         | { Args: { montant: number }; Returns: string }
         | { Args: { langue: string; montant: number }; Returns: string }
@@ -3032,6 +3108,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      notifier_report: {
+        Args: {
+          destinataire: string
+          en: string
+          en_titre: string
+          fr: string
+          fr_titre: string
+          r: Database["public"]["Tables"]["reservations"]["Row"]
+        }
+        Returns: undefined
+      }
       numero_masque: { Args: { numero: string }; Returns: string }
       objet_reservation: {
         Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
@@ -3094,6 +3181,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      preavis_report: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: number
+      }
       preparer_suppression_compte: { Args: { personne: string }; Returns: Json }
       prestataires_stats_calculer: {
         Args: { presta: string }
@@ -3105,6 +3196,16 @@ export type Database = {
           message?: string
           reservation: string
           validite_jours?: number
+        }
+        Returns: string
+      }
+      proposer_report: {
+        Args: {
+          message?: string
+          nouvelle_date: string
+          nouvelle_heure?: string
+          portee?: string
+          reservation: string
         }
         Returns: string
       }
@@ -3169,6 +3270,10 @@ export type Database = {
         Args: { contenu: string; litige: string; piece?: string }
         Returns: undefined
       }
+      repondre_report: {
+        Args: { accepter: boolean; report: string }
+        Returns: undefined
+      }
       resume_creneau:
         | {
             Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
@@ -3181,6 +3286,7 @@ export type Database = {
             }
             Returns: string
           }
+      retirer_report: { Args: { report: string }; Returns: undefined }
       role_dans_reservation: {
         Args: {
           qui: string

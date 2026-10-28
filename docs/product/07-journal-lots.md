@@ -48,11 +48,35 @@ Branche `p1/historique-activite` (partie de `audit/fonctionnel-2026-10-27`, PR #
   compte prestataire jetable local).
 - Builds ≤ 27 : aucune incidence.
 
+## D4 — Adresse du client (28/10/2026)
+
+Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à valider à part.
+
+## Lot P1-3 — Report bilatéral (28/10/2026)
+
+- `20261028150000_reports.sql` : table `reports` (lecture par les parties et l'équipe, aucune écriture
+  par l'API) ; `proposer_report`, `repondre_report`, `retirer_report` ; tâche `expirer-reports`
+  (15 min). Paramètres réglables : `report.preavis_heures` (24, ou `report_preavis_heures` dans le
+  modèle du métier), `report.max_par_reservation` (2), `report.validite_heures` (48).
+- Règles : une proposition à la fois ; rien ne bouge sans l'autre partie ; créneau revérifié sous le
+  verrou du prestataire à l'acceptation (motif `date_passee` / `ferme` / `pris`) ; refusé pendant un
+  litige, après la déclaration de fin, sur une urgence ou une livraison, entre personnes bloquées ;
+  proposition « tardive » sous le préavis (signalée, pas interdite) ; expiration au plus tard au début
+  du créneau d'origine ; série : cette date, ou cette date et les suivantes (même décalage). Type de
+  créneau et durée inchangés.
+- Historique certifié : `report_propose`, `report_accepte`, `report_refuse`, `report_retire`,
+  `report_expire`. Notification de type `report` (catégorie « Réservations »).
+- Écrans : bloc « Proposer un autre créneau » / « Report proposé » dans la carte du fil (site
+  `components/Report.tsx`, appli `components/Report.tsx`) ; règles partagées `@presta/schemas/reports.ts`.
+- Vérifié : pgTAP `35_reports` (22/22) et toutes les suites ; Vitest 48/48 ; E2E site (proposé par
+  le prestataire, accepté par le client) ; iPhone (simulateur) : formulaire, choix de la date, envoi,
+  affichage de la proposition. L'acceptation dans l'appli n'a pas été jouée au simulateur (même code
+  serveur que le site, testé en E2E).
+- Builds ≤ 27 : elles voient la réservation à sa nouvelle date ; la notification `report` prend la
+  couleur de repli ; elles ne peuvent ni proposer ni répondre (pas d'écran).
+
 ## Reste à faire, dans l'ordre
 
-1. **D4 — confidentialité de l'adresse** (prioritaire) : lot isolé, migration de données en
-   production à valider avant toute mise en ligne.
-2. Lot P1-3 — report bilatéral (D5).
-3. Lot P1-4 — réserver à nouveau.
-4. Lot P1-5 — statistiques.
-5. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.
+1. Lot P1-4 — réserver à nouveau.
+2. Lot P1-5 — statistiques.
+3. D2 — statut `expiree` : préparé, activé seulement quand les builds ≤ 27 ne recevront plus ce statut.

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { auteurEvenement, empreinteCourte, estTacite, libelleEvenement, type EvenementHistorique } from '@presta/schemas';
 import { supabase } from '../lib/supabase';
 import { fcfa, locale, t } from '../lib/langue';
+import { dateCourte } from '../lib/format';
 import { spacing, useTheme } from '../theme';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
@@ -76,6 +77,7 @@ export function Historique({ reservationId, avantChangement }: { reservationId: 
                       {t(libelleEvenement(e.type))}
                     </Typo>
                     {e.details?.total_fcfa ? ` · ${fcfa(e.details.total_fcfa)}` : ''}
+                    {e.details?.nouvelle_date ? ` · ${t('au {date}', { date: dateCourte(e.details.nouvelle_date) })}` : ''}
                     {estTacite(e) ? ` · ${t('sans réponse avant l’échéance')}` : auteur ? ` ${t(auteur)}` : ''}
                   </Typo>
                   <Typo niveau="caption1" ton="tertiaire" chiffres>

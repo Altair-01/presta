@@ -26,6 +26,7 @@ import { Signaler } from '@/components/Signaler';
 import { Visionneuse } from '@/components/Visionneuse';
 import { AnnulerDemande } from '@/components/AnnulerDemande';
 import { Historique } from '@/components/Historique';
+import { Report } from '@/components/Report';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
 
@@ -45,7 +46,7 @@ function statutDevis(o: Outils, p: Proposition) {
 }
 
 /** La demande telle qu'elle a été envoyée, figée par le serveur. */
-function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; o: Outils; onChange: () => void }) {
+function CarteDemande({ r, horodatage, pourLeClient, moi, o, onChange }: { r: ReservationListee; horodatage: string; pourLeClient: boolean; moi: string; o: Outils; onChange: () => void }) {
   const { t, fcfa } = o;
   // Adresse précise si on a le droit de la lire (D4 : client, ou prestataire après confirmation ou partage).
   const [adresse, setAdresse] = useState<string | null>(null);
@@ -109,6 +110,7 @@ function CarteDemande({ r, horodatage, pourLeClient, o, onChange }: { r: Reserva
         {pourLeClient && r.vue_le && r.statut === 'en_attente' ? t(' · Vue par le prestataire') : ''}
       </span>
       {pourLeClient && r.statut === 'en_attente' && (r.serie_rang ?? 1) === 1 ? <AnnulerDemande reservation={r} onAnnulee={onChange} /> : null}
+      <Report r={r} moi={moi} o={o} onChange={onChange} />
       <Historique reservationId={r.id} o={o} />
     </article>
   );
@@ -509,7 +511,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         {messages.map((m) => {
           if (m.type === 'demande') {
             const r = m.reservation_id ? parId.get(m.reservation_id) : undefined;
-            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onChange={chargerContexte} /> : null;
+            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} moi={moi.id} o={o} onChange={chargerContexte} /> : null;
           }
           if (m.type === 'proposition' && m.proposition_id && parDevis.get(m.proposition_id)) {
             return <CarteDevis key={m.id} p={parDevis.get(m.proposition_id)!} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onRepondu={chargerContexte} />;

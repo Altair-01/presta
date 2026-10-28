@@ -151,3 +151,41 @@ test('adresse : le quartier avant confirmation, l’adresse après', async ({ pa
     await s.auth.admin.deleteUser(cree.user.id);
   }
 });
+
+/** Lot P1-3 (D5) : le prestataire propose un autre jour, le client l'accepte, la réservation bouge. */
+test('report : proposé par le prestataire, accepté par le client', async ({ page, context }) => {
+  const d = lire();
+  const s = service();
+  const client = { email: `report-${Date.now()}@audit.test`, motDePasse: `Report-${Date.now()}A1` };
+  const { data: cree, error: eC } = await s.auth.admin.createUser({
+    email: client.email,
+    password: client.motDePasse,
+    email_confirm: true,
+    user_metadata: { telephone: numeroTest(), nom_complet: 'Client Report E2E', role: 'client' },
+  });
+  if (eC) throw eC;
+  const jour = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const { data: resa, error } = await s
+    .from('reservations')
+    .insert({ client_id: cree.user.id, prestataire_id: d.fiche2, date_evenement: jour(9), statut: 'confirmee', message: 'Report E2E' })
+    .select('id, conversation_id')
+    .single();
+  if (error) throw error;
+  try {
+    await seConnecter(page, d.comptes.presta2, `/messages/${resa!.conversation_id}`);
+    await page.getByRole('button', { name: 'Proposer un autre créneau' }).click();
+    await page.getByLabel('Nouvelle date').fill(jour(11));
+    await page.getByRole('button', { name: 'Envoyer la proposition' }).click();
+    await expect(page.getByText('En attente de la réponse de l’autre partie.')).toBeVisible();
+
+    await context.clearCookies();
+    await seConnecter(page, client, `/messages/${resa!.conversation_id}`);
+    await page.getByRole('button', { name: 'Accepter le report' }).click();
+    await expect
+      .poll(async () => (await s.from('reservations').select('date_evenement').eq('id', resa!.id).single()).data?.date_evenement)
+      .toBe(jour(11));
+  } finally {
+    await s.from('reservations').delete().eq('id', resa!.id);
+    await s.auth.admin.deleteUser(cree.user.id);
+  }
+});

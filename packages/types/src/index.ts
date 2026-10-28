@@ -71,7 +71,9 @@ export type TypeNotification =
   | 'litige'
   | 'rappel'
   | 'prestation_declaree'
-  | 'validation_rappel';
+  | 'validation_rappel'
+  | 'securite'
+  | 'report';
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */
