@@ -140,3 +140,31 @@ export async function codeSiDemande(page: import('@playwright/test').Page, compt
   await page.getByRole('button', { name: 'Vérifier le code' }).click();
   await page.getByRole('heading', { name: 'Second facteur' }).waitFor({ state: 'detached' });
 }
+
+/**
+ * Recule l'heure de connexion de la session du navigateur (base locale), puis la renouvelle
+ * auprès de Supabase Auth et remet la session neuve dans les cookies : son jeton porte l'heure
+ * reculée (`amr`), que le site lit pour la durée maximale et l'inactivité (PK-02, 27/10/2026).
+ * Le renouvellement est fait ici, pas laissé au site : en CI, un jeton rendu « échu » dans le
+ * cookie ne se renouvelait pas toujours.
+ */
+export async function vieillirConnexion(context: import('@playwright/test').BrowserContext, intervalle: string) {
+  const cookies = (await context.cookies()).filter((c) => /^sb-.*-auth-token(\.\d+)?$/.test(c.name)).sort((a, b) => a.name.localeCompare(b.name));
+  const valeur = cookies.map((c) => c.value).join('');
+  const session = JSON.parse(valeur.startsWith('base64-') ? Buffer.from(valeur.slice(7), 'base64url').toString() : decodeURIComponent(valeur)) as {
+    access_token: string;
+    refresh_token: string;
+  };
+  const { session_id } = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url').toString()) as { session_id: string };
+  if (!/^[0-9a-f-]{36}$/.test(session_id) || !/^\d+ (days|hours)$/.test(intervalle)) throw new Error('valeur inattendue');
+  execSync(
+    `docker exec supabase_db_presta psql -U postgres -c "update auth.mfa_amr_claims set created_at = now() - interval '${intervalle}', updated_at = now() - interval '${intervalle}' where session_id = '${session_id}'"`,
+  );
+  const { data, error } = await anonyme().auth.refreshSession({ refresh_token: session.refresh_token });
+  if (error || !data.session) throw error ?? new Error('renouvellement impossible');
+  const neuve = 'base64-' + Buffer.from(JSON.stringify(data.session)).toString('base64url');
+  await context.clearCookies({ name: /^sb-.*-auth-token(\.\d+)?$/ });
+  const nom = cookies[0].name.replace(/\.\d+$/, '');
+  const morceaux = neuve.match(/.{1,3180}/g)!;
+  await context.addCookies(morceaux.map((value, i) => ({ ...cookies[0], name: morceaux.length > 1 ? `${nom}.${i}` : nom, value })));
+}
