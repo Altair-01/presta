@@ -189,3 +189,68 @@ test('report : proposé par le prestataire, accepté par le client', async ({ pa
     await s.auth.admin.deleteUser(cree.user.id);
   }
 });
+
+/** Lot P1-4 : « Réserver à nouveau » préremplit la demande (réponses, options), jamais la date. */
+test('réserver à nouveau : réponses reprises, date à choisir, option retirée oubliée', async ({ page }) => {
+  const d = lire();
+  const s = service();
+  const client = { email: `reprise-${Date.now()}@audit.test`, motDePasse: `Reprise-${Date.now()}A1` };
+  const { data: cree, error: eC } = await s.auth.admin.createUser({
+    email: client.email,
+    password: client.motDePasse,
+    email_confirm: true,
+    user_metadata: { telephone: numeroTest(), nom_complet: 'Client Reprise E2E', role: 'client' },
+  });
+  if (eC) throw eC;
+  const { data: p, error: eP } = await s
+    .from('prestations')
+    .insert({
+      prestataire_id: d.fiche2,
+      titre: 'Reprise E2E',
+      mecanique: 'demande',
+      forme: 'journee',
+      regle_prix: 'fixe',
+      prix_fcfa: 15000,
+      champs: [{ cle: 'theme', libelle: 'Thème', type: 'texte', requis: false }],
+    })
+    .select('id')
+    .single();
+  if (eP) throw eP;
+  const { data: opts } = await s
+    .from('prestation_options')
+    .insert([
+      { prestation_id: p!.id, libelle: 'Option gardée E2E', prix_fcfa: 1000, quantite_max: 1 },
+      { prestation_id: p!.id, libelle: 'Option retirée E2E', prix_fcfa: 1000, quantite_max: 1, actif: false },
+    ])
+    .select('id, libelle');
+  // Une réservation ne se crée pas dans le passé : créée à venir, puis reculée et terminée.
+  const dans = new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10);
+  const passe = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
+  const { data: resa, error } = await s
+    .from('reservations')
+    .insert({
+      client_id: cree.user.id,
+      prestataire_id: d.fiche2,
+      prestation_id: p!.id,
+      date_evenement: dans,
+      reponses: { theme: 'Bleu et or' },
+      options_choisies: (opts ?? []).map((o) => ({ id: o.id, quantite: 1 })),
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  const { error: eFin } = await s.from('reservations').update({ date_evenement: passe, statut: 'terminee' }).eq('id', resa!.id);
+  if (eFin) throw eFin;
+  try {
+    await seConnecter(page, client, '/reservations');
+    await page.getByRole('link', { name: 'Réserver à nouveau' }).click();
+    await expect(page).toHaveURL(new RegExp(`depuis=${resa!.id}`));
+    await expect(page.getByText(/Reprise de votre réservation du/)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('input, textarea')].some((e) => (e as HTMLInputElement).value === 'Bleu et or'))).toBe(true);
+    await expect(page.getByText('Option retirée E2E')).toHaveCount(0);
+  } finally {
+    await s.from('reservations').delete().eq('id', resa!.id);
+    await s.from('prestations').delete().eq('id', p!.id);
+    await s.auth.admin.deleteUser(cree.user.id);
+  }
+});

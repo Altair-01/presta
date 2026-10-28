@@ -86,3 +86,20 @@ describe('reports', () => {
     expect(messageReport('inconnu')).toContain('Vérifiez');
   });
 });
+
+import { reprise } from './reprise';
+
+describe('reprise', () => {
+  const p = {
+    id: 'p1',
+    champs: [{ cle: 'type', type: 'texte' }, { cle: 'lieu', type: 'lieu' }],
+    prestation_options: [{ id: 'o1', actif: true, quantite_max: 2 }, { id: 'o2', actif: false, quantite_max: 5 }],
+  };
+  it('reprend les réponses et options encore valables, jamais le lieu', () => {
+    const r = reprise({ prestation_id: 'p1', reponses: { type: 'Mariage', lieu: 'Rue X', ancienne: 'oui' }, options_choisies: [{ id: 'o1', quantite: 9 }, { id: 'o2', quantite: 1 }], quantite: 3 }, p);
+    expect(r).toEqual({ reponses: { type: 'Mariage' }, options: { o1: 2 }, quantite: '3' });
+  });
+  it('rien pour une autre prestation', () => {
+    expect(reprise({ prestation_id: 'autre', reponses: {}, options_choisies: [], quantite: null }, p)).toBeNull();
+  });
+});

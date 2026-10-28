@@ -1,4 +1,5 @@
 'use client';
+import type { Reprise } from '@presta/schemas';
 import { evenement } from '@/lib/evenements';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -105,7 +106,20 @@ function Question({ champ, valeur, onChange }: { champ: ChampDemande; valeur: st
  * Demande — ou réservation directe — d'une prestation. Mêmes règles que
  * l'application ; le serveur revérifie tout (créneau, prix des options, réponses).
  */
-export function Demande({ prestataireId, prestation: p, clientId, date }: { prestataireId: string; prestation: PrestationAvecOptions; clientId: string; date?: string }) {
+export function Demande({
+  prestataireId,
+  prestation: p,
+  clientId,
+  date,
+  reprise,
+}: {
+  prestataireId: string;
+  prestation: PrestationAvecOptions;
+  clientId: string;
+  date?: string;
+  /** « Réserver à nouveau » : réponses, options et quantité d'une réservation passée (jamais la date). */
+  reprise?: Reprise;
+}) {
   const o = useOutils();
   const { t, fcfa } = o;
   const router = useRouter();
@@ -116,9 +130,9 @@ export function Demande({ prestataireId, prestation: p, clientId, date }: { pres
   const [fin, setFin] = useState<string | null>(null);
   const [heure, setHeure] = useState<number | null>(null);
   const [jours, setJours] = useState<Record<string, JourCalendrier>>({});
-  const [reponses, setReponses] = useState<Record<string, string>>({});
-  const [quantite, setQuantite] = useState('');
-  const [options, setOptions] = useState<Record<string, number>>({});
+  const [reponses, setReponses] = useState<Record<string, string>>(reprise?.reponses ?? {});
+  const [quantite, setQuantite] = useState(reprise?.quantite ?? '');
+  const [options, setOptions] = useState<Record<string, number>>(reprise?.options ?? {});
   const [repetition, setRepetition] = useState<Frequence | null>(null);
   const [fois, setFois] = useState(4);
   const [message, setMessage] = useState('');

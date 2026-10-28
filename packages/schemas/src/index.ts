@@ -443,3 +443,4 @@ export * from './profil';
 export * from './reservations';
 export * from './historique';
 export * from './reports';
+export * from './reprise';

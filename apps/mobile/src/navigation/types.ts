@@ -31,7 +31,8 @@ export type RootStackParamList = {
   Prestataires: { metierId: string; titre: string };
   Fiche: { prestataireId: string };
   /** `date` : jour choisi sur la fiche (« Prochaines dates »), déjà sélectionné. */
-  Demande: { prestataireId: string; prestationId?: string; date?: string };
+  /** `depuis` : « Réserver à nouveau » à partir d'une réservation passée du client (P1-4). */
+  Demande: { prestataireId: string; prestationId?: string; date?: string; depuis?: string };
   MaFiche: undefined;
   MesDisponibilites: undefined;
   MesPrestations: undefined;

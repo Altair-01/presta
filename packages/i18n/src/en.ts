@@ -2404,4 +2404,12 @@ export const en: Record<string, string> = {
   "Une proposition de report est déjà en cours.": "A reschedule request is already pending.",
   "au {date}": "to {date}",
   "avec les dates suivantes": "with the following dates",
+  // Réserver à nouveau (28/10/2026)
+  "Réserver à nouveau": "Book again",
+  "Reprise de votre précédente réservation. Le tarif et les disponibilités sont ceux d’aujourd’hui : choisissez une nouvelle date.": "Based on your previous booking. Prices and availability are today’s: choose a new date.",
+  "Reprise de votre réservation du {date}. Le tarif et les disponibilités sont ceux d’aujourd’hui : choisissez une nouvelle date.": "Based on your booking of {date}. Prices and availability are today’s: choose a new date.",
+  "« {prestation} » n’est plus proposée par ce prestataire : choisissez une autre prestation.": "“{prestation}” is no longer offered by this provider: choose another service.",
+  "Préavis d’un report (heures avant le début du créneau)": "Reschedule notice (hours before the slot starts)",
+  "Reports acceptés au plus par réservation": "Maximum accepted reschedules per booking",
+  "Durée de validité d’une proposition de report (heures)": "How long a reschedule request stays valid (hours)",
 };
