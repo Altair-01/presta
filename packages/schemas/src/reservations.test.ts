@@ -33,9 +33,30 @@ describe('demandeDepassee', () => {
     expect(demandeDepassee({ ...horaire, heure_debut: '12:00:00' }, midi)).toBe(true);
     expect(demandeDepassee({ ...horaire, heure_debut: '14:00:00' }, midi)).toBe(false);
   });
-  it('ni une demande close, ni une demande hors calendrier', () => {
-    expect(demandeDepassee({ ...demande, statut: 'confirmee' }, midi)).toBe(false);
-    expect(demandeDepassee({ ...demande, hors_calendrier: true }, midi)).toBe(false);
+  it('jamais une demande close', () => expect(demandeDepassee({ ...demande, statut: 'confirmee' }, midi)).toBe(false));
+  it('hors calendrier (livraison, urgence) : dépassée seulement le lendemain de son dernier jour (PK-15)', () => {
+    const livraison = { ...demande, hors_calendrier: true };
+    expect(demandeDepassee({ ...livraison, date_evenement: '2026-10-26' }, midi)).toBe(true);
+    expect(demandeDepassee({ ...livraison, date_evenement: '2026-10-27' }, midi)).toBe(false);
+    expect(demandeDepassee({ ...livraison, date_evenement: '2026-10-25', date_fin: '2026-10-27' }, midi)).toBe(false);
+    expect(demandeDepassee({ ...livraison, date_evenement: '2026-10-24', date_fin: '2026-10-26' }, midi)).toBe(true);
+  });
+  it('bornes : minuit, 23 h 59, minute exacte du début (Dakar = UTC)', () => {
+    const minuit = new Date('2026-10-27T00:00:00Z');
+    const veille2359 = new Date('2026-10-26T23:59:00Z');
+    expect(demandeDepassee({ ...demande, date_evenement: '2026-10-27' }, minuit)).toBe(false);
+    expect(demandeDepassee({ ...demande, date_evenement: '2026-10-26' }, minuit)).toBe(true);
+    expect(demandeDepassee({ ...demande, date_evenement: '2026-10-26' }, veille2359)).toBe(false);
+    const horaire = { ...demande, date_evenement: '2026-10-27', type_creneau: 'horaire' };
+    expect(demandeDepassee({ ...horaire, heure_debut: '00:00:00' }, minuit)).toBe(true);
+    expect(demandeDepassee({ ...horaire, heure_debut: '00:01:00' }, minuit)).toBe(false);
+    expect(demandeDepassee({ ...demande, hors_calendrier: true, date_evenement: '2026-10-26' }, veille2359)).toBe(false);
+  });
+  it('indépendant du fuseau de l’appareil : la même instant donne le même résultat', () => {
+    // `Date` porte un instant UTC ; la règle ne lit que des composantes UTC.
+    const instant = new Date(Date.UTC(2026, 9, 27, 23, 30));
+    expect(demandeDepassee({ ...demande, date_evenement: '2026-10-27', type_creneau: 'horaire', heure_debut: '23:00:00' }, instant)).toBe(true);
+    expect(demandeDepassee({ ...demande, date_evenement: '2026-10-28' }, instant)).toBe(false);
   });
 });
 

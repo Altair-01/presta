@@ -1260,6 +1260,21 @@ partage (`partage_adresse`). Elle vit dans `reservations_adresses` (RLS, aucune 
 `reservations.lieu` porte la **zone** avant confirmation et reprend l'adresse à la confirmation (builds
 anciennes comprises). Les réponses « lieu » des modèles en sont retirées. Lecture :
 `adresse_reservation(id)`. Détail et reprise des données : `docs/product/08-d4-adresse.md`.
+Série : une seule adresse, sur la première date ; le droit du prestataire se juge sur la date consultée
+(revue du 28/10/2026, PK-10, PK-14).
+
+## Report, verrous et fuseau (revue du 28/10/2026, hotfix PK-10 à PK-16)
+Détail : `docs/product/09-hotfix-revue-2026-10-28.md`.
+- **Ordre des verrous** pour toute fonction qui touche une réservation ou une série : proposition de
+  report → lignes de la série par rang croissant (la première d'abord ; une réservation seule : sa
+  ligne) → verrou du prestataire `presta-reservations:<id>`. C'est l'ordre de la confirmation (mise à
+  jour du statut par l'API) ; un autre ordre peut interbloquer. Interblocage résiduel rendu en hint
+  `reessayer`. Test : `node scripts/test-concurrence-reports.mjs` (base locale).
+- **Déplacer plusieurs dates** : tout déplacer, puis vérifier chaque créneau (jamais l'un après
+  l'autre contre l'état courant) ; une acceptation refait tous les contrôles de la proposition.
+- **Jour métier = Dakar** : jamais `current_date` nu dans une fonction sans `set timezone = 'Africa/Dakar'`
+  (ou `(now() at time zone 'Africa/Dakar')::date`). Un `create or replace` doit reprendre le
+  `set timezone` de la fonction qu'il remplace (`supabase/tests/38` le vérifie).
 
 ## Audit fonctionnel (27/10/2026)
 `docs/product/` : inventaire vérifié dans le code (01), parcours (02), roadmap P0 / P1 / P2 et décisions
