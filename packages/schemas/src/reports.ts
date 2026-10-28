@@ -54,6 +54,8 @@ const MESSAGES: Record<string, string> = {
   report_expire: 'Cette proposition a expiré.',
   creneau_indisponible: 'Ce nouveau créneau n’est plus disponible chez le prestataire.',
   bloque: 'Vous ne pouvez plus écrire dans cette conversation.',
+  // Deux actions sur la même réservation au même instant : rien n'a été enregistré (28/10/2026).
+  reessayer: 'L’autre partie agit sur cette réservation en ce moment. Réessayez dans un instant.',
 };
 
 /** Message lisible (français, à passer à t()) d'un refus du serveur. */

@@ -26,6 +26,7 @@ type CreneauDemande = {
   date_evenement: string;
   type_creneau: string;
   heure_debut: string | null;
+  date_fin?: string | null;
   hors_calendrier?: boolean | null;
 };
 
@@ -33,11 +34,13 @@ type CreneauDemande = {
  * Demande encore en attente dont le créneau a commencé : le serveur refuse de la confirmer
  * (`creneau_disponible`, heure de Dakar = UTC). Elle reste en attente (règle : ni annulée ni
  * relancée automatiquement) ; on n'en propose plus la confirmation. Une demande hors calendrier
- * (date de livraison) n'est pas concernée : le serveur ne la revérifie pas.
+ * (livraison, urgence) l'est quand son dernier jour est passé : le jour même, elle se confirme
+ * encore (revue du 28/10/2026, PK-15, comme le serveur).
  */
 export function demandeDepassee(r: CreneauDemande, maintenant: Date = new Date()): boolean {
-  if (r.statut !== 'en_attente' || r.hors_calendrier) return false;
+  if (r.statut !== 'en_attente') return false;
   const aujourdhui = maintenant.toISOString().slice(0, 10);
+  if (r.hors_calendrier) return (r.date_fin ?? r.date_evenement) < aujourdhui;
   if (r.date_evenement < aujourdhui) return true;
   if (r.date_evenement > aujourdhui || r.type_creneau !== 'horaire' || !r.heure_debut) return false;
   const [h, m] = r.heure_debut.split(':').map(Number);

@@ -2925,6 +2925,10 @@ export type Database = {
         | { Args: { h: string }; Returns: string }
         | { Args: { h: string; langue: string }; Returns: string }
       historique_reservation: { Args: { reservation: string }; Returns: Json }
+      historique_reservation_page: {
+        Args: { apres?: number; limite?: number; reservation: string }
+        Returns: Json
+      }
       horaires_publies: {
         Args: { jour: string; presta: string }
         Returns: boolean

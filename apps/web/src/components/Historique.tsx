@@ -7,19 +7,23 @@ import type { Outils } from '@/lib/outils';
 /**
  * Historique certifié d'une réservation (lot P1-1) : chaque étape enregistrée par le serveur,
  * chaînée à la précédente par son empreinte. Chargé à l'ouverture seulement ; lisible par les deux
- * parties (`historique_reservation`), sans IP, navigateur ni identité.
+ * parties (`historique_reservation_page`), sans IP, navigateur ni identité.
  */
 export function Historique({ reservationId, o }: { reservationId: string; o: Outils }) {
   const { t } = o;
   const [etapes, setEtapes] = useState<EvenementHistorique[] | null>(null);
+  const [suivant, setSuivant] = useState<number | null>(null);
   const [echec, setEchec] = useState(false);
 
-  async function charger() {
-    if (etapes) return;
+  // Par pages de 50, dans l'ordre de la chaîne (revue du 28/10/2026, PK-16).
+  async function charger(apres = 0) {
+    if (etapes && apres === 0) return;
     setEchec(false);
-    const { data, error } = await supabaseNavigateur().rpc('historique_reservation', { reservation: reservationId });
+    const { data, error } = await supabaseNavigateur().rpc('historique_reservation_page', { reservation: reservationId, apres, limite: 50 });
     if (error) return setEchec(true);
-    setEtapes((data ?? []) as EvenementHistorique[]);
+    const page = data as { evenements: EvenementHistorique[]; suivant: number | null };
+    setEtapes((avant) => [...(apres ? avant ?? [] : []), ...page.evenements]);
+    setSuivant(page.suivant);
   }
 
   return (
@@ -28,7 +32,7 @@ export function Historique({ reservationId, o }: { reservationId: string; o: Out
       {echec ? (
         <p className="erreur petit" role="alert">
           {t('Historique indisponible. Vérifiez votre connexion, puis réessayez.')}{' '}
-          <button className="lien petit" type="button" onClick={() => void charger()}>
+          <button className="lien petit" type="button" onClick={() => void charger(etapes ? (suivant ?? 0) : 0)}>
             {t('Réessayer')}
           </button>
         </p>
@@ -57,6 +61,11 @@ export function Historique({ reservationId, o }: { reservationId: string; o: Out
               </li>
             ))}
           </ol>
+          {suivant !== null ? (
+            <button className="lien petit" type="button" onClick={() => void charger(suivant)}>
+              {t('Afficher les étapes suivantes')}
+            </button>
+          ) : null}
           <p className="tertiaire petit">
             {t('Chaque étape est enregistrée par le serveur et liée à la précédente par son empreinte : une modification serait détectée.')}
           </p>
