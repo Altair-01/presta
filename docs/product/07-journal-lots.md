@@ -89,8 +89,8 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
   l'administration (le test E2E `anglais` le signalait).
 - Vérifié : Vitest (reprise), E2E site (réponse reprise, mention, option désactivée absente), iPhone
   (simulateur) : bouton, formulaire prérempli, sans date, lieu redemandé.
-- À améliorer : quand le modèle pose une question « lieu », le champ « Quartier ou commune » (D4)
-  arrive plus bas, après les options ; les rapprocher.
+- Corrigé le 28/10 : « Quartier ou commune » (D4) suit désormais la question « lieu », avant les
+  options (site et appli).
 
 ## Lot P1-5 — Statistiques du prestataire (28/10/2026)
 
@@ -130,4 +130,10 @@ Voir `08-d4-adresse.md`. PR #3. Migration de reprise des données isolée, à va
 ## Reste à faire, dans l'ordre
 
 1. Décisions de mise en ligne (fusions, migrations, site, build 28), puis activation de D2.
-2. Rapprocher « Quartier ou commune » de la question « Lieu » dans le formulaire de demande.
+
+## Retouches de l'appli (28/10/2026)
+
+- `Screen` espace ses blocs de 16 pt (champ collé à son bouton dans « Signaler un problème » et une
+  dizaine d'autres écrans) ; le Profil garde ses marges.
+- « Réserver à nouveau » : plus de page « Votre demande » avant le formulaire (chargement différé).
+- Un lien compact (`Button` discret) n'a plus de marge intérieure : il s'aligne sur le texte de sa carte.

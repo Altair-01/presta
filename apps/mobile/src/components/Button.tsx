@@ -62,6 +62,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         compact && styles.compact,
+        compact && variante === 'discret' && styles.lien,
         serre && styles.serre,
         { backgroundColor: variante === 'primaire' ? 'transparent' : fond(pressed) },
         variante === 'primaire' && [styles.primaire, { shadowColor: c.cta }],
@@ -104,6 +105,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compact: { alignSelf: 'flex-start', minHeight: size.cible, paddingHorizontal: spacing.md },
+  // Un lien compact n'a ni fond ni bordure : son texte s'aligne sur celui du bloc (28/10/2026).
+  lien: { paddingHorizontal: 0 },
   serre: { paddingHorizontal: spacing.md, width: '100%' },
   // Largeur imposée au contenu : le libellé sait à quelle taille se réduire.
   contenuSerre: { width: '100%', justifyContent: 'center', overflow: 'hidden' },

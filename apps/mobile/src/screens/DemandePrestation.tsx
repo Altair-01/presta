@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
 import type { Reprise } from '@presta/schemas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -94,6 +94,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   // Pour une livraison, la date du calendrier répond aussi aux questions de date.
   const questions = p.champs.filter((q) => !(livraison && q.type === 'date'));
+  const premierLieu = questions.find((q) => q.type === 'lieu')?.cle;
   const demandeQuantite = p.regle_prix === 'unite' || (p.regle_prix === 'heure' && !rendezVous);
   const libelleQuantite = p.regle_prix === 'unite' ? t('Nombre ({unite})', { unite: p.unite ? tm(p.unite) : t('unités') }) : t('Nombre d’heures');
 
@@ -385,12 +386,13 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                 />
               ) : null}
               {questions.map((q) => (
-                <QuestionDemande
-                  key={q.cle}
-                  champ={q}
-                  valeur={reponses[q.cle] ?? ''}
-                  onChange={(v) => setReponses((r) => ({ ...r, [q.cle]: v }))}
-                />
+                <Fragment key={q.cle}>
+                  <QuestionDemande champ={q} valeur={reponses[q.cle] ?? ''} onChange={(v) => setReponses((r) => ({ ...r, [q.cle]: v }))} />
+                  {/* D4 : la zone et le partage suivent la question du lieu, pas les options. */}
+                  {q.cle === premierLieu ? (
+                    <ChampsAdresse zone={zone} onZone={setZone} partage={partageAdresse} onPartage={setPartageAdresse} />
+                  ) : null}
+                </Fragment>
               ))}
             </View>
           ) : null}
@@ -438,12 +440,6 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                   </View>
                 );
               })}
-            </View>
-          ) : null}
-
-          {p.champs.some((q) => q.type === 'lieu') ? (
-            <View style={styles.section}>
-              <ChampsAdresse zone={zone} onZone={setZone} partage={partageAdresse} onPartage={setPartageAdresse} />
             </View>
           ) : null}
 
