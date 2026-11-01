@@ -4,6 +4,17 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "recette": {
+      "distribution": "internal",
+      "environment": "preview",
+      "autoIncrement": false,
+      "env": { "PRESTA_ENV": "recette" },
+      "android": { "buildType": "apk" }
+    },
+    "recette-simulateur": {
+      "extends": "recette",
+      "ios": { "simulator": true }
+    },
     "development": {
       "developmentClient": true,
       "distribution": "internal",
