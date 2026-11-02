@@ -161,7 +161,7 @@
     },
     "android": {
       "package": "sn.presta.app",
-      "versionCode": 20,
+      "versionCode": 21,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
