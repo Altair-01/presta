@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   Alert,
   StyleSheet,
   FlatList,
@@ -13,6 +14,7 @@ import { demandeDepassee, teteDeSerie } from '@presta/schemas';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement, Historique, Report } from '../components';
 import { useBloqueParMoi } from '../lib/blocages';
@@ -398,9 +400,28 @@ export function FilScreen({ route, navigation, integre }: Props) {
     chargerReservationsDe(conversationId).then(setReservations);
   }, [conversationId]);
   useEffect(recharger, [recharger, nbMessages]);
-  const { propositions } = usePropositions(
+  const { propositions, recharger: rechargerPropositions } = usePropositions(
     reservations.map((r) => r.id),
     nbMessages,
+  );
+  // Le temps réel peut être interrompu en arrière-plan : relire le fil et
+  // ses états métier au retour, même si le nombre de messages reste identique.
+  useFocusEffect(
+    useCallback(() => {
+      const actualiser = () => {
+        rechargerFil();
+        recharger();
+        rechargerPropositions();
+      };
+      actualiser();
+      let dernierEtat = AppState.currentState;
+      const abonnement = AppState.addEventListener('change', (etat) => {
+        const retour = etat === 'active' && dernierEtat !== 'active';
+        dernierEtat = etat;
+        if (retour) actualiser();
+      });
+      return () => abonnement.remove();
+    }, [rechargerFil, recharger, rechargerPropositions]),
   );
   const parProposition = new Map(propositions.map((p) => [p.id, p]));
 

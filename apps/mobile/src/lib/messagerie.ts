@@ -371,5 +371,7 @@ export function useFil(conversationId: string | null) {
     [conversationId, uid],
   );
 
-  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours, echec, recharger: () => setEssai((n) => n + 1) };
+  const recharger = useCallback(() => setEssai((n) => n + 1), []);
+
+  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours, echec, recharger };
 }
