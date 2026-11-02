@@ -191,7 +191,7 @@
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#C9A04B",
+          "color": "#E5532A",
           "defaultChannel": "default"
         }
       ],
