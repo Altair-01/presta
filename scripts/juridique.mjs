@@ -19,6 +19,7 @@ const sources = {
 };
 
 let version = null;
+const mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const textes = {};
 for (const [cle, fichier] of Object.entries(sources)) {
   const brut = readFileSync(join(racine, 'docs/legal', fichier), 'utf8');
@@ -27,7 +28,12 @@ for (const [cle, fichier] of Object.entries(sources)) {
   if (version && (version.numero !== trouvee[1] || version.date !== trouvee[2])) {
     throw new Error(`${fichier} : version ${trouvee[1]} du ${trouvee[2]}, les autres textes sont en ${version.numero} du ${version.date}`);
   }
-  version = { numero: trouvee[1], date: trouvee[2] };
+  const date = trouvee[2].match(/^(\d{1,2}) (\S+) (\d{4})$/);
+  if (!date || !mois.includes(date[2])) throw new Error(`${fichier} : date de version illisible`);
+  const dateIso = `${date[3]}-${String(mois.indexOf(date[2]) + 1).padStart(2, '0')}-${date[1].padStart(2, '0')}`;
+  const jour = new Date(`${dateIso}T12:00:00Z`);
+  if (!Number.isFinite(jour.getTime()) || jour.toISOString().slice(0, 10) !== dateIso) throw new Error(`${fichier} : date de version invalide`);
+  version = { numero: trouvee[1], date: trouvee[2], dateIso };
   textes[cle] = brut
     .split('\n')
     .filter((ligne) => !ligne.startsWith('>'))
