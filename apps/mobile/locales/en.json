@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Presta Konnect uses the camera when you choose to take a photo for your profile, provider page, verification file, a conversation or a dispute.",
+    "NSPhotoLibraryUsageDescription": "Presta Konnect accesses the photos you choose for your profile picture and banner, to illustrate your provider page, attach them to a conversation or dispute, or submit verification documents."
+  }
+}

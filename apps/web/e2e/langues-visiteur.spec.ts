@@ -8,7 +8,7 @@ for (const langue of ['fr', 'en'] as const) {
   const opposee = langue === 'fr' ? 'en' : 'fr';
   test(`texte juridique : lien ${langue}, navigation puis choix ${opposee}`, async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: 'langue', value: opposee, url: baseURL! }]);
-    await page.goto(`/conditions?langue=${langue}`);
+    await page.goto(`/conditions?langue=${langue}`, { waitUntil: 'networkidle' });
     await expect(page.locator('html')).toHaveAttribute('lang', langue);
     const pied = page.locator('footer');
     await pied.getByRole('link', { name: langue === 'en' ? 'Privacy' : 'Confidentialité', exact: true }).click();
@@ -24,7 +24,7 @@ for (const langue of ['fr', 'en'] as const) {
 
 test('page anglaise : garde la langue vers une page sans jumeau malgré un ancien cookie français', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
-  await page.goto('/en');
+  await page.goto('/en', { waitUntil: 'networkidle' });
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('navigation').first().getByRole('link', { name: 'Search', exact: true }).click();
   await expect(page).toHaveURL(/\/recherche$/);

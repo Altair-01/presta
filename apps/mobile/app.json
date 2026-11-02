@@ -15,6 +15,10 @@
       "resizeMode": "contain",
       "image": "./assets/splash-icon.png"
     },
+    "locales": {
+      "fr": "./locales/fr.json",
+      "en": "./locales/en.json"
+    },
     "ios": {
       "icon": {
         "light": "./assets/icon.png",
