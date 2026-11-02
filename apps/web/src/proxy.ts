@@ -268,11 +268,12 @@ export async function proxy(requete: NextRequest) {
   }
 
   reponse.headers.set('Content-Security-Policy', csp);
-  // Arrivé sur une page anglaise sans avoir choisi de langue (depuis un moteur de
-  // recherche, un lien partagé) : l'anglais est retenu, pour que la connexion, la
-  // demande de réservation et le reste du site le gardent.
-  if (langueUrl === 'en' && !requete.cookies.has('langue') && !estRobotAdmis(requete.headers.get('user-agent'))) {
-    reponse.cookies.set('langue', 'en', { path: '/', maxAge: 31536000, sameSite: 'lax', secure: requete.nextUrl.protocol === 'https:' });
+  // Une page ouverte explicitement dans une langue garde celle-ci pour la
+  // recherche, la connexion et les pages sans jumeau. Un préchargement de lien
+  // ne doit jamais modifier le choix de la personne.
+  const langueExplicite = langueTexte ?? langueUrl;
+  if (langueExplicite && requete.method === 'GET' && requete.headers.get('sec-fetch-dest') === 'document' && estActivite(requete) && !estRobotAdmis(requete.headers.get('user-agent'))) {
+    reponse.cookies.set('langue', langueExplicite, { path: '/', maxAge: 31536000, sameSite: 'lax', secure: requete.nextUrl.protocol === 'https:' });
   }
   // Pages privées : jamais en cache partagé (CDN, proxy), ni rejouées depuis le cache.
   if (PRIVEES.test(chemin)) {
