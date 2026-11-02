@@ -22,7 +22,9 @@ export function TexteJuridique({ source, o }: { source: string; o: Outils }) {
       <p className="carte avertissement" role="note">
         {t('Projet de document, version {version} du {date}, en cours de validation juridique. Les éléments surlignés seront complétés avant la publication définitive.', {
           version: VERSION_JURIDIQUE.numero,
-          date: VERSION_JURIDIQUE.date,
+          date: new Date(`${VERSION_JURIDIQUE.dateIso}T12:00:00Z`).toLocaleDateString(o.locale, {
+            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+          }),
         })}
         {o.locale.startsWith('en') ? <> {t('Ce document n’existe qu’en français.')}</> : null}
       </p>

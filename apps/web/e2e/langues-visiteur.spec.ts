@@ -10,6 +10,9 @@ for (const langue of ['fr', 'en'] as const) {
     await context.addCookies([{ name: 'langue', value: opposee, url: baseURL! }]);
     await page.goto(`/conditions?langue=${langue}`, { waitUntil: 'networkidle' });
     await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    if (langue === 'en') {
+      await expect(page.getByRole('note')).not.toContainText(/\b(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b/i);
+    }
     const pied = page.locator('footer');
     await pied.getByRole('link', { name: langue === 'en' ? 'Privacy' : 'Confidentialité', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/confidentialite\\?langue=${langue}$`));
