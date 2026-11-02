@@ -23,6 +23,9 @@ test('refuse la production et les clés privilégiées', () => {
     { NEXT_PUBLIC_SUPABASE_ANON_KEY: 'sb_secret_fictive' },
   ]) assert.throws(() => environnementNetlifyRecette({ ...recette, ...mauvais }));
 });
+test('utilise HTTPS même si la métadonnée du site historique indique HTTP', () => {
+  assert.equal(environnementNetlifyRecette({ ...recette, DEPLOY_PRIME_URL: 'http://presta-recette.netlify.app' }).NEXT_PUBLIC_SITE_URL, 'https://presta-recette.netlify.app');
+});
 test('refuse indexation, mesure et adresses extérieures', () => {
   for (const mauvais of [
     { INDEXATION: 'ouverte' }, { MESURE_AUDIENCE: 'active' },

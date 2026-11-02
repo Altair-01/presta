@@ -15,10 +15,12 @@ export function environnementNetlifyRecette(source) {
     throw new Error('Indexation et mesure d’audience interdites sur la recette.');
   }
   const url = new URL(env.DEPLOY_PRIME_URL || env.URL || env.NEXT_PUBLIC_SITE_URL || '');
+  // L'API des comptes historiques peut encore fournir l'adresse Netlify en HTTP.
+  if (url.protocol === 'http:' && url.hostname.endsWith('.netlify.app')) url.protocol = 'https:';
   const netlify = url.protocol === 'https:' && url.hostname.endsWith('.netlify.app');
   const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname);
   if ((!netlify && !local) || url.username || url.password || url.search || url.hash || !['', '/'].includes(url.pathname)) {
-    throw new Error('L’adresse de la recette doit être locale ou appartenir au déploiement Netlify.');
+    throw new Error(`L’adresse de la recette doit être locale ou appartenir au déploiement Netlify (${url.protocol}//${url.hostname}).`);
   }
   return {
     ...env,

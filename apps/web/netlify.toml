@@ -11,6 +11,9 @@
   INDEXATION = "fermee"
   NEXT_TELEMETRY_DISABLED = "1"
 
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # Le référencement reste fermé aussi pour les fichiers servis directement.
 [[headers]]
   for = "/*"
