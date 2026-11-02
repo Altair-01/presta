@@ -35,7 +35,7 @@ export function Carrousel({ libelle, children }: { libelle: string; children: Re
       disabled={desactivee}
       aria-label={sens === 1 ? t('Suivants') : t('Précédents')}
       className={cn(
-        'grid size-11 place-items-center rounded-full border border-input bg-card text-xl text-foreground shadow-sm transition',
+        'grid size-11 place-items-center rounded-full border border-input bg-card text-xl text-foreground shadow-sm transition-[color,border-color,transform] duration-150 active:scale-95 motion-reduce:active:scale-100',
         'hover:border-primary hover:text-primary disabled:cursor-default disabled:opacity-35 disabled:hover:border-input disabled:hover:text-foreground',
         'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
       )}
@@ -56,7 +56,7 @@ export function Carrousel({ libelle, children }: { libelle: string; children: Re
         aria-label={libelle}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth -mb-6 -mt-1 pb-8 pt-1 [scrollbar-width:none] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </div>
