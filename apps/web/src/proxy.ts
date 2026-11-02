@@ -1,3 +1,4 @@
+import { langueTexteJuridique } from '@presta/schemas';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -176,7 +177,10 @@ export async function proxy(requete: NextRequest) {
       return NextResponse.redirect(anglais, 307);
     }
   }
-  if (langueUrl) requete.headers.set('x-langue-url', langueUrl);
+  // Les textes n'ont pas de jumeau /en : leur interface suit le choix de
+  // l'application, même si le navigateur intégré conserve un autre cookie.
+  const langueTexte = langueTexteJuridique(requete.nextUrl.pathname, requete.nextUrl.searchParams.get('langue'));
+  if (langueTexte || langueUrl) requete.headers.set('x-langue-url', (langueTexte ?? langueUrl)!);
   else requete.headers.delete('x-langue-url');
 
   const nonce = btoa(crypto.randomUUID());

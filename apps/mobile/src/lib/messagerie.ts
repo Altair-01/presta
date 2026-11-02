@@ -1,3 +1,4 @@
+import { messagesAvant } from './pagination-fil';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Message } from '@presta/types';
 import { nomClient, nouveauMessage } from '@presta/schemas';
@@ -292,6 +293,7 @@ export function useFil(conversationId: string | null) {
       .select('*')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .limit(PAGE_MESSAGES)
       .then(({ data, error }) => {
         if (error) return setEchec(true);
@@ -335,8 +337,9 @@ export function useFil(conversationId: string | null) {
       .from('messages')
       .select('*')
       .eq('conversation_id', conversationId)
-      .lt('created_at', messages[0].created_at)
+      .or(messagesAvant(messages[0]))
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .limit(PAGE_MESSAGES);
     setEnCours(false);
     const precedents = ((data ?? []) as Message[]).reverse();

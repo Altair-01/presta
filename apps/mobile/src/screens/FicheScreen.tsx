@@ -342,10 +342,9 @@ export function FicheScreen({ route, navigation }: Props) {
           <Typo niveau="title1" accessibilityRole="header">
             {fiche.nom_entreprise}
           </Typo>
-          <View style={styles.ligne}>
-            <Typo niveau="subheadline" ton="secondaire" numberOfLines={1} style={styles.retrecit}>
+          <View style={styles.metadonnees}>
+            <Typo niveau="subheadline" ton="secondaire">
               {[fiche.metier_libre || (fiche.categories?.label ? t(fiche.categories.label) : null), fiche.quartier || fiche.ville].filter(Boolean).join(' · ')}
-              {' · '}
             </Typo>
             {nbAvis > 0 ? (
               <View style={styles.note}>
@@ -677,6 +676,7 @@ const styles = StyleSheet.create({
   avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.md },
   ligne: { flexDirection: 'row', alignItems: 'center' },
+  metadonnees: { gap: spacing.xxs },
   note: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   bloc: { borderRadius: radius.carte, padding: spacing.md, gap: 2 },
   prestation: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.md },

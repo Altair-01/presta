@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./apps/web/src', import.meta.url)) } },
   test: {
-    include: ['packages/*/src/**/*.test.ts', 'apps/web/src/**/*.test.ts', 'config/**/*.test.ts'],
+    include: ['packages/*/src/**/*.test.ts', 'apps/web/src/**/*.test.ts', 'apps/mobile/src/**/*.test.ts', 'config/**/*.test.ts'],
     environment: 'node',
   },
 });

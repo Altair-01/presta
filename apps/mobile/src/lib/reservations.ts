@@ -7,6 +7,7 @@ import { useSession } from './useSession';
 import { dateCourte } from './format';
 import { fcfa, heureLue, locale, t, tc } from './langue';
 import { memoireParCompte } from './memoire';
+export { aDeclarer, aConfirmer, estLePrestataire } from './etat-reservation';
 
 export type ReservationListee = Reservation & {
   prestataire: { nom_entreprise: string; profil_id: string } | null;
@@ -229,21 +230,6 @@ export function annulableParLeClient(r: ReservationListee, uid?: string, toutes?
 // signale un problème (litige). Sans réponse avant l'échéance, le serveur la
 // confirme. Les états viennent du serveur : l'appli ne fait que demander.
 
-/** Le jour venu, le prestataire peut déclarer la prestation terminée. */
-export function aDeclarer(r: ReservationListee, uid?: string): boolean {
-  return (
-    estLePrestataire(r, uid) &&
-    r.statut === 'confirmee' &&
-    r.etat_prestation === 'a_venir' &&
-    r.date_evenement.slice(0, 10) <= new Date().toISOString().slice(0, 10)
-  );
-}
-
-/** Le client a une prestation déclarée terminée à confirmer. */
-export function aConfirmer(r: ReservationListee, uid?: string): boolean {
-  return !!uid && r.client_id === uid && r.etat_prestation === 'declaree_terminee';
-}
-
 /** « mer. 9 oct. à 14h00 » : l'échéance donnée au client (heure de Dakar, celle de l'UTC). */
 export function echeanceLue(horodatage: string): string {
   const d = new Date(horodatage);
@@ -316,11 +302,6 @@ export function etatDeFin(r: ReservationListee, pourLePrestataire: boolean): str
   }
   if (r.etat_prestation === 'contestee') return t('Contestée · l’équipe Presta Konnect examine le litige');
   return null;
-}
-
-/** Vrai si l'utilisateur est le prestataire de cette réservation. */
-export function estLePrestataire(r: ReservationListee, uid?: string): boolean {
-  return !!uid && r.prestataire?.profil_id === uid;
 }
 
 /** Ce qu'a envoyé le client, tel qu'il l'a envoyé : réservation directe, demande, devis ou urgence. */
