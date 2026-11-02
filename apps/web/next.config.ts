@@ -2,6 +2,15 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { validerRecette } from '../../config/recette.ts';
+
+if (process.env.PRESTA_ENV === 'recette') {
+  validerRecette({ ...process.env,
+    SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
+  if (process.env.INDEXATION === 'ouverte') throw new Error('La recette ne doit pas être indexée.');
+}
 
 /**
  * Empreintes des blocs <style> des pages statiques, calculées à la
@@ -27,6 +36,9 @@ const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exempl
  * reste un fichier statique.
  */
 const config: NextConfig = {
+  ...(process.env.PRESTA_ENV === 'recette' ? {
+    env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000BB' },
+  } : {}),
   transpilePackages: ['@presta/i18n', '@presta/types', '@presta/schemas', '@presta/design-tokens'],
   poweredByHeader: false,
   // Monorepo : les paquets partagés vivent hors de apps/web.
