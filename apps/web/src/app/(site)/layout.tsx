@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ADRESSE_CONTACT } from '@presta/schemas';
+import { ADRESSE_CONTACT, adresseTexteJuridique } from '@presta/schemas';
 import { Entete } from '@/components/Entete';
 import { HorsLigne } from '@/components/HorsLigne';
 import { Signe } from '@/components/Signe';
@@ -33,9 +33,9 @@ export default async function Site({ children }: { children: React.ReactNode }) 
           <nav aria-label={t('Liens utiles')} className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href={lien(langue, '/services')} className="hover:text-foreground">{t('Services')}</Link>
             <Link href={lien(langue, '/aide')} className="hover:text-foreground">{t('Aide')}</Link>
-            <Link href="/conditions" className="hover:text-foreground">{t('Conditions')}</Link>
-            <Link href="/confidentialite" className="hover:text-foreground">{t('Confidentialité')}</Link>
-            <Link href="/mentions-legales" className="hover:text-foreground">{t('Mentions légales')}</Link>
+            <Link href={adresseTexteJuridique('', 'conditions', langue)} className="hover:text-foreground">{t('Conditions')}</Link>
+            <Link href={adresseTexteJuridique('', 'confidentialite', langue)} className="hover:text-foreground">{t('Confidentialité')}</Link>
+            <Link href={adresseTexteJuridique('', 'mentions-legales', langue)} className="hover:text-foreground">{t('Mentions légales')}</Link>
             <GererCookies />
           </nav>
           <span className="flex-1 max-sm:hidden" />
