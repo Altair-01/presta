@@ -667,6 +667,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
 
         {aRepondre ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="headline">{momentDemande(aRepondre)}</Typo>
             <Typo niveau="footnote" ton="secondaire">
               {depassee
                 ? t('La date de cette demande est passée : elle ne peut plus être confirmée. Refusez-la pour la clore, ou écrivez au client.')
@@ -724,6 +725,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
           </View>
         ) : aValider ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="headline">{momentDemande(aValider)}</Typo>
             <Typo niveau="footnote" ton="secondaire">
               {aValider.validation_echeance
                 ? t('{nom} indique avoir terminé la prestation. Confirmez-la, ou signalez un problème avant le {echeance} : sans réponse, elle sera confirmée.', {
@@ -759,6 +761,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
           </View>
         ) : aCloturer ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="headline">{momentDemande(aCloturer)}</Typo>
             <Typo niveau="footnote" ton="secondaire">
               {t('Prestation faite ? Déclarez-la terminée : le client pourra la confirmer, puis laisser un avis.')}</Typo>
             {reponse.erreur ? (
