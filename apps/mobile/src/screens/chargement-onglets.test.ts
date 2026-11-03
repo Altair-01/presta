@@ -69,8 +69,8 @@ describe('premières images des onglets, sans recopier leur décision dans le te
     expect(texte()).not.toContain('email-provisoire');
   });
 
-  it('C3 : la fiche en erreur ne propose pas une création et offre une nouvelle lecture', async () => {
-    etat.profil = profil('prestataire'); etat.erreurFiche = true;
+  it.each([undefined, null])('C3 : la fiche en erreur (%s) ne propose pas une création et offre une nouvelle lecture', async (fiche) => {
+    etat.profil = profil('prestataire'); etat.erreurFiche = true; etat.fiche = fiche;
     await act(async () => { rendu = create(createElement(ProfilScreen)); });
     expect(texte()).not.toContain('Créer ma fiche');
     rendu.root.findByType(EtatEchec).props.onReessayer();

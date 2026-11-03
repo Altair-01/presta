@@ -125,7 +125,7 @@ export function ProfilScreen() {
   }
 
   const nom = profil.nom_complet || t('Mon compte');
-  const ficheEnLecture = profil?.role === 'prestataire' && fiche === undefined;
+  const ficheEnLecture = profil.role === 'prestataire' && (fiche === undefined || (erreurFiche && !fiche));
   const completion = completionProfil({
     ...profil,
     telephone_verifie: smsActif ? !!contact?.verifie : undefined,
