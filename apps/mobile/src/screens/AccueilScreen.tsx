@@ -69,7 +69,7 @@ export function AccueilScreen() {
   const populaires = useRecherche({ region }, 10);
 
   // De retour sur l'accueil : une fiche a pu changer, une photo être ajoutée.
-  const rechargerPopulaires = populaires.recharger;
+  const rechargerPopulaires = populaires.rafraichir;
   useFocusEffect(useCallback(() => rechargerPopulaires(), [rechargerPopulaires]));
 
   const [terme, setTerme] = useState('');

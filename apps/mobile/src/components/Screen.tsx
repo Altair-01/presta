@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { StyleSheet, View, ScrollView, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { size, spacing, useTheme } from '../theme';
 import { LARGEUR, useMiseEnPage, type Largeur } from '../lib/miseEnPage';
+
+// Une zone de contenu intégrée (fil sur tablette) hérite des marges déjà consommées.
+const MargesAppliquees = createContext({ haut: false, cotes: false });
 
 interface ScreenProps {
   children: ReactNode;
@@ -20,18 +23,29 @@ interface ScreenProps {
 /** Couche contenu : opaque, pleine largeur, zone sûre en haut. */
 export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 'lecture', pleinEcran, style }: ScreenProps) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const margesParentes = useContext(MargesAppliquees);
   const { tablette } = useMiseEnPage();
   const bas = sousTabBar ? size.sousTabBar : spacing.xl;
 
   // flex: 1 hors défilement, sinon listes et états centrés s'écrasent.
   const inner = (
     <View style={[!scroll && styles.plein, tablette && [styles.centre, { maxWidth: LARGEUR[largeur] }], padded && styles.padded, style]}>
-      {children}
+      <MargesAppliquees.Provider value={{ haut: margesParentes.haut || !pleinEcran, cotes: true }}>
+        {children}
+      </MargesAppliquees.Provider>
     </View>
   );
 
   return (
-    <SafeAreaView style={[styles.plein, { backgroundColor: c.fond }]} edges={pleinEcran ? ['left', 'right'] : ['top', 'left', 'right']}>
+    // Les marges sont connues dès ce rendu : une nouvelle SafeAreaView native les
+    // appliquait après la première image et faisait descendre le contenu de l'onglet.
+    <View style={[styles.plein, {
+      backgroundColor: c.fond,
+      paddingTop: pleinEcran || margesParentes.haut ? 0 : insets.top,
+      paddingLeft: margesParentes.cotes ? 0 : insets.left,
+      paddingRight: margesParentes.cotes ? 0 : insets.right,
+    }]}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: bas }}
@@ -46,7 +60,7 @@ export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 
       ) : (
         inner
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

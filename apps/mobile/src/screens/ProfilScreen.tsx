@@ -3,7 +3,7 @@ import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { ADRESSE_CONTACT, completionProfil } from '@presta/schemas';
-import { Screen, Typo, Rangee, Button, EnTete, PhotoProfil, Banniere } from '../components';
+import { Screen, Typo, Rangee, Button, EnTete, PhotoProfil, Banniere, Chargement, EtatEchec } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useCoordonnees, useProfil, useSmsActif } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
@@ -40,8 +40,8 @@ export function ProfilScreen() {
   const mep = useMiseEnPage();
   const navigation = useNav();
   const { c } = useTheme();
-  const { session, profil, recharger: rechargerProfil } = useProfil();
-  const { fiche, recharger } = useMaFiche();
+  const { session, profil, erreur: erreurProfil, recharger: rechargerProfil } = useProfil();
+  const { fiche, erreur: erreurFiche, recharger } = useMaFiche();
   const { contact, recharger: rechargerContact } = useCoordonnees(session?.user.id);
   const smsActif = useSmsActif();
   const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
@@ -106,7 +106,26 @@ export function ProfilScreen() {
     );
   }
 
-  const nom = profil?.nom_complet ?? session.user.email ?? t('Mon compte');
+  // Une session restaurée n'est pas encore une identité lue. Ne pas fabriquer
+  // de nom ou d'initiales à partir de son e-mail pendant cette attente.
+  if (!profil) {
+    return (
+      <Screen scroll sousTabBar style={styles.sansEcart}>
+        <EnTete racine titre={t('Profil')} />
+        <View style={styles.carte}>
+          {erreurProfil ? <EtatEchec onReessayer={rechargerProfil} /> : <Chargement />}
+        </View>
+        {preferences}
+        {aide}
+        <View style={styles.deconnexion}>
+          <Button variante="destructif" label={t('Se déconnecter')} onPress={() => seDeconnecter('local')} />
+        </View>
+      </Screen>
+    );
+  }
+
+  const nom = profil.nom_complet || t('Mon compte');
+  const ficheEnLecture = profil.role === 'prestataire' && (fiche === undefined || (erreurFiche && !fiche));
   const completion = completionProfil({
     ...profil,
     telephone_verifie: smsActif ? !!contact?.verifie : undefined,
@@ -118,6 +137,7 @@ export function ProfilScreen() {
   return (
     <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'} style={styles.sansEcart}>
       <EnTete racine titre={t('Profil')} />
+      {profil.role === 'prestataire' && erreurFiche ? <EtatEchec onReessayer={recharger} /> : null}
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
         <Banniere url={profil?.banniere_url} />
         <View style={styles.identiteCorps}>
@@ -145,7 +165,7 @@ export function ProfilScreen() {
               </Typo>
             ) : null}
           </View>
-          {completion.pourcentage < 100 ? (
+          {profil && !ficheEnLecture && completion.pourcentage < 100 ? (
             <View style={styles.completion} accessible accessibilityLabel={t('Profil complété à {n} %', { n: completion.pourcentage })}>
               <View style={styles.ligneCompletion}>
                 <Typo niveau="footnote" style={styles.gras}>
@@ -168,7 +188,7 @@ export function ProfilScreen() {
         // Grand écran : ce qu'on gère (espace prestataire, équipe) à gauche, le compte et l'aide à droite.
         <View style={styles.colonnes}>
           <View style={styles.colonne}>
-          {profil?.role === 'prestataire' ? (
+          {profil?.role === 'prestataire' && !ficheEnLecture ? (
             <Groupe titre={t('Espace prestataire')}>
               <Rangee
                 titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
@@ -225,7 +245,7 @@ export function ProfilScreen() {
         </View>
       ) : (
         <>
-          {profil?.role === 'prestataire' ? (
+          {profil?.role === 'prestataire' && !ficheEnLecture ? (
             <Groupe titre={t('Espace prestataire')}>
               <Rangee
                 titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}

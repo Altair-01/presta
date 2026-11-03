@@ -124,7 +124,7 @@ export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponi
       />
     );
   }
-  if (!activite) return <Chargement />;
+  if (!activite) return <Chargement differe />;
 
   const rienAFaire =
     !activite.a_repondre.nombre && !activite.devis.nombre && !activite.clotures.nombre && !activite.litiges.nombre;

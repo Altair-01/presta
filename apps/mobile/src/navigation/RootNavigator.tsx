@@ -10,9 +10,7 @@ import { langue } from '../lib/langue';
 import { useOnboarding } from '../lib/onboarding';
 import { useLienRecuperation } from '../lib/lienRecuperation';
 import { usePush, type DestinationPush } from '../lib/push';
-import { prechargerFils, useNonLus } from '../lib/messagerie';
-import { prechargerReservations } from '../lib/reservations';
-import { prechargerNotifications } from '../lib/notifications';
+import { useNonLus } from '../lib/messagerie';
 import { TabBar } from '../components';
 import { useTheme } from '../theme';
 import { AuthScreen } from '../screens/AuthScreen';
@@ -43,7 +41,7 @@ import { NouveauMotDePasseScreen } from '../screens/NouveauMotDePasseScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { StatistiquesScreen } from '../screens/StatistiquesScreen';
 import { NumeroRequisScreen } from '../screens/NumeroRequisScreen';
-import { useCoordonnees } from '../lib/profil';
+import { prechargerProfil, useCoordonnees, viderProfil } from '../lib/profil';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ReglagesNotificationsScreen } from '../screens/ReglagesNotificationsScreen';
 import { AppareilsScreen } from '../screens/AppareilsScreen';
@@ -63,7 +61,10 @@ const Tabs = createBottomTabNavigator<OngletsParamList>();
 function Onglets() {
   const nonLus = useNonLus();
   return (
-    <Tabs.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+    // Les quatre vues préparent leurs données en arrière-plan. Sinon le premier
+    // appui montrait la liste client avant le tableau de bord du prestataire,
+    // ou « Créer ma fiche » avant de découvrir que sa fiche existe déjà.
+    <Tabs.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, lazy: false }}>
       <Tabs.Screen name="Decouvrir" component={AccueilScreen} />
       <Tabs.Screen name="Reservations" component={ReservationsScreen} />
       <Tabs.Screen
@@ -92,13 +93,11 @@ export function RootNavigator() {
     if (compte) void supabase.rpc('definir_langue', { langue: langue() });
   }, [compte]);
 
-  // Messages, réservations et notifications se chargent dès la connexion :
-  // les onglets s'ouvrent ensuite avec leur contenu, sans attendre le réseau.
+  // Le profil est partagé ; les autres données sont maintenant chargées par
+  // leurs onglets montés dès le départ, sans requêtes de préchargement en double.
   useEffect(() => {
-    if (!compte) return;
-    prechargerFils(compte);
-    prechargerReservations(compte);
-    prechargerNotifications(compte);
+    if (!compte) return viderProfil();
+    prechargerProfil(compte);
   }, [compte]);
   const nav = useRef<NavigationContainerRef<RootStackParamList>>(null);
 
