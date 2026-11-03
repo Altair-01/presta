@@ -192,7 +192,7 @@ export function ReservationsScreen() {
 
   // Tant que le serveur n'a pas établi l'activité, ne pas afficher une liste
   // client provisoire à la place du tableau de bord d'un prestataire.
-  if (surActivite || (activite.activite === undefined && !profil && vue === 'activite')) {
+  if (surActivite || (activite.activite === undefined && !profil && !activite.erreur && vue === 'activite')) {
     return (
       <Screen sousTabBar largeur="large">
         <EnTete racine titre={t('Réservations')} />

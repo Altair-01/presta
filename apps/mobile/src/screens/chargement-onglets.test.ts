@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import type { Profil } from '@presta/types';
+
+const etat = vi.hoisted(() => ({ profil: null as Profil | null, erreurProfil: false, fiche: undefined as object | null | undefined,
+  erreurFiche: false, activite: undefined as object | null | undefined, erreurActivite: false, erreurReservations: false,
+  recharger: vi.fn(), deconnecter: vi.fn() }));
+vi.mock('react-native', () => ({ View: 'View', Pressable: 'Pressable', StyleSheet: { create: (x: unknown) => x }, Alert: {}, Linking: {} ,
+  FlatList: ({ ListHeaderComponent, ListEmptyComponent }: { ListHeaderComponent: React.ReactNode; ListEmptyComponent: React.ReactNode }) => createElement('Liste', {}, ListHeaderComponent, ListEmptyComponent),
+}));
+vi.mock('@react-navigation/native', () => ({ useFocusEffect: () => {} }));
+vi.mock('../components', () => Object.fromEntries(['Screen', 'Typo', 'Rangee', 'Button', 'EnTete', 'PhotoProfil', 'Banniere', 'Chargement', 'EtatEchec', 'Etat', 'Segment', 'MonActivite'].map((n) => [n, n])));
+vi.mock('../lib/miseEnPage', () => ({ useMiseEnPage: () => ({ large: false }) }));
+vi.mock('../navigation/hooks', () => ({ useNav: () => ({ navigate: vi.fn() }) }));
+vi.mock('../lib/langue', () => ({ t: (s: string) => s, locale: () => 'fr-FR', nomLangue: () => 'Français', proposerLangues: vi.fn() }));
+vi.mock('../lib/juridique', () => ({ ouvrirTexteJuridique: vi.fn() }));
+vi.mock('../lib/deconnexion', () => ({ seDeconnecter: etat.deconnecter }));
+vi.mock('../lib/profil', () => ({
+  useProfil: () => ({ session: { user: { id: 'client', email: 'email-provisoire@example.invalid' } }, profil: etat.profil, erreur: etat.erreurProfil, recharger: etat.recharger }),
+  useCoordonnees: () => ({ contact: null, recharger: etat.recharger }), useSmsActif: () => false,
+}));
+vi.mock('../lib/prestataire', () => ({ useMaFiche: () => ({ fiche: etat.fiche, erreur: etat.erreurFiche, recharger: etat.recharger }) }));
+vi.mock('../lib/verification', () => ({ LIBELLES_STATUT_VERIFICATION: {},
+  useMaVerification: () => ({ verification: null, recharger: etat.recharger }),
+  useMonEquipe: () => ({ equipe: null, peut: () => false, recharger: etat.recharger }),
+  useDossiersAExaminer: () => ({ dossiers: null, recharger: etat.recharger }),
+}));
+vi.mock('../lib/activite', () => ({ useMonActivite: () => ({ activite: etat.activite, erreur: etat.erreurActivite, recharger: etat.recharger }) }));
+vi.mock('../lib/reservations', () => ({ useMesReservations: () => ({ reservations: null, erreur: etat.erreurReservations, recharger: etat.recharger }), estLePrestataire: () => false }));
+vi.mock('../lib/messagerie', () => ({ interlocuteur: vi.fn() }));
+vi.mock('../lib/format', () => ({ fcfa: vi.fn() }));
+vi.mock('./FilScreen', () => ({ FilScreen: 'Fil' }));
+import { Chargement, PhotoProfil, EtatEchec, Button, MonActivite } from '../components';
+import { ProfilScreen } from './ProfilScreen';
+import { ReservationsScreen } from './ReservationsScreen';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+let rendu: ReactTestRenderer;
+const texte = () => JSON.stringify(rendu.toJSON());
+const profil = (role = 'client') => ({ id: 'client', nom_complet: 'Nom réel', role, statut_compte: 'actif' }) as Profil;
+beforeEach(() => { Object.assign(etat, { profil: null, erreurProfil: false, fiche: undefined, erreurFiche: false, activite: undefined, erreurActivite: false, erreurReservations: false }); vi.clearAllMocks(); });
+afterEach(async () => { await act(async () => rendu?.unmount()); });
+
+describe('premières images des onglets, sans recopier leur décision dans le test', () => {
+  it('E1 : Profil attend son identité sans e-mail, avatar ni taux provisoires', async () => {
+    await act(async () => { rendu = create(createElement(ProfilScreen)); });
+    expect(rendu.root.findAllByType(Chargement)).toHaveLength(1);
+    expect(rendu.root.findAllByType(PhotoProfil)).toHaveLength(0);
+    expect(texte()).not.toContain('email-provisoire');
+    expect(texte()).not.toContain('Profil complété');
+    expect(texte()).not.toContain('Modifier mon profil');
+    expect(texte()).toContain('Se déconnecter');
+    etat.profil = profil();
+    await act(async () => rendu.update(createElement(ProfilScreen)));
+    expect(texte()).toContain('Nom réel');
+    expect(rendu.root.findAllByType(PhotoProfil)).toHaveLength(1);
+  });
+
+  it('une erreur de profil permet de réessayer et de se déconnecter sans rester au chargement', async () => {
+    etat.erreurProfil = true;
+    await act(async () => { rendu = create(createElement(ProfilScreen)); });
+    expect(rendu.root.findAllByType(Chargement)).toHaveLength(0);
+    rendu.root.findByType(EtatEchec).props.onReessayer();
+    expect(etat.recharger).toHaveBeenCalledOnce();
+    const bouton = rendu.root.findAllByType(Button).find((b) => b.props.label === 'Se déconnecter')!;
+    bouton.props.onPress();
+    expect(etat.deconnecter).toHaveBeenCalledWith('local');
+    expect(texte()).not.toContain('email-provisoire');
+  });
+
+  it('C3 : la fiche en erreur ne propose pas une création et offre une nouvelle lecture', async () => {
+    etat.profil = profil('prestataire'); etat.erreurFiche = true;
+    await act(async () => { rendu = create(createElement(ProfilScreen)); });
+    expect(texte()).not.toContain('Créer ma fiche');
+    rendu.root.findByType(EtatEchec).props.onReessayer();
+    expect(etat.recharger).toHaveBeenCalledOnce();
+  });
+
+  it('C1 : un prestataire connu attend son activité, sans liste client', async () => {
+    etat.profil = profil('prestataire');
+    await act(async () => { rendu = create(createElement(ReservationsScreen)); });
+    expect(rendu.root.findAllByType(MonActivite)).toHaveLength(1);
+    expect(rendu.root.findAll((n) => String(n.type) === 'Liste')).toHaveLength(0);
+  });
+
+  it('C5 : sans profil ni activité à cause du réseau, la liste reste accessible avec sa propre erreur', async () => {
+    etat.erreurActivite = true; etat.erreurProfil = true; etat.erreurReservations = true;
+    await act(async () => { rendu = create(createElement(ReservationsScreen)); });
+    expect(rendu.root.findAllByType(MonActivite)).toHaveLength(0);
+    expect(rendu.root.findAll((n) => String(n.type) === 'Liste')).toHaveLength(1);
+    expect(texte()).toContain('Réservations indisponibles');
+  });
+});

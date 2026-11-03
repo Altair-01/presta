@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MonActivite } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
@@ -9,18 +9,33 @@ import { useSession } from './useSession';
  */
 export function useMonActivite() {
   const { session } = useSession();
-  const [activite, setActivite] = useState<MonActivite | null | undefined>(undefined);
-  const [erreur, setErreur] = useState(false);
+  const uid = session?.user.id;
+  const [etat, setEtat] = useState<{ compte: string | undefined; activite: MonActivite | null | undefined; erreur: boolean }>(
+    () => ({ compte: uid, activite: undefined, erreur: false }),
+  );
+  const requete = useRef(0);
+  // Le rendu du nouveau compte précède les effets : il ne doit déjà plus lire l'ancien.
+  const activite = etat.compte === uid ? etat.activite : undefined;
+  const erreur = etat.compte === uid && etat.erreur;
 
   const recharger = useCallback(() => {
-    if (!session) return setActivite(null);
-    setErreur(false);
-    supabase.rpc('mon_activite').then(({ data, error }) => {
-      if (error) return setErreur(true);
-      setActivite((data ?? null) as unknown as MonActivite | null);
-    });
-  }, [session]);
+    const numero = ++requete.current;
+    if (!uid) return setEtat({ compte: uid, activite: null, erreur: false });
+    const echouer = () => {
+      if (numero !== requete.current) return;
+      setEtat((avant) => ({ compte: uid, activite: avant.compte === uid ? avant.activite : undefined, erreur: true }));
+    };
+    setEtat((avant) => ({ compte: uid, activite: avant.compte === uid ? avant.activite : undefined, erreur: false }));
+    void supabase.rpc('mon_activite').then(({ data, error }) => {
+      if (numero !== requete.current) return;
+      if (error) return echouer();
+      setEtat({ compte: uid, activite: (data ?? null) as unknown as MonActivite | null, erreur: false });
+    }, echouer);
+  }, [uid]);
 
-  useEffect(recharger, [recharger]);
+  useEffect(() => {
+    recharger();
+    return () => { requete.current += 1; };
+  }, [recharger]);
   return { activite, erreur, recharger };
 }

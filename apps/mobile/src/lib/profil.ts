@@ -5,7 +5,8 @@ import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { t } from './langue';
 
-let profilConnu: { compte: string; profil: Profil | null } | null = null;
+const profilInconnu = { profil: null, erreur: false };
+let profilConnu: { compte: string; profil: Profil | null; erreur: boolean } | null = null;
 let numeroProfil = 0;
 let profilEnCours: string | null = null;
 const ecouteursProfil = new Set<() => void>();
@@ -15,19 +16,26 @@ const suivreProfil = (ecouter: () => void) => {
 };
 
 /** Le profil est lu dès la connexion, avant la première ouverture de son onglet. */
-export function prechargerProfil(compte: string) {
-  if (profilEnCours === compte) return;
+export function prechargerProfil(compte: string, forcer = false) {
+  if (profilEnCours === compte && !forcer) return;
   const numero = ++numeroProfil;
   profilEnCours = compte;
-  void supabase.from('profils').select('*').eq('id', compte).single().then(({ data, error }) => {
+  const publier = (profil: Profil | null, erreur: boolean) => {
+    profilConnu = { compte, profil, erreur };
+    ecouteursProfil.forEach((ecouter) => ecouter());
+  };
+  const echouer = () => {
     if (numero !== numeroProfil) return;
     profilEnCours = null;
-    if (error) return;
-    profilConnu = { compte, profil: data as Profil | null };
-    ecouteursProfil.forEach((ecouter) => ecouter());
-  }, () => {
-    if (numero === numeroProfil) profilEnCours = null;
-  });
+    publier(profilConnu?.compte === compte ? profilConnu.profil : null, true);
+  };
+  if (profilConnu?.compte === compte && profilConnu.erreur) publier(profilConnu.profil, false);
+  void supabase.from('profils').select('*').eq('id', compte).single().then(({ data, error }) => {
+    if (numero !== numeroProfil) return;
+    if (error || !data) return echouer();
+    profilEnCours = null;
+    publier(data as Profil, false);
+  }, echouer);
 }
 
 /** Aucun profil privé n'est gardé après déconnexion ; une ancienne réponse est ignorée. */
@@ -42,17 +50,21 @@ export function viderProfil() {
 export function useProfil() {
   const { session } = useSession();
   const uid = session?.user.id;
-  const lireProfil = useCallback(() => uid && profilConnu?.compte === uid ? profilConnu.profil : null, [uid]);
-  const profil = useSyncExternalStore(suivreProfil, lireProfil, lireProfil);
+  const lireProfil = useCallback(() => uid && profilConnu?.compte === uid ? profilConnu : profilInconnu, [uid]);
+  const { profil, erreur } = useSyncExternalStore(suivreProfil, lireProfil, lireProfil);
 
   const recharger = useCallback(() => {
     if (!uid) return viderProfil();
-    prechargerProfil(uid);
+    // Après une modification, même une lecture déjà lancée est périmée.
+    prechargerProfil(uid, true);
   }, [uid]);
 
-  useEffect(recharger, [recharger]);
+  useEffect(() => {
+    if (uid) prechargerProfil(uid);
+    else viderProfil();
+  }, [uid]);
 
-  return { session, profil, uid, recharger };
+  return { session, profil, erreur, uid, recharger };
 }
 
 /**
