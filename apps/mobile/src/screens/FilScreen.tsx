@@ -1,5 +1,8 @@
+import { contexteFil } from '../lib/contexte-fil';
+import { presDuBas } from '../lib/pagination-fil';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   Alert,
   StyleSheet,
   FlatList,
@@ -9,10 +12,11 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
-import { demandeDepassee, teteDeSerie } from '@presta/schemas';
+import { demandeDepassee } from '@presta/schemas';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement, Historique, Report } from '../components';
 import { useBloqueParMoi } from '../lib/blocages';
@@ -24,15 +28,12 @@ import {
   natureDemande,
   momentDemande,
   repondreDemande,
-  aDeclarer,
-  aConfirmer,
   confirmerDeclaration,
   declarerTerminee,
   confirmerConfirmation,
   confirmerPrestation,
   echeanceLue,
   libelleSerie,
-  estLePrestataire,
   annulerDemande,
   confirmerAnnulation,
   annulableParLeClient,
@@ -370,7 +371,15 @@ export function FilScreen({ route, navigation, integre }: Props) {
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
   const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens, echec, recharger: rechargerFil } = useFil(conversationId);
   // Des messages précédents ajoutés en haut : la vue reste où elle est.
-  const garderPosition = useRef(false);
+  const suivreBas = useRef(true);
+  const gesteEnCours = useRef(false);
+  const garderPosition = () => { suivreBas.current = false; };
+  const descendreSiSuivi = () => {
+    if (!suivreBas.current || gesteEnCours.current) return;
+    requestAnimationFrame(() => {
+      if (suivreBas.current && !gesteEnCours.current) liste.current?.scrollToEnd({ animated: false });
+    });
+  };
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -385,40 +394,60 @@ export function FilScreen({ route, navigation, integre }: Props) {
     ]);
   const clavier = useHauteurClavier();
 
+  const reservationChoisie = 'reservationId' in params ? params.reservationId : undefined;
+  const conversationChoisie = 'conversationId' in params ? params.conversationId : undefined;
   useEffect(() => {
-    if ('reservationId' in params) conversationDeReservation(params.reservationId).then(setConversationId);
-  }, [params]);
+    let actif = true;
+    if (conversationChoisie) setConversationId(conversationChoisie);
+    else {
+      setConversationId(null);
+      if (reservationChoisie) conversationDeReservation(reservationChoisie).then((id) => { if (actif) setConversationId(id); });
+    }
+    return () => { actif = false; };
+  }, [conversationChoisie, reservationChoisie]);
 
   // Demande, devis, réponse au devis : tout s'écrit dans le fil. Un message de
   // plus, c'est peut-être une réservation ou un devis qui a changé.
   const nbMessages = messages?.length ?? 0;
+  const chargementFil = messages === null;
+  useEffect(() => {
+    if (chargementFil) { suivreBas.current = true; gesteEnCours.current = false; }
+  }, [chargementFil]);
   const recharger = useCallback(() => {
     if (!conversationId) return;
     chargerConversation(conversationId).then(setConversation);
     chargerReservationsDe(conversationId).then(setReservations);
   }, [conversationId]);
   useEffect(recharger, [recharger, nbMessages]);
-  const { propositions } = usePropositions(
+  const { propositions, recharger: rechargerPropositions } = usePropositions(
     reservations.map((r) => r.id),
     nbMessages,
+  );
+  // Le temps réel peut être interrompu en arrière-plan : relire le fil et
+  // ses états métier au retour, même si le nombre de messages reste identique.
+  useFocusEffect(
+    useCallback(() => {
+      const actualiser = () => {
+        rechargerFil();
+        recharger();
+        rechargerPropositions();
+      };
+      actualiser();
+      let dernierEtat = AppState.currentState;
+      const abonnement = AppState.addEventListener('change', (etat) => {
+        const retour = etat === 'active' && dernierEtat !== 'active';
+        dernierEtat = etat;
+        if (retour) actualiser();
+      });
+      return () => abonnement.remove();
+    }, [rechargerFil, recharger, rechargerPropositions]),
   );
   const parProposition = new Map(propositions.map((p) => [p.id, p]));
 
   const parId = new Map(reservations.map((r) => [r.id, r]));
-  // La prochaine date en cours : une série en compte plusieurs.
-  const enCours =
-    reservations
-      .filter((r) => r.statut === 'en_attente' || r.statut === 'confirmee')
-      .sort((a, b) => a.date_evenement.localeCompare(b.date_evenement))[0] ?? null;
-  // Le prestataire répond depuis la conversation, sans repasser par la liste.
-  // Une série se décide sur sa première date : les suivantes suivent.
-  const aRepondre =
-    reservations.find(
-      (r) => r.statut === 'en_attente' && estLePrestataire(r, uid) && teteDeSerie(r, reservations),
-    ) ?? null;
-  // En tête : la demande qui attend la réponse du prestataire (les boutons
-  // du bas portent sur elle), sinon la réservation en cours, sinon la dernière.
-  const courante = aRepondre ?? enCours ?? reservations[0] ?? null;
+  const { courante, enCours, aRepondre, aValider, aCloturer, declaree, contestee } = contexteFil(
+    reservations, uid, 'reservationId' in params ? params.reservationId : undefined,
+  );
   const devisEnAttente = aRepondre
     ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null
     : null;
@@ -428,10 +457,6 @@ export function FilScreen({ route, navigation, integre }: Props) {
   const depassee = aRepondre ? demandeDepassee(aRepondre) : false;
   // Le jour venu, le prestataire déclare la prestation terminée ; le client la
   // confirme, ou signale un problème (docs/cloture/analyse.md).
-  const aCloturer = reservations.find((r) => aDeclarer(r, uid)) ?? null;
-  const aValider = reservations.find((r) => aConfirmer(r, uid)) ?? null;
-  const declaree = reservations.find((r) => estLePrestataire(r, uid) && r.etat_prestation === 'declaree_terminee') ?? null;
-  const contestee = reservations.find((r) => r.etat_prestation === 'contestee') ?? null;
   const jeSuisClient = !!conversation && conversation.client_id === uid;
   // L'autre personne de la conversation, que l'on peut bloquer.
   const autre = conversation ? (jeSuisClient ? conversation.prestataire?.profil_id : conversation.client_id) : null;
@@ -491,6 +516,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
     const choix = await choisirPiecesJointes();
     if (!Array.isArray(choix)) return setErreur(choix.erreur);
     if (!choix.length) return;
+    suivreBas.current = true;
     setEnvoiPiece(true);
     setErreur(null);
     // Plusieurs photos choisies ensemble : un message chacune, dans l'ordre.
@@ -505,6 +531,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
   }
 
   async function soumettre() {
+    suivreBas.current = true;
     setEnvoi(true);
     const probleme = await envoyer(saisie);
     setEnvoi(false);
@@ -554,16 +581,14 @@ export function FilScreen({ route, navigation, integre }: Props) {
             data={messages}
             keyExtractor={(m) => m.id}
             contentContainerStyle={styles.messages}
-            // Une carte qui se charge après coup change la hauteur : on attend
-            // l'image suivante pour descendre jusqu'au bout.
-            onContentSizeChange={() => {
-              if (garderPosition.current) {
-                garderPosition.current = false;
-                return;
-              }
-              requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }));
-            }}
-            maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+            // La lecture et la pagination désactivent durablement le suivi du bas,
+            // y compris pendant les changements de hauteur successifs des cartes.
+            onContentSizeChange={descendreSiSuivi}
+            onScrollBeginDrag={() => { gesteEnCours.current = true; suivreBas.current = false; }}
+            onScrollEndDrag={({ nativeEvent }) => { gesteEnCours.current = false; suivreBas.current = presDuBas(nativeEvent); }}
+            onMomentumScrollBegin={() => { gesteEnCours.current = true; }}
+            onMomentumScrollEnd={({ nativeEvent }) => { gesteEnCours.current = false; suivreBas.current = presDuBas(nativeEvent); }}
+            maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
             ListHeaderComponent={
               !toutCharge && messages.length ? (
                 <Button
@@ -571,14 +596,14 @@ export function FilScreen({ route, navigation, integre }: Props) {
                   label={t('Messages précédents')}
                   loading={chargementAnciens}
                   onPress={() => {
-                    garderPosition.current = true;
+                    garderPosition();
                     plusAnciens();
                   }}
                 />
               ) : null
             }
             // La barre de réponse apparaît ou disparaît : le dernier message reste en vue.
-            onLayout={() => requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }))}
+            onLayout={descendreSiSuivi}
             ListEmptyComponent={
               <Typo niveau="subheadline" ton="tertiaire" centre style={styles.vide}>
                 {t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</Typo>
@@ -594,7 +619,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
                     uid={uid}
                     onChange={recharger}
                     garderPosition={() => {
-                      garderPosition.current = true;
+                      garderPosition();
                     }}
                     toutes={reservations}
                   />
@@ -642,6 +667,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
 
         {aRepondre ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="headline">{momentDemande(aRepondre)}</Typo>
             <Typo niveau="footnote" ton="secondaire">
               {depassee
                 ? t('La date de cette demande est passée : elle ne peut plus être confirmée. Refusez-la pour la clore, ou écrivez au client.')
@@ -699,6 +725,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
           </View>
         ) : aValider ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="headline">{momentDemande(aValider)}</Typo>
             <Typo niveau="footnote" ton="secondaire">
               {aValider.validation_echeance
                 ? t('{nom} indique avoir terminé la prestation. Confirmez-la, ou signalez un problème avant le {echeance} : sans réponse, elle sera confirmée.', {
@@ -734,6 +761,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
           </View>
         ) : aCloturer ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+            <Typo niveau="headline">{momentDemande(aCloturer)}</Typo>
             <Typo niveau="footnote" ton="secondaire">
               {t('Prestation faite ? Déclarez-la terminée : le client pourra la confirmer, puis laisser un avis.')}</Typo>
             {reponse.erreur ? (
@@ -860,8 +888,8 @@ const styles = StyleSheet.create({
   plein: { flex: 1 },
   demande: { alignSelf: 'stretch', borderWidth: 1, borderRadius: radius.carte, padding: spacing.md, gap: spacing.xs },
   demandeTitre: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  demandeLigne: { flexDirection: 'row', gap: spacing.sm },
-  demandeLibelle: { width: 80, paddingTop: 2 },
+  demandeLigne: { gap: spacing.xxs },
+  demandeLibelle: { paddingTop: 2 },
   demandeMessage: { marginTop: spacing.xxs },
   total: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.xs, marginTop: spacing.xxs },
   entete: {

@@ -1,0 +1,21 @@
+# Projet de recette uniquement. Base : racine du monorepo.
+# Package directory à régler dans Netlify : apps/web.
+[build]
+  command = "node scripts/build-netlify-recette.mjs"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  PRESTA_ENV = "recette"
+  PRESTA_RECETTE_REF = "unhsiqsbhwavehqlsbgg"
+  INDEXATION = "fermee"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Le référencement reste fermé aussi pour les fichiers servis directement.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"

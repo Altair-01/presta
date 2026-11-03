@@ -1,5 +1,5 @@
 # Dependencies
-node_modules/
+node_modules
 .pnpm-store/
 
 # Expo / React Native
@@ -40,3 +40,4 @@ supabase/.temp
 
 # Liaison et sorties Vercel (locales)
 .vercel
+.netlify

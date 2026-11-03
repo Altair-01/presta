@@ -26,9 +26,8 @@ async function balises(page: Page) {
   }));
 }
 
-test('pages publiques : titre, description, canonique, langues, H1, données structurées', async ({ page }) => {
-  // Choix du français : les pages /en restent anglaises par leur adresse, les autres françaises.
-  await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
+test('pages publiques : titre, description, canonique, langues, H1, données structurées', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
   // Une fiche publique à cet instant (un autre test peut en suspendre une) : son
   // ancienne adresse (identifiant) mène à son adresse lisible.
   const { data: publiques } = await service().rpc('seo_fiches');
@@ -51,6 +50,9 @@ test('pages publiques : titre, description, canonique, langues, H1, données str
   ];
   const titres = new Set<string>();
   for (const [adresse, langue, types] of pages) {
+    // Chaque contrôle SEO est indépendant du choix retenu par la page précédente.
+    // La persistance de ce choix est vérifiée dans langues-visiteur.spec.ts.
+    await context.addCookies([{ name: 'langue', value: langue, url: baseURL! }]);
     await page.goto(adresse);
     const b = await balises(page);
     expect(b.lang, adresse).toBe(langue);

@@ -20,9 +20,11 @@
 const { withXcodeProject } = require('expo/config-plugins');
 
 const EQUIPE = process.env.PRESTA_APPLE_TEAM || '8752P326JS';
-const PROFIL = 'Presta Konnect App Store';
+const PROFIL = process.env.PRESTA_IOS_PROFILE || 'Presta Konnect App Store';
 
 module.exports = function signatureIos(config) {
+  const identifiant = config.ios?.bundleIdentifier || 'sn.presta.app';
+  const recetteSansProfil = config.extra?.environnement === 'recette' && !process.env.PRESTA_IOS_PROFILE;
   return withXcodeProject(config, (c) => {
     const projet = c.modResults;
     const configurations = projet.pbxXCBuildConfigurationSection();
@@ -31,11 +33,18 @@ module.exports = function signatureIos(config) {
       const entree = configurations[cle];
       const reglages = entree && entree.buildSettings;
       // On ne touche qu'à la cible applicative, repérée par son identifiant.
-      if (!reglages || !String(reglages.PRODUCT_BUNDLE_IDENTIFIER || '').includes('sn.presta.app')) {
+      if (!reglages || !String(reglages.PRODUCT_BUNDLE_IDENTIFIER || '').includes(identifiant)) {
         continue;
       }
 
       delete reglages['CODE_SIGN_IDENTITY[sdk=iphoneos*]'];
+      if (recetteSansProfil) {
+        // Un simulateur ne doit jamais réclamer le profil App Store de production.
+        reglages.CODE_SIGN_STYLE = 'Automatic';
+        delete reglages.PROVISIONING_PROFILE_SPECIFIER;
+        delete reglages.CODE_SIGN_IDENTITY;
+        continue;
+      }
       reglages.DEVELOPMENT_TEAM = EQUIPE;
       reglages.CODE_SIGN_STYLE = 'Manual';
 

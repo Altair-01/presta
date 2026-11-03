@@ -3,13 +3,16 @@
 // - nodeModulesPaths résout d'abord localement, puis à la racine
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
+const fs = require('fs');
 
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-config.watchFolders = [workspaceRoot];
+// Les worktrees peuvent partager les dépendances installées par lien symbolique.
+// Metro doit voir leur emplacement réel pour indexer ces modules.
+config.watchFolders = [workspaceRoot, fs.realpathSync(path.join(workspaceRoot, 'node_modules'))];
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(workspaceRoot, 'node_modules'),

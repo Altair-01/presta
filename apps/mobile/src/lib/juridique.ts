@@ -1,7 +1,8 @@
 import * as WebBrowser from 'expo-web-browser';
-import { ADRESSE_SITE_PUBLIC } from '@presta/schemas';
+import { ADRESSE_SITE_PUBLIC, adresseTexteJuridique, type TexteJuridique } from '@presta/schemas';
+import { langue } from './langue';
 
-export type TexteJuridique = 'conditions' | 'confidentialite' | 'mentions-legales';
+export type { TexteJuridique } from '@presta/schemas';
 
 /**
  * Les textes juridiques vivent sur le site (une seule version, celle que l'on
@@ -9,7 +10,7 @@ export type TexteJuridique = 'conditions' | 'confidentialite' | 'mentions-legale
  * l'écran en cours.
  */
 export function ouvrirTexteJuridique(texte: TexteJuridique): Promise<unknown> {
-  return WebBrowser.openBrowserAsync(`${ADRESSE_SITE_PUBLIC}/${texte}`, {
+  return WebBrowser.openBrowserAsync(adresseTexteJuridique(ADRESSE_SITE_PUBLIC, texte, langue()), {
     presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
   });
 }

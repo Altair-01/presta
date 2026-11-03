@@ -8,7 +8,7 @@ test('bandeau des cookies : refuser, rouvrir, accepter', async ({ page, context 
   await page.goto('/');
   const bandeau = page.getByRole('region', { name: 'Vos choix sur ce site' });
   await expect(bandeau).toBeVisible();
-  await expect(bandeau.getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '/confidentialite');
+  await expect(bandeau.getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '/confidentialite?langue=fr');
 
   await bandeau.getByRole('button', { name: 'Refuser' }).click();
   await expect(bandeau).toBeHidden();
@@ -22,4 +22,15 @@ test('bandeau des cookies : refuser, rouvrir, accepter', async ({ page, context 
   await bandeau.getByRole('button', { name: 'Accepter' }).click();
   await expect(bandeau).toBeHidden();
   expect(await choix()).toBe('mesure');
+});
+
+test('bandeau anglais : le lien de confidentialité conserve la langue', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'networkidle' });
+  const bandeau = page.getByRole('region', { name: 'Your choices on this site' });
+  await expect(bandeau).toBeVisible();
+  const lien = bandeau.getByRole('link', { name: 'Learn more', exact: true });
+  await expect(lien).toHaveAttribute('href', '/confidentialite?langue=en');
+  await lien.click();
+  await expect(page).toHaveURL(/\/confidentialite\?langue=en$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

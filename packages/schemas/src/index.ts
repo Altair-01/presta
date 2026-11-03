@@ -445,3 +445,4 @@ export * from './historique';
 export * from './reports';
 export * from './reprise';
 export * from './statistiques';
+export { adresseTexteJuridique, langueTexteJuridique, type TexteJuridique } from './juridique';
