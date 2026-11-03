@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Presta Konnect utilise l’appareil photo quand vous choisissez de prendre une photo : pour votre profil, votre fiche, votre dossier de vérification, une conversation ou un litige.",
+    "NSPhotoLibraryUsageDescription": "Presta Konnect accède aux photos que vous choisissez pour votre photo de profil et votre bannière, illustrer votre fiche, les joindre à une conversation ou un litige, ou déposer une pièce de vérification."
+  }
+}
