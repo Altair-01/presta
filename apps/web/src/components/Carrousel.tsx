@@ -35,7 +35,9 @@ export function Carrousel({ libelle, children }: { libelle: string; children: Re
       disabled={desactivee}
       aria-label={sens === 1 ? t('Suivants') : t('Précédents')}
       className={cn(
-        'grid size-11 place-items-center rounded-full border border-input bg-card text-xl text-foreground shadow-sm transition',
+        'grid size-11 place-items-center rounded-full border border-input bg-card text-xl text-foreground shadow-sm transition-[color,border-color,scale] duration-150',
+        // Appui à la souris ou au doigt seulement : ni au clavier, ni si l'on réduit les animations.
+        'motion-safe:active:not-focus-visible:scale-95',
         'hover:border-primary hover:text-primary disabled:cursor-default disabled:opacity-35 disabled:hover:border-input disabled:hover:text-foreground',
         'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring',
       )}
@@ -56,7 +58,8 @@ export function Carrousel({ libelle, children }: { libelle: string; children: Re
         aria-label={libelle}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+        // -mt-1 pt-1 : place pour le soulèvement de 2 px des cartes au survol (la bande rogne en hauteur).
+        className="-mt-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pt-1 pb-2 [scrollbar-width:none] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </div>
