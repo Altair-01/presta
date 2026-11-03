@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, ActivityIndicator, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, ActivityIndicator, View } from 'react-native';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { FondDegrade } from './Degrade';
 import { radius, size, spacing, useTheme } from '../theme';
 import { t } from '../lib/langue';
+import { useAppui } from '../lib/mouvement';
 
 type Variante = 'primaire' | 'secondaire' | 'discret' | 'destructif';
 
@@ -23,7 +24,7 @@ interface ButtonProps {
 /**
  * Bouton 50 px, pilule. Le primaire porte le dégradé orange de la charte, libellé brun
  * 19/700 (en blanc, 2,1:1 : illisible), ombre orangée ; appuyé, opacité 0,9 et échelle
- * 0,98. Le dégradé est réservé au logo et à l'action principale de l'écran.
+ * 0,98 en 90 ms (`useAppui` : rien si l'on réduit les animations). Le dégradé est réservé au logo et à l'action principale de l'écran.
  */
 export function Button({
   label,
@@ -37,6 +38,9 @@ export function Button({
 }: ButtonProps) {
   const { c } = useTheme();
   const inactif = disabled || loading;
+  // Seul le primaire s'enfonce (comme avant) ; les autres ne changent que de fond ou d'opacité.
+  const appui = useAppui();
+  const enfonce = variante === 'primaire';
 
   const fond = (presse: boolean) => {
     if (variante === 'primaire') return c.cta;
@@ -53,8 +57,11 @@ export function Button({
           : c.texte;
 
   return (
+    <Animated.View style={[enfonce && appui.transformation, compact && styles.cadreCompact, serre && styles.cadreSerre]}>
     <Pressable
       onPress={onPress}
+      onPressIn={enfonce ? appui.onPressIn : undefined}
+      onPressOut={enfonce ? appui.onPressOut : undefined}
       disabled={inactif}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -93,6 +100,7 @@ export function Button({
         </Typo>
       </View>
     </Pressable>
+    </Animated.View>
   );
 }
 
@@ -116,7 +124,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
-  presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  presse: { opacity: 0.9 },
+  cadreCompact: { alignSelf: 'flex-start' },
+  cadreSerre: { width: '100%' },
   libellePrimaire: { fontSize: 19, lineHeight: 23 },
   contenu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, maxWidth: '100%' },
   libelle: { flexShrink: 1 },

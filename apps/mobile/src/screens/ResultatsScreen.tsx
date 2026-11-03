@@ -7,7 +7,7 @@ import {
   Icone,
   EnTete,
   Etat,
-  Chargement,
+  SqueletteCartes,
   Chip,
   CartePrestataire,
   Filtres,
@@ -132,7 +132,7 @@ export function ResultatsScreen({ route, navigation }: Props) {
               action={{ label: t('Relancer la recherche'), onPress: recharger }}
             />
           ) : resultats === null ? (
-            <Chargement />
+            <SqueletteCartes />
           ) : aConfirmer > 0 ? (
             <View style={styles.vide}>
               <Etat

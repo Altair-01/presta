@@ -20,6 +20,7 @@ export { ProchainesDates } from './ProchainesDates';
 export { QuestionDemande } from './QuestionDemande';
 export { Rangee } from './Rangee';
 export { Screen } from './Screen';
+export { SqueletteCartes } from './Squelette';
 export { Segment } from './Segment';
 export { PastilleStatut, FiletStatut, libellesStatut } from './Statut';
 export { TabBar } from './TabBar';

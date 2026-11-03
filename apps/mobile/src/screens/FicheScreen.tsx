@@ -1,6 +1,6 @@
 import { useMiseEnPage } from '../lib/miseEnPage';
-import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Prestataire, PrestataireNotes } from '@presta/types';
@@ -14,6 +14,7 @@ import { fcfa, dateCourte, initiales as initialesDe } from '../lib/format';
 import { useAvis } from '../lib/avis';
 import { ouvrirConversation } from '../lib/messagerie';
 import { useFavori } from '../lib/favoris';
+import { useMouvementReduit } from '../lib/mouvement';
 import { usePrestations, prixAffiche, dureeAffichee, actionPrincipale, ACTION_PAR_MECANIQUE, LIBELLES_FORME } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 import { locale, t, tc } from '../lib/langue';
@@ -102,7 +103,9 @@ export function FicheScreen({ route, navigation }: Props) {
                 accessibilityState={{ selected: favori }}
                 hitSlop={8}
               >
-                <Icone nom={favori ? 'heart' : 'heart-outline'} taille={26} couleur={favori ? c.laiton : c.texte} />
+                <CoeurAnime actif={favori}>
+                  <Icone nom={favori ? 'heart' : 'heart-outline'} taille={26} couleur={favori ? c.laiton : c.texte} />
+                </CoeurAnime>
               </Pressable>
             ) : undefined
           }
@@ -127,6 +130,7 @@ export function FicheScreen({ route, navigation }: Props) {
               {!estProprietaire ? (
                 <View style={styles.boutonsDroite}>
                 <BoutonVerre icone="chatbubble-outline" libelle={t('Écrire')} onPress={ecrire} />
+                <CoeurAnime actif={favori}>
                 <BoutonVerre
                   icone={favori ? 'heart' : 'heart-outline'}
                   couleur={favori ? c.cta : undefined}
@@ -134,6 +138,7 @@ export function FicheScreen({ route, navigation }: Props) {
                   selectionne={favori}
                   onPress={connecte ? basculer : () => navigation.navigate('Auth', { mode: 'connexion' })}
                 />
+                </CoeurAnime>
                 </View>
               ) : null}
             </View>
@@ -595,6 +600,30 @@ export function FicheScreen({ route, navigation }: Props) {
       {signalement.feuille}
     </Screen>
   );
+}
+
+/**
+ * Le cœur grossit brièvement quand le prestataire entre dans les favoris, jamais au retrait ni à
+ * l'ouverture. Un nouvel appui, la réduction des animations ou le départ de l'écran arrêtent le
+ * ressort et remettent le cœur à sa taille.
+ */
+function CoeurAnime({ actif, children }: { actif: boolean; children: ReactNode }) {
+  const reduit = useMouvementReduit();
+  const [echelle] = useState(() => new Animated.Value(1));
+  const precedent = useRef(actif);
+  useEffect(() => {
+    const ajoute = actif && !precedent.current;
+    precedent.current = actif;
+    if (!ajoute || reduit) return;
+    echelle.setValue(0.8);
+    const ressort = Animated.spring(echelle, { toValue: 1, friction: 3, tension: 160, useNativeDriver: true });
+    ressort.start();
+    return () => {
+      ressort.stop();
+      echelle.setValue(1);
+    };
+  }, [actif, reduit, echelle]);
+  return <Animated.View style={{ transform: [{ scale: echelle }] }}>{children}</Animated.View>;
 }
 
 /** Bouton rond en verre posé sur la photo (retour, favori) : 44, blanc à 85 %, flou. */
