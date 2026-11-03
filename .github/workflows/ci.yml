@@ -44,6 +44,8 @@ jobs:
         run: pnpm lint
       - name: Tests unitaires (Vitest)
         run: pnpm test
+      - name: Garde-fous des compilations Netlify
+        run: node --test scripts/build-netlify-production.test.mjs scripts/build-netlify-recette.test.mjs
       - name: Audit des dépendances
         # Bloque sur « critical ». Les alertes « high » du 16/10 (node-forge, braces) sont dans
         # l'outillage de compilation d'Expo, non livré : les relire à chaque montée de version.
