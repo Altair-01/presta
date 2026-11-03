@@ -1,0 +1,12 @@
+# Production uniquement ; base du monorepo, package directory : apps/web.
+[build]
+  command = "node scripts/build-netlify-production.mjs"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  PRESTA_ENV = "production"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

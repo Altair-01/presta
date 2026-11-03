@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { outils } from '@/lib/outils';
 import { useRouter } from 'next/navigation';
 import { langueDeLAdresse, versionDans } from '@/lib/seo';
+import { langueTexteJuridique } from '@presta/schemas';
 import { ajouterDictionnaire, libelleCatalogue, localeDe, montant, traduire, type Langue, type Variables } from '@presta/i18n/src/noyau';
 
 const Contexte = createContext<Langue>('fr');
@@ -62,7 +63,11 @@ export function useChangerLangue() {
     // Chargement complet : une navigation dans l'application garderait l'en-tête et le
     // pied de page (mises en page partagées) dans l'ancienne langue.
     const chemin = location.pathname;
-    if (langueDeLAdresse(chemin)) location.assign(versionDans(l, chemin) + location.search);
+    const adresse = new URL(location.href);
+    if (langueTexteJuridique(chemin, adresse.searchParams.get('langue'))) {
+      adresse.searchParams.set('langue', l);
+      location.assign(adresse.pathname + adresse.search + adresse.hash);
+    } else if (langueDeLAdresse(chemin)) location.assign(versionDans(l, chemin) + location.search);
     else router.refresh();
   };
 }

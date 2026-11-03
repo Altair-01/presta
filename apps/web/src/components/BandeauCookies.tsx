@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { COOKIE_CONSENTEMENT, DUREE_CONSENTEMENT_JOURS, EVENEMENT_COOKIES, type Consentement } from '@/lib/consentement';
-import { useT } from './Langue';
+import { useLangue, useT } from './Langue';
+import { adresseTexteJuridique } from '@presta/schemas';
 
 /** Refus de suivi exprimé par le navigateur : Global Privacy Control, ou « Ne pas me pister ». */
 function suiviRefuse(): boolean {
@@ -24,6 +25,7 @@ function enregistrer(choix: Consentement) {
  */
 export function BandeauCookies({ choix }: { choix: Consentement | null }) {
   const t = useT();
+  const langue = useLangue();
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
 
@@ -52,7 +54,7 @@ export function BandeauCookies({ choix }: { choix: Consentement | null }) {
         <h2 id="bandeau-cookies-titre">{t('Vos choix sur ce site')}</h2>
         <p>
           {t('Nous utilisons des cookies nécessaires au fonctionnement du site (session, langue). Avec votre accord, nous mesurons aussi la fréquentation et la rapidité des pages, sans publicité ni revente : cela nous aide à améliorer le service.')}{' '}
-          <Link className="lien" href="/confidentialite">
+          <Link className="lien" href={adresseTexteJuridique('', 'confidentialite', langue)}>
             {t('En savoir plus')}
           </Link>
         </p>
