@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Prestataire } from '@presta/types';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
@@ -7,11 +7,17 @@ import { useSession } from './useSession';
 export function useMaFiche() {
   const { session } = useSession();
   const uid = session?.user.id;
-  const [fiche, setFiche] = useState<Prestataire | null | undefined>(undefined);
+  const [etat, setEtat] = useState<{ compte: string | undefined; fiche: Prestataire | null | undefined }>(
+    () => ({ compte: uid, fiche: undefined }),
+  );
+  // Une session nouvelle n'hérite ni de la fiche précédente ni de son état « absente ».
+  const fiche = etat.compte === uid ? etat.fiche : undefined;
+  const requete = useRef(0);
 
   const charger = useCallback(() => {
+    const numero = ++requete.current;
     if (!uid) {
-      setFiche(null);
+      setEtat({ compte: uid, fiche: null });
       return;
     }
     supabase
@@ -19,9 +25,14 @@ export function useMaFiche() {
       .select('*')
       .eq('profil_id', uid)
       .maybeSingle()
-      .then(({ data }) => setFiche(data));
+      .then(({ data }) => {
+        if (numero === requete.current) setEtat({ compte: uid, fiche: data });
+      });
   }, [uid]);
 
-  useEffect(charger, [charger]);
+  useEffect(() => {
+    charger();
+    return () => { requete.current += 1; };
+  }, [charger]);
   return { fiche, recharger: charger, uid };
 }
