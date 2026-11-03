@@ -1,28 +1,12 @@
-import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
+import { creerEtatSession } from './etat-session';
 
-/**
- * Suit l'état d'authentification.
- * `loading` couvre la restauration initiale de la session depuis l'enclave
- * sécurisée, pour éviter un flash de l'écran de connexion au démarrage.
- */
+// Le client et son abonnement vivent aussi longtemps que le runtime de l’application.
+// Le snapshot n’est pas persisté ici : Supabase garde le stockage sécurisé existant.
+const etatSession = creerEtatSession(supabase.auth);
+
+/** Restauration unique ; tous les écrans lisent ensuite le même état synchrone. */
 export function useSession() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-    });
-
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  return { session, loading };
+  return useSyncExternalStore(etatSession.suivre, etatSession.lire, etatSession.lire);
 }

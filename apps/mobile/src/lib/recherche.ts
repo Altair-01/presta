@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { termeDeRecherche } from '@presta/i18n';
 import { supabase } from './supabase';
 import { langue, t } from './langue';
@@ -52,10 +52,12 @@ export function useRecherche(
 ) {
   const [resultats, setResultats] = useState<ResultatRecherche[] | null>(null);
   const [erreur, setErreur] = useState(false);
+  const requete = useRef(0);
 
-  const charger = useCallback(() => {
+  const charger = useCallback((conserver: boolean) => {
+    const numero = ++requete.current;
     setErreur(false);
-    setResultats(null);
+    if (!conserver) setResultats(null);
     supabase
       .rpc('rechercher_prestataires', {
         terme: terme?.trim() ? termeDeRecherche(langue(), terme.trim()) : undefined,
@@ -69,13 +71,20 @@ export function useRecherche(
         limite,
       })
       .then(({ data, error }) => {
+        if (numero !== requete.current) return;
         if (error) setErreur(true);
         else setResultats(((data ?? []) as ResultatRecherche[]).map((r) => ({ ...r, metier: t(r.metier) })));
       });
   }, [terme, zone, region, jour, budget_max, note_min, dispo_seulement, urgence, limite]);
 
-  useEffect(charger, [charger]);
-  return { resultats, erreur, recharger: charger };
+  const recharger = useCallback(() => charger(false), [charger]);
+  // Retour dans l’onglet : garder la dernière liste pendant sa mise à jour.
+  const rafraichir = useCallback(() => charger(true), [charger]);
+  useEffect(() => {
+    recharger();
+    return () => { requete.current += 1; };
+  }, [recharger]);
+  return { resultats, erreur, recharger, rafraichir };
 }
 
 /**
