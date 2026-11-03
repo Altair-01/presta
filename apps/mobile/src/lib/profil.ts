@@ -1,26 +1,53 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { Profil } from '@presta/types';
 import { codeSms, nomComplet, profilPersonnel, telephonePortable, type ProfilPersonnel } from '@presta/schemas';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 import { t } from './langue';
 
+let profilConnu: { compte: string; profil: Profil | null } | null = null;
+let numeroProfil = 0;
+let profilEnCours: string | null = null;
+const ecouteursProfil = new Set<() => void>();
+const suivreProfil = (ecouter: () => void) => {
+  ecouteursProfil.add(ecouter);
+  return () => { ecouteursProfil.delete(ecouter); };
+};
+
+/** Le profil est lu dès la connexion, avant la première ouverture de son onglet. */
+export function prechargerProfil(compte: string) {
+  if (profilEnCours === compte) return;
+  const numero = ++numeroProfil;
+  profilEnCours = compte;
+  void supabase.from('profils').select('*').eq('id', compte).single().then(({ data, error }) => {
+    if (numero !== numeroProfil) return;
+    profilEnCours = null;
+    if (error) return;
+    profilConnu = { compte, profil: data as Profil | null };
+    ecouteursProfil.forEach((ecouter) => ecouter());
+  }, () => {
+    if (numero === numeroProfil) profilEnCours = null;
+  });
+}
+
+/** Aucun profil privé n'est gardé après déconnexion ; une ancienne réponse est ignorée. */
+export function viderProfil() {
+  numeroProfil += 1;
+  profilEnCours = null;
+  const existait = profilConnu !== null;
+  profilConnu = null;
+  if (existait) ecouteursProfil.forEach((ecouter) => ecouter());
+}
+
 export function useProfil() {
   const { session } = useSession();
   const uid = session?.user.id;
-  const [profil, setProfil] = useState<Profil | null>(null);
+  const lireProfil = useCallback(() => uid && profilConnu?.compte === uid ? profilConnu.profil : null, [uid]);
+  const profil = useSyncExternalStore(suivreProfil, lireProfil, lireProfil);
 
   const recharger = useCallback(() => {
-    if (!uid) {
-      setProfil(null);
-      return;
-    }
-    supabase
-      .from('profils')
-      .select('*')
-      .eq('id', uid)
-      .single()
-      .then(({ data }) => setProfil(data as Profil | null));
+    if (!uid) return viderProfil();
+    prechargerProfil(uid);
   }, [uid]);
 
   useEffect(recharger, [recharger]);

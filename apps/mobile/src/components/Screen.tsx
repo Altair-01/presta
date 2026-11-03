@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, ScrollView, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { size, spacing, useTheme } from '../theme';
 import { LARGEUR, useMiseEnPage, type Largeur } from '../lib/miseEnPage';
 
@@ -20,6 +20,7 @@ interface ScreenProps {
 /** Couche contenu : opaque, pleine largeur, zone sûre en haut. */
 export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 'lecture', pleinEcran, style }: ScreenProps) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const { tablette } = useMiseEnPage();
   const bas = sousTabBar ? size.sousTabBar : spacing.xl;
 
@@ -31,7 +32,14 @@ export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 
   );
 
   return (
-    <SafeAreaView style={[styles.plein, { backgroundColor: c.fond }]} edges={pleinEcran ? ['left', 'right'] : ['top', 'left', 'right']}>
+    // Les marges sont connues dès ce rendu : une nouvelle SafeAreaView native les
+    // appliquait après la première image et faisait descendre le contenu de l'onglet.
+    <View style={[styles.plein, {
+      backgroundColor: c.fond,
+      paddingTop: pleinEcran ? 0 : insets.top,
+      paddingLeft: insets.left,
+      paddingRight: insets.right,
+    }]}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: bas }}
@@ -46,7 +54,7 @@ export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 
       ) : (
         inner
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

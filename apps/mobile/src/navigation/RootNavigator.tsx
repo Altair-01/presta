@@ -43,7 +43,7 @@ import { NouveauMotDePasseScreen } from '../screens/NouveauMotDePasseScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { StatistiquesScreen } from '../screens/StatistiquesScreen';
 import { NumeroRequisScreen } from '../screens/NumeroRequisScreen';
-import { useCoordonnees } from '../lib/profil';
+import { prechargerProfil, useCoordonnees, viderProfil } from '../lib/profil';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ReglagesNotificationsScreen } from '../screens/ReglagesNotificationsScreen';
 import { AppareilsScreen } from '../screens/AppareilsScreen';
@@ -95,7 +95,8 @@ export function RootNavigator() {
   // Messages, réservations et notifications se chargent dès la connexion :
   // les onglets s'ouvrent ensuite avec leur contenu, sans attendre le réseau.
   useEffect(() => {
-    if (!compte) return;
+    if (!compte) return viderProfil();
+    prechargerProfil(compte);
     prechargerFils(compte);
     prechargerReservations(compte);
     prechargerNotifications(compte);
