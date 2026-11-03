@@ -171,7 +171,14 @@ p { margin: 0; }
 }
 .bouton.plein { background: var(--degrade); color: var(--sur-rose); font-weight: 700; box-shadow: 0 8px 20px rgba(255, 107, 61, 0.3); }
 .bouton.plein:hover { background: var(--degrade); opacity: 0.92; }
-.bouton.plein:active { transform: scale(0.98); }
+/* Mouvements (03/11/2026, revue des animations) : transform et opacity seulement, jamais
+   mise en page ni ombre ; rien au clavier (`:focus-visible`), rien si l'on réduit les animations.
+   L'appui se relâche de lui-même ; le soulèvement au survol attend une vraie souris, sinon il
+   resterait collé après un appui sur écran tactile. */
+@media (prefers-reduced-motion: no-preference) {
+  .bouton.plein { transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease-out; }
+  .bouton.plein:active:not(:focus-visible) { transform: scale(0.98); }
+}
 .bouton.vide { border-color: var(--trait-fort); }
 .bouton.vide:hover { border-color: var(--creme-2); }
 .bouton.discret { color: var(--lien); padding: 0 8px; min-height: 36px; }
@@ -248,6 +255,10 @@ a.carte:hover { background: var(--surface-haute); }
 /* Fiches dans les listes */
 .fiche-carte { background: var(--surface); border-radius: var(--rayon); overflow: hidden; text-decoration: none; display: grid; grid-template-rows: auto 1fr; transition: background-color 0.15s ease; }
 .fiche-carte:hover { background: var(--surface-haute); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fiche-carte { transition: background-color 0.15s ease, transform 0.2s ease; }
+  .fiche-carte:hover { transform: translateY(-2px); }
+}
 .fiche-carte .couverture { aspect-ratio: 16 / 7; background: var(--surface-haute); position: relative; overflow: hidden; }
 .fiche-carte .couverture::before { content: ''; position: absolute; inset: -24px; background: var(--photo) center / cover no-repeat; filter: blur(18px) brightness(0.65); }
 .fiche-carte .couverture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -326,6 +337,11 @@ details.question summary::-webkit-details-marker { display: none; }
 details.question summary::after { content: '+'; color: var(--lien); font-weight: 400; }
 details.question[open] summary::after { content: '−'; }
 details.question p { margin: 4px 0 0; }
+/* La réponse apparaît en fondu ; la hauteur s'ouvre d'un coup (pas d'animation de mise en page). */
+@media (prefers-reduced-motion: no-preference) {
+  details.question[open] p { animation: apparition-reponse 0.18s ease-out; }
+}
+@keyframes apparition-reponse { from { opacity: 0; } }
 
 /* Photos entières : une rangée qui défile, dont chaque photo garde ses
    proportions ; au clic, la visionneuse les montre en grand, sans rien rogner. */
