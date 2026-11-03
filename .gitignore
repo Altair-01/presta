@@ -40,3 +40,4 @@ supabase/.temp
 
 # Liaison et sorties Vercel (locales)
 .vercel
+.netlify
