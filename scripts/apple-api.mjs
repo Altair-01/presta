@@ -157,10 +157,44 @@ async function groupes(jwt) {
   }
 }
 
-const actions = { etat, enregistrer, builds, groupes };
+// État de préparation uniquement : aucun POST/PATCH, aucun identifiant de
+// connexion ou contact privé affiché dans le rapport.
+async function beta(jwt) {
+  const apps = await appel(jwt, 'GET', `/v1/apps?filter[bundleId]=${encodeURIComponent(IDENTIFIANT)}&limit=1`);
+  const app = apps.data[0];
+  if (!app) throw new Error('Application absente de ce compte.');
+  const [revue, localisations, versions, groupesBeta] = await Promise.all([
+    appel(jwt, 'GET', `/v1/apps/${app.id}/betaAppReviewDetail`),
+    appel(jwt, 'GET', `/v1/apps/${app.id}/betaAppLocalizations`),
+    appel(jwt, 'GET', `/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=3&include=buildBetaDetail,preReleaseVersion`),
+    appel(jwt, 'GET', `/v1/apps/${app.id}/betaGroups`),
+  ]);
+  const details = revue.data?.attributes ?? {};
+  const presents = (obj, champs) => Object.fromEntries(champs.map((c) => [c, Boolean(obj[c])]));
+  const inclus = Object.fromEntries((versions.included ?? []).map((v) => [v.id, v]));
+  console.log(JSON.stringify({
+    date: new Date().toISOString(), bundleId: IDENTIFIANT,
+    revue: {
+      ...presents(details, ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'demoAccountName', 'demoAccountPassword', 'notes']),
+      demoAccountRequired: details.demoAccountRequired,
+    },
+    localisations: localisations.data.map((l) => ({ locale: l.attributes.locale,
+      ...presents(l.attributes, ['description', 'feedbackEmail', 'privacyPolicyUrl', 'marketingUrl']) })),
+    builds: versions.data.map((b) => ({ build: b.attributes.version,
+      version: inclus[b.relationships?.preReleaseVersion?.data?.id]?.attributes.version,
+      traitement: b.attributes.processingState, expiree: b.attributes.expired,
+      expiration: b.attributes.expirationDate,
+      beta: inclus[b.relationships?.buildBetaDetail?.data?.id]?.attributes,
+    })),
+    groupes: groupesBeta.data.map((g) => ({ nom: g.attributes.name, interne: g.attributes.isInternalGroup,
+      lienPublicActive: g.attributes.publicLinkEnabled ?? false })),
+  }, null, 2));
+}
+
+const actions = { etat, enregistrer, builds, groupes, beta };
 const action = actions[process.argv[2]];
 if (!action) {
-  console.error('Usage : node scripts/apple-api.mjs <etat|enregistrer|builds|groupes>');
+  console.error('Usage : node scripts/apple-api.mjs <etat|enregistrer|builds|groupes|beta>');
   process.exit(1);
 }
 action(jeton(reglages())).catch((e) => {
