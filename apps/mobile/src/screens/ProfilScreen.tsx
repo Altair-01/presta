@@ -107,6 +107,7 @@ export function ProfilScreen() {
   }
 
   const nom = profil?.nom_complet ?? session.user.email ?? t('Mon compte');
+  const ficheEnLecture = profil?.role === 'prestataire' && fiche === undefined;
   const completion = completionProfil({
     ...profil,
     telephone_verifie: smsActif ? !!contact?.verifie : undefined,
@@ -145,7 +146,7 @@ export function ProfilScreen() {
               </Typo>
             ) : null}
           </View>
-          {completion.pourcentage < 100 ? (
+          {profil && !ficheEnLecture && completion.pourcentage < 100 ? (
             <View style={styles.completion} accessible accessibilityLabel={t('Profil complété à {n} %', { n: completion.pourcentage })}>
               <View style={styles.ligneCompletion}>
                 <Typo niveau="footnote" style={styles.gras}>
@@ -168,7 +169,7 @@ export function ProfilScreen() {
         // Grand écran : ce qu'on gère (espace prestataire, équipe) à gauche, le compte et l'aide à droite.
         <View style={styles.colonnes}>
           <View style={styles.colonne}>
-          {profil?.role === 'prestataire' ? (
+          {profil?.role === 'prestataire' && !ficheEnLecture ? (
             <Groupe titre={t('Espace prestataire')}>
               <Rangee
                 titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
@@ -225,7 +226,7 @@ export function ProfilScreen() {
         </View>
       ) : (
         <>
-          {profil?.role === 'prestataire' ? (
+          {profil?.role === 'prestataire' && !ficheEnLecture ? (
             <Groupe titre={t('Espace prestataire')}>
               <Rangee
                 titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
