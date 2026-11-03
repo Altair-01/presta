@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
+import { preferenceMouvementConnue, suivrePreferenceMouvement } from './preference-mouvement';
 
 /** Durées de l'appli : un retour se sent, il ne se regarde pas (sous 200 ms). */
 export const DUREE_APPUI = 90;
@@ -7,26 +8,10 @@ export const DUREE_APPARITION = 180;
 /** Une image chargée plus vite que ça vient du cache : elle s'affiche d'un coup, sans fondu. */
 const CHARGEMENT_LENT = 120;
 
-// Dernière valeur connue, partagée : un écran monté après la première lecture part de la bonne
-// valeur au lieu de supposer « animations permises » le temps de la requête.
-let reduitConnu = false;
-
 /** « Réduire les animations » du téléphone : l'appli s'y tient, tout apparaît alors d'un coup. */
 export function useMouvementReduit(): boolean {
-  const [reduit, setReduit] = useState(reduitConnu);
-  useEffect(() => {
-    let actif = true;
-    const suivre = (v: boolean) => {
-      reduitConnu = v;
-      if (actif) setReduit(v);
-    };
-    AccessibilityInfo.isReduceMotionEnabled().then(suivre);
-    const abonnement = AccessibilityInfo.addEventListener('reduceMotionChanged', suivre);
-    return () => {
-      actif = false;
-      abonnement.remove();
-    };
-  }, []);
+  const [reduit, setReduit] = useState(preferenceMouvementConnue);
+  useEffect(() => suivrePreferenceMouvement(AccessibilityInfo, setReduit), []);
   return reduit;
 }
 
