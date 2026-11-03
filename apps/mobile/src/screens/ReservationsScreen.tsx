@@ -18,7 +18,7 @@ import { useMonActivite } from '../lib/activite';
 import { mise, radius, size, spacing, useTheme } from '../theme';
 import { useMiseEnPage } from '../lib/miseEnPage';
 import { FilScreen } from './FilScreen';
-import { useSession } from '../lib/useSession';
+import { useProfil } from '../lib/profil';
 import {
   useMesReservations,
   resumeCreneau,
@@ -106,12 +106,12 @@ type FilProps = ComponentProps<typeof FilScreen>;
 export function ReservationsScreen() {
   const navigation = useNav();
   const { c } = useTheme();
-  const { session } = useSession();
+  const { session, profil } = useProfil();
   const { reservations, erreur, recharger, plusAnciennes } = useMesReservations();
   const uid = session?.user.id;
   // « Mon activité » (D6) : pour un prestataire, le tableau de bord ouvre l'espace Réservations.
   const activite = useMonActivite();
-  const prestataire = !!activite.activite;
+  const prestataire = !!activite.activite || (activite.activite === undefined && profil?.role === 'prestataire');
   const [vue, setVue] = useState<'activite' | 'liste'>('activite');
   const surActivite = prestataire && vue === 'activite';
 
@@ -192,7 +192,7 @@ export function ReservationsScreen() {
 
   // Tant que le serveur n'a pas établi l'activité, ne pas afficher une liste
   // client provisoire à la place du tableau de bord d'un prestataire.
-  if (surActivite || activite.activite === undefined) {
+  if (surActivite || (activite.activite === undefined && !profil && vue === 'activite')) {
     return (
       <Screen sousTabBar largeur="large">
         <EnTete racine titre={t('Réservations')} />
