@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Image, Pressable, StyleSheet } from 'react-native';
+import { Animated, View, Pressable, StyleSheet } from 'react-native';
 import { Typo } from './Typo';
 import { Icone } from './Icone';
 import { BadgeVerifie } from './Badge';
@@ -8,6 +8,7 @@ import { fcfa } from '../lib/format';
 import type { EtatJour, ResultatRecherche } from '../lib/recherche';
 import { locale, t } from '../lib/langue';
 import { vignette } from '../lib/photos';
+import { useAppui, useFonduImage } from '../lib/mouvement';
 
 /**
  * Disponibilité d'un jour donné : point plein, point creux ou mot barré —
@@ -96,6 +97,9 @@ export function CartePrestataire({ prestataire: p, onOuvrir, largeur }: CartePro
   const { c } = useTheme();
   // La vignette (ANO-035) ; l'original si elle manque (photo d'une version antérieure).
   const [original, setOriginal] = useState(false);
+  const { transformation, onPressIn, onPressOut } = useAppui();
+  // Pas d'apparition animée de la carte : les listes se rouvrent souvent, elle se répéterait.
+  const fondu = useFonduImage();
   const image = p.photo ? (original ? p.photo : vignette(p.photo)) : undefined;
   const lieu = p.quartier || p.ville || '';
   const note =
@@ -104,25 +108,29 @@ export function CartePrestataire({ prestataire: p, onOuvrir, largeur }: CartePro
       : null;
 
   return (
+    <Animated.View style={[transformation, largeur ? { width: largeur } : styles.pleine]}>
     <Pressable
       onPress={onOuvrir}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       accessibilityRole="button"
       accessibilityLabel={[p.nom_entreprise, p.metier, lieu, note ? t('note {note} sur 5', { note: note }) : t('Nouveau'), t('vérifié')]
         .filter(Boolean)
         .join(', ')}
       style={({ pressed }) => [
         styles.carte,
-        largeur ? { width: largeur } : styles.pleine,
         { backgroundColor: c.surface, shadowColor: c.ombre },
         pressed && styles.presse,
       ]}
     >
       <View style={[styles.photo, { backgroundColor: c.surfaceAlt }]}>
         {image ? (
-          <Image
+          <Animated.Image
             source={{ uri: image }}
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, { opacity: fondu.opacite }]}
             resizeMode="cover"
+            onLoadStart={fondu.onLoadStart}
+            onLoad={fondu.onLoad}
             onError={() => p.photo && image !== p.photo && setOriginal(true)}
           />
         ) : (
@@ -163,11 +171,13 @@ export function CartePrestataire({ prestataire: p, onOuvrir, largeur }: CartePro
         </View>
       </View>
     </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   carte: {
+    flexGrow: 1,
     flexDirection: 'row',
     gap: spacing.sm,
     padding: 10,
@@ -178,7 +188,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   pleine: { alignSelf: 'stretch' },
-  presse: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  presse: { opacity: 0.9 },
   photo: { width: 104, height: 120, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   corps: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 2 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: 2 },

@@ -10,6 +10,7 @@ import {
   Button,
   Chip,
   Chargement,
+  SqueletteCartes,
   Halo,
   BoutonIcone,
   CartePrestataire,
@@ -230,7 +231,7 @@ export function AccueilScreen() {
             onToutVoir={populaires.resultats?.length ? () => navigation.navigate('Resultats', { region }) : undefined}
           />
           {populaires.resultats === null && !populaires.erreur ? (
-            <Chargement />
+            <SqueletteCartes nombre={1} />
           ) : populaires.resultats?.length ? (
             <Defile grille={mep.tablette} ecart={mep.ecart}>
               {(mep.tablette ? vedettes : populaires.resultats).map((p) => (

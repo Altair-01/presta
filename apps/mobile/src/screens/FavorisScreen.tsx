@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { StyleSheet, FlatList } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, EnTete, Chargement, Etat, EtatEchec, CartePrestataire } from '../components';
+import { Screen, EnTete, SqueletteCartes, Etat, EtatEchec, CartePrestataire } from '../components';
 import { spacing } from '../theme';
 import { useMesFavoris } from '../lib/favoris';
 import type { RootStackParamList } from '../navigation/types';
@@ -34,7 +34,7 @@ export function FavorisScreen({ navigation }: Props) {
           echec ? (
             <EtatEchec onReessayer={recharger} />
           ) : favoris === null ? (
-            <Chargement />
+            <SqueletteCartes />
           ) : (
             <Etat
               icone="heart-outline"
