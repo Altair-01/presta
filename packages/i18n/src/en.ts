@@ -6,6 +6,9 @@
  * devis, « booking » pour réservation, « request » pour demande.
  */
 export const en: Record<string, string> = {
+  'Nouveau message': 'New message',
+  '{nombre} nouveaux messages': '{nombre} new messages',
+  '{nombre} réservations': '{nombre} bookings',
   // Badges, statuts, composants
   'Prestataire vérifié': 'Verified provider',
   'Profil vérifié par l’équipe': 'Profile verified by our team',

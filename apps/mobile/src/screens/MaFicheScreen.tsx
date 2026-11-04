@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Platform, View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
@@ -161,7 +161,11 @@ export function MaFicheScreen({ navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}

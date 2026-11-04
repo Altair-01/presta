@@ -1,4 +1,4 @@
-import { messagesAvant } from './pagination-fil';
+import { messagesAvant, fusionnerMessages } from './pagination-fil';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Message } from '@presta/types';
 import { nomClient, nouveauMessage } from '@presta/schemas';
@@ -259,122 +259,113 @@ export function useFils() {
 
 const PAGE_MESSAGES = 50;
 
-/**
- * Un fil : les 50 derniers messages, puis les précédents à la demande ;
- * temps réel, envoi, et accusé de lecture à l'ouverture.
- */
+/** Un fil paginé. La lecture est confirmée explicitement pour les seuls messages visibles. */
 export function useFil(conversationId: string | null) {
   const { session } = useSession();
   const uid = session?.user.id;
-  const [messages, setMessages] = useState<Message[] | null>(null);
+  const cle = uid && conversationId ? `${uid}:${conversationId}` : null;
+  const [etat, setEtat] = useState<{ cle: string | null; messages: Message[] | null }>({ cle, messages: null });
+  // Dès le premier rendu d'un autre compte/fil, aucune donnée précédente n'est exposée.
+  const messages = etat.cle === cle ? etat.messages : null;
+  const setMessages = useCallback((modifier: Message[] | null | ((liste: Message[] | null) => Message[] | null)) => {
+    setEtat((avant) => avant.cle !== cle ? avant : {
+      cle, messages: typeof modifier === 'function' ? modifier(avant.messages) : modifier,
+    });
+  }, [cle]);
   const [toutCharge, setToutCharge] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [echec, setEchec] = useState(false);
   const [essai, setEssai] = useState(0);
+  const generation = useRef(0);
+  const lectures = useRef(new Set<string>());
   const nomCanal = useNomCanal('fil');
 
-  const marquerLus = useCallback(async () => {
-    if (!uid || !conversationId) return;
-    await supabase
-      .from('messages')
-      .update({ lu_le: new Date().toISOString() })
-      .eq('conversation_id', conversationId)
-      .is('lu_le', null)
-      .neq('auteur_id', uid);
-  }, [conversationId, uid]);
-
   useEffect(() => {
-    if (!conversationId) return;
-    setMessages(null);
+    const numero = ++generation.current;
+    let actif = true;
+    const courant = () => actif && generation.current === numero;
+    lectures.current = new Set();
+    setEtat({ cle, messages: null });
     setToutCharge(false);
+    setEnCours(false);
     setEchec(false);
-    supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(PAGE_MESSAGES)
+    if (!conversationId || !uid) return () => { actif = false; generation.current += 1; };
+    Promise.resolve(supabase.from('messages').select('*').eq('conversation_id', conversationId)
+      .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(PAGE_MESSAGES))
       .then(({ data, error }) => {
+        if (!courant()) return;
         if (error) return setEchec(true);
         const recus = (data ?? []) as Message[];
-        setMessages(recus.reverse());
+        setMessages((avant) => fusionnerMessages(recus, avant ?? []));
         setToutCharge(recus.length < PAGE_MESSAGES);
-        marquerLus();
-      });
+      }).catch(() => { if (courant()) setEchec(true); });
 
-    const canal = supabase
-      .channel(nomCanal)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
-        (evenement) => {
-          const recu = evenement.new as Message;
-          setMessages((courants) => {
-            const liste = courants ?? [];
-            const i = liste.findIndex((m) => m.id === recu.id);
-            // Un message plus ancien que ceux affichés (lu à l'ouverture) : ignoré.
-            if (i === -1) return evenement.eventType === 'INSERT' ? [...liste, recu] : liste;
-            const copie = [...liste];
-            copie[i] = recu;
-            return copie;
-          });
-          if (evenement.eventType === 'INSERT' && recu.auteur_id !== uid) marquerLus();
-        },
-      )
-      .subscribe();
+    const canal = supabase.channel(nomCanal).on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+      (evenement) => {
+        if (!courant()) return;
+        const recu = evenement.new as Message;
+        if (!recu.id) return;
+        setMessages((courants) => {
+          const liste = courants ?? [];
+          if (evenement.eventType !== 'INSERT' && !liste.some((m) => m.id === recu.id)) return courants;
+          return fusionnerMessages(liste, [recu]);
+        });
+      },
+    ).subscribe();
+    return () => { actif = false; generation.current += 1; supabase.removeChannel(canal); };
+  }, [cle, conversationId, uid, nomCanal, essai, setMessages]);
 
-    return () => {
-      supabase.removeChannel(canal);
-    };
-  }, [conversationId, uid, marquerLus, nomCanal, essai]);
+  const marquerLus = useCallback(async (visibles: readonly string[]) => {
+    if (!uid || !conversationId || !visibles.length) return;
+    const enAttente = lectures.current;
+    const selection = new Set(visibles);
+    const ids = (messages ?? []).filter((m) => selection.has(m.id) && m.auteur_id !== uid && !m.lu_le && !enAttente.has(m.id)).map((m) => m.id);
+    if (!ids.length) return;
+    ids.forEach((id) => enAttente.add(id));
+    const numero = generation.current;
+    const maintenant = new Date().toISOString();
+    try {
+      const { error } = await supabase.from('messages').update({ lu_le: maintenant })
+        .eq('conversation_id', conversationId).in('id', ids).is('lu_le', null).neq('auteur_id', uid);
+      if (!error && generation.current === numero) {
+        const lus = new Set(ids);
+        setMessages((liste) => liste?.map((m) => lus.has(m.id) ? { ...m, lu_le: m.lu_le ?? maintenant } : m) ?? liste);
+      }
+    } finally {
+      ids.forEach((id) => enAttente.delete(id));
+    }
+  }, [uid, conversationId, messages, setMessages]);
 
-  /** Ajoute les 50 messages précédant le plus ancien affiché. */
   const plusAnciens = useCallback(async () => {
     if (!conversationId || !messages?.length || toutCharge || enCours) return;
+    const numero = generation.current;
     setEnCours(true);
-    const { data } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', conversationId)
-      .or(messagesAvant(messages[0]))
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(PAGE_MESSAGES);
+    const { data, error } = await supabase.from('messages').select('*').eq('conversation_id', conversationId)
+      .or(messagesAvant(messages[0])).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(PAGE_MESSAGES);
+    if (generation.current !== numero) return;
     setEnCours(false);
-    const precedents = ((data ?? []) as Message[]).reverse();
-    setMessages((courants) => {
-      const deja = new Set((courants ?? []).map((m) => m.id));
-      return [...precedents.filter((m) => !deja.has(m.id)), ...(courants ?? [])];
-    });
+    if (error) return;
+    const precedents = (data ?? []) as Message[];
+    setMessages((courants) => fusionnerMessages(precedents, courants ?? []));
     setToutCharge(precedents.length < PAGE_MESSAGES);
-  }, [conversationId, messages, toutCharge, enCours]);
+  }, [conversationId, messages, toutCharge, enCours, setMessages]);
 
-  const envoyer = useCallback(
-    async (contenu: string) => {
-      if (!conversationId) return t('Conversation en cours de chargement');
-      const saisie = nouveauMessage.safeParse({ conversation_id: conversationId, contenu });
-      if (!saisie.success) return t(saisie.error.issues[0].message);
-      if (!uid) return t('Connectez-vous pour écrire');
-
-      const { data, error } = await supabase
-        .from('messages')
-        .insert({ ...saisie.data, auteur_id: uid })
-        .select()
-        .single();
-      if (error?.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
-      if (error?.hint === 'trop_vite') return t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.');
-      if (error) return t('Message non envoyé. Vérifiez votre connexion.');
-      // Ajout immédiat, sans attendre l'écho du temps réel (dédoublonné par id).
-      setMessages((courants) =>
-        courants?.some((m) => m.id === data.id) ? courants : [...(courants ?? []), data as Message],
-      );
-      return null;
-    },
-    [conversationId, uid],
-  );
+  const envoyer = useCallback(async (contenu: string) => {
+    if (!conversationId) return t('Conversation en cours de chargement');
+    const saisie = nouveauMessage.safeParse({ conversation_id: conversationId, contenu });
+    if (!saisie.success) return t(saisie.error.issues[0].message);
+    if (!uid) return t('Connectez-vous pour écrire');
+    const numero = generation.current;
+    const { data, error } = await supabase.from('messages').insert({ ...saisie.data, auteur_id: uid }).select().single();
+    if (error?.hint === 'bloque') return t('Vous ne pouvez plus écrire dans cette conversation.');
+    if (error?.hint === 'trop_vite') return t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.');
+    if (error) return t('Message non envoyé. Vérifiez votre connexion.');
+    if (generation.current === numero) setMessages((courants) => fusionnerMessages(courants ?? [], [data as Message]));
+    return null;
+  }, [conversationId, uid, setMessages]);
 
   const recharger = useCallback(() => setEssai((n) => n + 1), []);
-
-  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours, echec, recharger };
+  return { messages, envoyer, uid, plusAnciens, toutCharge, enCours, echec, recharger, marquerLus };
 }

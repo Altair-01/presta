@@ -3,7 +3,9 @@ import { Keyboard, LayoutAnimation, Platform } from 'react-native';
 
 /**
  * Hauteur du clavier sur iOS, 0 quand il est fermé (et toujours 0 sur Android,
- * où la fenêtre se redimensionne d'elle-même).
+ * où KeyboardAvoidingView règle le décalage IME).
+ * Sur Android bord à bord, la fenêtre ne rétrécit plus automatiquement :
+ * ses vues d'évitement doivent avoir un behavior explicite.
  *
  * Les écrans à barre d'action posent cette hauteur en marge basse, à la place
  * de la zone sûre. KeyboardAvoidingView laissait la barre en partie sous le

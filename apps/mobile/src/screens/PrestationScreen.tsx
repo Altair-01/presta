@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Alert, Pressable } from 'react-native';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Alert, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ChampDemande, FormeTemps, Mecanique, ReglePrix } from '@presta/types';
@@ -227,7 +227,11 @@ export function PrestationScreen({ route, navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={prestationId ? t('Prestation') : t('Nouvelle prestation')} />
 

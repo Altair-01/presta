@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
 import type { Reprise } from '@presta/schemas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -273,7 +273,11 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={tc(p.titre)} sousTitre={sousTitre} />
           {reprise ? (
