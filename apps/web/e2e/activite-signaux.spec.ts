@@ -34,7 +34,7 @@ test('alertes : arrivée en direct et échec de lecture sans faux acquittement',
     };
     await page.route('**/rest/v1/notifications?**', bloquer);
     await alerte.click();
-    await expect(page.getByText('Lecture non enregistrée. Réessayez.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Lecture non enregistrée. Réessayez.' })).toBeVisible();
     await expect(alerte).toHaveAttribute('data-nouveau', 'true');
     await expect(cloche).toHaveAttribute('aria-label', 'Notifications non lues : 1');
     await page.unroute('**/rest/v1/notifications?**', bloquer);
