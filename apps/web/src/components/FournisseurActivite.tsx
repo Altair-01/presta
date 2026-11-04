@@ -32,15 +32,25 @@ export function FournisseurActivite({ children, compteInitial }: { children: Rea
       clearTimeout(minuterie);
       minuterie = setTimeout(() => { void source.charger('messages'); }, 300);
     };
+    let actif = true;
     const canal = supabase.channel(`activite-${nom}-${compte}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations', filter: `client_id=eq.${compte}` }, messagesChanges)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations', filter: `prestataire_profil_id=eq.${compte}` }, messagesChanges)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `destinataire_id=eq.${compte}` }, () => { void source.charger('notifications'); })
-      .subscribe((statut) => { if (statut === 'SUBSCRIBED') void source.recharger(); });
+      ;
+    // Le client partagé peut avoir été créé avant la connexion. Avec accessToken personnalisé,
+    // réauthentifier le temps réel avant de rejoindre le canal du compte courant.
+    void (async () => {
+      try {
+        await supabase.realtime.setAuth();
+        if (actif) canal.subscribe((statut) => { if (statut === 'SUBSCRIBED') void source.recharger(); });
+      } catch { /* Lectures initiales conservées ; le retour à la page permet de réessayer. */ }
+    })();
     const retour = () => { if (document.visibilityState === 'visible') void source.recharger(); };
     window.addEventListener('focus', retour);
     document.addEventListener('visibilitychange', retour);
     return () => {
+      actif = false;
       source.arreter();
       suivi.current = null;
       clearTimeout(minuterie);
