@@ -5,7 +5,8 @@ import { radius, spacing, useTheme, type Palette } from '../theme';
 import { useNotifications } from '../lib/notifications';
 import { momentRelatif } from '../lib/format';
 import { useNav } from '../navigation/hooks';
-import { t } from '../lib/langue';
+import { texteNotification } from '@presta/i18n';
+import { langue, t } from '../lib/langue';
 
 const accents: Record<TypeNotification, (c: Palette) => string> = {
   nouvelle_demande: (c) => c.info,
@@ -72,6 +73,8 @@ export function NotificationsScreen() {
         }
         renderItem={({ item }) => {
           const nouvelle = item.lue_le === null;
+          // Le texte de la langue de l'écran, quelle que soit celle de l'envoi.
+          const texte = texteNotification(langue(), item);
           return (
             <Pressable
               // Sans écran où mener, la toucher suffit à la lire.
@@ -83,7 +86,7 @@ export function NotificationsScreen() {
                 else navigation.navigate('Fil', { reservationId: item.reservation_id });
               }}
               accessibilityRole="button"
-              accessibilityLabel={`${nouvelle ? t('Nouveau. ') : ''}${t(item.titre)}. ${item.corps}`}
+              accessibilityLabel={`${nouvelle ? t('Nouveau. ') : ''}${texte.titre}. ${texte.corps}`}
               style={({ pressed }) => [
                 styles.carte,
                 { backgroundColor: pressed ? c.surfaceAlt : c.surface },
@@ -93,15 +96,14 @@ export function NotificationsScreen() {
               <View style={styles.corps}>
                 <View style={styles.ligne}>
                   <Typo niveau="headline" style={styles.titre}>
-                    {/* Titres fixes écrits par le serveur, traduits ici. */}
-                    {t(item.titre)}
+                    {texte.titre}
                   </Typo>
                   <Typo niveau="footnote" ton="tertiaire">
                     {momentRelatif(item.created_at)}
                   </Typo>
                 </View>
                 <Typo niveau="subheadline" ton="secondaire">
-                  {item.corps}
+                  {texte.corps}
                 </Typo>
               </View>
               {nouvelle ? (

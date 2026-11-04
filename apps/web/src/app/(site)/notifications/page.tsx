@@ -6,7 +6,8 @@ import type { Notification } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
-import { useOutils } from '@/components/Langue';
+import { texteNotification } from '@presta/i18n/src/noyau';
+import { useLangue, useOutils } from '@/components/Langue';
 
 type Categorie = 'messages' | 'demandes' | 'reservations' | 'litiges' | 'emails_reservations';
 type Preferences = Record<Categorie, boolean>;
@@ -100,6 +101,7 @@ function ReglagesTelephone({ moi }: { moi: User }) {
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
+  const langue = useLangue();
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
   const [echec, setEchec] = useState(false);
   const supabase = supabaseNavigateur();
@@ -155,15 +157,17 @@ function Liste({ moi }: { moi: User }) {
           {notifications.map((n) => {
             const cible = n.type === 'litige' ? '/litiges' : !n.reservation_id ? null : n.type === 'prestation_terminee' ? `/avis/${n.reservation_id}` : `/reservations`;
             const nouvelle = !n.lue_le;
+            // Le texte de la langue de la page, quelle que soit celle de l'envoi.
+            const texte = texteNotification(langue, n);
             const contenu = (
               <>
                 <span className="plein">
                   <strong style={{ display: 'block' }}>
                     {nouvelle ? <span className="point-nouveau" aria-hidden="true" /> : null}
                     {nouvelle ? <span className="visuellement-cache">{t('Nouveau. ')}</span> : null}
-                    {t(n.titre)}
+                    {texte.titre}
                   </strong>
-                  <span className="secondaire petit">{n.corps}</span>
+                  <span className="secondaire petit">{texte.corps}</span>
                 </span>
                 <span className="tertiaire chiffres">{o.dateHeure(n.created_at)}</span>
               </>

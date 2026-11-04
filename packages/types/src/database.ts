@@ -1201,6 +1201,7 @@ export type Database = {
           id: string
           lue_le: string | null
           reservation_id: string | null
+          textes: Json | null
           titre: string
           type: string
         }
@@ -1211,6 +1212,7 @@ export type Database = {
           id?: string
           lue_le?: string | null
           reservation_id?: string | null
+          textes?: Json | null
           titre: string
           type: string
         }
@@ -1221,6 +1223,7 @@ export type Database = {
           id?: string
           lue_le?: string | null
           reservation_id?: string | null
+          textes?: Json | null
           titre?: string
           type?: string
         }
@@ -3382,6 +3385,15 @@ export type Database = {
       textes_bornes: {
         Args: { maxi: number; valeurs: string[] }
         Returns: boolean
+      }
+      textes_notification: {
+        Args: {
+          corps_en: string
+          corps_fr: string
+          titre_en: string
+          titre_fr: string
+        }
+        Returns: Json
       }
       valider_prestation: { Args: { reservation: string }; Returns: Json }
       verifier_chaine_reservation: {
