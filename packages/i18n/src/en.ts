@@ -468,8 +468,8 @@ export const en: Record<string, string> = {
   'Dakar': 'Dakar',
   'Envoi impossible.': 'Upload failed.',
   'Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.': 'Profile not saved. Check your connection, then try again.',
-  'Ma fiche': 'My profile',
-  'Créer ma fiche': 'Create my profile',
+  'Ma fiche': 'My listing',
+  'Créer ma fiche': 'Create my listing',
   'Ce que les clients voient avant de vous réserver.': 'What clients see before booking you.',
   'Changer votre nom d’entreprise, votre métier ou votre région remet la fiche en vérification : le badge garantit ce que l’équipe a contrôlé.':
     'Changing your business name, trade or region sends the profile back for verification: the badge vouches for what our team checked.',
@@ -510,7 +510,7 @@ export const en: Record<string, string> = {
   'Planning non enregistré. Vérifiez votre connexion.': 'Schedule not saved. Check your connection.',
   'Planning enregistré.': 'Schedule saved.',
   'Mes disponibilités': 'My availability',
-  'Créez d’abord votre fiche': 'Create your profile first',
+  'Créez d’abord votre fiche': 'Create your listing first',
   'Le planning se rattache à votre fiche prestataire.': 'Your schedule belongs to your provider profile.',
   'Les clients ne peuvent demander que des créneaux ouverts.': 'Clients can only request open slots.',
   'Aucun horaire défini : les clients peuvent demander n’importe quel jour. Ouvrez vos jours de travail ci-dessous.':
@@ -634,7 +634,7 @@ export const en: Record<string, string> = {
   'Prix en FCFA': 'Price in FCFA',
   'Retirer l’option {nom}': 'Remove option {nom}',
   'Ajouter une option': 'Add an option',
-  'Visible sur ma fiche': 'Visible on my profile',
+  'Visible sur ma fiche': 'Visible on my listing',
   'Masquée, elle reste enregistrée mais les clients ne la voient plus.': 'When hidden, it stays saved but clients no longer see it.',
   'Supprimer la prestation': 'Delete the service',
 
