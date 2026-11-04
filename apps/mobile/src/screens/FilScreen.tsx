@@ -2,6 +2,7 @@ import { contexteFil } from '../lib/contexte-fil';
 import { presDuBas } from '../lib/pagination-fil';
 import { useLectureFil } from '../lib/lecture-fil';
 import { useBrouillonFil } from '../lib/useBrouillonFil';
+import { apresEnvoiBrouillonFil } from '../lib/brouillons-fil';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AppState,
@@ -597,19 +598,16 @@ export function FilScreen({ route, navigation, integre }: Props) {
     setEnvoiPiece(false);
   }
 
-  // Ce qui est tapé pendant l'envoi reste dans le champ.
-  const saisieCourante = useRef(saisie);
-  useEffect(() => { saisieCourante.current = saisie; }, [saisie]);
   async function soumettre() {
     suivreBas.current = true;
     setEnvoi(true);
     const envoye = saisie;
+    // Ce qui est tapé pendant l'envoi reste dans le brouillon de ce fil, sauf déconnexion entre-temps.
+    const finir = uid && conversationId ? apresEnvoiBrouillonFil(uid, conversationId) : null;
     const probleme = await envoyer(envoye);
     setEnvoi(false);
     setErreur(probleme);
-    if (probleme) return;
-    const courante = saisieCourante.current;
-    setSaisie(courante.startsWith(envoye) ? courante.slice(envoye.length).trimStart() : courante);
+    if (!probleme) finir?.(envoye);
   }
 
   return (
