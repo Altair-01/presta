@@ -34,7 +34,7 @@ export function natureDemande(o: Outils, r: Reservation): string {
   return o.t('Demande de réservation');
 }
 
-export function momentDemande(o: Outils, r: Reservation): string {
+export function momentDemande(o: Outils, r: Pick<Reservation, 'urgence' | 'hors_calendrier' | 'type_creneau' | 'date_evenement' | 'heure_debut' | 'duree_heures' | 'date_fin'>): string {
   if (r.urgence) return o.t('Dès que possible');
   if (r.hors_calendrier) return o.t('À livrer pour le {date}', { date: o.dateCourte(r.date_evenement) });
   return resumeCreneau(o, r);
