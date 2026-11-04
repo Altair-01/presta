@@ -36,6 +36,8 @@ const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://exempl
  * reste un fichier statique.
  */
 const config: NextConfig = {
+  // Les arguments d'ouvrirSession contiennent des jetons : aucun journal d'appel en développement.
+  logging: { serverFunctions: false },
   ...(process.env.PRESTA_ENV === 'recette' ? {
     env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000BB' },
   } : {}),

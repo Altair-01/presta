@@ -1,12 +1,15 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
-import type { Notification } from '@presta/types';
+import { destinationNotification, type NotificationLiee } from '@/lib/destination-notification';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
+import { Chargement } from '@/components/Chargement';
+import { useActivite } from '@/components/ContexteActivite';
+import { useToast } from '@/components/Toasts';
 
 type Categorie = 'messages' | 'demandes' | 'reservations' | 'litiges' | 'emails_reservations';
 type Preferences = Record<Categorie, boolean>;
@@ -22,29 +25,44 @@ function ReglagesTelephone({ moi }: { moi: User }) {
   const supabase = supabaseNavigateur();
   const [preferences, setPreferences] = useState<Preferences | null>(null);
   const [prestataire, setPrestataire] = useState(false);
+  const [echec, setEchec] = useState(false);
+  const [chargement, setChargement] = useState(0);
+  const [enregistrement, setEnregistrement] = useState(false);
+  const vivant = useRef(true);
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      supabase.from('preferences_notifications').select('messages, demandes, reservations, litiges, emails_reservations').eq('profil_id', moi.id).maybeSingle(),
-      supabase.from('profils').select('role').eq('id', moi.id).maybeSingle(),
-    ]).then(([p, r]) => {
-      setPreferences(p.data ?? PAR_DEFAUT);
-      setPrestataire(r.data?.role === 'prestataire');
-    });
-  }, [supabase, moi.id]);
+    let actif = true;
+    vivant.current = true;
+    setEchec(false);
+    void (async () => {
+      try {
+        const [p, r] = await Promise.all([
+          supabase.from('preferences_notifications').select('messages, demandes, reservations, litiges, emails_reservations').eq('profil_id', moi.id).maybeSingle(),
+          supabase.from('profils').select('role').eq('id', moi.id).maybeSingle(),
+        ]);
+        if (!actif) return;
+        if (p.error || r.error) return setEchec(true);
+        setPreferences(p.data ?? PAR_DEFAUT);
+        setPrestataire(r.data?.role === 'prestataire');
+      } catch { if (actif) setEchec(true); }
+    })();
+    return () => { actif = false; vivant.current = false; };
+  }, [supabase, moi.id, chargement]);
 
   async function changer(cle: Categorie, valeur: boolean) {
-    if (!preferences) return;
-    const avant = preferences;
+    if (!preferences || enregistrement) return;
     const apres = { ...preferences, [cle]: valeur };
-    setPreferences(apres);
+    setEnregistrement(true);
     setErreur(null);
-    const { error } = await supabase.from('preferences_notifications').upsert({ profil_id: moi.id, ...apres }, { onConflict: 'profil_id' });
-    if (error) {
-      setPreferences(avant);
-      setErreur(t('Réglage non enregistré. Vérifiez votre connexion, puis réessayez.'));
-    }
+    try {
+      const { error } = await supabase.from('preferences_notifications').upsert({ profil_id: moi.id, ...apres }, { onConflict: 'profil_id' });
+      if (!vivant.current) return;
+      if (error) setErreur(t('Réglage non enregistré. Vérifiez votre connexion, puis réessayez.'));
+      else setPreferences(apres);
+    } catch {
+      if (vivant.current) setErreur(t('Réglage non enregistré. Vérifiez votre connexion, puis réessayez.'));
+    } finally { if (vivant.current) setEnregistrement(false); }
   }
 
   const categories: { cle: Categorie; titre: string; detail: string }[] = [
@@ -55,11 +73,12 @@ function ReglagesTelephone({ moi }: { moi: User }) {
   ];
 
   return (
-    <details className="carte question">
+    <details id="preferences-notifications" className="carte question">
       <summary>{t('Ce que je reçois sur mon téléphone et par e-mail')}</summary>
       <p className="secondaire petit">
         {t('Notifications de l’application Presta Konnect. Tout reste consultable ici, même ce que vous ne recevez pas sur le téléphone.')}
       </p>
+      {echec ? <ErreurChargement onReessayer={() => setChargement((n) => n + 1)} /> : preferences === null ? <Chargement enLigne /> : null}
       {preferences
         ? categories.map(({ cle, titre, detail }) => (
             <label key={cle} className="ligne entre" style={{ cursor: 'pointer', flexWrap: 'nowrap' }}>
@@ -67,7 +86,7 @@ function ReglagesTelephone({ moi }: { moi: User }) {
                 <strong style={{ display: 'block' }}>{titre}</strong>
                 <span className="tertiaire petit">{detail}</span>
               </span>
-              <input type="checkbox" aria-label={titre} checked={preferences[cle]} onChange={(e) => changer(cle, e.target.checked)} style={{ width: 22, height: 22, flex: 'none' }} />
+              <input type="checkbox" disabled={enregistrement} aria-label={titre} checked={preferences[cle]} onChange={(e) => changer(cle, e.target.checked)} style={{ width: 22, height: 22, flex: 'none' }} />
             </label>
           ))
         : null}
@@ -82,6 +101,7 @@ function ReglagesTelephone({ moi }: { moi: User }) {
           <input
             type="checkbox"
             aria-label={t('E-mails de réservation')}
+            disabled={enregistrement}
             checked={preferences.emails_reservations}
             onChange={(e) => changer('emails_reservations', e.target.checked)}
             style={{ width: 22, height: 22, flex: 'none' }}
@@ -100,47 +120,106 @@ function ReglagesTelephone({ moi }: { moi: User }) {
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const { t } = o;
-  const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [notifications, setNotifications] = useState<NotificationLiee[] | null>(null);
   const [echec, setEchec] = useState(false);
+  const [lectureEnCours, setLectureEnCours] = useState(false);
+  const vivant = useRef(true);
+  const requete = useRef(0);
+  const { recharger: rechargerCompteurs } = useActivite();
+  const toast = useToast();
   const supabase = supabaseNavigateur();
-  const charger = useCallback(() => {
+  const charger = useCallback(async () => {
+    const numero = ++requete.current;
     setEchec(false);
-    supabase
+    try {
+    const { data, error } = await supabase
       .from('notifications')
-      .select('*')
+      .select('*, reservation:reservations!notifications_reservation_id_fkey(conversation_id)')
+      .eq('destinataire_id', moi.id)
       .order('created_at', { ascending: false })
-      .limit(100)
-      .then(({ data, error }) => {
-        if (error) return setEchec(true);
-        setNotifications((data ?? []) as Notification[]);
-      });
-  }, [supabase]);
-  useEffect(charger, [charger]);
+      .limit(100);
+    if (requete.current !== numero) return;
+    if (error) return setEchec(true);
+    const liste = (data ?? []) as unknown as NotificationLiee[];
+    let erreurLitiges = false;
+    if (liste.some((n) => n.type === 'litige' && n.reservation)) {
+      // Les tables des litiges sont privées : seule l'API des parties y donne accès.
+      try {
+      const { data: dossiers, error: erreurDossiers } = await supabase.rpc('mes_litiges');
+      if (requete.current !== numero) return;
+      erreurLitiges = !!erreurDossiers;
+      if (!erreurDossiers) {
+        const visibles = (dossiers ?? []) as { id: string; reservation_id: string; cree_le: string }[];
+        for (const n of liste) if (n.type === 'litige' && n.reservation) {
+          n.reservation.litiges = visibles.filter((l) => l.reservation_id === n.reservation_id)
+            .map((l) => ({ id: l.id, created_at: l.cree_le }));
+        }
+      }
+      } catch { erreurLitiges = true; }
+    }
+    if (requete.current !== numero) return;
+    setEchec(erreurLitiges);
+    setNotifications(liste);
+    } catch { if (requete.current === numero) setEchec(true); }
+  }, [supabase, moi.id]);
+  useEffect(() => {
+    vivant.current = true;
+    void charger();
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    const rafraichir = () => { clearTimeout(minuterie); minuterie = setTimeout(() => { void charger(); }, 250); };
+    const canal = supabase.channel(`notifications-page-${moi.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `destinataire_id=eq.${moi.id}` }, rafraichir)
+      .subscribe((statut) => { if (statut === 'SUBSCRIBED') rafraichir(); });
+    const retour = () => { if (document.visibilityState === 'visible') rafraichir(); };
+    window.addEventListener('focus', retour);
+    document.addEventListener('visibilitychange', retour);
+    return () => {
+      vivant.current = false;
+      requete.current += 1;
+      clearTimeout(minuterie);
+      supabase.removeChannel(canal);
+      window.removeEventListener('focus', retour);
+      document.removeEventListener('visibilitychange', retour);
+    };
+  }, [charger, supabase, moi.id]);
 
   // Une notification est lue quand on la clique : les autres gardent leur
   // pastille (retour du 06/10/2026 — ouvrir la page lisait tout, et la
   // pastille des autres disparaissait au retour).
-  function lire(ids: string[]) {
+  async function lire(ids: string[]) {
     if (!ids.length) return;
     const maintenant = new Date().toISOString();
-    setNotifications((liste) => liste?.map((n) => (ids.includes(n.id) && !n.lue_le ? { ...n, lue_le: maintenant } : n)) ?? liste);
-    // Une requête Supabase ne part qu'une fois attendue : `then` l'envoie.
-    supabase
+    setLectureEnCours(true);
+    let echecLecture = false;
+    try {
+    const { error } = await supabase
       .from('notifications')
       .update({ lue_le: maintenant })
+      .eq('destinataire_id', moi.id)
       .in('id', ids)
-      .is('lue_le', null)
-      .then(() => undefined);
+      .is('lue_le', null);
+    echecLecture = !!error;
+    } catch { echecLecture = true; }
+    if (vivant.current) setLectureEnCours(false);
+    if (echecLecture) {
+      toast(t('Lecture non enregistrée. Réessayez.'), 'erreur');
+      return;
+    }
+    rechargerCompteurs();
+    if (!vivant.current) return;
+    setNotifications((liste) => liste?.map((n) => (ids.includes(n.id) && !n.lue_le ? { ...n, lue_le: maintenant } : n)) ?? liste);
+    void charger();
   }
   const nonLues = (notifications ?? []).filter((n) => !n.lue_le).map((n) => n.id);
 
   return (
     <div className="page etroite">
-      <h1>{t('Notifications')}</h1>
-      <ReglagesTelephone moi={moi} />
-      {echec ? (
-        <ErreurChargement onReessayer={charger} />
-      ) : notifications === null ? null : notifications.length === 0 ? (
+      <div className="ligne entre">
+        <h1>{t('Notifications')}</h1>
+        <a href="#preferences-notifications" className="bouton vide petit">{t('Réglages')}</a>
+      </div>
+      {echec ? <ErreurChargement onReessayer={charger} /> : null}
+      {notifications === null ? (echec ? null : <Chargement enLigne />) : notifications.length === 0 ? (
         <div className="vide">
           <h2>{t('Rien de nouveau')}</h2>
           <p>{t('Confirmations, refus et relances de vos réservations apparaîtront ici.')}</p>
@@ -148,12 +227,12 @@ function Liste({ moi }: { moi: User }) {
       ) : (
         <div className="pile">
           {nonLues.length ? (
-            <button type="button" className="bouton discret" style={{ alignSelf: 'flex-end' }} onClick={() => lire(nonLues)}>
+            <button type="button" className="bouton discret" disabled={lectureEnCours} style={{ alignSelf: 'flex-end' }} onClick={() => void lire(nonLues)}>
               {t('Tout marquer comme lu')}
             </button>
           ) : null}
           {notifications.map((n) => {
-            const cible = n.type === 'litige' ? '/litiges' : !n.reservation_id ? null : n.type === 'prestation_terminee' ? `/avis/${n.reservation_id}` : `/reservations`;
+            const cible = destinationNotification(n);
             const nouvelle = !n.lue_le;
             const contenu = (
               <>
@@ -164,27 +243,29 @@ function Liste({ moi }: { moi: User }) {
                     {t(n.titre)}
                   </strong>
                   <span className="secondaire petit">{n.corps}</span>
+                  {n.reservation_id && !cible ? <span className="tertiaire petit" style={{ display: 'block' }}>{t('Ce contenu n’est plus accessible.')}</span> : null}
                 </span>
                 <span className="tertiaire chiffres">{o.dateHeure(n.created_at)}</span>
               </>
             );
             return cible ? (
-              <Link key={n.id} href={cible} className="rangee" onClick={() => lire([n.id])}>
+              <Link key={n.id} href={cible} className="rangee notification-rangee" data-type={n.type} data-nouveau={nouvelle} onClick={() => { if (nouvelle) void lire([n.id]); }}>
                 {contenu}
               </Link>
             ) : (
               // Sans page où mener, la cliquer suffit à la lire.
-              <button key={n.id} type="button" className="rangee" onClick={() => lire([n.id])}>
+              <button key={n.id} type="button" className="rangee notification-rangee" data-type={n.type} data-nouveau={nouvelle} disabled={lectureEnCours} onClick={() => { if (nouvelle) void lire([n.id]); }}>
                 {contenu}
               </button>
             );
           })}
         </div>
       )}
+      <ReglagesTelephone moi={moi} />
     </div>
   );
 }
 
 export default function Notifications() {
-  return <Connecte>{(moi) => <Liste moi={moi} />}</Connecte>;
+  return <Connecte>{(moi) => <Liste key={moi.id} moi={moi} />}</Connecte>;
 }
