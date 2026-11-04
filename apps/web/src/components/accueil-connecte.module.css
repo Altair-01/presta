@@ -20,3 +20,6 @@
 
 .verification { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .verification a { min-height: 44px; display: inline-flex; align-items: center; }
+
+.attente { min-height: 300px; padding-top: 24px; }
+@media (max-width: 720px) { .attente { min-height: 580px; } .attentePro { min-height: 700px; } }

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { Chargement } from './Chargement';
 import type { MonActivite, LigneActivite } from '@presta/types';
 import type { Moi } from '@/lib/session-serveur';
 import type { Outils } from '@/lib/outils';
@@ -42,7 +44,7 @@ async function chargerAccueil(moi: Moi): Promise<DonneesAccueil> {
   } catch { return { etat: 'erreur' }; }
 }
 
-export async function AccueilConnecte({ moi, o }: { moi: Moi; o: Outils }) {
+async function ContenuAccueilConnecte({ moi, o }: { moi: Moi; o: Outils }) {
   if (moi.role !== 'client' && moi.role !== 'prestataire') return null;
   const { t } = o;
   const donnees = await chargerAccueil(moi);
@@ -124,9 +126,18 @@ export async function AccueilConnecte({ moi, o }: { moi: Moi; o: Outils }) {
     </div>;
 
   }
-  return <section className={s.zone} aria-labelledby="titre-accueil-connecte">
-    <div className={s.entete}><h1 id="titre-accueil-connecte">{moi.role === 'prestataire' ? t('Mon activité') : t('Votre espace')}</h1></div>
+  return <>
     {contenu}
     {donnees.etat !== 'erreur' ? <ActualiserAccueil /> : null}
+  </>;
+}
+
+/** Le titre et la place de l'activité sont présents avant ses lectures réseau. */
+export function AccueilConnecte({ moi, o }: { moi: Moi; o: Outils }) {
+  return <section className={s.zone} aria-labelledby="titre-accueil-connecte">
+    <div className={s.entete}><h1 id="titre-accueil-connecte">{moi.role === 'prestataire' ? o.t('Mon activité') : o.t('Votre espace')}</h1></div>
+    <Suspense fallback={<div className={`${s.attente} ${moi.role === 'prestataire' ? s.attentePro : ''}`}><Chargement enLigne /></div>}>
+      <ContenuAccueilConnecte moi={moi} o={o} />
+    </Suspense>
   </section>;
 }

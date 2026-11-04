@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { moiServeur } from '@/lib/session-serveur';
 import { AccueilConnecte } from '@/components/AccueilConnecte';
-import { Chargement } from '@/components/Chargement';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import s from './accueil.module.css';
@@ -91,7 +90,7 @@ export default async function Accueil() {
   return (
     <div className={s.accueil}>
       <JsonLd donnees={organisation(o.langue)} />
-      {connecte && moi ? <Suspense fallback={<Chargement enLigne />}><AccueilConnecte moi={moi} o={o} /></Suspense> : null}
+      {connecte && moi ? <AccueilConnecte moi={moi} o={o} /> : null}
       <section className={s.ouverture} id="rechercher-accueil">
         <div className={s.dedans}>
           <p className={s.oeil}>{t('Partout au Sénégal')}</p>
