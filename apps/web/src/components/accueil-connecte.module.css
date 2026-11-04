@@ -1,0 +1,22 @@
+.zone { width: 100%; max-width: var(--large); margin: 0 auto; padding: 32px var(--gouttiere) 0; }
+.entete { margin-bottom: 20px; }
+.entete h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; }
+.grille { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.priorite { align-content: start; border-top: 4px solid var(--rose); align-items: flex-start; }
+.priorite h2, .suite h2 { font-size: clamp(21px, 2.3vw, 27px); line-height: 1.25; }
+.priorite p { margin: 0; }
+.oeil { color: var(--lien); font-size: 13px; font-weight: 700; }
+.indicateurs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.indicateurs div { background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: 12px; }
+.indicateurs dt { color: var(--creme-2); font-size: 13px; }
+.indicateurs dd { margin: 4px 0 0; font-size: 24px; font-weight: 700; }
+.raccourcis { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; }
+.raccourcis a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+@media (max-width: 720px) { .zone { padding-top: 24px; } .grille { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+.grille > * { min-width: 0; }
+.priorite { overflow-wrap: anywhere; }
+.action, .etat { justify-self: start; }
+.suite > a { min-height: 44px; display: flex; align-items: center; }
+
+.verification { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.verification a { min-height: 44px; display: inline-flex; align-items: center; }

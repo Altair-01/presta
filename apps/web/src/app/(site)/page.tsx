@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import { moiServeur } from '@/lib/session-serveur';
+import { AccueilConnecte } from '@/components/AccueilConnecte';
+import { Chargement } from '@/components/Chargement';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import s from './accueil.module.css';
@@ -12,14 +15,14 @@ import { donneesSeo } from '@/lib/seo-serveur';
 import { lien, metadonnees, organisation } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const o = await outilsServeur();
-  return metadonnees({
+  const [o, moi] = await Promise.all([outilsServeur(), moiServeur()]);
+  return { ...metadonnees({
     langue: o.langue,
     fr: '/',
     titre: o.t('Presta Konnect : prestataires vérifiés au Sénégal'),
     titreAbsolu: true,
     description: o.t('Trouvez et réservez des prestataires vérifiés partout au Sénégal : beauté, événementiel, photo, maison, services à domicile… Comparez les tarifs indicatifs et les avis, puis demandez une date.'),
-  });
+  }), ...(moi ? { robots: { index: false, follow: false } } : {}) };
 }
 
 type Ligne = { id: string; key: string; label: string; parent_id: string | null; prestataires: { count: number }[] | null };
@@ -50,12 +53,13 @@ export default async function Accueil() {
   const o = await outilsServeur();
   const { t } = o;
   const supabase = await supabaseServeur();
-  const [{ data: lignes }, { data: delai }, { data: tete }, d] = await Promise.all([
+  const [{ data: lignes }, { data: delai }, { data: tete }, d, moi] = await Promise.all([
     supabase.from('categories').select('id, key, label, parent_id, prestataires(count)').order('sort_order'),
     supabase.rpc('parametre_entier', { cle: 'reservation.delai_reponse_heures', defaut: 48 }),
     // Prestataires vérifiés, disponibles d'abord puis les mieux notés (même ordre que la recherche).
     supabase.rpc('rechercher_prestataires', { limite: 10 }),
     donneesSeo(),
+    moiServeur(),
   ]);
   const vedettes = (tete ?? []) as FicheListee[];
   const toutes = (lignes ?? []) as Ligne[];
@@ -82,15 +86,18 @@ export default async function Accueil() {
     return liste.slice(0, 3).join(', ') + (liste.length > 3 ? '…' : '');
   };
 
+  const connecte = moi?.role === 'client' || moi?.role === 'prestataire';
+  const TitreRecherche = connecte ? 'h2' : 'h1';
   return (
     <div className={s.accueil}>
       <JsonLd donnees={organisation(o.langue)} />
-      <section className={s.ouverture}>
+      {connecte && moi ? <Suspense fallback={<Chargement enLigne />}><AccueilConnecte moi={moi} o={o} /></Suspense> : null}
+      <section className={s.ouverture} id="rechercher-accueil">
         <div className={s.dedans}>
           <p className={s.oeil}>{t('Partout au Sénégal')}</p>
-          <h1 className={s.titre}>
-            {t('Le bon prestataire,')} <em>{t('vérifié avant')}</em> {t('d’arriver chez vous.')}
-          </h1>
+          <TitreRecherche className={connecte ? s.titreConnecte : s.titre}>
+            {connecte ? t('Trouver un prestataire') : <>{t('Le bon prestataire,')} <em>{t('vérifié avant')}</em> {t('d’arriver chez vous.')}</>}
+          </TitreRecherche>
           <p className={s.chapeau}>{t('Des professionnels vérifiés par l’équipe, qui répondent sous {heures} heures.', { heures })}</p>
 
           <form className={`barre-recherche ${s.recherche}`} action="/recherche" method="get" role="search" aria-label={t('Rechercher un prestataire')}>
@@ -134,9 +141,9 @@ export default async function Accueil() {
             </div>
           ) : null}
 
-          <p className={s.prestataireLien}>
+          {!connecte ? <p className={s.prestataireLien}>
             {t('Vous êtes prestataire ?')} <Link href="/devenir-prestataire">{t('Créez votre fiche')}</Link>
-          </p>
+          </p> : null}
         </div>
       </section>
 
