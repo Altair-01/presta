@@ -10,6 +10,12 @@ export const en: Record<string, string> = {
   'Nouveaux messages': 'New messages',
   '{nombre} nouveaux messages': '{nombre} new messages',
   '{nombre} réservations': '{nombre} bookings',
+  'Cette réservation n’est pas accessible dans cette conversation.': 'This booking is not available in this conversation.',
+  'Afficher la conversation': 'View conversation',
+  'Ce contenu n’est plus accessible.': 'This content is no longer available.',
+  'Lecture non enregistrée. Réessayez.': 'Read status not saved. Please try again.',
+  'Messages non lus : {n}': 'Messages, {n} unread',
+  'Notifications non lues : {n}': 'Notifications, {n} unread',
   // Badges, statuts, composants
   'Prestataire vérifié': 'Verified provider',
   'Profil vérifié par l’équipe': 'Profile verified by our team',

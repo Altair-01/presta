@@ -3,6 +3,7 @@ import { Signe } from './Signe';
 import { Navigation } from './Navigation';
 import { MenuCompte } from './MenuCompte';
 import { MenuMobile } from './MenuMobile';
+import { SignauxActivite } from './SignauxActivite';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { lien } from '@/lib/seo';
 import type { Moi } from '@/lib/session-serveur';
@@ -29,9 +30,9 @@ export async function Entete({ moi }: { moi: Moi | null }) {
   // Connecté (5 à 7 liens), la navigation ne tient pas à côté de la recherche :
   // elle passe sous la marque plutôt que de cacher ses derniers liens.
   return (
-    <header className={liens.length > 3 ? 'entete entete-deux-lignes' : 'entete'}>
+    <header className={`${liens.length > 3 ? 'entete entete-deux-lignes' : 'entete'}${moi ? ' entete-connectee' : ''}`}>
       <div className="barre">
-        <Link className="marque" href={lien(langue, '/')}>
+        <Link className="marque" href={lien(langue, '/')} aria-label="Presta Konnect">
           <Signe />
           <span>Presta Konnect</span>
         </Link>
@@ -49,8 +50,9 @@ export async function Entete({ moi }: { moi: Moi | null }) {
           <Link className="bouton-icone recherche-mobile" href="/recherche" aria-label={t('Rechercher')}>
             <Loupe />
           </Link>
+          <div className="actions-compte">
           {moi ? (
-            <MenuCompte nom={moi.nom} />
+            <><SignauxActivite /><MenuCompte nom={moi.nom} /></>
           ) : (
             // Sur téléphone, une icône ronde (comme le bouton Menu) ; le mot reste lu par les lecteurs d'écran.
             <Link className="bouton vide petit bouton-connexion" href="/connexion" aria-label={t('Connexion')} title={t('Connexion')}>
@@ -61,6 +63,7 @@ export async function Entete({ moi }: { moi: Moi | null }) {
               <span className="libelle-connexion">{t('Connexion')}</span>
             </Link>
           )}
+          </div>
           <MenuMobile liens={liens} visiteur={!moi} />
         </div>
       </div>

@@ -102,6 +102,21 @@ p { margin: 0; }
 .entete .barre > nav a:hover { color: var(--creme); }
 .entete .barre > nav a[aria-current='page'] { color: var(--creme); background: var(--surface); }
 .entete .compte { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.actions-compte { display: flex; align-items: center; gap: 8px; }
+.signal-activite { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--trait); border-radius: 999px; color: var(--creme); text-decoration: none; touch-action: manipulation; user-select: none; }
+.signal-activite:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.compteur-activite { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; min-height: 20px; padding: 1px 5px; border-radius: 999px; background: var(--rose); color: var(--sur-rose); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin-left: 6px; }
+.signal-activite .compteur-activite { position: absolute; right: -3px; top: -3px; margin: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .signal-activite:hover { background: var(--surface-haute); } }
+.signal-activite:active { background: var(--surface-haute); }
+.notification-rangee { border-inline-start: 4px solid var(--info); align-items: flex-start; }
+.notification-rangee .plein { min-width: 0; overflow-wrap: anywhere; }
+.notification-rangee[data-type='reservation_confirmee'] { border-inline-start-color: var(--succes); }
+.notification-rangee[data-type='reservation_refusee'], .notification-rangee[data-type='reservation_annulee'] { border-inline-start-color: var(--erreur); }
+.notification-rangee[data-type='rappel'], .notification-rangee[data-type='litige'] { border-inline-start-color: var(--laiton-clair); }
+.notification-rangee[data-nouveau='true'] { background: var(--surface-haute); }
+@media (max-width: 560px) { .notification-rangee { flex-direction: column; gap: 8px; } }
+@media (min-width: 721px) { .signal-messages { display: none; } }
 /* Le compte à la hauteur de la recherche (40 px), pour une ligne régulière. */
 .entete .compte .bouton { min-height: 40px; }
 .bouton-connexion svg { flex: none; }
@@ -131,10 +146,17 @@ p { margin: 0; }
   .entete .recherche-entete, .entete .recherche-mobile { display: none !important; }
   .entete .marque svg { margin-left: 0; width: 26px; height: 26px; }
   .entete .marque { font-size: 17px; gap: 6px; }
+  .entete-connectee .barre { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .entete-connectee .actions-compte { gap: 4px; }
   .entete .compte .bouton { white-space: nowrap; padding: 0 14px; }
   /* Connexion : l'icône seule, dans un rond de 44 px comme le bouton Menu. */
   .entete .compte .bouton-connexion { width: 44px; min-height: 44px; padding: 0; }
   .entete .bouton-connexion .libelle-connexion { display: none; }
+}
+@media (max-width: 560px) {
+  .entete-connectee .marque span { display: none; }
+  .entete .menu-compte-bouton { width: 44px; height: 44px; padding: 4px; justify-content: center; }
+  .entete .chevron-compte { display: none; }
 }
 @media (max-width: 340px) {
   .entete .marque span { display: none; }
