@@ -11,6 +11,7 @@ import { useMaFiche } from '../lib/prestataire';
 import { gabaritDuMetier, LIBELLES_REGLE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 import { useMargeClavier } from '../lib/clavier';
+import { useConfirmerAbandon } from '../lib/abandon';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Prestation'>;
@@ -47,7 +48,7 @@ function nombre(saisie: string): number | undefined {
 }
 
 /** Création et modification d'une prestation, options comprises. */
-export function PrestationScreen({ route, navigation }: Props) {
+export function PrestationScreen({ route }: Props) {
   const { prestationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -72,6 +73,14 @@ export function PrestationScreen({ route, navigation }: Props) {
   const [champs, setChamps] = useState<ChampDemande[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  // La saisie telle qu'elle était prête (relue, ou tirée du gabarit du métier) : point de comparaison.
+  const courante = JSON.stringify({ titre, description, mecanique, forme, urgence, recurrence, regle, prix, prixMax, unite, duree, actif, options, champs });
+  const [depart, setDepart] = useState<string | null>(null);
+  useEffect(() => {
+    if (pret && depart === null) setDepart(courante);
+  }, [pret, depart, courante]);
+  const modifie = depart !== null && courante !== depart;
+  const sortir = useConfirmerAbandon(modifie);
 
   // Existante : on la relit. Nouvelle : on part du gabarit du métier.
   useEffect(() => {
@@ -197,7 +206,7 @@ export function PrestationScreen({ route, navigation }: Props) {
     if (erreurs.some((r) => r?.error)) {
       return setErreur(t('Prestation enregistrée, mais certaines options non. Réessayez.'));
     }
-    navigation.goBack();
+    sortir();
   }
 
   function supprimer() {
@@ -210,7 +219,7 @@ export function PrestationScreen({ route, navigation }: Props) {
         onPress: async () => {
           const { error } = await supabase.from('prestations').delete().eq('id', prestationId);
           if (error) return setErreur(t('Suppression impossible. Réessayez.'));
-          navigation.goBack();
+          sortir();
         },
       },
     ]);
@@ -386,16 +395,19 @@ export function PrestationScreen({ route, navigation }: Props) {
             />
           </View>
 
-          {erreur ? (
-            <Typo niveau="footnote" ton="erreur">
-              {erreur}
-            </Typo>
-          ) : null}
-
           {prestationId ? <Button label={t('Supprimer la prestation')} variante="destructif" onPress={supprimer} /> : null}
         </ScrollView>
 
         <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+          {/* À côté du bouton : l'erreur reste visible même quand le formulaire est défilé plus haut. */}
+          {erreur ? (
+            <Typo niveau="footnote" ton="erreur" accessibilityLiveRegion="polite">
+              {erreur}
+            </Typo>
+          ) : modifie ? (
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Modifications non enregistrées.')}</Typo>
+          ) : null}
           <Button label={t('Enregistrer')} onPress={enregistrer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>
@@ -412,5 +424,5 @@ const styles = StyleSheet.create({
   bascule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.sm },
   optionChamps: { flex: 1, gap: spacing.xs },
-  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
 });

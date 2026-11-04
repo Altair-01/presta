@@ -10,7 +10,7 @@ vi.mock('react-native', () => ({ View: 'View', Pressable: 'Pressable', StyleShee
   FlatList: ({ ListHeaderComponent, ListEmptyComponent }: { ListHeaderComponent: React.ReactNode; ListEmptyComponent: React.ReactNode }) => createElement('Liste', {}, ListHeaderComponent, ListEmptyComponent),
 }));
 vi.mock('@react-navigation/native', () => ({ useFocusEffect: () => {} }));
-vi.mock('../components', () => Object.fromEntries(['Screen', 'Typo', 'Rangee', 'Button', 'EnTete', 'PhotoProfil', 'Banniere', 'Chargement', 'EtatEchec', 'Etat', 'Segment', 'MonActivite'].map((n) => [n, n])));
+vi.mock('../components', () => Object.fromEntries(['Screen', 'Typo', 'Rangee', 'Button', 'EnTete', 'PhotoProfil', 'Banniere', 'Chargement', 'EtatEchec', 'Etat', 'Segment', 'MonActivite', 'Icone'].map((n) => [n, n])));
 vi.mock('../lib/miseEnPage', () => ({ useMiseEnPage: () => ({ large: false }) }));
 vi.mock('../navigation/hooks', () => ({ useNav: () => ({ navigate: vi.fn() }) }));
 vi.mock('../lib/langue', () => ({ t: (s: string) => s, locale: () => 'fr-FR', nomLangue: () => 'Français', proposerLangues: vi.fn() }));
@@ -26,6 +26,7 @@ vi.mock('../lib/verification', () => ({ LIBELLES_STATUT_VERIFICATION: {},
   useMonEquipe: () => ({ equipe: null, peut: () => false, recharger: etat.recharger }),
   useDossiersAExaminer: () => ({ dossiers: null, recharger: etat.recharger }),
 }));
+vi.mock('../lib/preparation', () => ({ usePreparation: () => ({ prestationsActives: null, horairesPublies: null, recharger: etat.recharger }) }));
 vi.mock('../lib/activite', () => ({ useMonActivite: () => ({ activite: etat.activite, erreur: etat.erreurActivite, recharger: etat.recharger }) }));
 vi.mock('../lib/reservations', () => ({ useMesReservations: () => ({ reservations: null, erreur: etat.erreurReservations, recharger: etat.recharger }), estLePrestataire: () => false }));
 vi.mock('../lib/messagerie', () => ({ interlocuteur: vi.fn() }));
@@ -75,6 +76,20 @@ describe('premières images des onglets, sans recopier leur décision dans le te
     expect(texte()).not.toContain('Créer ma fiche');
     rendu.root.findByType(EtatEchec).props.onReessayer();
     expect(etat.recharger).toHaveBeenCalledOnce();
+  });
+
+  it('D : un prestataire sans fiche voit sa préparation, et la fiche ne compte pas dans son profil personnel', async () => {
+    etat.profil = profil('prestataire'); etat.fiche = null;
+    await act(async () => { rendu = create(createElement(ProfilScreen)); });
+    // Les rangées portent une icône (élément React) : on lit les textes plutôt que l'arbre sérialisé.
+    const ecrits = rendu.root.findAll((n) => n.type === 'Typo').map((n) => [n.props.children].flat().join(''));
+    const rangees = rendu.root.findAll((n) => n.type === 'Rangee').map((n) => n.props.titre);
+    expect(ecrits).toContain('Préparez votre activité');
+    expect(rangees).toEqual(['Créer ma fiche', 'Mes prestations', 'Mes disponibilités', 'Vérification', 'Mes favoris', 'Mes litiges', 'Notifications', 'Réglages',
+      'Nous contacter', 'Conditions d’utilisation', 'Politique de confidentialité', 'Mentions légales']);
+    expect(rendu.root.findAllByType(Button).some((b) => b.props.label === 'Continuer : {etape}')).toBe(true);
+    expect(ecrits).toContain('Profil personnel complété à {n} %');
+    expect(ecrits.join(' ')).not.toContain('Fiche prestataire');
   });
 
   it('C1 : un prestataire connu attend son activité, sans liste client', async () => {
