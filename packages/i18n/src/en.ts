@@ -17,7 +17,6 @@ export const en: Record<string, string> = {
   'Messages non lus : {n}': 'Messages, {n} unread',
   'Notifications non lues : {n}': 'Notifications, {n} unread',
   // Préparation du prestataire (lot D, 04/11/2026)
-  'Préparez votre activité': 'Get your business ready',
   'Votre activité est en place': 'Your business is all set',
   '{n} sur {total} étapes terminées': '{n} of {total} steps done',
   'Fiche non visible des clients pour l’instant': 'Clients can’t see your listing yet',
