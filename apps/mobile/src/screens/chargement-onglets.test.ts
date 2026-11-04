@@ -82,8 +82,8 @@ describe('premières images des onglets, sans recopier leur décision dans le te
     etat.profil = profil('prestataire'); etat.fiche = null;
     await act(async () => { rendu = create(createElement(ProfilScreen)); });
     // Les rangées portent une icône (élément React) : on lit les textes plutôt que l'arbre sérialisé.
-    const ecrits = rendu.root.findAll((n) => n.type === 'Typo').map((n) => [n.props.children].flat().join(''));
-    const rangees = rendu.root.findAll((n) => n.type === 'Rangee').map((n) => n.props.titre);
+    const ecrits = rendu.root.findAll((n) => String(n.type) === 'Typo').map((n) => [n.props.children].flat().join(''));
+    const rangees = rendu.root.findAll((n) => String(n.type) === 'Rangee').map((n) => n.props.titre);
     expect(ecrits).toContain('Préparez votre activité');
     expect(rangees).toEqual(['Créer ma fiche', 'Mes prestations', 'Mes disponibilités', 'Vérification', 'Mes favoris', 'Mes litiges', 'Notifications', 'Réglages',
       'Nous contacter', 'Conditions d’utilisation', 'Politique de confidentialité', 'Mentions légales']);
