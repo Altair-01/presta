@@ -12,7 +12,7 @@ import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calen
 import { dateCourte, fcfa } from '../lib/format';
 import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { LIBELLES_FREQUENCE, libelleSerie, type FrequenceSerie } from '../lib/reservations';
 import { t, tm, tc } from '../lib/langue';
 
@@ -56,7 +56,7 @@ function jourLocal(d: Date): string {
 export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger, date, reprise }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
 
   // Un jour choisi sur la fiche ouvre le calendrier sur son mois, déjà sélectionné.
@@ -461,7 +461,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {recap || estimation ? (
             <View style={[styles.recap, { backgroundColor: c.surface }]}>
               {recap ? (

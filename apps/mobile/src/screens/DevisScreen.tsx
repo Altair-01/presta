@@ -10,7 +10,7 @@ import { interlocuteur } from '../lib/messagerie';
 import { useSession } from '../lib/useSession';
 import { fcfa } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Devis'>;
@@ -34,7 +34,7 @@ export function DevisScreen({ route, navigation }: Props) {
   const { reservationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
   const [reservation, setReservation] = useState<ReservationListee | null | undefined>(undefined);
   const [lignes, setLignes] = useState<Ligne[]>([{ libelle: '', montant: '' }]);
@@ -178,7 +178,7 @@ export function DevisScreen({ route, navigation }: Props) {
           />
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           <View style={[styles.recap, { backgroundColor: c.surface }]}>
             <Typo niveau="subheadline" chiffres>
               {t('Total : {prix}', { prix: fcfa(total) })}

@@ -43,7 +43,7 @@ import {
   type ReservationListee,
 } from '../lib/reservations';
 import { fcfa } from '../lib/format';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { choisirPiecesJointes, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
 import { ouvrirDocument } from '../lib/document';
 import type { Message, Proposition } from '@presta/types';
@@ -416,7 +416,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
       { text: t('Annuler'), style: 'cancel' },
       { text: t('Signaler'), style: 'destructive', onPress: () => signalement.ouvrir('message', id) },
     ]);
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(integre ? size.sousTabBar : insets.bottom);
 
   const reservationChoisie = 'reservationId' in params ? params.reservationId : undefined;
   const conversationChoisie = 'conversationId' in params ? params.conversationId : undefined;
@@ -851,7 +851,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
         <View
           style={[
             styles.composeur,
-            { borderTopColor: c.separateur, paddingBottom: (clavier || (integre ? size.sousTabBar : insets.bottom)) + spacing.xs },
+            { borderTopColor: c.separateur, paddingBottom: margeClavier + spacing.xs },
           ]}
         >
           {erreur ? (

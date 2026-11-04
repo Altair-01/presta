@@ -8,7 +8,7 @@ import { chargerReservation, resumeCreneau, type ReservationListee } from '../li
 import { deposerAvis, useMonAvis } from '../lib/avis';
 import { useSession } from '../lib/useSession';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Avis'>;
@@ -18,7 +18,7 @@ export function AvisScreen({ route, navigation }: Props) {
   const { reservationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
   const dejaDepose = useMonAvis(reservationId);
 
@@ -120,7 +120,7 @@ export function AvisScreen({ route, navigation }: Props) {
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur }]}>
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}

@@ -6,7 +6,7 @@ import type { PieceVerification, Prestataire } from '@presta/types';
 import { Screen, Typo, Button, EnTete, Chargement, Champ } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { PIECES, examinerVerification, useMonEquipe } from '../lib/verification';
 import { Vignette } from './VerificationScreen';
 import type { RootStackParamList } from '../navigation/types';
@@ -25,7 +25,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
   const { prestataireId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   const [pieces, setPieces] = useState<PieceVerification[]>([]);
   const [motif, setMotif] = useState('');
@@ -108,7 +108,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
           />
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}

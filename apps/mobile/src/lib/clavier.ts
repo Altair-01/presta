@@ -33,3 +33,20 @@ export function useHauteurClavier(): number {
 
   return hauteur;
 }
+
+/**
+ * Marge d'une barre fixe. iOS la déplace manuellement ; Android utilise déjà
+ * KeyboardAvoidingView. Quand l'IME Android couvre la barre système du bas,
+ * on retire sa zone sûre pour ne pas la compter une deuxième fois.
+ */
+export function useMargeClavier(fermee: number): number {
+  const hauteur = useHauteurClavier();
+  const [ouvert, setOuvert] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const montrer = Keyboard.addListener('keyboardDidShow', () => setOuvert(true));
+    const cacher = Keyboard.addListener('keyboardDidHide', () => setOuvert(false));
+    return () => { montrer.remove(); cacher.remove(); };
+  }, []);
+  return Platform.OS === 'android' ? (ouvert ? 0 : fermee) : hauteur || fermee;
+}
