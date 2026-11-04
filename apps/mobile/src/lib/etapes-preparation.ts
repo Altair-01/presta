@@ -14,7 +14,8 @@ export type Etape = { cle: CleEtape; etat: EtatEtape; valeur: string; detail?: s
 
 export type DonneesPreparation = {
   fiche: { verifie: boolean } | null;
-  statutDossier: Verification['statut'] | null;
+  /** undefined : pas encore lu (ou lecture en échec) ; null : aucun dossier. */
+  statutDossier: Verification['statut'] | null | undefined;
   /** null : pas encore lu (ou lecture en échec). */
   prestationsActives: number | null;
   horairesPublies: boolean | null;
@@ -40,7 +41,9 @@ export function etapesPreparation(d: DonneesPreparation, l: Libelles): Etape[] {
   const statut = d.statutDossier ?? 'brouillon';
   const verification: Etape = d.fiche.verifie
     ? { cle: 'verification', etat: 'fait', valeur: l.verifiee }
-    : statut === 'soumise'
+    : d.statutDossier === undefined
+      ? { cle: 'verification', etat: 'a_faire', valeur: l.enLecture, detail: l.invisible }
+      : statut === 'soumise'
       ? { cle: 'verification', etat: 'en_cours', valeur: l.dossier.soumise, detail: l.invisible }
       : { cle: 'verification', etat: 'a_faire', valeur: l.dossier[statut === 'validee' ? 'brouillon' : statut], detail: l.invisible };
   return [

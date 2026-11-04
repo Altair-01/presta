@@ -60,7 +60,7 @@ const MOTS_ETAT: Record<EtatEtape, string> = {
  */
 function PreparationActivite({ fiche, statutDossier, preparation }: {
   fiche: { verifie: boolean } | null;
-  statutDossier: Verification['statut'] | null;
+  statutDossier: Verification['statut'] | null | undefined;
   preparation: { prestationsActives: number | null; horairesPublies: boolean | null };
 }) {
   const navigation = useNav();
@@ -90,7 +90,7 @@ function PreparationActivite({ fiche, statutDossier, preparation }: {
       <View style={[styles.carte, { backgroundColor: c.surface }]}>
         <Typo niveau="headline">{faites === etapes.length ? t('Votre activité est en place') : t('Préparez votre activité')}</Typo>
         <Typo niveau="footnote" ton="secondaire" chiffres>
-          {t('{n} étapes sur {total} terminées', { n: faites, total: etapes.length })}
+          {t('{n} sur {total} étapes terminées', { n: faites, total: etapes.length })}
           {fiche && !fiche.verifie ? ` · ${t('Fiche non visible des clients pour l’instant')}` : ''}
         </Typo>
         {suivante ? (
@@ -134,17 +134,17 @@ export function ProfilScreen() {
   const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer(voitDossiers);
   // Retour de « Ma fiche », du dossier ou des réglages : l'état (fiche créée,
   // dossier soumis, nom changé) doit suivre.
-  useFocusEffect(
-    useCallback(() => {
-      rechargerProfil();
-      rechargerContact();
-      recharger();
-      rechargerVerification();
-      rechargerPreparation();
-      rechargerEquipe();
-      if (voitDossiers) rechargerDossiers();
-    }, [rechargerProfil, rechargerContact, recharger, rechargerVerification, rechargerPreparation, rechargerEquipe, rechargerDossiers, voitDossiers]),
-  );
+  // « Réessayer » relit tout, comme le retour sur l'écran : un seul geste après une coupure.
+  const toutRecharger = useCallback(() => {
+    rechargerProfil();
+    rechargerContact();
+    recharger();
+    rechargerVerification();
+    rechargerPreparation();
+    rechargerEquipe();
+    if (voitDossiers) rechargerDossiers();
+  }, [rechargerProfil, rechargerContact, recharger, rechargerVerification, rechargerPreparation, rechargerEquipe, rechargerDossiers, voitDossiers]);
+  useFocusEffect(toutRecharger);
 
   const preferences = (
     <Groupe titre={t('Préférences')}>
@@ -195,7 +195,7 @@ export function ProfilScreen() {
       <Screen scroll sousTabBar style={styles.sansEcart}>
         <EnTete racine titre={t('Profil')} />
         <View style={styles.carte}>
-          {erreurProfil ? <EtatEchec onReessayer={rechargerProfil} /> : <Chargement />}
+          {erreurProfil ? <EtatEchec onReessayer={toutRecharger} /> : <Chargement />}
         </View>
         {preferences}
         {aide}
@@ -222,7 +222,7 @@ export function ProfilScreen() {
   return (
     <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'} style={styles.sansEcart}>
       <EnTete racine titre={t('Profil')} />
-      {profil.role === 'prestataire' && erreurFiche ? <EtatEchec onReessayer={recharger} /> : null}
+      {profil.role === 'prestataire' && erreurFiche ? <EtatEchec onReessayer={toutRecharger} /> : null}
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
         <Banniere url={profil?.banniere_url} />
         <View style={styles.identiteCorps}>
@@ -274,7 +274,7 @@ export function ProfilScreen() {
         <View style={styles.colonnes}>
           <View style={styles.colonne}>
           {profil?.role === 'prestataire' && !ficheEnLecture ? (
-            <PreparationActivite fiche={fiche ?? null} statutDossier={verification?.statut ?? null} preparation={preparation} />
+            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={preparation} />
           ) : null}
 
           {facteurAValider ? (
@@ -309,7 +309,7 @@ export function ProfilScreen() {
       ) : (
         <>
           {profil?.role === 'prestataire' && !ficheEnLecture ? (
-            <PreparationActivite fiche={fiche ?? null} statutDossier={verification?.statut ?? null} preparation={preparation} />
+            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={preparation} />
           ) : null}
 
           {facteurAValider ? (

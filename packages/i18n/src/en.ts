@@ -19,7 +19,7 @@ export const en: Record<string, string> = {
   // Préparation du prestataire (lot D, 04/11/2026)
   'Préparez votre activité': 'Get your business ready',
   'Votre activité est en place': 'Your business is all set',
-  '{n} étapes sur {total} terminées': '{n} of {total} steps done',
+  '{n} sur {total} étapes terminées': '{n} of {total} steps done',
   'Fiche non visible des clients pour l’instant': 'Clients can’t see your listing yet',
   'Continuer : {etape}': 'Continue: {etape}',
   'Profil personnel complété à {n} %': 'Personal profile {n}% complete',
@@ -38,7 +38,7 @@ export const en: Record<string, string> = {
   'Modifications non enregistrées.': 'Unsaved changes.',
   'Planning modifié, pas encore enregistré.': 'Schedule changed, not saved yet.',
   'À rassembler': 'What you need',
-  '{n} éléments obligatoires sur {total}': '{n} of {total} required items',
+  '{n} sur {total} éléments obligatoires': '{n} of {total} required items',
   // Badges, statuts, composants
   'Prestataire vérifié': 'Verified provider',
   'Profil vérifié par l’équipe': 'Profile verified by our team',

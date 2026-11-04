@@ -47,6 +47,11 @@ describe('préparation du prestataire', () => {
     expect(e[2].etat).toBe('conseille');
   });
 
+  it('dossier pas encore lu (hors ligne) : jamais pris pour un brouillon, le badge fait toujours foi', () => {
+    expect(etapesPreparation({ ...base, statutDossier: undefined }, l)[3]).toMatchObject({ etat: 'a_faire', valeur: '…' });
+    expect(etapesPreparation({ ...base, fiche: { verifie: true }, statutDossier: undefined }, l)[3]).toMatchObject({ etat: 'fait' });
+  });
+
   it('seuls les horaires manquent : ils sont proposés, sans être présentés comme obligatoires', () => {
     const e = etapesPreparation({ ...base, fiche: { verifie: true }, prestationsActives: 1, horairesPublies: false }, l);
     expect(prochaineEtape(e)).toMatchObject({ cle: 'disponibilites', etat: 'conseille', detail: 'À confirmer' });

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ChampDemande, FormeTemps, Mecanique, ReglePrix } from '@presta/types';
 import { prestation as schemaPrestation, optionPrestation as schemaOption } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, Segment, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, EtatEchec, Segment, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
@@ -53,9 +53,12 @@ export function PrestationScreen({ route }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const margeClavier = useMargeClavier(insets.bottom);
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
 
   const [pret, setPret] = useState(false);
+  // Relecture ratée (hors ligne) : un essai de plus relance la lecture.
+  const [echecLecture, setEchecLecture] = useState(false);
+  const [essai, setEssai] = useState(0);
   const [titre, setTitre] = useState('');
   const [description, setDescription] = useState('');
   const [mecanique, setMecanique] = useState<Mecanique>('demande');
@@ -93,8 +96,10 @@ export function PrestationScreen({ route }: Props) {
         .select('*, prestation_options(*)')
         .eq('id', prestationId)
         .maybeSingle()
-        .then(({ data }) => {
-          if (!vivant || !data) return;
+        .then(({ data, error }) => {
+          if (!vivant) return;
+          if (error) return setEchecLecture(true);
+          if (!data) return;
           setTitre(data.titre);
           setDescription(data.description ?? '');
           setMecanique(data.mecanique as Mecanique);
@@ -135,7 +140,7 @@ export function PrestationScreen({ route }: Props) {
     return () => {
       vivant = false;
     };
-  }, [fiche, prestationId]);
+  }, [fiche, prestationId, essai]);
 
   async function enregistrer() {
     if (!fiche) return;
@@ -225,6 +230,14 @@ export function PrestationScreen({ route }: Props) {
     ]);
   }
 
+  if ((erreurFiche && fiche === undefined) || echecLecture) {
+    return (
+      <Screen>
+        <EnTete titre={prestationId ? t('Prestation') : t('Nouvelle prestation')} />
+        <EtatEchec onReessayer={() => { setEchecLecture(false); rechargerFiche(); setEssai((n) => n + 1); }} />
+      </Screen>
+    );
+  }
   if (fiche === undefined || !pret) {
     return (
       <Screen>

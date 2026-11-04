@@ -5,7 +5,7 @@ import type { Profil } from '@presta/types';
 
 const etat = vi.hoisted(() => ({ profil: null as Profil | null, erreurProfil: false, fiche: undefined as object | null | undefined,
   erreurFiche: false, activite: undefined as object | null | undefined, erreurActivite: false, erreurReservations: false,
-  recharger: vi.fn(), deconnecter: vi.fn() }));
+  recharger: vi.fn(), rechargerProfil: vi.fn(), rechargerFiche: vi.fn(), deconnecter: vi.fn() }));
 vi.mock('react-native', () => ({ View: 'View', Pressable: 'Pressable', StyleSheet: { create: (x: unknown) => x }, Alert: {}, Linking: {} ,
   FlatList: ({ ListHeaderComponent, ListEmptyComponent }: { ListHeaderComponent: React.ReactNode; ListEmptyComponent: React.ReactNode }) => createElement('Liste', {}, ListHeaderComponent, ListEmptyComponent),
 }));
@@ -17,10 +17,10 @@ vi.mock('../lib/langue', () => ({ t: (s: string) => s, locale: () => 'fr-FR', no
 vi.mock('../lib/juridique', () => ({ ouvrirTexteJuridique: vi.fn() }));
 vi.mock('../lib/deconnexion', () => ({ seDeconnecter: etat.deconnecter }));
 vi.mock('../lib/profil', () => ({
-  useProfil: () => ({ session: { user: { id: 'client', email: 'email-provisoire@example.invalid' } }, profil: etat.profil, erreur: etat.erreurProfil, recharger: etat.recharger }),
+  useProfil: () => ({ session: { user: { id: 'client', email: 'email-provisoire@example.invalid' } }, profil: etat.profil, erreur: etat.erreurProfil, recharger: etat.rechargerProfil }),
   useCoordonnees: () => ({ contact: null, recharger: etat.recharger }), useSmsActif: () => false,
 }));
-vi.mock('../lib/prestataire', () => ({ useMaFiche: () => ({ fiche: etat.fiche, erreur: etat.erreurFiche, recharger: etat.recharger }) }));
+vi.mock('../lib/prestataire', () => ({ useMaFiche: () => ({ fiche: etat.fiche, erreur: etat.erreurFiche, recharger: etat.rechargerFiche }) }));
 vi.mock('../lib/verification', () => ({ LIBELLES_STATUT_VERIFICATION: {},
   useMaVerification: () => ({ verification: null, recharger: etat.recharger }),
   useMonEquipe: () => ({ equipe: null, peut: () => false, recharger: etat.recharger }),
@@ -62,8 +62,10 @@ describe('premières images des onglets, sans recopier leur décision dans le te
     etat.erreurProfil = true;
     await act(async () => { rendu = create(createElement(ProfilScreen)); });
     expect(rendu.root.findAllByType(Chargement)).toHaveLength(0);
+    // Un seul geste relit tout : profil et fiche ensemble (après une coupure, les deux ont échoué).
     rendu.root.findByType(EtatEchec).props.onReessayer();
-    expect(etat.recharger).toHaveBeenCalledOnce();
+    expect(etat.rechargerProfil).toHaveBeenCalledOnce();
+    expect(etat.rechargerFiche).toHaveBeenCalledOnce();
     const bouton = rendu.root.findAllByType(Button).find((b) => b.props.label === 'Se déconnecter')!;
     bouton.props.onPress();
     expect(etat.deconnecter).toHaveBeenCalledWith('local');
@@ -75,7 +77,8 @@ describe('premières images des onglets, sans recopier leur décision dans le te
     await act(async () => { rendu = create(createElement(ProfilScreen)); });
     expect(texte()).not.toContain('Créer ma fiche');
     rendu.root.findByType(EtatEchec).props.onReessayer();
-    expect(etat.recharger).toHaveBeenCalledOnce();
+    expect(etat.rechargerFiche).toHaveBeenCalledOnce();
+    expect(etat.rechargerProfil).toHaveBeenCalledOnce();
   });
 
   it('D : un prestataire sans fiche voit sa préparation, et la fiche ne compte pas dans son profil personnel', async () => {

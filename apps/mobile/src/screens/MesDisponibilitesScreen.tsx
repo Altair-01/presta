@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Disponibilite } from '@presta/types';
 import { plageHebdo } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Calendrier, Icone, Chargement, Etat, Chip } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Icone, Chargement, Etat, EtatEchec, Chip } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
@@ -59,7 +59,7 @@ export function MesDisponibilitesScreen(_: Props) {
   const mep = useMiseEnPage();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const [semaine, setSemaine] = useState<Jour[] | null>(null);
   const [exceptions, setExceptions] = useState<Disponibilite[]>([]);
   const [annee, setAnnee] = useState(new Date().getFullYear());
@@ -156,6 +156,14 @@ export function MesDisponibilitesScreen(_: Props) {
           explication={t('Rien n’a été modifié. Vérifiez votre connexion, puis réessayez.')}
           action={{ label: t('Réessayer'), onPress: charger }}
         />
+      </Screen>
+    );
+  }
+  if (erreurFiche && fiche === undefined) {
+    return (
+      <Screen>
+        <EnTete titre={t('Mes disponibilités')} />
+        <EtatEchec onReessayer={rechargerFiche} />
       </Screen>
     );
   }

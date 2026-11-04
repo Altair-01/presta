@@ -3,7 +3,7 @@ import { Platform, View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie, Icone, PhotoEntiere, Visionneuse } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, EtatEchec, BadgeVerifie, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
@@ -26,7 +26,7 @@ export function MaFicheScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const margeClavier = useMargeClavier(insets.bottom);
-  const { fiche, uid } = useMaFiche();
+  const { fiche, uid, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const { familles } = useCatalogue();
   const regions = useRegions();
 
@@ -177,7 +177,7 @@ export function MaFicheScreen({ navigation }: Props) {
     return (
       <Screen>
         <EnTete titre={t('Ma fiche')} />
-        <Chargement />
+        {erreurFiche ? <EtatEchec onReessayer={rechargerFiche} /> : <Chargement />}
       </Screen>
     );
   }

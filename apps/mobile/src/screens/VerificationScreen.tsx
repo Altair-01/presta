@@ -140,18 +140,19 @@ export function Vignette({
 export function VerificationScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const { verification, pieces, echec, recharger } = useMaVerification(fiche?.id);
   const [enCours, setEnCours] = useState<TypePiece | 'envoi' | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   // Nature de la pièce d'identité : celle du dernier envoi, tant qu'on n'en choisit pas une autre.
   const [natureChoisie, setNature] = useState<string | null>(null);
 
-  if (echec) {
+  // Fiche illisible (hors ligne) : on le dit, plutôt qu'un chargement sans fin.
+  if (echec || (erreurFiche && fiche === undefined)) {
     return (
       <Screen>
         <EnTete titre={t('Vérification')} />
-        <EtatEchec onReessayer={recharger} />
+        <EtatEchec onReessayer={() => { rechargerFiche(); void recharger(); }} />
       </Screen>
     );
   }
@@ -269,7 +270,7 @@ export function VerificationScreen({ navigation }: Props) {
           <View style={[styles.bloc, { backgroundColor: c.surface, borderColor: c.surface }]}>
             <Typo niveau="headline">{t('À rassembler')}</Typo>
             <Typo niveau="footnote" ton="secondaire" chiffres>
-              {t('{n} éléments obligatoires sur {total}', { n: requisesFaites, total: requises })}</Typo>
+              {t('{n} sur {total} éléments obligatoires', { n: requisesFaites, total: requises })}</Typo>
             {aRassembler.map((x) => (
               <View key={x.cle} style={styles.ligneRecap} accessible accessibilityLabel={[x.titre, x.requise ? t('obligatoire') : t('facultatif'), x.fait ? t('Fait') : t('À faire')].join(', ')}>
                 <Icone nom={x.fait ? 'checkmark-circle' : x.requise ? 'ellipse-outline' : 'remove-circle-outline'} taille={20} couleur={x.fait ? c.succes : x.requise ? c.accent : c.texteSecondaire} />
