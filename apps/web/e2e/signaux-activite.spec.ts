@@ -50,7 +50,7 @@ test('contexte : une réservation future ne reprend pas la clôture d’une autr
   try {
     const date = (jours: number) => new Date(Date.now() + jours * 86_400_000).toISOString().slice(0, 10);
     const { data, error } = await s.from('reservations').insert([
-      { client_id: compte.id, prestataire_id: d.fiche2, date_evenement: date(-1), statut: 'confirmee', message: 'E2E passée' },
+      { client_id: compte.id, prestataire_id: d.fiche2, date_evenement: date(0), statut: 'confirmee', message: 'E2E aujourd’hui' },
       { client_id: compte.id, prestataire_id: d.fiche2, date_evenement: date(30), statut: 'confirmee', message: 'E2E future' },
     ]).select('id, conversation_id, date_evenement');
     if (error) throw error;

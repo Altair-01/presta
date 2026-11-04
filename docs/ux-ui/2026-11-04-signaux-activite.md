@@ -20,7 +20,7 @@ Une réservation explicitement inconnue, supprimée ou inaccessible ne se rabat 
 - Compilation Next.js réussie sous configuration de recette isolée ; aucun déploiement public.
 - Navigateur de recette : compte client fictif, lien du 25 novembre, sélection invalide, arrivée d’un message sans rechargement, acquittement d’une alerte, français/anglais, menu au clavier.
 - Largeurs 320, 390, 720 et 1440 px. Les signaux et le bouton de compte mesurent 44 × 44 px à 320 px, sans débordement horizontal.
-- Deux nouveaux parcours E2E destinés au runner isolé : actualisation et échec d’acquittement ; sélection future sans action héritée d’une réservation passée.
+- Deux nouveaux parcours E2E destinés au runner isolé : actualisation et échec d’acquittement ; sélection future sans action héritée d’une réservation du jour.
 - Journalisation des arguments des Server Functions désactivée en développement : l’action d’ouverture de session reçoit des jetons.
 
 ## Limites et contre-revue
