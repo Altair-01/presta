@@ -53,13 +53,13 @@ export function MenuCompte({ nom }: { nom: string | null }) {
           auClavier.current = e.detail === 0;
           setOuvert((o) => !o);
         }}
-        className="flex min-h-10 items-center gap-2 rounded-full border border-input bg-card py-1 pl-1 pr-3 text-[15px] font-semibold text-foreground hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="menu-compte-bouton flex min-h-11 items-center gap-2 rounded-full border border-input bg-card py-1 pl-1 pr-3 text-[15px] font-semibold text-foreground hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary text-sm font-bold uppercase text-primary-foreground">
           {(nom?.trim()[0] ?? '·').toUpperCase()}
         </span>
         <span className="max-[560px]:sr-only">{t('Mon compte')}</span>
-        <span aria-hidden="true" className={cn('text-xs transition-transform', ouvert && 'rotate-180')}>
+        <span aria-hidden="true" className={cn('chevron-compte text-xs transition-transform', ouvert && 'rotate-180')}>
           ▾
         </span>
       </button>

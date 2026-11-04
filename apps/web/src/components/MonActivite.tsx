@@ -31,7 +31,7 @@ function Bloc({
         <ul className="lignes-activite">
           {bloc.elements.map((l) => (
             <li key={l.id + (l.litige_id ?? '')}>
-              <Link href={l.conversation_id ? `/messages/${l.conversation_id}` : '/reservations'}>
+              <Link href={l.conversation_id ? `/messages/${l.conversation_id}?reservation=${l.id}` : '/reservations'}>
                 <strong>{l.client}</strong>
                 <span className="secondaire">
                   {[l.urgence ? t('Dès que possible') : resumeCreneau(o, l), l.prestation_titre ? o.catalogue(l.prestation_titre) : null]

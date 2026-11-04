@@ -1,6 +1,8 @@
 'use client';
 import { demandeDepassee, nomClient, teteDeSerie } from '@presta/schemas';
-import { use, useCallback, useEffect, useRef, useState } from 'react';
+import { use, useCallback, useEffect, useRef, useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { contexteFilWeb } from '@/lib/contexte-fil';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import type { Message, Proposition } from '@presta/types';
@@ -212,13 +214,15 @@ function PieceJointe({ m, o }: { m: Message; o: Outils }) {
 
 const PAGE_MESSAGES = 50;
 
-function FilConversation({ id, moi }: { id: string; moi: User }) {
+function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: User; reservationChoisie?: string }) {
   const o = useOutils();
   const { t } = o;
   const supabase = supabaseNavigateur();
   const [conversation, setConversation] = useState<Conversation | null | undefined>(undefined);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [echecFil, setEchecFil] = useState(false);
+  const [echecContexte, setEchecContexte] = useState(false);
+  const requeteContexte = useRef(0);
   const [toutCharge, setToutCharge] = useState(false);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
   const [propositions, setPropositions] = useState<Proposition[]>([]);
@@ -256,7 +260,9 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const fichier = useRef<HTMLInputElement>(null);
 
   const chargerContexte = useCallback(async () => {
-    const [{ data: c }, { data: r }] = await Promise.all([
+    const numero = ++requeteContexte.current;
+    try {
+    const [{ data: c, error: erreurConversation }, { data: r, error: erreurReservations }] = await Promise.all([
       supabase
         .from('conversations')
         .select('id, client_id, prestataire_id, prestataire:prestataires(nom_entreprise, profil_id, categories(label)), client:profils!conversations_client_id_fkey(nom_complet)')
@@ -264,6 +270,9 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
         .maybeSingle(),
       supabase.from('reservations').select(SELECTION_RESERVATION).eq('conversation_id', id).order('created_at', { ascending: false }),
     ]);
+    if (requeteContexte.current !== numero) return;
+    if (erreurConversation || erreurReservations) return setEchecContexte(true);
+    setEchecContexte(false);
     setConversation((c as unknown as Conversation) ?? null);
     const liste = (r ?? []) as unknown as ReservationListee[];
     setReservations(liste);
@@ -275,9 +284,11 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
           'reservation_id',
           liste.map((x) => x.id),
         );
-      setPropositions((p ?? []) as Proposition[]);
+      if (requeteContexte.current === numero) setPropositions((p ?? []) as Proposition[]);
     }
+    } catch { if (requeteContexte.current === numero) setEchecContexte(true); }
   }, [supabase, id]);
+  useEffect(() => () => { requeteContexte.current += 1; }, []);
 
   const marquerLus = useCallback(async () => {
     await supabase.from('messages').update({ lu_le: new Date().toISOString() }).eq('conversation_id', id).is('lu_le', null).neq('auteur_id', moi.id);
@@ -355,6 +366,7 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
       </div>
     );
   }
+  if (echecContexte) return <ErreurChargement onReessayer={chargerContexte} />;
   if (conversation === undefined || messages === null) return <Chargement />;
   if (conversation === null) {
     return (
@@ -368,23 +380,17 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   const nom = jeSuisClient ? conversation.prestataire?.nom_entreprise ?? t('Prestataire') : nomClient(conversation.client?.nom_complet, conversation.client_id, t('Client'));
   const parId = new Map(reservations.map((r) => [r.id, r]));
   const parDevis = new Map(propositions.map((p) => [p.id, p]));
-  const enCours =
-    reservations.filter((r) => r.statut === 'en_attente' || r.statut === 'confirmee').sort((a, b) => a.date_evenement.localeCompare(b.date_evenement))[0] ?? null;
-  const courante = enCours ?? reservations[0] ?? null;
-  const aRepondre = !jeSuisClient ? reservations.find((r) => r.statut === 'en_attente' && teteDeSerie(r, reservations)) ?? null : null;
+  const { courante, enCours, aRepondre, aCloturer, aValider, declaree, contestee } = contexteFilWeb(reservations, moi.id, reservationChoisie);
+  if (reservationChoisie !== undefined && !courante) {
+    return <div className="page etroite vide">
+      <h2>{t('Cette réservation n’est pas accessible dans cette conversation.')}</h2>
+      <Link className="bouton vide" href={`/messages/${id}`}>{t('Afficher la conversation')}</Link>
+    </div>;
+  }
   const devisEnAttente = aRepondre ? propositions.find((p) => p.reservation_id === aRepondre.id && p.statut === 'envoyee' && !estExpiree(p)) ?? null : null;
   const surDevis = aRepondre?.prestation_mecanique === 'devis';
   // Créneau déjà commencé : le serveur refuserait la confirmation (27/10/2026). Reste « Refuser ».
   const depassee = aRepondre ? demandeDepassee(aRepondre) : false;
-  const aujourdhui = new Date().toISOString().slice(0, 10);
-  // Le jour venu, le prestataire déclare la prestation terminée ; le client la
-  // confirme, ou signale un problème (docs/cloture/analyse.md).
-  const aCloturer = !jeSuisClient
-    ? reservations.find((r) => r.statut === 'confirmee' && r.etat_prestation === 'a_venir' && r.date_evenement.slice(0, 10) <= aujourdhui) ?? null
-    : null;
-  const aValider = jeSuisClient ? reservations.find((r) => r.etat_prestation === 'declaree_terminee') ?? null : null;
-  const declaree = !jeSuisClient ? reservations.find((r) => r.etat_prestation === 'declaree_terminee') ?? null : null;
-  const contestee = reservations.find((r) => r.etat_prestation === 'contestee') ?? null;
   const dernierDeMoi = [...messages].reverse().find((m) => m.auteur_id === moi.id);
 
   async function terminer(fonction: 'declarer_prestation_terminee' | 'valider_prestation', reservationId: string) {
@@ -469,11 +475,11 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
           </Link>
           <h1 style={{ fontSize: 28 }}>{nom}</h1>
           <p className="secondaire">
-            {[courante ? momentDemande(o, courante) : null, o.catalogue(conversation.prestataire?.categories?.label)].filter(Boolean).join(' · ')}
+            {[!reservationChoisie && reservations.length > 1 ? t('{nombre} réservations', { nombre: reservations.length }) : courante ? momentDemande(o, courante) : null, o.catalogue(conversation.prestataire?.categories?.label)].filter(Boolean).join(' · ')}
           </p>
         </div>
         <div className="ligne">
-          {courante ? <span className={`statut ${courante.statut}`}>{libelleStatut(o, courante.statut)}</span> : null}
+          {courante && (reservationChoisie || reservations.length === 1) ? <span className={`statut ${courante.statut}`}>{libelleStatut(o, courante.statut)}</span> : null}
           {jeSuisClient && !enCours && !bloqueParMoi ? (
             <Link className="bouton vide petit" href={`/prestataires/${conversation.prestataire_id}/reserver`}>
               {t('Réserver')}
@@ -709,7 +715,12 @@ function FilConversation({ id, moi }: { id: string; moi: User }) {
   );
 }
 
+function FilSelectionne({ id, moi }: { id: string; moi: User }) {
+  const reservation = useSearchParams().get('reservation') ?? undefined;
+  return <FilConversation key={JSON.stringify([id, moi.id, reservation ?? null])} id={id} moi={moi} reservationChoisie={reservation} />;
+}
+
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <Connecte>{(moi) => <FilConversation id={id} moi={moi} />}</Connecte>;
+  return <Suspense fallback={<Chargement />}><Connecte>{(moi) => <FilSelectionne id={id} moi={moi} />}</Connecte></Suspense>;
 }

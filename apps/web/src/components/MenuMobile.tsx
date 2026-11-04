@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from './Langue';
 import { cn } from '@/lib/utils';
+import { useActivite } from './ContexteActivite';
+import { CompteurActivite } from './SignauxActivite';
 
 /**
  * Navigation du téléphone (08/10/2026) : un bouton « Menu » dans l'en-tête, qui
@@ -16,6 +18,7 @@ export function MenuMobile({ liens, visiteur }: { liens: { href: string; libelle
   const t = useT();
   const id = useId();
   const chemin = usePathname();
+  const { messages } = useActivite();
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const panneau = useRef<HTMLDivElement>(null);
@@ -81,6 +84,7 @@ export function MenuMobile({ liens, visiteur }: { liens: { href: string; libelle
               <Link
                 key={l.href}
                 href={l.href}
+                aria-label={l.href === '/messages' && messages ? t('Messages non lus : {n}', { n: messages }) : undefined}
                 aria-current={actif ? 'page' : undefined}
                 className={cn(
                   'flex min-h-12 items-center justify-between border-b border-border text-[17px] text-foreground no-underline last:border-b-0',
@@ -88,6 +92,7 @@ export function MenuMobile({ liens, visiteur }: { liens: { href: string; libelle
                 )}
               >
                 {l.libelle}
+                {l.href === '/messages' ? <CompteurActivite nombre={messages} /> : null}
                 <span aria-hidden="true" className="text-muted-foreground">
                   ›
                 </span>
