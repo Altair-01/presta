@@ -48,7 +48,7 @@ test('clôture : le prestataire déclare, le client confirme, l’équipe voit l
     const pageClient = await contexte.newPage();
     await seConnecter(pageClient, client, '/reservations');
     await pageClient.getByRole('link', { name: 'Confirmer la prestation' }).click();
-    await expect(pageClient).toHaveURL(new RegExp(`/messages/${resa!.conversation_id}$`));
+    await expect(pageClient).toHaveURL(new RegExp(`/messages/${resa!.conversation_id}\\?reservation=${resa!.id}$`));
     await pageClient.getByRole('button', { name: 'Confirmer la prestation' }).click();
     await expect(pageClient.getByText('vous reconnaissez que la prestation indiquée a été réalisée')).toBeVisible();
     await pageClient.getByRole('button', { name: 'Confirmer', exact: true }).click();

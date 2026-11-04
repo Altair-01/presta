@@ -10,11 +10,12 @@ import { GererCookies } from '@/components/BandeauCookies';
 import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { lien } from '@/lib/seo';
 import { moiServeur } from '@/lib/session-serveur';
+import { FournisseurActivite } from '@/components/FournisseurActivite';
 
 /** La plateforme : en-tête, contenu, pied de page (aide, textes juridiques, contact, langue). */
 export default async function Site({ children }: { children: React.ReactNode }) {
   const [moi, t, langue] = await Promise.all([moiServeur(), tServeur(), langueServeur()]);
-  return (
+  const contenu = (
     <>
       <Entete moi={moi} />
       <SynchroLangue compte={moi?.id ?? null} />
@@ -51,4 +52,5 @@ export default async function Site({ children }: { children: React.ReactNode }) 
       </footer>
     </>
   );
+  return moi ? <FournisseurActivite compteInitial={moi.id}>{contenu}</FournisseurActivite> : contenu;
 }
