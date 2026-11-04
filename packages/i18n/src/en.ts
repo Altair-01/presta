@@ -7,6 +7,7 @@
  */
 export const en: Record<string, string> = {
   'Nouveau message': 'New message',
+  'Nouveaux messages': 'New messages',
   '{nombre} nouveaux messages': '{nombre} new messages',
   '{nombre} réservations': '{nombre} bookings',
   // Badges, statuts, composants
