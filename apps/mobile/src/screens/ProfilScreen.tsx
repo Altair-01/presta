@@ -52,16 +52,19 @@ const MOTS_ETAT: Record<EtatEtape, string> = {
   en_cours: t('En cours'),
   conseille: t('Conseillé'),
   bloque: t('Plus tard'),
+  // Le mot est dans la valeur (« Chargement… », « Lecture impossible »).
+  inconnu: '',
 };
 
 /**
  * L'activité du prestataire, à part de son profil personnel : quatre étapes et
  * leur état réel (forme, mot et couleur), puis la prochaine à faire.
  */
-function PreparationActivite({ fiche, statutDossier, preparation }: {
+function PreparationActivite({ fiche, statutDossier, preparation, onReessayer }: {
   fiche: { verifie: boolean } | null;
   statutDossier: Verification['statut'] | null | undefined;
-  preparation: { prestationsActives: number | null; horairesPublies: boolean | null };
+  preparation: { prestationsActives: number | undefined; horairesPublies: boolean | undefined; echec: boolean };
+  onReessayer: () => void;
 }) {
   const navigation = useNav();
   const { c } = useTheme();
@@ -78,12 +81,13 @@ function PreparationActivite({ fiche, statutDossier, preparation }: {
     verifiee: t('Vérifiée'),
     dossier: LIBELLES_STATUT_VERIFICATION,
     invisible: t('Les clients voient votre fiche une fois vérifiée par l’équipe.'),
-    enLecture: '…',
+    enLecture: t('Chargement…'),
+    illisible: t('Lecture impossible'),
   });
   const faites = etapes.filter((e) => e.etat === 'fait').length;
   const suivante = prochaineEtape(etapes);
   const couleur: Record<EtatEtape, string> = {
-    fait: c.succes, a_faire: c.accent, en_cours: c.laitonTexte, conseille: c.texteSecondaire, bloque: c.texteTertiaire,
+    fait: c.succes, a_faire: c.accent, en_cours: c.laitonTexte, conseille: c.texteSecondaire, bloque: c.texteTertiaire, inconnu: c.texteTertiaire,
   };
   return (
     <Groupe titre={t('Espace prestataire')}>
@@ -93,7 +97,13 @@ function PreparationActivite({ fiche, statutDossier, preparation }: {
           {t('{n} sur {total} étapes terminées', { n: faites, total: etapes.length })}
           {fiche && !fiche.verifie ? ` · ${t('Fiche non visible des clients pour l’instant')}` : ''}
         </Typo>
-        {suivante ? (
+        {preparation.echec ? (
+          // Lecture ratée : un nouvel essai, pas une étape tirée de données non lues.
+          <View style={styles.actions} accessibilityLiveRegion="polite">
+            <Typo niveau="footnote" ton="secondaire">{t('Impossible de charger ces informations.')}</Typo>
+            <Button variante="secondaire" label={t('Réessayer')} onPress={onReessayer} />
+          </View>
+        ) : suivante ? (
           <View style={styles.actions}>
             <Button
               label={t('Continuer : {etape}', { etape: TITRES_ETAPE[suivante.cle] })}
@@ -123,7 +133,7 @@ export function ProfilScreen() {
   const { fiche, erreur: erreurFiche, recharger } = useMaFiche();
   const { contact, recharger: rechargerContact } = useCoordonnees(session?.user.id);
   const smsActif = useSmsActif();
-  const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
+  const { verification, echec: echecVerification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
   const preparation = usePreparation(profil?.role === 'prestataire' ? fiche?.id : undefined);
   const rechargerPreparation = preparation.recharger;
   // L'équipe se reconnaît comme sur le site (admin_moi) : consulter les
@@ -274,7 +284,7 @@ export function ProfilScreen() {
         <View style={styles.colonnes}>
           <View style={styles.colonne}>
           {profil?.role === 'prestataire' && !ficheEnLecture ? (
-            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={preparation} />
+            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={{ ...preparation, echec: preparation.echec || echecVerification }} onReessayer={toutRecharger} />
           ) : null}
 
           {facteurAValider ? (
@@ -309,7 +319,7 @@ export function ProfilScreen() {
       ) : (
         <>
           {profil?.role === 'prestataire' && !ficheEnLecture ? (
-            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={preparation} />
+            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={{ ...preparation, echec: preparation.echec || echecVerification }} onReessayer={toutRecharger} />
           ) : null}
 
           {facteurAValider ? (

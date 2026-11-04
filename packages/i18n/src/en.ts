@@ -39,6 +39,7 @@ export const en: Record<string, string> = {
   'Planning modifié, pas encore enregistré.': 'Schedule changed, not saved yet.',
   'À rassembler': 'What you need',
   '{n} sur {total} éléments obligatoires': '{n} of {total} required items',
+  'Lecture impossible': 'Couldn’t be loaded',
   // Badges, statuts, composants
   'Prestataire vérifié': 'Verified provider',
   'Profil vérifié par l’équipe': 'Profile verified by our team',
