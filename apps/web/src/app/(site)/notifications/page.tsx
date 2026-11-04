@@ -144,6 +144,7 @@ function Liste({ moi }: { moi: User }) {
     let erreurLitiges = false;
     if (liste.some((n) => n.type === 'litige' && n.reservation)) {
       // Les tables des litiges sont privées : seule l'API des parties y donne accès.
+      try {
       const { data: dossiers, error: erreurDossiers } = await supabase.rpc('mes_litiges');
       if (requete.current !== numero) return;
       erreurLitiges = !!erreurDossiers;
@@ -154,7 +155,9 @@ function Liste({ moi }: { moi: User }) {
             .map((l) => ({ id: l.id, created_at: l.cree_le }));
         }
       }
+      } catch { erreurLitiges = true; }
     }
+    if (requete.current !== numero) return;
     setEchec(erreurLitiges);
     setNotifications(liste);
     } catch { if (requete.current === numero) setEchec(true); }
@@ -166,7 +169,7 @@ function Liste({ moi }: { moi: User }) {
     const rafraichir = () => { clearTimeout(minuterie); minuterie = setTimeout(() => { void charger(); }, 250); };
     const canal = supabase.channel(`notifications-page-${moi.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `destinataire_id=eq.${moi.id}` }, rafraichir)
-      .subscribe();
+      .subscribe((statut) => { if (statut === 'SUBSCRIBED') rafraichir(); });
     const retour = () => { if (document.visibilityState === 'visible') rafraichir(); };
     window.addEventListener('focus', retour);
     document.addEventListener('visibilitychange', retour);
