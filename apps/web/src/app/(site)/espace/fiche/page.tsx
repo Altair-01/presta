@@ -13,6 +13,8 @@ import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
 import { ErreurChargement } from '@/components/ErreurChargement';
+import { useModifications } from '@/lib/client/useModifications';
+import { AbandonModifications } from '@/components/AbandonModifications';
 
 const PHOTOS_MAX = 10;
 const MARQUE = '/object/public/fiches/';
@@ -48,6 +50,7 @@ function Formulaire({ moi }: { moi: User }) {
   const [echec, setEchec] = useState(false);
   const [essai, setEssai] = useState(0);
   const fichier = useRef<HTMLInputElement>(null);
+  const modifications = useModifications(JSON.stringify([nom, metierId, metierLibre, region, ville, quartier, description, tarif, zones, photos]), fiche !== undefined);
 
   // Ménage du stockage. Une photo déjà publiée n'est effacée qu'une fois la
   // fiche enregistrée sans elle : jusque-là, la fiche en ligne la montre
@@ -152,6 +155,7 @@ function Formulaire({ moi }: { moi: User }) {
   }
 
   async function enregistrer() {
+    if (envoi || envoiPhotos) return;
     const saisie = fichePrestataire.safeParse({
       nom_entreprise: nom,
       category_id: metierId ?? '',
@@ -179,14 +183,19 @@ function Formulaire({ moi }: { moi: User }) {
       setEnvoi(false);
       return setErreur(t('Nommez votre métier'));
     }
-    const { error } = fiche
-      ? await supabase.from('prestataires').update(valeurs).eq('id', fiche.id)
-      : await supabase.from('prestataires').insert({ ...valeurs, profil_id: moi.id });
+    let erreurEnregistrement = false;
+    try {
+      const { error } = fiche
+        ? await supabase.from('prestataires').update(valeurs).eq('id', fiche.id).select('id').single()
+        : await supabase.from('prestataires').insert({ ...valeurs, profil_id: moi.id }).select('id').single();
+      erreurEnregistrement = !!error;
+    } catch { erreurEnregistrement = true; }
     setEnvoi(false);
-    if (error) return setErreur(t('Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.'));
+    if (erreurEnregistrement) return setErreur(t('Fiche non enregistrée. Vérifiez votre connexion, puis réessayez.'));
     effacer(enLigne.current.filter((url) => !saisie.data.photos.includes(url)));
     enLigne.current = saisie.data.photos;
-    router.push(fiche ? '/espace/prestations' : '/espace/verification');
+    modifications.accepter();
+    router.push('/espace');
     router.refresh();
   }
 
@@ -201,6 +210,9 @@ function Formulaire({ moi }: { moi: User }) {
 
   return (
     <div className="page etroite">
+      <Link href="/espace">← {t('Préparation de votre activité')}</Link>
+      <fieldset className="formulaire-activite" disabled={envoi || !!envoiPhotos}>
+      <legend className="visuellement-cache">{fiche ? t('Ma fiche') : t('Créer ma fiche')}</legend>
       <div className="pile">
         <h1>{fiche ? t('Ma fiche') : t('Créer ma fiche')}</h1>
         <p className="secondaire">{t('Ce que les clients voient avant de vous réserver.')}</p>
@@ -337,13 +349,16 @@ function Formulaire({ moi }: { moi: User }) {
         <input value={zones} placeholder={t('Dakar, Rufisque, Saly (séparées par des virgules)')} onChange={(e) => setZones(e.target.value)} />
       </label>
       {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
+      {modifications.modifie ? <p className="secondaire" role="status">{t('Modifications non enregistrées.')}</p> : null}
       <button className="bouton plein" disabled={envoi} onClick={enregistrer} style={{ justifySelf: 'start' }}>
         {t('Enregistrer')}
       </button>
+      </fieldset>
+      <AbandonModifications etat={modifications} />
     </div>
   );
 }
 
 export default function Page() {
-  return <Connecte>{(moi) => <Formulaire moi={moi} />}</Connecte>;
+  return <Connecte>{(moi) => <Formulaire key={moi.id} moi={moi} />}</Connecte>;
 }

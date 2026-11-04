@@ -158,6 +158,7 @@ function Dossier({ moi }: { moi: User }) {
 
   return (
     <div className="page etroite">
+      <Link href="/espace">← {t('Préparation de votre activité')}</Link>
       <div className="pile">
         <h1>{t('Vérification')}</h1>
         <p className="secondaire">{libelleStatut}</p>

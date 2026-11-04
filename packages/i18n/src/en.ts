@@ -6,6 +6,14 @@
  * devis, « booking » pour réservation, « request » pour demande.
  */
 export const en: Record<string, string> = {
+  'Les modifications de cette page ne seront pas conservées.': 'Changes on this page will not be kept.',
+  'Quitter sans enregistrer': 'Leave without saving',
+  'Créée': 'Created',
+  'Préparation de votre activité': 'Prepare your business',
+  'Préparez votre activité, une étape à la fois.': 'Prepare your business, one step at a time.',
+  'Certaines informations n’ont pas pu être actualisées.': 'Some information could not be refreshed.',
+  'Mon profil personnel': 'My personal profile',
+  'Quitter sans enregistrer vos modifications ?': 'Leave without saving your changes?',
   'Nouveau message': 'New message',
   'Nouveaux messages': 'New messages',
   '{nombre} nouveaux messages': '{nombre} new messages',

@@ -51,6 +51,7 @@ function Liste({ moi }: { moi: User }) {
   }
   return (
     <div className="page etroite">
+      <Link href="/espace">← {t('Préparation de votre activité')}</Link>
       <div className="pile">
         <h1>{t('Mes prestations')}</h1>
         <p className="secondaire">{t('Ce que vos clients peuvent réserver')}</p>
