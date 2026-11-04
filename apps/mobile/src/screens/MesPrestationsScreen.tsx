@@ -20,17 +20,17 @@ export function MesPrestationsScreen({ navigation }: Props) {
   const mep = useMiseEnPage();
   const largeurCase = grille(mep.largeurContenu('large'), 320, 3, spacing.sm).largeur;
   const { c } = useTheme();
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const { prestations, echec, recharger } = usePrestations(fiche?.id);
 
   // Au retour de l'édition, la liste doit refléter ce qui vient d'être enregistré.
   useFocusEffect(useCallback(() => recharger(), [recharger]));
 
-  if (echec) {
+  if (echec || (erreurFiche && fiche === undefined)) {
     return (
       <Screen>
         <EnTete titre={t('Mes prestations')} />
-        <EtatEchec onReessayer={recharger} />
+        <EtatEchec onReessayer={() => { rechargerFiche(); recharger(); }} />
       </Screen>
     );
   }

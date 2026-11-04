@@ -4,13 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ChampDemande, FormeTemps, Mecanique, ReglePrix } from '@presta/types';
 import { prestation as schemaPrestation, optionPrestation as schemaOption } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, Segment, Icone } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, EtatEchec, Segment, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
 import { gabaritDuMetier, LIBELLES_REGLE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
 import { useMargeClavier } from '../lib/clavier';
+import { useConfirmerAbandon } from '../lib/abandon';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Prestation'>;
@@ -47,14 +48,17 @@ function nombre(saisie: string): number | undefined {
 }
 
 /** Création et modification d'une prestation, options comprises. */
-export function PrestationScreen({ route, navigation }: Props) {
+export function PrestationScreen({ route }: Props) {
   const { prestationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const margeClavier = useMargeClavier(insets.bottom);
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
 
   const [pret, setPret] = useState(false);
+  // Relecture ratée (hors ligne) : un essai de plus relance la lecture.
+  const [echecLecture, setEchecLecture] = useState(false);
+  const [essai, setEssai] = useState(0);
   const [titre, setTitre] = useState('');
   const [description, setDescription] = useState('');
   const [mecanique, setMecanique] = useState<Mecanique>('demande');
@@ -72,6 +76,14 @@ export function PrestationScreen({ route, navigation }: Props) {
   const [champs, setChamps] = useState<ChampDemande[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  // La saisie telle qu'elle était prête (relue, ou tirée du gabarit du métier) : point de comparaison.
+  const courante = JSON.stringify({ titre, description, mecanique, forme, urgence, recurrence, regle, prix, prixMax, unite, duree, actif, options, champs });
+  const [depart, setDepart] = useState<string | null>(null);
+  useEffect(() => {
+    if (pret && depart === null) setDepart(courante);
+  }, [pret, depart, courante]);
+  const modifie = depart !== null && courante !== depart;
+  const sortir = useConfirmerAbandon(modifie);
 
   // Existante : on la relit. Nouvelle : on part du gabarit du métier.
   useEffect(() => {
@@ -84,8 +96,10 @@ export function PrestationScreen({ route, navigation }: Props) {
         .select('*, prestation_options(*)')
         .eq('id', prestationId)
         .maybeSingle()
-        .then(({ data }) => {
-          if (!vivant || !data) return;
+        .then(({ data, error }) => {
+          if (!vivant) return;
+          if (error) return setEchecLecture(true);
+          if (!data) return;
           setTitre(data.titre);
           setDescription(data.description ?? '');
           setMecanique(data.mecanique as Mecanique);
@@ -126,7 +140,7 @@ export function PrestationScreen({ route, navigation }: Props) {
     return () => {
       vivant = false;
     };
-  }, [fiche, prestationId]);
+  }, [fiche, prestationId, essai]);
 
   async function enregistrer() {
     if (!fiche) return;
@@ -197,7 +211,7 @@ export function PrestationScreen({ route, navigation }: Props) {
     if (erreurs.some((r) => r?.error)) {
       return setErreur(t('Prestation enregistrée, mais certaines options non. Réessayez.'));
     }
-    navigation.goBack();
+    sortir();
   }
 
   function supprimer() {
@@ -210,12 +224,20 @@ export function PrestationScreen({ route, navigation }: Props) {
         onPress: async () => {
           const { error } = await supabase.from('prestations').delete().eq('id', prestationId);
           if (error) return setErreur(t('Suppression impossible. Réessayez.'));
-          navigation.goBack();
+          sortir();
         },
       },
     ]);
   }
 
+  if ((erreurFiche && fiche === undefined) || echecLecture) {
+    return (
+      <Screen>
+        <EnTete titre={prestationId ? t('Prestation') : t('Nouvelle prestation')} />
+        <EtatEchec onReessayer={() => { setEchecLecture(false); rechargerFiche(); setEssai((n) => n + 1); }} />
+      </Screen>
+    );
+  }
   if (fiche === undefined || !pret) {
     return (
       <Screen>
@@ -386,16 +408,19 @@ export function PrestationScreen({ route, navigation }: Props) {
             />
           </View>
 
-          {erreur ? (
-            <Typo niveau="footnote" ton="erreur">
-              {erreur}
-            </Typo>
-          ) : null}
-
           {prestationId ? <Button label={t('Supprimer la prestation')} variante="destructif" onPress={supprimer} /> : null}
         </ScrollView>
 
         <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+          {/* À côté du bouton : l'erreur reste visible même quand le formulaire est défilé plus haut. */}
+          {erreur ? (
+            <Typo niveau="footnote" ton="erreur" accessibilityLiveRegion="polite">
+              {erreur}
+            </Typo>
+          ) : modifie ? (
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Modifications non enregistrées.')}</Typo>
+          ) : null}
           <Button label={t('Enregistrer')} onPress={enregistrer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>
@@ -412,5 +437,5 @@ const styles = StyleSheet.create({
   bascule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.carte, padding: spacing.sm },
   optionChamps: { flex: 1, gap: spacing.xs },
-  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  action: { paddingHorizontal: spacing.ecran, paddingTop: spacing.sm, gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
 });

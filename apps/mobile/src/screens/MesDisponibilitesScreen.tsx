@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Disponibilite } from '@presta/types';
 import { plageHebdo } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Calendrier, Icone, Chargement, Etat, Chip } from '../components';
+import { Screen, Typo, Button, EnTete, Calendrier, Icone, Chargement, Etat, EtatEchec, Chip } from '../components';
 import { radius, size, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
@@ -13,6 +13,7 @@ import { hhmm, heureLisible, iso, useCalendrier } from '../lib/calendrier';
 import { dateCourte } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
 import { t } from '../lib/langue';
+import { useConfirmerAbandon } from '../lib/abandon';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MesDisponibilites'>;
 type Jour = { ouvert: boolean; debut: number; fin: number };
@@ -58,7 +59,7 @@ export function MesDisponibilitesScreen(_: Props) {
   const mep = useMiseEnPage();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const [semaine, setSemaine] = useState<Jour[] | null>(null);
   const [exceptions, setExceptions] = useState<Disponibilite[]>([]);
   const [annee, setAnnee] = useState(new Date().getFullYear());
@@ -71,9 +72,13 @@ export function MesDisponibilitesScreen(_: Props) {
   const [echec, setEchec] = useState(false);
   // Clients servis en même temps : un salon à trois fauteuils en prend trois à 10 h.
   const [capacite, setCapacite] = useState(1);
+  // Semaine et capacité telles qu'enregistrées : ce qui en diffère n'est pas encore sauvé.
+  const [enregistre, setEnregistre] = useState<{ semaine: Jour[]; capacite: number } | null>(null);
   useEffect(() => {
     if (fiche) setCapacite(fiche.capacite);
   }, [fiche]);
+  const modifie = !!enregistre && !!semaine && JSON.stringify({ semaine, capacite }) !== JSON.stringify(enregistre);
+  useConfirmerAbandon(modifie);
   const { jours, recharger: rechargerCalendrier } = useCalendrier(fiche?.id, annee, mois);
 
   const charger = useCallback(async () => {
@@ -94,6 +99,7 @@ export function MesDisponibilitesScreen(_: Props) {
       plan[p.jour_semaine - 1] = { ouvert: true, debut: minutes(p.heure_debut), fin: minutes(p.heure_fin) };
     }
     setSemaine(plan);
+    setEnregistre((avant) => ({ semaine: plan, capacite: avant?.capacite ?? fiche.capacite }));
     setExceptions(except ?? []);
     rechargerCalendrier();
   }, [fiche, rechargerCalendrier]);
@@ -123,6 +129,7 @@ export function MesDisponibilitesScreen(_: Props) {
     // Une seule transaction côté serveur : le planning est remplacé en entier, ou pas du tout.
     const { error } = await supabase.rpc('enregistrer_semaine', { plages, ...(capacite !== fiche.capacite ? { capacite } : {}) });
     setEnvoi(false);
+    if (!error) setEnregistre({ semaine, capacite });
     setMessage(
       error
         ? { ton: 'erreur', texte: t('Planning non enregistré. Vérifiez votre connexion.') }
@@ -149,6 +156,14 @@ export function MesDisponibilitesScreen(_: Props) {
           explication={t('Rien n’a été modifié. Vérifiez votre connexion, puis réessayez.')}
           action={{ label: t('Réessayer'), onPress: charger }}
         />
+      </Screen>
+    );
+  }
+  if (erreurFiche && fiche === undefined) {
+    return (
+      <Screen>
+        <EnTete titre={t('Mes disponibilités')} />
+        <EtatEchec onReessayer={rechargerFiche} />
       </Screen>
     );
   }
@@ -245,9 +260,12 @@ export function MesDisponibilitesScreen(_: Props) {
               </View>
             </View>
             {message ? (
-              <Typo niveau="footnote" ton={message.ton}>
+              <Typo niveau="footnote" ton={message.ton} accessibilityLiveRegion="polite">
                 {message.texte}
               </Typo>
+            ) : modifie ? (
+              <Typo niveau="footnote" ton="secondaire">
+                {t('Planning modifié, pas encore enregistré.')}</Typo>
             ) : null}
             <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
             </View>
@@ -354,9 +372,12 @@ export function MesDisponibilitesScreen(_: Props) {
               </View>
             </View>
             {message ? (
-              <Typo niveau="footnote" ton={message.ton}>
+              <Typo niveau="footnote" ton={message.ton} accessibilityLiveRegion="polite">
                 {message.texte}
               </Typo>
+            ) : modifie ? (
+              <Typo niveau="footnote" ton="secondaire">
+                {t('Planning modifié, pas encore enregistré.')}</Typo>
             ) : null}
             <Button variante="secondaire" label={t('Enregistrer le planning')} onPress={enregistrerSemaine} loading={envoi} />
             <Typo niveau="title3" style={styles.titreSection}>

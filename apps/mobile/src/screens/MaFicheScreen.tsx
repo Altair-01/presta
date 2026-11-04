@@ -3,7 +3,7 @@ import { Platform, View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
-import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, BadgeVerifie, Icone, PhotoEntiere, Visionneuse } from '../components';
+import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, EtatEchec, BadgeVerifie, Icone, PhotoEntiere, Visionneuse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
@@ -13,6 +13,7 @@ import { envoyerPhoto, supprimerPhotos, PHOTOS_MAX } from '../lib/photos';
 import { choisirImages, demanderSourceImage } from '../lib/image';
 import type { RootStackParamList } from '../navigation/types';
 import { useMargeClavier } from '../lib/clavier';
+import { memeSaisie, useConfirmerAbandon } from '../lib/abandon';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
@@ -25,7 +26,7 @@ export function MaFicheScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const margeClavier = useMargeClavier(insets.bottom);
-  const { fiche, uid } = useMaFiche();
+  const { fiche, uid, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const { familles } = useCatalogue();
   const regions = useRegions();
 
@@ -50,6 +51,8 @@ export function MaFicheScreen({ navigation }: Props) {
   // encore. Une photo envoyée puis retirée avant l'enregistrement n'a jamais
   // été publiée : on l'efface aussitôt. Rien ne s'efface en quittant l'écran.
   const enLigne = useRef<string[]>([]);
+  // La fiche dont les champs ont été remplis : avant, rien n'est « modifié ».
+  const [remplie, setRemplie] = useState<typeof fiche>(undefined);
 
   useEffect(() => {
     if (!fiche) return;
@@ -64,7 +67,27 @@ export function MaFicheScreen({ navigation }: Props) {
     setTarif(fiche.a_partir_de_fcfa === null ? '' : String(fiche.a_partir_de_fcfa));
     setZones(fiche.zones_intervention.join(', '));
     setPhotos(fiche.photos);
+    setRemplie(fiche);
   }, [fiche]);
+
+  // Point de départ de la saisie : la fiche lue, ou les valeurs d'une fiche nouvelle.
+  const depart = useMemo(() => ({
+    nom: fiche?.nom_entreprise ?? '',
+    metierId: fiche?.category_id ?? null,
+    metierLibre: fiche?.metier_libre ?? '',
+    description: fiche?.description ?? '',
+    quartier: fiche?.quartier ?? '',
+    ville: fiche ? fiche.ville ?? '' : t('Dakar'),
+    region: fiche?.region ?? 'dakar',
+    tarif: fiche?.a_partir_de_fcfa == null ? '' : String(fiche.a_partir_de_fcfa),
+    zones: fiche?.zones_intervention.join(', ') ?? '',
+    photos: fiche?.photos ?? [],
+  }), [fiche]);
+  const modifie = fiche !== undefined && (fiche === null || remplie === fiche) && !memeSaisie(
+    { nom, metierId, metierLibre, description, quartier, ville, region, tarif, zones, photos },
+    depart,
+  );
+  const sortir = useConfirmerAbandon(modifie);
 
   const metiers = useMemo(
     () => (familles ?? []).flatMap((f) => f.metiers.map((m) => ({ ...m, famille: f.label }))),
@@ -147,14 +170,14 @@ export function MaFicheScreen({ navigation }: Props) {
     const retirees = enLigne.current.filter((url) => !saisie.data.photos.includes(url));
     enLigne.current = saisie.data.photos;
     void supprimerPhotos(retirees);
-    navigation.goBack();
+    sortir();
   }
 
   if (fiche === undefined) {
     return (
       <Screen>
         <EnTete titre={t('Ma fiche')} />
-        <Chargement />
+        {erreurFiche ? <EtatEchec onReessayer={rechargerFiche} /> : <Chargement />}
       </Screen>
     );
   }
@@ -348,9 +371,12 @@ export function MaFicheScreen({ navigation }: Props) {
 
         <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {erreur ? (
-            <Typo niveau="footnote" ton="erreur">
+            <Typo niveau="footnote" ton="erreur" accessibilityLiveRegion="polite">
               {erreur}
             </Typo>
+          ) : modifie ? (
+            <Typo niveau="footnote" ton="secondaire">
+              {t('Modifications non enregistrées.')}</Typo>
           ) : null}
           <Button label={fiche ? t('Enregistrer') : t('Créer ma fiche')} onPress={enregistrer} loading={envoi} />
         </View>
