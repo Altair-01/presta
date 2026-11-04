@@ -14,8 +14,9 @@ import {
   Segment,
   MonActivite,
 } from '../components';
+import { useMargeSousTabBar } from '../lib/tabBar';
 import { useMonActivite } from '../lib/activite';
-import { mise, radius, size, spacing, useTheme } from '../theme';
+import { mise, radius, spacing, useTheme } from '../theme';
 import { useMiseEnPage } from '../lib/miseEnPage';
 import { FilScreen } from './FilScreen';
 import { useProfil } from '../lib/profil';
@@ -104,6 +105,7 @@ function noteDe(r: ReservationListee, pourLePrestataire: boolean, tete = true): 
 type FilProps = ComponentProps<typeof FilScreen>;
 
 export function ReservationsScreen() {
+  const margeTabBar = useMargeSousTabBar();
   const navigation = useNav();
   const { c } = useTheme();
   const { session, profil } = useProfil();
@@ -215,7 +217,7 @@ export function ReservationsScreen() {
       <FlatList
         data={triees}
         keyExtractor={(r) => r.id}
-        contentContainerStyle={styles.liste}
+        contentContainerStyle={[styles.liste, { paddingBottom: margeTabBar }]}
         onEndReached={plusAnciennes}
         onEndReachedThreshold={0.5}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
@@ -425,7 +427,7 @@ const styles = StyleSheet.create({
   panneaux: { flex: 1, flexDirection: 'row' },
   panneauListe: { width: mise.panneau + 40, borderRightWidth: StyleSheet.hairlineWidth },
   panneauFil: { flex: 1 },
-  liste: { paddingHorizontal: spacing.ecran, paddingBottom: size.sousTabBar, flexGrow: 1 },
+  liste: { paddingHorizontal: spacing.ecran, flexGrow: 1 },
   carte: {
     flexDirection: 'row',
     gap: spacing.sm,

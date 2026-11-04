@@ -13,6 +13,7 @@ vi.mock('react-native', () => ({ View: 'View', Pressable: 'Pressable', StyleShee
 vi.mock('@react-navigation/native', () => ({ useFocusEffect: () => {} }));
 vi.mock('../components', () => Object.fromEntries(['Screen', 'Typo', 'Rangee', 'Button', 'EnTete', 'PhotoProfil', 'Banniere', 'Chargement', 'EtatEchec', 'Etat', 'Segment', 'MonActivite', 'Icone'].map((n) => [n, n])));
 vi.mock('../lib/miseEnPage', () => ({ useMiseEnPage: () => ({ large: false }) }));
+vi.mock('../lib/tabBar', () => ({ useMargeSousTabBar: () => 104 }));
 vi.mock('../navigation/hooks', () => ({ useNav: () => ({ navigate: vi.fn() }) }));
 vi.mock('../lib/langue', () => ({ t: (s: string) => s, locale: () => 'fr-FR', nomLangue: () => 'Français', proposerLangues: vi.fn() }));
 vi.mock('../lib/juridique', () => ({ ouvrirTexteJuridique: vi.fn() }));

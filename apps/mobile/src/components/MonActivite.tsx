@@ -1,12 +1,13 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { BlocActivite, LigneActivite, MonActivite as Activite } from '@presta/types';
-import { radius, size, spacing, useTheme } from '../theme';
+import { radius, spacing, useTheme } from '../theme';
 import { resumeCreneau } from '../lib/reservations';
 import { fcfa, t, tc } from '../lib/langue';
 import { useMiseEnPage } from '../lib/miseEnPage';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { Button } from './Button';
+import { useMargeSousTabBar } from '../lib/tabBar';
 import { Etat, Chargement } from './Etat';
 
 type Props = {
@@ -112,6 +113,7 @@ function echeance(iso: string): string {
  * à gauche, l'agenda à droite) plutôt qu'une liste étirée.
  */
 export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponibilites, onStatistiques, onToutes }: Props) {
+  const margeTabBar = useMargeSousTabBar();
   // Deux colonnes dès la tablette (iPad en portrait compris) : une liste étirée ne se lit pas.
   const { tablette } = useMiseEnPage();
   if (erreur) {
@@ -196,7 +198,7 @@ export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponi
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.contenu} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeTabBar }]} showsVerticalScrollIndicator={false}>
       {rienAFaire ? (
         <Typo niveau="subheadline" ton="secondaire">
           {t('Rien ne vous attend : tout est à jour.')}
@@ -219,7 +221,7 @@ export function MonActivite({ activite, erreur, onRecharger, onOuvrir, onDisponi
 
 const styles = StyleSheet.create({
   // La tab bar flotte par-dessus : le bas du contenu passe au-dessus d'elle.
-  contenu: { gap: spacing.md, paddingBottom: size.sousTabBar },
+  contenu: { gap: spacing.md },
   colonnes: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   colonne: { flex: 1, gap: spacing.md },
   bloc: { borderRadius: radius.carte, borderWidth: 1, padding: spacing.md, gap: spacing.xs },

@@ -23,6 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Icone, Button, EnTete, BoutonIcone, PastilleStatut, Chargement, EtatEchec, PhotoEntiere, Visionneuse, useSignalement, Historique, Report } from '../components';
+import { useMargeSousTabBar } from '../lib/tabBar';
 import { useBloqueParMoi } from '../lib/blocages';
 import { radius, size, spacing, typeScale, useTheme } from '../theme';
 import { useFil, interlocuteur, chargerConversation, conversationDeReservation, type ConversationListee, texteMessage } from '../lib/messagerie';
@@ -460,7 +461,8 @@ export function FilScreen({ route, navigation, integre }: Props) {
       { text: t('Annuler'), style: 'cancel' },
       { text: t('Signaler'), style: 'destructive', onPress: () => signalement.ouvrir('message', id) },
     ]);
-  const margeClavier = useMargeClavier(integre ? size.sousTabBar : insets.bottom);
+  const margeTabBar = useMargeSousTabBar();
+  const margeClavier = useMargeClavier(integre ? margeTabBar : insets.bottom);
 
   const reservationChoisie = 'reservationId' in params ? params.reservationId : undefined;
   const conversationChoisie = 'conversationId' in params ? params.conversationId : undefined;
