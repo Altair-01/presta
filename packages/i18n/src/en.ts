@@ -7,6 +7,7 @@
  */
 export const en: Record<string, string> = {
   'Nouveau message': 'New message',
+  'Nouveaux messages': 'New messages',
   '{nombre} nouveaux messages': '{nombre} new messages',
   '{nombre} réservations': '{nombre} bookings',
   // Préparation du prestataire (lot D, 04/11/2026)

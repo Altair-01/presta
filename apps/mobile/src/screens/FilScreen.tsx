@@ -1,8 +1,8 @@
 import { contexteFil } from '../lib/contexte-fil';
 import { presDuBas } from '../lib/pagination-fil';
-import { useLectureFil, VISIBILITE_MESSAGES } from '../lib/lecture-fil';
+import { useLectureFil } from '../lib/lecture-fil';
 import { useBrouillonFil } from '../lib/useBrouillonFil';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AppState,
   Platform,
@@ -385,7 +385,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
   const [conversation, setConversation] = useState<ConversationListee | null>(null);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
   const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens, echec, recharger: rechargerFil, marquerLus } = useFil(conversationId);
-  const { onViewableItemsChanged, visibles } = useLectureFil(marquerLus);
+  const { viewabilityConfigCallbackPairs, visibles } = useLectureFil(marquerLus);
   const [auBas, setAuBas] = useState(true);
   const dernierVisible = (messages ?? []).reduce((dernier, message, index) => visibles.includes(message.id) ? index : dernier, -1);
   const nouveaux = (messages ?? []).slice(dernierVisible + 1).filter((m) => m.auteur_id !== uid && !m.lu_le).length;
@@ -398,7 +398,50 @@ export function FilScreen({ route, navigation, integre }: Props) {
     suivreBas.current = pres;
     setAuBas(pres);
   };
+  // Ouvert sur des messages non lus : le premier en haut de l'écran, sous un
+  // séparateur, plutôt que le bas du fil, où ceux du dessus resteraient non lus.
+  const [nonLuInitial, setNonLuInitial] = useState<{ fil: string | null; id: string | null } | null>(null);
+  const aPlacer = useRef(false);
+  const essaisPlacement = useRef(0);
+  if (messages && uid && nonLuInitial?.fil !== conversationId) {
+    setNonLuInitial({ fil: conversationId, id: messages.find((m) => m.auteur_id !== uid && !m.lu_le)?.id ?? null });
+  }
+  // Avant les événements de mise en page de la liste, qui descendraient au bas.
+  useLayoutEffect(() => {
+    aPlacer.current = !!nonLuInitial?.id;
+    essaisPlacement.current = 0;
+    if (nonLuInitial?.id) suivreBas.current = false;
+  }, [nonLuInitial]);
+  const allerAuMessage = (index: number) => {
+    liste.current?.scrollToIndex({ index, viewPosition: 0, animated: false });
+    // Un saut sans geste ne relance pas toujours le calcul de ce qui est visible.
+    setTimeout(() => liste.current?.recordInteraction(), 120);
+  };
+  // Après un saut, le suivi du bas est coupé : si le dernier message était en vue,
+  // celui qui arrive y reste, comme avant.
+  const visiblesCourants = useRef(visibles);
+  useEffect(() => { visiblesCourants.current = visibles; }, [visibles]);
+  const dernierId = messages?.[messages.length - 1]?.id;
+  const dernierPrecedent = useRef(dernierId);
+  useEffect(() => {
+    const avant = dernierPrecedent.current;
+    dernierPrecedent.current = dernierId;
+    if (!avant || !dernierId || avant === dernierId || suivreBas.current || gesteEnCours.current) return;
+    if (!visiblesCourants.current.includes(avant)) return;
+    suivreBas.current = true;
+    setAuBas(true);
+    requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }));
+  }, [dernierId]);
   const descendreSiSuivi = () => {
+    if (aPlacer.current) {
+      aPlacer.current = false;
+      const index = (messages ?? []).findIndex((m) => m.id === nonLuInitial?.id);
+      if (index >= 0) {
+        setAuBas(false);
+        requestAnimationFrame(() => allerAuMessage(index));
+      }
+      return;
+    }
     if (!suivreBas.current || gesteEnCours.current) return;
     requestAnimationFrame(() => {
       if (suivreBas.current && !gesteEnCours.current) liste.current?.scrollToEnd({ animated: false });
@@ -435,7 +478,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
   const nbMessages = messages?.length ?? 0;
   const chargementFil = messages === null;
   useEffect(() => {
-    if (chargementFil) { suivreBas.current = true; gesteEnCours.current = false; setAuBas(true); }
+    if (chargementFil) { suivreBas.current = true; gesteEnCours.current = false; setNonLuInitial(null); setAuBas(true); }
   }, [chargementFil]);
   const recharger = useCallback(() => {
     if (!conversationId) return;
@@ -554,13 +597,19 @@ export function FilScreen({ route, navigation, integre }: Props) {
     setEnvoiPiece(false);
   }
 
+  // Ce qui est tapé pendant l'envoi reste dans le champ.
+  const saisieCourante = useRef(saisie);
+  useEffect(() => { saisieCourante.current = saisie; }, [saisie]);
   async function soumettre() {
     suivreBas.current = true;
     setEnvoi(true);
-    const probleme = await envoyer(saisie);
+    const envoye = saisie;
+    const probleme = await envoyer(envoye);
     setEnvoi(false);
     setErreur(probleme);
-    if (!probleme) setSaisie('');
+    if (probleme) return;
+    const courante = saisieCourante.current;
+    setSaisie(courante.startsWith(envoye) ? courante.slice(envoye.length).trimStart() : courante);
   }
 
   return (
@@ -608,8 +657,12 @@ export function FilScreen({ route, navigation, integre }: Props) {
           <FlatList
             ref={liste}
             data={messages}
-            onViewableItemsChanged={onViewableItemsChanged}
-            viewabilityConfig={VISIBILITE_MESSAGES}
+            viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs}
+            // Message pas encore rendu (hauteurs variables) : s'en approcher, puis réessayer.
+            onScrollToIndexFailed={({ index, averageItemLength }) => {
+              liste.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
+              if (essaisPlacement.current++ < 5) setTimeout(() => allerAuMessage(index), 80);
+            }}
             keyExtractor={(m) => m.id}
             contentContainerStyle={styles.messages}
             // La lecture et la pagination désactivent durablement le suivi du bas,
@@ -640,7 +693,18 @@ export function FilScreen({ route, navigation, integre }: Props) {
                 {t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</Typo>
             }
             renderItem={({ item, index }) => {
-              const dater = (contenu: ReactNode) => <JourDuFil date={item.created_at} precedente={messages[index - 1]?.created_at}>{contenu}</JourDuFil>;
+              const dater = (contenu: ReactNode) => (
+                <JourDuFil date={item.created_at} precedente={messages[index - 1]?.created_at}>
+                  {item.id === nonLuInitial?.id ? (
+                    <View style={styles.separateurNonLus} accessibilityRole="header">
+                      <View style={[styles.trait, { backgroundColor: c.accent }]} />
+                      <Typo niveau="caption1" couleur={c.accent}>{t('Nouveaux messages')}</Typo>
+                      <View style={[styles.trait, { backgroundColor: c.accent }]} />
+                    </View>
+                  ) : null}
+                  {contenu}
+                </JourDuFil>
+              );
               if (item.type === 'demande') {
                 const demandee = item.reservation_id ? parId.get(item.reservation_id) : undefined;
                 return demandee ? dater(
@@ -703,10 +767,19 @@ export function FilScreen({ route, navigation, integre }: Props) {
               compact
               icone="arrow-down"
               label={nouveaux === 1 ? t('Nouveau message') : t('{nombre} nouveaux messages', { nombre: nouveaux })}
+              // Au premier message non lu sous l'écran, pas au bas du fil : on le lit en entier.
               onPress={() => {
-                suivreBas.current = true;
-                setAuBas(true);
-                liste.current?.scrollToEnd({ animated: false });
+                const tous = messages ?? [];
+                const cible = tous.findIndex((m, i) => i > dernierVisible && m.auteur_id !== uid && !m.lu_le);
+                essaisPlacement.current = 0;
+                if (cible < 0 || cible === tous.length - 1) {
+                  suivreBas.current = true;
+                  setAuBas(true);
+                  liste.current?.scrollToEnd({ animated: false });
+                } else {
+                  suivreBas.current = false;
+                  allerAuMessage(cible);
+                }
               }}
             />
           </View>
@@ -924,6 +997,8 @@ export function FilScreen({ route, navigation, integre }: Props) {
 
 const styles = StyleSheet.create({
   jour: { paddingVertical: spacing.sm },
+  separateurNonLus: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
+  trait: { flex: 1, height: StyleSheet.hairlineWidth },
   nouveaux: { alignItems: 'center', paddingHorizontal: spacing.ecran, paddingVertical: spacing.xxs },
   actionsEntete: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   reponse: {

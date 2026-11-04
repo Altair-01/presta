@@ -32,4 +32,22 @@ describe('écran visible et actif avant accusé de lecture', () => {
     await act(async () => source.changement('active'));
     expect(marquer).toHaveBeenCalledExactlyOnceWith(['visible']);
   });
+
+  it('lit une pièce plus haute que l’écran par le second seuil, sans doublon avec le premier', async () => {
+    const marquer = vi.fn(async (_ids: readonly string[]) => {});
+    let h: ReturnType<typeof useLectureFil>;
+    function Vue() {
+      const lecture = useLectureFil(marquer);
+      useLayoutEffect(() => { h = lecture; });
+      return null;
+    }
+    await act(async () => { rendu = create(createElement(Vue)); });
+    const vu = (id: string) => ({ viewableItems: [{ item: { id } as Message, isViewable: true, key: id, index: 0 }] });
+    const [bulle, ecran] = h!.viewabilityConfigCallbackPairs;
+    await act(async () => ecran.onViewableItemsChanged(vu('photo')));
+    expect(marquer).toHaveBeenLastCalledWith(['photo']);
+    await act(async () => bulle.onViewableItemsChanged(vu('photo')));
+    expect(marquer).toHaveBeenCalledTimes(1);
+    expect(bulle.viewabilityConfig).toMatchObject({ itemVisiblePercentThreshold: 60 });
+  });
 });
