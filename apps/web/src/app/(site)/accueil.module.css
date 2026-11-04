@@ -49,3 +49,5 @@
   .famille strong { font-size: 15px; margin-bottom: 0; }
   .metiers { display: none; }
 }
+
+.titreConnecte { font-size: clamp(26px, 3.5vw, 40px); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 16px; }

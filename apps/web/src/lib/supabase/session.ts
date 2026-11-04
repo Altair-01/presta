@@ -1,5 +1,6 @@
 'use client';
 import type { User } from '@supabase/supabase-js';
+import { creerMemoireSession } from './memoire-session';
 
 /**
  * Session du navigateur, sans le client Supabase : la mise en page commune (surveillance de
@@ -10,9 +11,6 @@ import type { User } from '@supabase/supabase-js';
  */
 export type SessionNavigateur = { user: User; jeton: string; expire: number } | null;
 
-/** `undefined` : pas encore lue. */
-let memoire: SessionNavigateur | undefined;
-let lecture: Promise<SessionNavigateur> | null = null;
 const abonnes = new Set<(s: SessionNavigateur) => void>();
 
 async function lire(): Promise<SessionNavigateur> {
@@ -26,37 +24,30 @@ function notifier(s: SessionNavigateur) {
   abonnes.forEach((f) => f(s));
 }
 
+const memoire = creerMemoireSession<NonNullable<SessionNavigateur>>({
+  lire,
+  valide: (s) => s === null || s.expire - Date.now() / 1000 > 60,
+  identifiant: (s) => s?.user.id,
+  notifier,
+});
+
 /** La session courante, relue quand le jeton approche de son expiration. */
 export function sessionNavigateur(): Promise<SessionNavigateur> {
-  if (memoire !== undefined && (memoire === null || memoire.expire - Date.now() / 1000 > 60)) {
-    return Promise.resolve(memoire);
-  }
-  lecture ??= lire()
-    .then((s) => {
-      const avant = memoire;
-      memoire = s;
-      if (avant !== undefined && avant?.user.id !== s?.user.id) notifier(s);
-      return s;
-    })
-    .catch(() => memoire ?? null)
-    .finally(() => {
-      lecture = null;
-    });
-  return lecture;
+  return memoire.courante();
 }
 
 /** Les autres onglets apprennent une connexion ou une déconnexion. */
 const canal = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('presta-session');
 if (canal) {
   canal.onmessage = () => {
-    memoire = undefined;
+    memoire.invalider();
     void sessionNavigateur().then(notifier);
   };
 }
 
 /** À appeler après une connexion, une déconnexion ou une suppression de compte. */
 export async function sessionChangee() {
-  memoire = undefined;
+  memoire.invalider();
   canal?.postMessage('session');
   notifier(await sessionNavigateur());
 }
