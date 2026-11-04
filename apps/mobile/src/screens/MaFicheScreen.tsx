@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Platform, View, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fichePrestataire } from '@presta/schemas';
@@ -12,7 +12,7 @@ import { useRegions } from '../lib/regions';
 import { envoyerPhoto, supprimerPhotos, PHOTOS_MAX } from '../lib/photos';
 import { choisirImages, demanderSourceImage } from '../lib/image';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MaFiche'>;
@@ -24,7 +24,7 @@ const HAUTEUR_VIGNETTE = 96;
 export function MaFicheScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { fiche, uid } = useMaFiche();
   const { familles } = useCatalogue();
   const regions = useRegions();
@@ -161,7 +161,11 @@ export function MaFicheScreen({ navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
@@ -342,7 +346,7 @@ export function MaFicheScreen({ navigation }: Props) {
           />
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}

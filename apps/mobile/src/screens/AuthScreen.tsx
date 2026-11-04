@@ -155,7 +155,7 @@ export function AuthScreen({ navigation, route }: Props) {
   return (
     <KeyboardAvoidingView
       style={[styles.plein, { backgroundColor: c.fond }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <ScrollView contentContainerStyle={[styles.contenu, { paddingTop: haut }]} keyboardShouldPersistTaps="handled">
         <View style={styles.barre}>

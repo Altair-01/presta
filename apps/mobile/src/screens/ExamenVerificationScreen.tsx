@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PieceVerification, Prestataire } from '@presta/types';
 import { Screen, Typo, Button, EnTete, Chargement, Champ } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { PIECES, examinerVerification, useMonEquipe } from '../lib/verification';
 import { Vignette } from './VerificationScreen';
 import type { RootStackParamList } from '../navigation/types';
@@ -25,7 +25,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
   const { prestataireId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const [fiche, setFiche] = useState<Fiche | null | undefined>(undefined);
   const [pieces, setPieces] = useState<PieceVerification[]>([]);
   const [motif, setMotif] = useState('');
@@ -65,7 +65,11 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={fiche?.nom_entreprise ?? t('Dossier')}
@@ -104,7 +108,7 @@ export function ExamenVerificationScreen({ route, navigation }: Props) {
           />
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}

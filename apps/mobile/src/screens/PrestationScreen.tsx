@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Alert, Pressable } from 'react-native';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Alert, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ChampDemande, FormeTemps, Mecanique, ReglePrix } from '@presta/types';
@@ -10,7 +10,7 @@ import { supabase } from '../lib/supabase';
 import { useMaFiche } from '../lib/prestataire';
 import { gabaritDuMetier, LIBELLES_REGLE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Prestation'>;
@@ -51,7 +51,7 @@ export function PrestationScreen({ route, navigation }: Props) {
   const { prestationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { fiche } = useMaFiche();
 
   const [pret, setPret] = useState(false);
@@ -227,7 +227,11 @@ export function PrestationScreen({ route, navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={prestationId ? t('Prestation') : t('Nouvelle prestation')} />
 
@@ -391,7 +395,7 @@ export function PrestationScreen({ route, navigation }: Props) {
           {prestationId ? <Button label={t('Supprimer la prestation')} variante="destructif" onPress={supprimer} /> : null}
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           <Button label={t('Enregistrer')} onPress={enregistrer} loading={envoi} />
         </View>
       </KeyboardAvoidingView>

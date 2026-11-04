@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TypeCreneau } from '@presta/types';
@@ -11,7 +11,7 @@ import { useSession } from '../lib/useSession';
 import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calendrier';
 import { dateCourte } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Navigation = NativeStackScreenProps<RootStackParamList, 'Demande'>['navigation'];
@@ -32,7 +32,7 @@ const DUREES = [1, 2, 3, 4, 6, 8];
 export function DemandeLibre({ prestataireId, navigation, date }: { prestataireId: string; navigation: Navigation; date?: string }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
 
   // Un jour choisi sur la fiche ouvre le calendrier sur son mois, déjà sélectionné.
@@ -162,7 +162,11 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={t('Votre demande')} sousTitre={t('Elle ouvre la conversation avec le prestataire.')} />
 
@@ -246,7 +250,7 @@ export function DemandeLibre({ prestataireId, navigation, date }: { prestataireI
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {recap ? (
             <View style={[styles.recap, { backgroundColor: c.surface }]}>
               <Typo niveau="footnote" ton="secondaire">

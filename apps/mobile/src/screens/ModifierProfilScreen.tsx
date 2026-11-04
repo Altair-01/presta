@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ProfilPersonnel } from '@presta/schemas';
 import { Screen, Typo, Button, EnTete, Champ, Chip, Chargement, PhotoProfil, Banniere, Rangee, ChoixRegion, Recadrage, RATIO_BANNIERE } from '../components';
@@ -23,6 +24,7 @@ const VIDE: Saisie = { prenom: '', nom: '', nom_affichage: '', bio: '', ville: '
  */
 export function ModifierProfilScreen({ navigation }: Props) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const { profil, uid, recharger } = useProfil();
   const regions = useRegions();
   const [saisie, setSaisie] = useState<Saisie>(VIDE);
@@ -146,7 +148,7 @@ export function ModifierProfilScreen({ navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.plein} behavior="padding" keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}>
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <EnTete titre={t('Modifier mon profil')} />
           <Recadrage

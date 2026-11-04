@@ -6,6 +6,9 @@
  * devis, « booking » pour réservation, « request » pour demande.
  */
 export const en: Record<string, string> = {
+  'Nouveau message': 'New message',
+  'Nouveaux messages': 'New messages',
+  '{nombre} nouveaux messages': '{nombre} new messages',
   '{nombre} réservations': '{nombre} bookings',
   'Cette réservation n’est pas accessible dans cette conversation.': 'This booking is not available in this conversation.',
   'Afficher la conversation': 'View conversation',
