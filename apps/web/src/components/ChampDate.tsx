@@ -24,12 +24,13 @@ export function ChampDate({ defaultValue, min }: { defaultValue?: string; min: s
   // Sans `showPicker` (navigateur ancien), le champ natif s'affiche tel quel : rien n'est perdu.
   const [repli, setRepli] = useState(false);
 
-  // R29-1 : au doigt, le champ natif peut recevoir une date avant que les scripts ne soient
-  // chargés. React n'en est pas averti ; le champ, lui, l'enverra. On relit donc sa valeur réelle
-  // une fois l'hydratation faite : ce qui est affiché est ce qui part.
+  // R29-1 : au doigt, le champ natif peut recevoir une date — ou être vidé — avant que les scripts
+  // ne soient chargés. React n'en est pas averti ; le champ, lui, enverra sa valeur. On relit donc
+  // sa valeur réelle une fois l'hydratation faite, vide comprise (la date est facultative) : ce qui
+  // est affiché est ce qui part.
   useEffect(() => {
     const valeur = natif.current?.value ?? '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(valeur)) setJour(valeur);
+    if (valeur === '' || /^\d{4}-\d{2}-\d{2}$/.test(valeur)) setJour(valeur);
     // Une seule lecture, au montage : ensuite, `onChange` suit le champ.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

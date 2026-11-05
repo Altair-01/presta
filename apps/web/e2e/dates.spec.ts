@@ -194,6 +194,20 @@ test('quand : une date choisie avant le chargement des scripts est gardée (R29-
   expect(await envoye(page)).toBe('');
 });
 
+test('quand : une date de l’adresse effacée avant le chargement des scripts reste effacée (R29-1)', async ({ page, baseURL }) => {
+  const jour = jourAVenir(18);
+  await langue(page, baseURL, 'fr');
+  await avantHydratation(page, `/recherche?jour=${jour}`, async () => {
+    const natif = page.locator('input[name="jour"]');
+    await expect(natif).toHaveValue(jour);
+    await natif.fill('');
+  });
+  await expect(segment(page).locator('.date-choix')).toHaveText('Toutes les dates');
+  await expect(page.locator('input[name="jour"]')).toHaveValue('');
+  expect(await envoye(page)).toBe('');
+  await expect(segment(page).getByRole('button', { name: 'Effacer la date' })).toHaveCount(0);
+});
+
 test('@mobile quand : au doigt avant le chargement des scripts, la date touchée est gardée (R29-1)', async ({ page, baseURL }) => {
   const jour = jourAVenir(16);
   await langue(page, baseURL, 'fr');
