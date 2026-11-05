@@ -23,6 +23,7 @@ convertir "$textes/03-politique-de-confidentialite.md" "03 - Politique de confid
 convertir docs/legal/04-dossier-cdp.md "04 - Dossier CDP"
 [ -f "$textes/06-detail-des-cookies.md" ] && convertir "$textes/06-detail-des-cookies.md" "06 - Détail des cookies"
 [ -f "$textes/LISEZMOI.md" ] && convertir "$textes/LISEZMOI.md" "07 - Statut et publication de la proposition"
+[ -f "docs/legal/publication-$version.md" ] && convertir "docs/legal/publication-$version.md" "07 - Publication de la version $version"
 for projet in docs/legal/projets/*.md; do
   [ -f "$projet" ] && convertir "$projet" "08 - Projet - $(basename "$projet" .md)"
 done

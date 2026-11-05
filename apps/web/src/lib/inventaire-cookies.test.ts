@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  * dans `e2e/inventaire-stockage.spec.ts`.
  */
 const racine = join(__dirname, '../../../..');
-const inventaire = ['docs/legal/06-detail-des-cookies.md', 'docs/legal/proposition-0.5/06-detail-des-cookies.md']
+const inventaire = ['docs/legal/06-detail-des-cookies.md']
   .map((f) => join(racine, f))
   .find(existsSync)!;
 const texte = readFileSync(inventaire, 'utf8');

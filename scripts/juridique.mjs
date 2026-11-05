@@ -18,7 +18,7 @@ const sources = {
   confidentialite: '03-politique-de-confidentialite.md',
 };
 // Publiés seulement s'ils sont dans docs/legal (sinon la page répond 404) : le détail des cookies
-// arrive avec la version 0.5 (docs/legal/proposition-0.5/LISEZMOI.md).
+// est publié depuis la version 0.5 (docs/legal/publication-0.5.md).
 const facultatifs = { cookies: '06-detail-des-cookies.md' };
 for (const [cle, fichier] of Object.entries(facultatifs)) {
   if (existsSync(join(racine, 'docs/legal', fichier))) sources[cle] = fichier;

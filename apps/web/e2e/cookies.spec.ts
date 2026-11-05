@@ -35,9 +35,12 @@ test('bandeau anglais : le lien de confidentialité conserve la langue', async (
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-// Détail des cookies (05/11/2026) : la page est prête mais ne s'ouvre qu'avec la publication de la
-// version 0.5 (docs/legal/proposition-0.5/LISEZMOI.md) ; d'ici là, elle n'existe pas.
-test('détail des cookies : absent tant que la version 0.5 n\'est pas publiée', async ({ page }) => {
+// Détail des cookies (05/11/2026) : publié avec la version 0.5, la politique y renvoie.
+test('détail des cookies : publié et lié depuis la politique', async ({ page }) => {
   const reponse = await page.goto('/cookies');
-  expect(reponse?.status()).toBe(404);
+  expect(reponse?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: 'Détail des cookies' })).toBeVisible();
+  await expect(page.getByText('consentement', { exact: true }).first()).toBeVisible();
+  await page.goto('/confidentialite');
+  await expect(page.locator('a[href="/cookies"]').first()).toBeVisible();
 });

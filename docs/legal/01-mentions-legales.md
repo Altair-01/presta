@@ -1,8 +1,10 @@
 # Mentions légales
 
-> **Projet à valider.** Les champs entre crochets doivent être complétés par l'éditeur ;
-> le document doit être relu par un avocat inscrit au barreau du Sénégal avant publication.
-> Version 0.4 — 27 octobre 2026.
+> **Version 0.5, applicable à sa publication** (date retenue par l'éditrice : 5 novembre 2026 ;
+> comptes existants : 20 novembre 2026, CGU article 2). Validation de l'éditrice et relecture
+> de l'avocat en cours (`publication-0.5.md`, `00-note-au-client.md`).
+> Champs entre crochets à compléter par l'éditrice.
+> Version 0.5 — 5 novembre 2026.
 
 Les présentes mentions concernent le site **prestakonnect.com** et les applications mobiles
 **Presta Konnect** pour iPhone et Android (ensemble, les « Services »).
@@ -13,10 +15,9 @@ Les Services sont édités par :
 
 - **Éditrice** : Khady Drame, entrepreneure individuelle (entreprise individuelle), exerçant
   sous le nom commercial « Presta Konnect »
-- **Adresse de l'établissement** : [ADRESSE COMPLÈTE], [VILLE], Sénégal
-- **NINEA** : [NUMÉRO]
-- **Registre du commerce et du crédit mobilier (RCCM)** : [NUMÉRO], [GREFFE] — ou, pour un
-  entreprenant, numéro de déclaration d'activité : [NUMÉRO]
+- **Adresse de l'établissement** : Fann Point E, rue Tamba x Kaolack, Dakar, Sénégal
+- **NINEA** : 013461231
+- **Registre du commerce et du crédit mobilier (RCCM)** : SN.DKR.2026.A.38775
 - **Directrice de la publication** : Khady Drame
 - **Adresse électronique** : contact@prestakonnect.com
 - **Téléphone** : [+221 XX XXX XX XX]
@@ -25,17 +26,18 @@ Les Services sont édités par :
 
 | Prestataire | Ce qu'il héberge | Où |
 |---|---|---|
-| **Supabase Inc.**, [ADRESSE À REPRENDRE DE SES CONDITIONS] | Base de données, comptes, fichiers déposés (photos, documents) | Serveurs Amazon Web Services à Francfort (Allemagne) |
+| **Supabase Pte. Ltd.**, 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 | Base de données, comptes, fichiers déposés (photos, documents) | Serveurs Amazon Web Services à Francfort (Allemagne) |
 | **Netlify, Inc.**, 101 2nd Street, San Francisco, CA 94105, États-Unis | Site prestakonnect.com | Fonctions du site aux États-Unis (Ohio) ; réseau de diffusion mondial pour les pages |
-| **Vercel Inc.**, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Site prestakonnect.com (second hébergeur, peut servir le site à la place de Netlify) | Serveurs à Francfort (Allemagne) lorsqu'il sert le site ; réseau de diffusion mondial pour les pages publiques |
+| **Vercel Inc.**, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Site prestakonnect.com (second hébergeur, peut servir le site à la place de Netlify) | Société aux États-Unis ; réseau de diffusion mondial pour les pages |
 | **IONOS SE**, Elgendorfer Str. 57, 56410 Montabaur, Allemagne | Nom de domaine et messagerie contact@prestakonnect.com | Union européenne |
 
 Les applications mobiles sont distribuées par **Apple Inc.** (App Store) et **Google LLC**
 (Google Play).
 
-> **À vérifier avant publication** : les adresses des hébergeurs ci-dessus sont celles
-> qu'ils publient sur leurs sites ; elles changent parfois. Les reprendre de leurs conditions
-> contractuelles à la date de publication.
+> **Vérifié le 5 novembre 2026** sur leurs pages officielles (sources : dossier CDP, section 4) :
+> l'entité contractante de Supabase est Supabase Pte. Ltd. (Singapour), sauf achat par AWS
+> Marketplace (Supabase, Inc.). À revérifier à la date de publication, et à confirmer avec le
+> contrat accepté dans le tableau de bord.
 
 ## 3. Nature du service
 

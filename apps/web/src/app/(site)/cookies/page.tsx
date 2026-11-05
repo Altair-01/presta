@@ -6,7 +6,7 @@ import { cookies as detailCookies } from '@/contenu/juridique';
 
 /**
  * Détail des cookies (05/11/2026) : la section 11 de la politique de confidentialité 0.5 y renvoie.
- * 404 tant que son texte n'est pas publié (docs/legal/proposition-0.5/LISEZMOI.md).
+ * Publié depuis la version 0.5 ; 404 si son texte venait à manquer dans docs/legal.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();

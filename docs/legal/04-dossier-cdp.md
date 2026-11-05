@@ -4,8 +4,8 @@
 > personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires
 > officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur
 > ce document. Le régime applicable à chaque traitement est à **confirmer avec la CDP et
-> l'avocat**. Mis à jour le 5 novembre 2026, avec la proposition 0.5 des textes
-> (`proposition-0.5/`) ; textes applicables : version 0.4 du 27 octobre 2026.
+> l'avocat**. Mis à jour le 5 novembre 2026, avec la version 0.5 des textes
+> (`docs/legal/01` à `03` et `06`, date retenue : 5 novembre 2026 ; `publication-0.5.md`).
 
 ## 1. Pourquoi, et quand
 
@@ -261,7 +261,7 @@ aucun pays de traitement n'est garanti au-delà de la région configurée.
 > données dans l'Union européenne. Depuis le 03/11/2026, le site est chez Netlify et ses fonctions
 > s'exécutent aux États-Unis. **Corrigé le 05/11/2026** dans les textes 0.4 (mentions légales,
 > politique, sections 5 et 6 ; correction factuelle, version inchangée, sans nouvelle acceptation)
-> et dans la proposition 0.5 ; en ligne au prochain déploiement du site.
+> et dans la version 0.5 ; en ligne au prochain déploiement du site.
 >
 > Vercel Inc. reste cité comme second hébergeur (décision du 05/11/2026) : son projet est conservé
 > pour le retour arrière (`docs/exploitation/netlify-production.md`) et peut servir le site.
@@ -325,4 +325,4 @@ Reste à faire :
    l'équipe au-delà de 3 ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
 2. Acceptation des conditions : la base enregistre la version qu'envoie le client à
    l'inscription, sans lien vérifié avec le texte présenté ; mécanisme proposé dans
-   `proposition-0.5/LISEZMOI.md` (sans migration à ce stade).
+   `publication-0.5.md` (sans migration à ce stade).

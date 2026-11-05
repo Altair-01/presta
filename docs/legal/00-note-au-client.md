@@ -1,7 +1,7 @@
 # Note d'accompagnement — documents juridiques Presta Konnect
 
 **À l'attention de** : Khady Drame, fondatrice
-**Date** : 5 novembre 2026 (proposition 0.5 ; textes en ligne : version 0.4 du 27 octobre)
+**Date** : 5 novembre 2026 (version 0.5, date retenue : 5 novembre 2026 ; en ligne jusqu'à son déploiement : 0.4 du 27 octobre)
 **Objet** : votre version du 5 novembre, ce qui en a été repris, ce qui reste à valider
 
 ---
@@ -10,10 +10,10 @@
 
 | Document | Statut | Où il apparaîtra |
 |---|---|---|
-| Mentions légales (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/mentions-legales |
-| Conditions générales d'utilisation (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/conditions, acceptées à l'inscription |
-| Politique de confidentialité (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/confidentialite |
-| Détail des cookies (proposition 0.5, nouveau) | Proposition, à valider par vous | prestakonnect.com/cookies, lien depuis la politique |
+| Mentions légales (version 0.5) | Version 0.5, à valider par vous avant la mise en ligne | prestakonnect.com/mentions-legales |
+| Conditions générales d'utilisation (version 0.5) | Version 0.5, à valider par vous avant la mise en ligne | prestakonnect.com/conditions, acceptées à l'inscription |
+| Politique de confidentialité (version 0.5) | Version 0.5, à valider par vous avant la mise en ligne | prestakonnect.com/confidentialite |
+| Détail des cookies (version 0.5, nouveau) | Version 0.5, à valider par vous avant la mise en ligne | prestakonnect.com/cookies, lien depuis la politique |
 | Projet « paiement de l'acompte » | **Fonctionnalité future**, non applicable | Nulle part tant que ses conditions ne sont pas remplies |
 | Dossier CDP | Document interne ; formalités **en cours** | — |
 
@@ -94,8 +94,8 @@ pour la 0.5 : **5 novembre 2026** (votre décision ; voir section 2, point 1).
 
 ## 4. Ordre des opérations proposé
 
-1. Vous validez la proposition 0.5 (ou la corrigez) : c'est une proposition qui vous est faite.
+1. Vous validez la version 0.5 (ou la corrigez) avant sa mise en ligne.
 2. L'avocat est consulté sur les questions de la section 3.
 3. Formalités CDP : suivi du dépôt en cours, références reportées dans la politique.
-4. Publication de la 0.5 (site, puis application) : procédure dans `proposition-0.5/LISEZMOI.md`.
+4. Mise en ligne de la 0.5 (site, puis application) : `publication-0.5.md`.
 5. L'acompte, plus tard, par une nouvelle version, une fois ses conditions remplies.

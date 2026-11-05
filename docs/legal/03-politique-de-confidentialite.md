@@ -1,10 +1,12 @@
 # Politique de confidentialité
 
-> **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat
-> indispensable, et formalités auprès de la CDP à accomplir avant l'ouverture au public
-> (voir le dossier CDP). Version 0.4 — 27 octobre 2026.
+> **Version 0.5, applicable à sa publication** (date retenue par l'éditrice : 5 novembre 2026 ;
+> comptes existants : 20 novembre 2026, CGU article 2). Validation de l'éditrice et relecture
+> de l'avocat en cours (`publication-0.5.md`, `00-note-au-client.md`).
+> Formalités CDP en cours (dossier CDP) ; l'acompte : `projets/paiement-acompte.md`.
+> Version 0.5 — 5 novembre 2026.
 
-**Dernière mise à jour** : [DATE DE PUBLICATION]
+**Dernière mise à jour** : 5 novembre 2026
 
 Cette politique explique quelles données personnelles Presta Konnect traite, pourquoi, qui
 les voit, où elles sont hébergées, combien de temps elles sont gardées et comment exercer vos
@@ -16,14 +18,17 @@ décret d'application.
 ## 1. Responsable du traitement
 
 - **Responsable** : Khady Drame, entrepreneure individuelle exerçant sous le nom commercial
-  « Presta Konnect », NINEA [NUMÉRO], RCCM [NUMÉRO] (ou numéro de déclaration d'entreprenant)
-- **Adresse** : [ADRESSE DE L'ÉTABLISSEMENT], [VILLE], Sénégal
-- **Contact pour vos données** : [donnees@prestakonnect.com]
-- **Correspondant à la protection des données** : [NOM, ou « non désigné à ce jour »]
+  « Presta Konnect », NINEA 013461231, RCCM SN.DKR.2026.A.38775
+- **Adresse** : Fann Point E, rue Tamba x Kaolack, Dakar, Sénégal
+- **Contact pour vos données** : contact@prestakonnect.com
+- **Correspondant à la protection des données** : non désigné à ce jour
 
-Formalités accomplies auprès de la **Commission de protection des données personnelles
-(CDP)** : [NATURE ET RÉFÉRENCE DU RÉCÉPISSÉ OU DE L'AUTORISATION], [RÉFÉRENCE DE
-L'AUTORISATION DE TRANSFERT].
+Formalités auprès de la **Commission de protection des données personnelles (CDP)** : la
+déclaration des traitements et la demande d'autorisation de transfert de données hors du
+Sénégal sont **en cours**. Leurs références figureront ici dès leur délivrance.
+
+> **Formalités en cours** (éditrice, 05/11/2026). Références (numéro de récépissé, date) à
+> reporter ici dès réception ; dossier : `04-dossier-cdp.md`.
 
 ## 2. Les données que nous traitons
 
@@ -34,7 +39,7 @@ Nous ne traitons que ce dont les Services ont besoin pour fonctionner.
 Vous pouvez parcourir le catalogue et les fiches sans compte. Nous n'enregistrons alors
 aucune donnée vous concernant, en dehors des journaux techniques que tiennent nos hébergeurs
 (adresse IP, date, page demandée), conservés quelques jours pour la sécurité et le
-dépannage, de la mesure de fréquentation et de rapidité du site, sans cookie (2.5), et de la
+dépannage, des mesures de fréquentation et de rapidité du site si vous les acceptez (2.5) et de la
 préférence de langue décrite à l'article 11.
 
 ### 2.2 Avec un compte
@@ -43,13 +48,13 @@ préférence de langue décrite à l'article 11.
 |---|---|---|
 | Nom complet, adresse électronique, rôle (client ou prestataire), langue de l'interface | Tous | Inscription |
 | Mot de passe, conservé sous forme d'empreinte, jamais en clair | Tous | Inscription |
-| Numéro de téléphone portable : obligatoire ; il sert aussi à vous connecter, avec votre mot de passe | Tous | Inscription (ou première connexion, pour un compte créé avant qu'il soit demandé) |
+| Numéro de téléphone portable : obligatoire ; il sert aussi à vous connecter, avec votre mot de passe. Il est enregistré tel que vous le donnez, sans vérification par SMS à ce jour, et ne peut servir qu'à un seul compte | Tous | Inscription (ou première connexion, pour un compte créé avant qu'il soit demandé) |
 | Prénom, nom, nom d'affichage, présentation, ville, région, photo de profil et bannière | Tous, facultatif | Profil |
 | Nom d'entreprise, métier, présentation, région, ville, quartier, zones d'intervention, tarifs, prestations proposées, photos | Prestataires | Fiche |
 | Horaires d'ouverture et jours de fermeture | Prestataires | Disponibilités |
 | **Pièce d'identité (recto et verso) et sa nature, photo de vous tenant la pièce**, justificatif NINEA ou RCCM, photos de réalisations | Prestataires | Dossier de vérification |
 | NINEA et numéro RCCM (visibles de l'équipe seule) | Prestataires, facultatif | Dossier de vérification |
-| Date et créneau, **lieu de la prestation**, nombre de personnes, réponses aux questions du métier, options choisies, message | Clients | Demande de réservation |
+| Date et créneau, **lieu de la prestation** (zone, et adresse précise), nombre de personnes, réponses aux questions du métier, options choisies, message | Clients | Demande de réservation |
 | Messages, photos, vidéos et documents PDF échangés, devis | Tous | Conversations |
 | Note et commentaire d'un avis | Clients | Après une prestation |
 | Prestataires mis en favoris | Clients | Usage |
@@ -73,10 +78,12 @@ précédente, ce qui rend toute modification décelable. À la clôture, un **do
 fige la réservation, le prix convenu, les étapes et les litiges ; de la conversation, il ne
 garde que le nombre de messages et leur empreinte, jamais leur contenu.
 
-> **Historique des réservations (06/10/2026), à valider** : il ne se modifie pas, même à la
-> suppression d'un compte (preuve). Sa seule voie d'effacement est la suppression de la
-> réservation, à l'échéance de la durée de conservation (purge à mettre en place). Durée, et
-> conservation après suppression du compte, à confirmer au regard du droit d'effacement.
+**Historique des réservations** : il ne se modifie pas, même à la suppression de votre compte,
+car il sert de preuve. Il n'est effacé qu'avec la réservation elle-même, à l'échéance de la
+durée de conservation indiquée plus bas.
+
+> **Purge à mettre en place** (05/11/2026) : aucune tâche n'efface encore les réservations ni le
+> journal de l'équipe à trois ans. Sans effet avant 2029, mais à construire d'ici là.
 
 **Historique de votre numéro de téléphone** : chaque enregistrement, changement ou retrait de
 votre numéro, avec sa date et son origine (inscription, déclaration, vérification par SMS,
@@ -100,10 +107,10 @@ d'appareil (site, iPhone, Android), et, si vous êtes connecté, l'identifiant d
 Ni adresse IP, ni contenu saisi ; les adresses e-mail, numéros, identifiants et jetons qui
 figureraient dans le message sont masqués avant l'enregistrement.
 
-> **Supervision des erreurs (07/10/2026), à valider** : tenue dans notre base (Supabase), sans
-> nouveau sous-traitant ; elle sert à détecter pannes et attaques (alertes à l'équipe). Les membres
-> de l'équipe d'administration ont en outre un **second facteur** (code d'une application
-> d'authentification) : Supabase conserve la clé de ce facteur, liée à leur compte.
+**Supervision des erreurs** : tenue dans notre base (Supabase), sans nouveau sous-traitant ; elle
+sert à détecter pannes et attaques (alertes à l'équipe). Les membres de l'équipe
+d'administration ont en outre un **second facteur** (code d'une application d'authentification) :
+Supabase conserve la clé de ce facteur, liée à leur compte.
 
 ### 2.4 Ce que nous ne faisons pas
 
@@ -112,8 +119,8 @@ figureraient dans le message sont masqués avant l'enregistrement.
 - **Aucun accès** à vos contacts, à votre agenda, à votre position ou à votre micro.
   L'appareil photo et vos photos ne sont ouverts que lorsque vous choisissez d'y prendre ou
   d'y choisir une image ; l'application ne lit que ce que vous sélectionnez.
-- **Aucune publicité, aucun traceur publicitaire.** Seules la fréquentation et la rapidité
-  du site sont mesurées, sans cookie (2.5) ; les applications ne mesurent rien.
+- **Aucune publicité, aucun traceur publicitaire.** La fréquentation et la rapidité du site ne
+  sont mesurées qu'avec votre accord, sans cookie (2.5) ; les applications ne mesurent rien.
 - **Aucune donnée bancaire** : à ce jour, aucun paiement ne transite par les Services.
 - **Aucune vente ni location** de vos données.
 - **Aucune reconnaissance faciale** : la photo de vérification est examinée à l'œil par une
@@ -122,8 +129,8 @@ figureraient dans le message sont masqués avant l'enregistrement.
 ### 2.5 Mesure d'audience et de performance du site
 
 Pour savoir quelles pages sont consultées et si elles s'affichent assez vite, notamment sur
-les connexions mobiles, le site prestakonnect.com — pas les applications — utilise deux outils
-de son hébergeur, Vercel : Web Analytics (fréquentation) et Speed Insights (rapidité). À chaque
+les connexions mobiles, le site prestakonnect.com — pas les applications — mesure sa fréquentation et sa
+rapidité, **avec votre accord seulement**, par deux outils de Vercel : Web Analytics (fréquentation) et Speed Insights (rapidité). À chaque
 page consultée, ils reçoivent :
 
 - l'adresse de la page **réduite à son modèle** (par exemple « /prestataires/[id] ») : jamais
@@ -147,16 +154,11 @@ par le lien « Gérer les cookies » en bas de page. Votre choix est retenu six 
 question vous est reposée. Si votre navigateur envoie le signal « Global Privacy Control » ou
 « Ne pas me pister », cela vaut refus : rien n'est demandé ni chargé.
 
-> **À valider avant d'activer la mesure** (variable `MESURE_AUDIENCE` du site, inactive au
-> 6 octobre 2026) :
-> - **fondement** : les autres traitements reposent sur le contrat ou sur une obligation
->   légale. La loi n° 2008-12 (article 33, à vérifier) admet-elle un fondement comparable à
->   l'intérêt légitime du RGPD ? Sinon, le consentement est requis : choix explicite du
->   visiteur avant tout chargement (bandeau), ou renoncement à la mesure ;
-> - **empreinte de visite** de 24 heures : donnée anonyme, ou pseudonyme ?
-> - **lieu de traitement et durée de conservation** chez Vercel, que sa documentation ne
->   donne pas : le plan Hobby garantit un mois de consultation, et Vercel indique pouvoir
->   garder les données plus longtemps. À lire dans son DPA, ou à lui demander.
+> **Activation décidée par l'éditrice** (05/11/2026), au choix du visiteur (bandeau). Outils
+> préparés : Vercel Web Analytics et Speed Insights (`apps/web/src/lib/mesure.ts`, variable
+> `MESURE_AUDIENCE`) ; ils ne fonctionnent que si le site est servi par Vercel (adresses `/_vercel`,
+> absentes chez Netlify). Avant l'activation : vérifier l'outil réellement servi, son lieu de
+> traitement et sa durée de conservation (DPA Vercel), et le déclarer (dossier CDP, T13).
 
 ## 3. Pourquoi, et sur quel fondement
 
@@ -169,11 +171,11 @@ question vous est reposée. Si votre navigateur envoie le signal « Global Priva
 | Vous notifier ce qui concerne vos réservations et vos messages (dans l'application, par notification, par e-mail) | Exécution du contrat |
 | Publier et modérer les avis ; traiter les signalements ; appliquer les blocages que vous décidez | Exécution du contrat |
 | Examiner les litiges | Exécution du contrat |
-| Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; [À VALIDER : intérêt de la preuve, ou obligation légale] |
+| Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; défense de nos droits en cas de litige (preuve) |
 | Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe, détecter les erreurs et les pannes | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
-| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | Votre consentement, recueilli par le bandeau de la première visite et retirable à tout moment |
+| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | Votre consentement, donné dans le bandeau de la première visite et retirable à tout moment |
 | Répondre à vos demandes sur vos données | Obligation légale |
-| Tenir la comptabilité, lorsque des paiements seront ouverts | Obligation légale |
+| Tenir la comptabilité | Obligation légale |
 
 Aucune donnée n'est utilisée pour de la prospection commerciale sans votre consentement
 préalable.
@@ -184,8 +186,10 @@ préalable.
 métier, présentation, région, ville, quartier, zones, tarifs, photos, disponibilités) et les
 avis qui le concernent, signés du **prénom et des initiales** de leur auteur.
 
-**Votre interlocuteur seul** : votre nom, la demande que vous lui adressez (dont le lieu de
-la prestation) et le contenu de votre conversation. Votre adresse électronique et votre
+**Votre interlocuteur seul** : votre nom, la demande que vous lui adressez et le contenu de
+votre conversation. Avant que la réservation soit confirmée, le prestataire ne voit que la
+**zone** de la prestation (quartier, ville) ; l'adresse précise ne lui est communiquée qu'à la
+confirmation, ou plus tôt si vous choisissez de la partager. Votre adresse électronique et votre
 téléphone ne lui sont pas communiqués par les Services ; et tant qu'aucune réservation n'est
 confirmée entre vous, les coordonnées écrites dans la conversation sont masquées (2.3).
 
@@ -217,11 +221,11 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 
 | Destinataire | Rôle | Où sont les données |
 |---|---|---|
-| **Supabase Inc.** | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
-| **Netlify, Inc.** | Hébergement du site : il reçoit chaque requête (adresse IP, page demandée, cookies du site, données des formulaires) | États-Unis (fonctions du site exécutées dans l'Ohio) ; pages diffusées par un réseau mondial |
-| **Vercel Inc.** | Second hébergeur du site, qui peut le servir à la place de Netlify (mêmes données) ; mesure de sa fréquentation et de sa rapidité, sans cookie (2.5) | Société aux États-Unis ; fonctions du site à Francfort (Allemagne) lorsqu'il le sert ; pages diffusées par un réseau mondial ; mesures : [LIEU À CONFIRMER] |
+| **Supabase Pte. Ltd.** (Singapour) | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
+| **Netlify, Inc.** (États-Unis) | Hébergement du site : il reçoit chaque requête (adresse IP, page demandée, cookies du site, données des formulaires) pour afficher les pages | Fonctions du site exécutées aux États-Unis (Ohio) ; pages diffusées par un réseau mondial |
+| **Vercel Inc.** (États-Unis) | Second hébergeur du site, qui peut le servir à la place de Netlify : il reçoit alors les mêmes données ; mesure de la fréquentation et de la rapidité du site, avec votre accord (2.5) | Société aux États-Unis ; pages diffusées par un réseau mondial |
 | **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
-| **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
+| **Resend** (Plus Five Five, Inc., États-Unis) | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
 | **Expo (650 Industries, Inc.)**, **Apple**, **Google** | Acheminement des notifications sur votre téléphone : nom de l'expéditeur et début du message | États-Unis |
 | **Apple**, **Google** | Distribution des applications | États-Unis |
@@ -230,31 +234,35 @@ Ces prestataires agissent sur nos instructions et sont tenus à la confidentiali
 contrat. Vos données peuvent en outre être communiquées aux autorités judiciaires ou
 administratives lorsque la loi l'impose.
 
-> **À l'ouverture du paiement en ligne** : ajouter Wave et Orange Money (Sénégal), qui ne nous
-> transmettront que le résultat des opérations.
+> **Hébergement du site** (05/11/2026) : Netlify depuis le 03/11/2026 (`docs/exploitation/netlify-production.md`).
+> Région des fonctions lue dans la configuration du site le 05/11/2026 : `us-east-2` (Ohio) ;
+> l'offre actuelle ne permet pas d'en changer (offre Pro). Les textes applicables 0.4 annoncent
+> Vercel à Francfort : inexact depuis le 03/11/2026, corrigé le 05/11/2026 (correction factuelle de la 0.4).
+>
+> **Paiement** (05/11/2026) : la version de l'éditrice ajoutait ici Wave et Orange Money, et les
+> données de paiement en 2.2, 2.4 et 3. Reporté dans `projets/paiement-acompte.md` : aucun
+> paiement ne transite aujourd'hui.
 >
 > **À l'activation de la vérification du numéro par SMS** : ajouter Twilio Inc. (envoi du code de
 > vérification au numéro saisi ; États-Unis). Tant qu'elle n'est pas active, le numéro est
 > enregistré tel que vous le donnez, sans vérification, et un numéro ne peut servir qu'à un seul
 > compte (17/10/2026).
 
-> **Correction factuelle du 05/11/2026** (hébergeur du site, Netlify depuis le 03/11/2026) : seules
-> les lignes Netlify et Vercel de la section 5 et la phrase sur le site de la section 6 changent ;
-> version 0.4 inchangée, aucune nouvelle acceptation demandée (décision de l'éditrice).
-
 ## 6. Transferts hors du Sénégal
 
 Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
-(Allemagne, Irlande). Le site lui-même est servi par Netlify, société américaine, dont les
-fonctions s'exécutent aux États-Unis : chaque requête faite au site y passe. Les notifications, ainsi que la vérification anti-robot des formulaires
-d'identification (Cloudflare), passent par des services situés aux États-Unis. Les mesures de
-fréquentation et de rapidité du site (2.5) sont traitées par Vercel, société américaine,
-[LIEU À CONFIRMER].
+(Allemagne, Irlande). Le site lui-même est servi par Netlify, société américaine : ses
+fonctions s'exécutent aux États-Unis et ses pages passent par un réseau mondial. Vercel, société
+américaine, peut le servir à sa place. Les
+notifications, ainsi que la vérification anti-robot des formulaires d'identification
+(Cloudflare), passent par des services situés aux États-Unis. Supabase et Resend, qui hébergent
+nos données dans l'Union européenne, sont des sociétés établies hors de l'Union (Singapour,
+États-Unis).
 
 La loi n° 2008-12 n'autorise le transfert de données vers un État tiers que si cet État
 assure un niveau de protection suffisant ; à défaut, le transfert est soumis à la CDP et
 encadré par des garanties contractuelles avec le destinataire. Vous pouvez demander une copie
-de ces garanties à [donnees@prestakonnect.com].
+de ces garanties à contact@prestakonnect.com.
 
 ## 7. Combien de temps
 
@@ -265,20 +273,20 @@ de ces garanties à [donnees@prestakonnect.com].
 | **Pièces d'identité, photo avec la pièce et justificatif NINEA / RCCM** | Effacés dès la validation du dossier, et au plus tard 30 jours après leur dépôt (une demande de correction ne les efface pas) ; restent la décision et l'attestation du contrôle (mode, type de pièce, date, membre de l'équipe). Les sauvegardes techniques les gardent encore quelques jours (environ 7) avant de les effacer à leur tour |
 | NINEA et numéro RCCM | Tant que le compte existe ; effacés à sa suppression |
 | Photos de réalisations du dossier | Tant que le compte existe |
-| Réservations, devis et conversations associées | [3] ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte |
-| Historique d'une réservation et dossier de clôture | [3] ans après la clôture, puis supprimés avec la réservation ; conservés tels quels à la suppression du compte, pour la preuve |
+| Réservations, devis et conversations associées | 3 ans après la prestation, pour la preuve en cas de litige ; rendus anonymes à la suppression du compte |
+| Historique d'une réservation et dossier de clôture | 3 ans après la clôture, puis supprimés avec la réservation ; conservés tels quels à la suppression du compte, pour la preuve |
 | Avis publiés | Tant que la fiche du prestataire existe ; anonymes si l'auteur supprime son compte |
-| Notifications | [12] mois |
-| Trace des coordonnées masquées (auteur, conversation, date, sans le texte) | [À CONFIRMER : durée de la conversation] |
-| Historique des changements de votre numéro de téléphone (numéros masqués : début et deux derniers chiffres) | [12] mois |
+| Notifications | 12 mois |
+| Trace des coordonnées masquées (auteur, conversation, date, sans le texte) | Même durée que la conversation concernée |
+| Historique des changements de votre numéro de téléphone (numéros masqués : début et deux derniers chiffres) | 12 mois |
 | Identifiants de notification des appareils | Jusqu'à la déconnexion, ou dès que l'appareil n'est plus joignable |
-| Signalements et litiges | [3] ans après leur clôture |
-| Demandes d'exercice des droits | [3] ans après la réponse |
-| Journal des actions de l'équipe | [3] ans |
+| Signalements et litiges | 3 ans après leur clôture |
+| Demandes d'exercice des droits | 3 ans après la réponse |
+| Journal des actions de l'équipe | 3 ans |
 | Journaux techniques des hébergeurs | Quelques jours, selon l'hébergeur |
 | Erreurs techniques du site et de l'application | 30 jours |
 | Mesures de fréquentation et de rapidité du site | Empreinte de visite : 24 heures ; statistiques : [DURÉE À CONFIRMER auprès de Vercel] |
-| Pièces comptables, lorsque des paiements seront ouverts | [10] ans, selon la réglementation comptable |
+| Pièces comptables | 10 ans, selon la réglementation comptable |
 
 À l'issue de ces durées, les données sont supprimées ou rendues anonymes.
 
@@ -312,8 +320,8 @@ Au titre de la loi n° 2008-12, vous disposez :
 **Supprimer votre compte** se fait directement dans les réglages des Services (voir les CGU,
 article 13).
 
-**Pour exercer vos autres droits**, écrivez à [donnees@prestakonnect.com] depuis l'adresse de
-votre compte, ou par courrier à [ADRESSE]. Nous répondons dans un délai de **30 jours**. Une
+**Pour exercer vos autres droits**, écrivez à contact@prestakonnect.com depuis l'adresse de
+votre compte, ou par courrier à Fann Point E, rue Tamba x Kaolack, Dakar, Sénégal. Nous répondons dans un délai de **30 jours**. Une
 preuve d'identité peut vous être demandée en cas de doute raisonnable.
 
 **Réclamation** : vous pouvez saisir la **Commission de protection des données personnelles
@@ -332,26 +340,14 @@ aucune publicité. Aucune lettre d'information n'est envoyée sans votre accord.
 
 ## 11. Cookies et stockage sur votre appareil
 
-**Sur le site**, seuls les cookies suivants sont posés, tous nécessaires au service ou à
-l'enregistrement de vos choix :
+**Sur le site**, seuls des cookies nécessaires au service ou à l'enregistrement de vos choix
+sont posés : votre session et sa sécurité, la langue choisie, votre choix sur la mesure
+d'audience. Aucun cookie tiers ni publicitaire. [Voir le détail des cookies](/cookies) :
+le nom, le rôle, l'émetteur et la durée de chacun.
 
-| Cookie | Rôle | Durée |
-|---|---|---|
-| `sb-…-auth-token` | Maintenir votre session (illisible par les scripts de la page) | Jusqu'à la déconnexion, un an au plus |
-| `sb-…-auth-token-code-verifier` | Sécuriser le lien « mot de passe oublié » | Le temps de la réinitialisation |
-| `presta-activite`, `presta-ouverture` | Fermer la session après une période d'inactivité ou au-delà d'une durée maximale fixées par l'équipe (illisibles par les scripts de la page) | 90 jours au plus |
-| `langue` | Retenir la langue choisie (français ou anglais) | Un an |
-| `consentement` | Retenir votre choix sur la mesure d'audience (accepter ou refuser) | Six mois |
-
-Aucun cookie tiers ni publicitaire. La mesure d'audience (2.5) ne dépose aucun cookie et n'écrit
-rien sur l'appareil ; elle n'est chargée qu'avec votre accord, demandé à la première visite et
-modifiable par le lien « Gérer les cookies » en bas de page. Les cookies ci-dessus sont
-nécessaires au service ; vous pouvez les effacer dans votre navigateur, ce qui vous déconnecte.
-
-Les photos des fiches sont servies par notre hébergeur de fichiers (Supabase), protégé par
-Cloudflare, qui peut tenter de déposer un cookie technique anti-abus (`__cf_bm`, 30 minutes) ;
-la plupart des navigateurs le refusent d'office, car il vient d'un autre site que
-prestakonnect.com, sans conséquence sur l'affichage.
+La mesure d'audience (2.5) ne dépose aucun cookie et n'a lieu qu'avec votre accord ; votre choix
+est retenu dans le cookie `consentement`, modifiable par le lien « Gérer les cookies » en bas de page. Les cookies
+nécessaires peuvent être effacés dans votre navigateur, ce qui vous déconnecte.
 
 Sur les formulaires d'inscription, de connexion et de mot de passe oublié, la vérification
 anti-robot s'exécute dans un cadre servi par Cloudflare (voir la section 5).
@@ -379,5 +375,5 @@ personnes.
 ## 14. Modifications
 
 Cette politique peut évoluer. Toute modification importante vous est signalée dans les
-Services au moins [15] jours avant son entrée en vigueur. La date de dernière mise à jour
+Services au moins 15 jours avant son entrée en vigueur. La date de dernière mise à jour
 figure en tête du document.

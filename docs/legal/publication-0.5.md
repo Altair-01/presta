@@ -1,38 +1,29 @@
-# Proposition 0.5 — statut et publication
+# Version 0.5 — publication
 
-## Deux versions à ne pas confondre
+## État
 
 | | Version | Où |
 |---|---|---|
-| **Applicable** (acceptée par les utilisateurs) | **0.4 — 27 octobre 2026** | `docs/legal/01` à `03`, publiée sur le site (`apps/web/src/contenu/juridique.ts`), envoyée à l'inscription (`VERSION_CONDITIONS = '0.4'`, `@presta/schemas`), enregistrée dans `profils.conditions_version` |
-| **Proposée** (non applicable) | 0.5 — 5 novembre 2026 | ce dossier : `01`, `02`, `03`, `06` (détail des cookies) |
+| **Applicable à sa publication** | **0.5 — 5 novembre 2026** | `docs/legal/01`, `02`, `03` et `06` (détail des cookies, page `/cookies`), compilés dans `apps/web/src/contenu/juridique.ts` ; `VERSION_CONDITIONS = '0.5'` (`@presta/schemas`) |
+| Précédente | 0.4 — 27 octobre 2026 | historique Git ; enregistrée pour les comptes inscrits avant la publication |
 
-`scripts/juridique.mjs` ne lit que `docs/legal/` : rien de ce dossier ne part sur le site. Il
-refuse de compiler si la version des textes diffère de `VERSION_CONDITIONS`.
+Date retenue par l'éditrice : **5 novembre 2026**. CGU, article 2 : les comptes existants sont
+informés 15 jours avant ; la 0.5 s'applique à eux le **20 novembre 2026** (proposé, à confirmer
+par l'avocat). **Rien ne leur est demandé** (décision de l'éditrice).
 
-Le paiement de l'acompte n'est **pas** dans la 0.5 : projet distinct, `../projets/paiement-acompte.md`.
+Le paiement de l'acompte n'est **pas** dans la 0.5 : projet distinct, `projets/paiement-acompte.md`.
 
-## Avant de publier
+## Ce qui reste avant et après la mise en ligne
 
-1. Validation de la proposition par l'éditrice ; avis de l'avocat sur les questions encadrées
-   dans chaque texte et sur les formalités CDP (`../04-dossier-cdp.md`, section 1).
-2. Champs restants complétés : téléphone de l'éditrice (mentions légales) ; entités des
-   sous-traitants confirmées avec les contrats acceptés (Supabase Pte. Ltd., Plus Five Five, Inc.).
-3. Inventaire des cookies revérifié (`06-detail-des-cookies.md`) : tests `e2e/inventaire-stockage.spec.ts`
-   et `src/lib/inventaire-cookies.test.ts`, plus la vérification avec la clé Turnstile de production.
-4. Date : **5 novembre 2026** (décision de l'éditrice). CGU, article 2 : 15 jours d'information
-   pour les comptes existants, soit le 20 novembre 2026 pour eux (proposé, à confirmer par l'avocat) ;
-   rien ne leur est demandé.
-
-## Publier (une seule PR, dans cet ordre)
-
-1. Remplacer `docs/legal/01` à `03` par ceux de ce dossier et y ajouter `06-detail-des-cookies.md` ;
-   mettre à jour la date de la ligne « Version » si elle change.
-2. `VERSION_CONDITIONS = '0.5'` dans `packages/schemas/src/index.ts`.
-3. `node scripts/juridique.mjs` (il vérifie l'accord des versions) : la page `/cookies` s'ouvre
-   d'elle-même (elle répond 404 tant que son texte n'est pas publié).
-4. Contrôles (`scripts/controles.sh`), puis `./scripts/deployer-site.sh`.
-5. Nouvelle build des applications (elles embarquent `VERSION_CONDITIONS`).
+1. Validation de la version par l'éditrice ; avis de l'avocat sur les questions encadrées dans
+   chaque texte (`00-note-au-client.md`, section 3).
+2. Champs entre crochets : téléphone de l'éditrice ; durée de conservation des mesures chez
+   Vercel ; entités des sous-traitants confirmées avec les contrats acceptés.
+3. Revue technique indépendante de la PR, fusion, puis `./scripts/deployer-site.sh` (site).
+4. **Information des comptes existants** dans les Services (aucun moyen groupé n'existe encore).
+5. Nouvelle build des applications : elles embarquent `VERSION_CONDITIONS` ; une build déjà
+   installée continue d'enregistrer 0.4 à l'inscription (section « Transition »).
+6. Inventaire des cookies revérifié avec la clé Turnstile de production.
 
 ## Trois versions à distinguer
 

@@ -568,10 +568,10 @@ conditions d'utilisation, politique de confidentialité, dossier CDP et note au
 client. Les encadrés (lignes `>`) sont des notes de travail : ils ne sont pas
 publiés. `node scripts/juridique.mjs` recopie les trois textes publics dans
 `apps/web/src/contenu/juridique.ts` (rien n'est lu sur le disque à l'exécution) ;
-**`docs/legal/` = textes applicables** (version de `VERSION_CONDITIONS`) ; une version proposée vit dans
-`docs/legal/proposition-<x.y>/` (statut et procédure de publication dans son `LISEZMOI.md`), une
-fonctionnalité future dans `docs/legal/projets/`. Le **détail des cookies** (`06-detail-des-cookies.md`,
-page `/cookies`, 404 tant qu'il n'est pas publié) : tout cookie ou clé de stockage nouveau y prend sa
+**`docs/legal/` = textes applicables** (version de `VERSION_CONDITIONS`, 0.5 du 05/11/2026,
+procédure et reste à faire : `publication-0.5.md`) ; une version proposée vivrait dans
+`docs/legal/proposition-<x.y>/`, une fonctionnalité future vit dans `docs/legal/projets/`. Le
+**détail des cookies** (`06-detail-des-cookies.md`, page `/cookies`) : tout cookie ou clé de stockage nouveau y prend sa
 ligne (`src/lib/inventaire-cookies.test.ts` lit le code, `e2e/inventaire-stockage.spec.ts` les parcours) ;
 le relancer à chaque modification. Pages : `/mentions-legales`, `/conditions`,
 `/confidentialite`, avec un bandeau « projet » tant que la version n'est pas

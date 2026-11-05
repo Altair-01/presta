@@ -1,8 +1,10 @@
 # Détail des cookies
 
-> **Proposition 0.5 à l'éditrice, à valider par elle ; non applicable.** Page tirée de la section 11 de la politique de
-> confidentialité (05/11/2026) ; relecture par un avocat indispensable. Liste vérifiée dans le code du site le
-> 5 novembre 2026 : tout nouveau cookie s'ajoute ici avant sa mise en ligne.
+> **Version 0.5, applicable à sa publication** (date retenue par l'éditrice : 5 novembre 2026 ;
+> comptes existants : 20 novembre 2026, CGU article 2). Validation de l'éditrice et relecture
+> de l'avocat en cours (`publication-0.5.md`, `00-note-au-client.md`).
+> Liste vérifiée dans le code du site le 5 novembre 2026 : tout nouveau cookie s'ajoute ici avant sa
+> mise en ligne.
 > Version 0.5 — 5 novembre 2026.
 
 **Dernière mise à jour** : 5 novembre 2026
