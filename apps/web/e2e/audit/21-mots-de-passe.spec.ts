@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { lire } from './outils';
+import { expect, test, type Page, type Request } from '@playwright/test';
+import { base, lire } from './outils';
 
 // Audit UX/UI du 05/10/2026 — retour des testeurs : « pas de possibilité de
 // lire le mot de passe saisi ». Chaque champ de mot de passe du site a un
@@ -14,18 +14,36 @@ async function verifierBascule(page: Page, valeur: string) {
   await champ.fill(valeur);
   const avant = page.url();
   const appels: string[] = [];
-  // Le signal d'activité de la session (/api/activite) n'est pas un envoi du formulaire.
-  page.on('request', (r) => r.method() === 'POST' && !r.url().includes('/api/activite') && appels.push(r.url()));
-  await bouton.click();
-  await expect(champ).toHaveAttribute('type', 'text');
-  await expect(bouton).toHaveAttribute('aria-label', 'Masquer le mot de passe');
-  await expect(champ).toHaveValue(valeur);
-  await bouton.click();
-  await expect(champ).toHaveAttribute('type', 'password');
-  await expect(champ).toHaveValue(valeur);
-  // Le bouton ne soumet jamais le formulaire.
-  expect(page.url()).toBe(avant);
-  expect(appels).toEqual([]);
+  const fuites: string[] = [];
+  const activite = new URL('/api/activite', avant).href;
+  const compteur = new URL('/rest/v1/rpc/nombre_non_lus', base().url).href;
+  const observer = (r: Request) => {
+    const corps = r.postData() ?? '';
+    // Même une requête de fond autorisée ne doit jamais emporter le champ saisi.
+    if ([r.url(), corps].some((s) => s.includes(valeur) || s.includes(encodeURIComponent(valeur)))) fuites.push(r.url());
+    if (r.method() !== 'POST') return;
+    // Deux appels de fond précis, sans données de formulaire. Ne pas ignorer les autres RPC,
+    // les autres origines, un corps inattendu ou une soumission vers l'authentification.
+    if (r.url() === activite && corps === '') return;
+    if (r.url() === compteur && corps === '{}') return;
+    appels.push(r.url());
+  };
+  page.on('request', observer);
+  try {
+    await bouton.click();
+    await expect(champ).toHaveAttribute('type', 'text');
+    await expect(bouton).toHaveAttribute('aria-label', 'Masquer le mot de passe');
+    await expect(champ).toHaveValue(valeur);
+    await bouton.click();
+    await expect(champ).toHaveAttribute('type', 'password');
+    await expect(champ).toHaveValue(valeur);
+    // Le bouton ne soumet jamais le formulaire et la valeur ne part dans aucune requête.
+    expect(page.url()).toBe(avant);
+    expect(appels).toEqual([]);
+    expect(fuites).toEqual([]);
+  } finally {
+    page.off('request', observer);
+  }
 }
 
 test('MDP-001 connexion : masqué par défaut, afficher puis masquer, valeur conservée, rien d’envoyé', async ({ page }) => {
