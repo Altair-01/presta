@@ -45,8 +45,10 @@ test('fil : pagination à dates égales et brouillon conservé pendant un détou
     expect(new Set(await page.locator('[data-message-id]').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.messageId))).size).toBe(71);
     const champ = page.getByRole('textbox', { name: 'Message', exact: true });
     await champ.fill('Brouillon privé du test de navigation');
-    const listeMessages = page.locator('header nav a[href="/messages"]');
-    await expect(listeMessages).toHaveAccessibleName(/^Messages non lus : \d+$/);
+    // Le menu mobile fermé contient aussi les liens dans le DOM : viser la navigation accessible.
+    const listeMessages = page.getByRole('banner').getByRole('navigation', { name: 'Navigation', exact: true })
+      .getByRole('link', { name: /^Messages non lus : \d+$/ });
+    await expect(listeMessages).toHaveAttribute('href', '/messages');
     await listeMessages.click();
     await page.getByRole('link', { name: /Atelier Fil E2E/ }).click();
     await expect(champ).toHaveValue('Brouillon privé du test de navigation');
