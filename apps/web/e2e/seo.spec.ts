@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { lire, service } from './local';
+import { actionsStables } from './actions-fiche';
 
 /**
  * Référencement (08/10/2026) : chaque page publique a son titre, sa description,
@@ -204,7 +205,13 @@ test('@mobile fiche : la barre s’efface pendant une saisie', async ({ page, co
   await page.getByRole('dialog').locator('textarea').focus();
   await expect(barre).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(barre).toBeVisible();
+  // La saisie finie, la barre revient dans la page (repliée si l'action du panneau est utilisable,
+  // O26-2) : quelle que soit la position, exactement une action de réservation est utilisable.
+  // (repliée, la barre sort de l'arbre d'accessibilité : on la compte par sa classe)
+  await expect(page.locator('.barre-action-fiche')).toHaveCount(1);
+  await actionsStables(page, 1, 'après la saisie');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await actionsStables(page, 1, 'en haut de la fiche');
 });
 
 /** Catalogue (05/11/2026) : un métier pourvu est un lien de 44 px avec son nombre ; les autres sont nommés sans promesse. */

@@ -23,7 +23,9 @@ test('recherche : une date passée ne filtre rien, et la page le dit', async ({ 
   await page.context().addCookies([{ name: 'langue', value: 'fr', url: 'http://localhost:3300' }]);
   await page.goto('/recherche?jour=2020-01-01');
   await expect(page.getByRole('status').filter({ hasText: 'Cette date est passée' })).toBeVisible();
-  const quand = page.getByLabel(/^Quand/);
+  // Lot 4 : le segment montre la date en toutes lettres ; la valeur vit dans le champ natif « jour ».
+  await expect(page.getByRole('button', { name: /^Quand · facultatif Toutes les dates$/ })).toBeVisible();
+  const quand = page.locator('input[name="jour"]');
   await expect(quand).toHaveValue('');
   await expect(quand).toHaveAttribute('min', new Date().toISOString().slice(0, 10));
   await expect(page.getByText(/\d+ vérifiés?/)).toBeVisible();

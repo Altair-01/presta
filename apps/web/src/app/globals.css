@@ -576,7 +576,33 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 .barre-recherche input::placeholder { color: var(--creme-3); }
 .barre-recherche > .bouton { flex: 1 1 150px; min-height: 60px; border-radius: 20px; font-size: 17px; padding: 0 28px; }
-.barre-recherche > details { flex-basis: 100%; padding: 4px 12px 8px; }
+.barre-recherche > details { flex-basis: 100%; padding: 0 12px 4px; }
+/* F4 (lot 4) : « Filtres » se touche sur 44 px de haut, comme toute commande. */
+.barre-recherche > details > summary { padding-block: 12px; width: fit-content; cursor: pointer; }
+/* Segment « Quand » (lot 4) : la date en toutes lettres, dans la langue de la page ; le champ natif,
+   transparent, reste dessous pour choisir et envoyer « jour ». Au doigt, il reçoit la touche (le
+   système ouvre sa roue) ; à la souris et au clavier, le bouton ouvre le calendrier du navigateur. */
+/* « samedi 14 novembre » et le bouton Effacer tiennent sur une ligne : plus étroite, la barre passe
+   à la ligne plutôt que de couper la date ou l'intitulé. */
+.barre-recherche .segment-date { flex: 1 1 270px; gap: 4px; cursor: pointer; padding-right: 6px; }
+.barre-recherche .segment:has(input[name="zone"]) { flex-basis: 200px; }
+.barre-recherche .segment-date .segment-titre { white-space: nowrap; }
+.barre-recherche .date-choix {
+  appearance: none; border: 0; background: transparent; padding: 0; margin: 0; width: 100%; min-height: 20px;
+  font: inherit; font-size: 16px; line-height: 20px; color: var(--creme); text-align: left; cursor: pointer; outline: none;
+}
+.barre-recherche .date-vide { color: var(--creme-3); }
+.barre-recherche .date-natif { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+@media (pointer: coarse) { .barre-recherche .date-natif { pointer-events: auto; z-index: 1; } }
+.barre-recherche .segment-date.repli .date-choix { display: none; }
+.barre-recherche .segment-date.repli .date-natif { position: static; opacity: 1; pointer-events: auto; height: auto; }
+.barre-recherche .date-effacer {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--creme-2); cursor: pointer; position: relative; z-index: 2;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+.barre-recherche .date-effacer:hover { background: var(--surface-haute); color: var(--creme); }
+.barre-recherche .date-effacer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Fil d'Ariane des pages publiques (référencement, 08/10/2026). */
 .fil-ariane ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--creme-3); }
@@ -737,6 +763,9 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
   .barre-action-tarif { display: grid; gap: 2px; margin: 0; min-width: 0; }
   .barre-action-tarif strong { color: var(--laiton-clair); font-size: 17px; font-weight: 700; }
   .barre-action-fiche .bouton { flex: 1 1 140px; max-width: 100%; text-align: center; }
+  /* Le panneau de la fiche montre la même action : la barre glisse hors de l'écran (O26-2). */
+  .barre-action-fiche { transition: transform 180ms ease-out, visibility 0s; }
+  .barre-action-fiche.masquee { transform: translateY(100%); visibility: hidden; transition: transform 180ms ease-out, visibility 0s 180ms; }
   body:has(.barre-action-fiche) { padding-bottom: var(--barre-fiche, 0px); }
   /* Défilement vers le focus (Tab) : ni sous la barre, ni sous l'en-tête collant ; 8 px pour le contour. */
   html:has(.barre-action-fiche) {
@@ -744,4 +773,7 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
     scroll-padding-bottom: calc(var(--barre-fiche, 0px) + 8px);
   }
   body:has(.barre-action-fiche) .bandeau-cookies { bottom: calc(var(--barre-fiche, 0px) + 12px); }
+}
+@media (max-width: 767px) and (min-height: 480px) and (prefers-reduced-motion: reduce) {
+  .barre-action-fiche, .barre-action-fiche.masquee { transition: none; }
 }

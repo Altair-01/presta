@@ -268,7 +268,7 @@ export default async function Fiche({ params }: Params) {
           </section>
         </div>
 
-        <aside className="carte" style={{ position: 'sticky', top: 84 }}>
+        <aside className="carte fiche-reservation" style={{ position: 'sticky', top: 84 }}>
           {fiche.a_partir_de_fcfa !== null ? (
             <div>
               <span className="tertiaire">{t('Tarif indicatif')}</span>
