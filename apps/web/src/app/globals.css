@@ -417,7 +417,8 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
    défiler une bande horizontale, retour du 07/10/2026). Sur téléphone, une bande qui défile au doigt. */
 .prochaines-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) {
-  .prochaines-dates { display: flex; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  /* La bande défile : sans marge, elle rognait le contour de focus (3 px + 2 px) d'une date. */
+  .prochaines-dates { display: flex; overflow-x: auto; padding: 6px 6px 10px; margin: -6px; scroll-padding-inline: 6px; scroll-snap-type: x proximity; }
   .prochaines-dates .jour-dispo { flex: none; width: 68px; scroll-snap-align: start; }
 }
 .jour-dispo { min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
@@ -688,5 +689,10 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
   .barre-action-tarif strong { color: var(--laiton-clair); font-size: 17px; font-weight: 700; }
   .barre-action-fiche .bouton { flex: 1 1 140px; max-width: 100%; text-align: center; }
   body:has(.barre-action-fiche) { padding-bottom: var(--barre-fiche, 0px); }
+  /* Défilement vers le focus (Tab) : ni sous la barre, ni sous l'en-tête collant ; 8 px pour le contour. */
+  html:has(.barre-action-fiche) {
+    scroll-padding-top: calc(var(--entete-fiche, 0px) + 8px);
+    scroll-padding-bottom: calc(var(--barre-fiche, 0px) + 8px);
+  }
   body:has(.barre-action-fiche) .bandeau-cookies { bottom: calc(var(--barre-fiche, 0px) + 12px); }
 }

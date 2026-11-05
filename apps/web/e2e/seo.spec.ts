@@ -150,3 +150,59 @@ test('fiche sur ordinateur : pas de barre fixe', async ({ page, context, baseURL
   await expect(page.getByRole('region', { name: 'Réservation' })).toBeHidden();
   expect((await page.getByRole('button', { name: 'Signaler cette fiche' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
+
+/**
+ * R26-1 (revue Codex du 05/11/2026) : une date atteinte au clavier restait à 93 % sous la barre.
+ * Vraie tabulation depuis le haut de la page (galerie comprise), sans clic ni défilement forcé :
+ * la date et son contour tiennent entre l’en-tête collant et la barre, à 390 et 320 px.
+ */
+test('@mobile fiche : une date atteinte par Tab reste visible au-dessus de la barre', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  for (const largeur of [390, 320]) {
+    await page.setViewportSize({ width: largeur, height: largeur === 320 ? 640 : 844 });
+    // Une fiche publique dont au moins un jour se choisit (lien).
+    let trouvee = false;
+    for (const f of publiques!) {
+      await page.goto(`/prestataires/${f.slug}`);
+      if (await page.locator('a.jour-dispo').count()) { trouvee = true; break; }
+    }
+    expect(trouvee, 'aucune fiche avec un jour à choisir').toBe(true);
+    const barre = page.getByRole('region', { name: 'Réservation' });
+    await expect(barre).toBeVisible();
+    let atteinte = false;
+    for (let i = 0; i < 80 && !atteinte; i++) {
+      await page.keyboard.press('Tab');
+      atteinte = await page.evaluate(() => document.activeElement?.matches('a.jour-dispo') ?? false);
+    }
+    expect(atteinte, 'Tab n’atteint aucune date').toBe(true);
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement;
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      const contour = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+      return {
+        haut: r.top - contour,
+        bas: r.bottom + contour,
+        entete: document.querySelector('.entete')!.getBoundingClientRect().bottom,
+        barre: document.querySelector('.barre-action-fiche')!.getBoundingClientRect().top,
+      };
+    });
+    expect(m.haut, `largeur ${largeur}`).toBeGreaterThanOrEqual(m.entete);
+    expect(m.bas, `largeur ${largeur}`).toBeLessThanOrEqual(m.barre);
+  }
+});
+
+test('@mobile fiche : la barre s’efface pendant une saisie', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  const barre = page.getByRole('region', { name: 'Réservation' });
+  await expect(barre).toBeVisible();
+  await page.getByRole('button', { name: 'Signaler cette fiche' }).click();
+  await page.getByRole('dialog').locator('textarea').focus();
+  await expect(barre).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(barre).toBeVisible();
+});
