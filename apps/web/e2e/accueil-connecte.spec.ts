@@ -40,7 +40,8 @@ test('accueil client : le rendez-vous proche précède le lointain et disparaît
     ids = data!.map((r) => r.id);
     const proche = data!.find((r) => r.date_evenement === date(7))!;
     await seConnecter(page, compte, '/');
-    await expect(page.getByRole('heading', { name: 'Votre espace', exact: true })).toBeVisible();
+    // Navigation après connexion : le serveur de développement peut encore compiler cette page.
+    await expect(page.getByRole('heading', { name: 'Votre espace', exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const lien = page.getByRole('link', { name: 'Ouvrir la réservation', exact: true });
     await expect(lien).toHaveAttribute('href', `/messages/${proche.conversation_id}?reservation=${proche.id}`);

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 /**
  * Actions de réservation de la fiche **utilisables** (revue Codex R29-3) : visibles, entières entre
- * le bas de l'en-tête collant et le bas de l'écran, et touchables — rien par-dessus en leur centre.
+ * le bas de l'en-tête collant et le bas de l'écran, et touchables au centre et près de leurs bords.
  * « À l'écran » ne suffit pas : derrière l'en-tête, une action n'est pas touchable.
  */
 export const actionsUtilisables = (page: Page) =>
@@ -13,8 +13,14 @@ export const actionsUtilisables = (page: Page) =>
         const r = b.getBoundingClientRect();
         if (!r.width || !r.height || r.top < haut || r.bottom > innerHeight) return false;
         if (getComputedStyle(b).visibility === 'hidden') return false;
-        const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return Boolean(dessus && b.contains(dessus));
+        // Un centre dégagé ne suffit pas : la barre peut recouvrir seulement le bas du bouton.
+        // Les milieux des bords restent dans les boutons arrondis (contrairement aux coins).
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        return [[x, y], [x, r.top + 1], [x, r.bottom - 1], [r.left + 1, y], [r.right - 1, y]].every(([px, py]) => {
+          const dessus = document.elementFromPoint(px, py);
+          return Boolean(dessus && b.contains(dessus));
+        });
       })
       .map((b) => (b.closest('.barre-action-fiche') ? 'barre' : 'panneau'));
   });
