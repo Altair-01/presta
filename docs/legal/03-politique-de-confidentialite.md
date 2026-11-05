@@ -1,7 +1,8 @@
 # Politique de confidentialité
 
 > **Version 0.5, applicable à sa publication** (date retenue par l'éditrice : 5 novembre 2026 ;
-> comptes existants : 20 novembre 2026, CGU article 2). Validation de l'éditrice et relecture
+> comptes existants : 15 jours après leur information effective, date arbitrée par l'avocat,
+> CGU article 2). Validation de l'éditrice et relecture
 > de l'avocat en cours (`publication-0.5.md`, `00-note-au-client.md`).
 > Formalités CDP en cours (dossier CDP) ; l'acompte : `projets/paiement-acompte.md`.
 > Version 0.5 — 5 novembre 2026.
@@ -39,7 +40,7 @@ Nous ne traitons que ce dont les Services ont besoin pour fonctionner.
 Vous pouvez parcourir le catalogue et les fiches sans compte. Nous n'enregistrons alors
 aucune donnée vous concernant, en dehors des journaux techniques que tiennent nos hébergeurs
 (adresse IP, date, page demandée), conservés quelques jours pour la sécurité et le
-dépannage, des mesures de fréquentation et de rapidité du site si vous les acceptez (2.5) et de la
+dépannage, de votre choix sur la mesure d'audience (2.5, aucune n'est active) et de la
 préférence de langue décrite à l'article 11.
 
 ### 2.2 Avec un compte
@@ -119,8 +120,8 @@ Supabase conserve la clé de ce facteur, liée à leur compte.
 - **Aucun accès** à vos contacts, à votre agenda, à votre position ou à votre micro.
   L'appareil photo et vos photos ne sont ouverts que lorsque vous choisissez d'y prendre ou
   d'y choisir une image ; l'application ne lit que ce que vous sélectionnez.
-- **Aucune publicité, aucun traceur publicitaire.** La fréquentation et la rapidité du site ne
-  sont mesurées qu'avec votre accord, sans cookie (2.5) ; les applications ne mesurent rien.
+- **Aucune publicité, aucun traceur publicitaire, aucune mesure d'audience active** (2.5), ni
+  sur le site, ni dans les applications.
 - **Aucune donnée bancaire** : à ce jour, aucun paiement ne transite par les Services.
 - **Aucune vente ni location** de vos données.
 - **Aucune reconnaissance faciale** : la photo de vérification est examinée à l'œil par une
@@ -128,37 +129,17 @@ Supabase conserve la clé de ce facteur, liée à leur compte.
 
 ### 2.5 Mesure d'audience et de performance du site
 
-Pour savoir quelles pages sont consultées et si elles s'affichent assez vite, notamment sur
-les connexions mobiles, le site prestakonnect.com — pas les applications — mesure sa fréquentation et sa
-rapidité, **avec votre accord seulement**, par deux outils de Vercel : Web Analytics (fréquentation) et Speed Insights (rapidité). À chaque
-page consultée, ils reçoivent :
+**Aucune mesure d'audience ni de performance n'est active** sur le site ni dans les
+applications. Le bandeau de la première visite recueille déjà votre choix (refuser est aussi
+simple qu'accepter ; « Gérer les cookies » en bas de page le rouvre ; Global Privacy Control ou
+« Ne pas me pister » valent refus). Une mesure pourra être activée plus tard : elle ne le sera
+qu'avec votre accord, et cette politique décrira auparavant l'outil, les données recueillies,
+leurs destinataires et leur durée de conservation.
 
-- l'adresse de la page **réduite à son modèle** (par exemple « /prestataires/[id] ») : jamais
-  l'identifiant d'une fiche, d'une réservation ou d'une conversation, ni le texte d'une
-  recherche ou d'un autre paramètre ;
-- le site d'où vous arrivez, s'il n'est pas Presta Konnect ;
-- votre pays, votre région et votre ville, que Vercel déduit de votre adresse IP ;
-- le type d'appareil (téléphone, tablette, ordinateur), son système et son navigateur, et la
-  qualité de la connexion (« 4G », « 3G »…) ;
-- les temps de chargement et de réaction de la page, avec la désignation technique de
-  l'élément concerné (sa place dans la page, jamais son contenu).
-
-Aucun cookie n'est déposé et rien n'est écrit sur votre appareil. Selon Vercel, une visite est
-reconnue par une empreinte calculée à partir de la requête, effacée au bout de 24 heures : vous
-n'êtes suivi ni d'un jour à l'autre, ni d'un site à l'autre. Les résultats ne sont consultés
-que sous forme de statistiques. L'espace de l'équipe n'est pas mesuré.
-
-**Cette mesure n'a lieu qu'avec votre accord**, donné ou refusé dans le bandeau qui s'affiche à
-votre première visite (refuser est aussi simple qu'accepter) ; vous changez d'avis à tout moment
-par le lien « Gérer les cookies » en bas de page. Votre choix est retenu six mois, puis la
-question vous est reposée. Si votre navigateur envoie le signal « Global Privacy Control » ou
-« Ne pas me pister », cela vaut refus : rien n'est demandé ni chargé.
-
-> **Activation décidée par l'éditrice** (05/11/2026), au choix du visiteur (bandeau). Outils
-> préparés : Vercel Web Analytics et Speed Insights (`apps/web/src/lib/mesure.ts`, variable
-> `MESURE_AUDIENCE`) ; ils ne fonctionnent que si le site est servi par Vercel (adresses `/_vercel`,
-> absentes chez Netlify). Avant l'activation : vérifier l'outil réellement servi, son lieu de
-> traitement et sa durée de conservation (DPA Vercel), et le déclarer (dossier CDP, T13).
+> **Activation décidée par l'éditrice** (05/11/2026), au choix du visiteur, **pas encore
+> effective** : `scripts/build-netlify-production.mjs` refuse `MESURE_AUDIENCE=active`, et les
+> outils préparés (Vercel) ne fonctionnent pas chez Netlify. Description préparée et conditions :
+> `projets/mesure-audience.md`. Cette section ne changera qu'avec l'outil réellement livré.
 
 ## 3. Pourquoi, et sur quel fondement
 
@@ -173,7 +154,6 @@ question vous est reposée. Si votre navigateur envoie le signal « Global Priva
 | Examiner les litiges | Exécution du contrat |
 | Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; défense de nos droits en cas de litige (preuve) |
 | Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe, détecter les erreurs et les pannes | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
-| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | Votre consentement, donné dans le bandeau de la première visite et retirable à tout moment |
 | Répondre à vos demandes sur vos données | Obligation légale |
 | Tenir la comptabilité | Obligation légale |
 
@@ -223,7 +203,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 |---|---|---|
 | **Supabase Pte. Ltd.** (Singapour) | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
 | **Netlify, Inc.** (États-Unis) | Hébergement du site : il reçoit chaque requête (adresse IP, page demandée, cookies du site, données des formulaires) pour afficher les pages | Fonctions du site exécutées aux États-Unis (Ohio) ; pages diffusées par un réseau mondial |
-| **Vercel Inc.** (États-Unis) | Second hébergeur du site, qui peut le servir à la place de Netlify : il reçoit alors les mêmes données ; mesure de la fréquentation et de la rapidité du site, avec votre accord (2.5) | Société aux États-Unis ; pages diffusées par un réseau mondial |
+| **Vercel Inc.** (États-Unis) | Second hébergeur du site, qui peut le servir à la place de Netlify : il reçoit alors les mêmes données | Société aux États-Unis ; pages diffusées par un réseau mondial |
 | **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
 | **Resend** (Plus Five Five, Inc., États-Unis) | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
@@ -285,7 +265,6 @@ de ces garanties à contact@prestakonnect.com.
 | Journal des actions de l'équipe | 3 ans |
 | Journaux techniques des hébergeurs | Quelques jours, selon l'hébergeur |
 | Erreurs techniques du site et de l'application | 30 jours |
-| Mesures de fréquentation et de rapidité du site | Empreinte de visite : 24 heures ; statistiques : [DURÉE À CONFIRMER auprès de Vercel] |
 | Pièces comptables | 10 ans, selon la réglementation comptable |
 
 À l'issue de ces durées, les données sont supprimées ou rendues anonymes.
@@ -345,16 +324,16 @@ sont posés : votre session et sa sécurité, la langue choisie, votre choix sur
 d'audience. Aucun cookie tiers ni publicitaire. [Voir le détail des cookies](/cookies) :
 le nom, le rôle, l'émetteur et la durée de chacun.
 
-La mesure d'audience (2.5) ne dépose aucun cookie et n'a lieu qu'avec votre accord ; votre choix
-est retenu dans le cookie `consentement`, modifiable par le lien « Gérer les cookies » en bas de page. Les cookies
+Aucune mesure d'audience n'est active (2.5) ; votre choix sur ce point est retenu dans le cookie
+`consentement`, modifiable par le lien « Gérer les cookies » en bas de page. Les cookies
 nécessaires peuvent être effacés dans votre navigateur, ce qui vous déconnecte.
 
 Sur les formulaires d'inscription, de connexion et de mot de passe oublié, la vérification
-anti-robot s'exécute dans un cadre servi par Cloudflare (voir la section 5).
+anti-robot s'exécute dans un cadre servi par Cloudflare (voir la section 5), qui écrit dans son
+propre stockage une clé décrite dans le [détail des cookies](/cookies).
 
-> **À vérifier avec la clé de production** : ce que le cadre de Cloudflare dépose
-> éventuellement sur l'appareil. Avec la clé d'essai, le 5 octobre 2026 : aucun cookie ni
-> stockage constaté.
+> **Relevé du 05/11/2026** (clé de production) : `cf.turnstile.u` dans le stockage local de
+> `challenges.cloudflare.com` ; rôle et durée à confirmer auprès de Cloudflare (`06`).
 
 **Dans l'application**, votre session est gardée dans le trousseau sécurisé du téléphone ;
 la région choisie, la langue et le fait d'avoir vu l'introduction sont gardés sur l'appareil.

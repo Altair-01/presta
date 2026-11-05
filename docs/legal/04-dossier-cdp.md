@@ -42,7 +42,7 @@ l'entreprise sont réunies** (section 6).
 | T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
 | **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne tenant sa pièce, conservées le seul temps du contrôle (effacées à la validation, 30 jours au plus) ; la photo est examinée à l'œil, sans traitement biométrique. La loi soumet à autorisation les traitements portant sur un identifiant national : **demander à la CDP si un examen sans conservation relève encore de l'autorisation** |
 | **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Base et e-mails dans l'Union européenne ; site servi par Netlify (fonctions aux États-Unis) ; notifications et anti-robot par des services américains |
-| **T13 — Mesure d'audience du site** | **Déclaration** (activation décidée, au consentement) | À déclarer avant l'activation (voir T13) |
+| **T13 — Mesure d'audience du site** | **Déclaration**, au moment de l'activation (décidée, au consentement ; inactive) | À déclarer avant l'activation, avec l'outil réellement livré (voir T13) |
 
 > **Question à poser à la CDP** : un dépôt unique couvrant l'ensemble (déclaration avec volet
 > autorisation pour T3 et les transferts), ou des dossiers séparés.

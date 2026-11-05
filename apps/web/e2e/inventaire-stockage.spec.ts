@@ -11,10 +11,12 @@ import { numeroTest } from './numero-test';
  * et d'inscription, mot de passe oublié), visiteur en anglais (adresses /en, changement de langue
  * par le pied de page), compte connecté (compte, réservations, messages, notifications, puis
  * déconnexion). Tout ce qui est relevé — cookies de tous les domaines, stockage local et de
- * session, bases IndexedDB — doit figurer dans `06-detail-des-cookies.md`.
+ * session, bases IndexedDB, de la page et de chaque cadre (avec son origine) — doit figurer dans
+ * `06-detail-des-cookies.md`.
  * Non couvert ici : l'aperçu du site en construction (le serveur de test n'est pas en
  * construction ; couvert par `src/lib/inventaire-cookies.test.ts`, qui lit le code) et le
- * CAPTCHA de production (clé d'essai de Cloudflare en local).
+ * CAPTCHA de production (clé d'essai de Cloudflare en local ; relevé public du 05/11/2026 :
+ * `cf.turnstile.u` dans le stockage de challenges.cloudflare.com, inventorié dans `06`).
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -37,15 +39,29 @@ async function relever(page: Page, context: BrowserContext, releve: Releve, etap
     noter(`cookie ${generique(c.name)} (${c.domain.replace(/^\./, '')})`);
     details.set(generique(c.name), `${c.domain} httpOnly=${c.httpOnly} expire=${c.expires > 0 ? `${Math.round((c.expires * 1000 - Date.now()) / 86_400_000)} j` : 'session'}`);
   }
-  const stockage = await page.evaluate(async () => ({
-    local: Object.keys(localStorage),
-    session: Object.keys(sessionStorage),
-    bases: 'databases' in indexedDB ? (await indexedDB.databases()).map((d) => d.name ?? '') : [],
-  }));
-  for (const k of stockage.local) noter(`localStorage ${generique(k)}`);
-  for (const k of stockage.session) noter(`sessionStorage ${k}`);
-  for (const k of stockage.bases) noter(`IndexedDB ${k}`);
+  // Chaque cadre a son propre stockage (celui de Cloudflare pour le CAPTCHA, par exemple) : il est
+  // relevé avec son origine. Un cadre illisible (en cours de chargement ou détaché) est compté, pour
+  // qu'un relevé incomplet ne passe pas inaperçu.
+  for (const cadre of page.frames()) {
+    let stockage: { origine: string; local: string[]; session: string[]; bases: string[] };
+    try {
+      stockage = await cadre.evaluate(async () => ({
+        origine: location.origin,
+        local: Object.keys(localStorage),
+        session: Object.keys(sessionStorage),
+        bases: 'databases' in indexedDB ? (await indexedDB.databases()).map((d) => d.name ?? '') : [],
+      }));
+    } catch {
+      if (cadre.url() && cadre.url() !== 'about:blank') illisibles.add(`${etape} : ${new URL(cadre.url()).origin}`);
+      continue;
+    }
+    const ou = stockage.origine.replace(/^https?:\/\//, '');
+    for (const k of stockage.local) noter(`localStorage ${generique(k)} (${ou})`);
+    for (const k of stockage.session) noter(`sessionStorage ${k} (${ou})`);
+    for (const k of stockage.bases) noter(`IndexedDB ${k} (${ou})`);
+  }
 }
+const illisibles = new Set<string>();
 
 function verifier(releve: Releve) {
   const absents = [...releve.keys()].filter((cle) => {
@@ -55,6 +71,7 @@ function verifier(releve: Releve) {
   console.log(`Relevé (${inventaire.replace(racine + '/', '')}) :\n` + [...releve].map(([k, v]) => `  ${k} ← ${[...v].join(', ')}`).join('\n'));
   console.log([...details].map(([k, v]) => `  ${k} : ${v}`).join('\n'));
   expect(absents, 'relevé dans le navigateur, absent du détail des cookies').toEqual([]);
+  expect([...illisibles], 'cadres dont le stockage n\'a pas pu être lu').toEqual([]);
 }
 
 test('visiteur, français puis anglais : tout cookie et tout stockage relevés sont inventoriés', async ({ page, context }) => {

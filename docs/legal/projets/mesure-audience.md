@@ -1,8 +1,8 @@
 # Projet — mesure d'audience et de performance du site
 
 > **Activation décidée** par l'éditrice (05/11/2026), **au choix du visiteur** (bandeau des
-> cookies). Le texte ci-dessous est repris dans la proposition 0.5 de la politique (2.5). Il n'est
-> pas encore actif : la variable `MESURE_AUDIENCE` n'est pas posée, et les outils de **Vercel**
+> cookies). Le texte ci-dessous n'est **pas** dans la politique 0.5, qui dit qu'aucune mesure n'est
+> active : il y entrera avec l'outil réellement livré. Rien n'est actif : la variable `MESURE_AUDIENCE` n'est pas posée, et les outils de **Vercel**
 > (`apps/web/src/lib/mesure.ts`, adresses `/_vercel/…`) ne fonctionnent que si Vercel sert le site ;
 > chez **Netlify** (depuis le 03/11/2026), ils ne mesurent rien.
 >

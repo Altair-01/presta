@@ -44,8 +44,9 @@ pour la 0.5 : **5 novembre 2026** (votre décision ; voir section 2, point 1).
   Vercel (États-Unis) reste cité comme second hébergeur, qui peut servir le site à sa place. La
   politique en ligne disait « Vercel, Francfort » : **corrigée** (correction factuelle de la 0.4,
   mentions légales et politique, sections 5 et 6), en ligne au prochain déploiement du site.
-- **Mesure d'audience** : elle sera activée, **au choix du visiteur** (bandeau des cookies) ; la
-  politique (2.5) décrit les outils de Vercel prévus, et la page des cookies le dit.
+- **Mesure d'audience** : activation décidée, **au choix du visiteur** (bandeau des cookies), mais
+  pas encore effective : la politique dit donc qu'aucune n'est active, et sera complétée avec
+  l'outil réellement livré (projet « mesure d'audience »).
 - **Cookies** : la liste détaillée passe sur une page à part ; un cookie manquait (`presta-apercu`).
 
 ## 1. Informations encore manquantes
@@ -61,10 +62,11 @@ pour la 0.5 : **5 novembre 2026** (votre décision ; voir section 2, point 1).
 
 ## 2. Décisions à prendre
 
-1. **Date de la 0.5 : 5 novembre 2026** (décidé). L'article 2 des CGU prévoit d'informer les
-   utilisateurs existants 15 jours avant l'entrée en vigueur : proposition, applicable aux
-   nouvelles inscriptions dès la publication, et aux comptes existants le **20 novembre 2026**,
-   sans rien leur demander. À confirmer avec l'avocat.
+1. **Date de la 0.5 : 5 novembre 2026** (décidé), pour les nouvelles inscriptions dès la mise en
+   ligne. Pour les comptes existants, l'article 2 des CGU fait partir 15 jours de **leur
+   information effective** : le 20 novembre 2026 suppose une annonce affichée dès le 5 novembre ;
+   l'annonce n'existe pas encore (à construire et tester), donc la date d'effet sera recalculée
+   et **arbitrée par l'avocat**. Rien ne leur est demandé.
 2. **Mesure d'audience** (décidé : activée, au choix du visiteur) : les outils de Vercel ne
    fonctionnent que si Vercel sert le site ; chez Netlify, ils ne mesurent rien. Choisir où le
    site est servi, ou un autre outil, avant l'activation.

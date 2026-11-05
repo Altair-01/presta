@@ -1,7 +1,8 @@
 # Détail des cookies
 
 > **Version 0.5, applicable à sa publication** (date retenue par l'éditrice : 5 novembre 2026 ;
-> comptes existants : 20 novembre 2026, CGU article 2). Validation de l'éditrice et relecture
+> comptes existants : 15 jours après leur information effective, date arbitrée par l'avocat,
+> CGU article 2). Validation de l'éditrice et relecture
 > de l'avocat en cours (`publication-0.5.md`, `00-note-au-client.md`).
 > Liste vérifiée dans le code du site le 5 novembre 2026 : tout nouveau cookie s'ajoute ici avant sa
 > mise en ligne.
@@ -57,10 +58,9 @@ Rien n'est écrit dans le stockage de session ni dans une base locale (IndexedDB
 
 ## Mesure d'audience
 
-La mesure de fréquentation et de rapidité du site (outils de Vercel, politique de
-confidentialité, 2.5) **n'a lieu qu'avec votre accord** : elle ne dépose aucun cookie et n'écrit
-rien sur votre appareil ; seul votre choix est retenu (cookie `consentement`). Si vous refusez,
-ou si votre navigateur envoie « Global Privacy Control » ou « Ne pas me pister », rien n'est chargé. L'hébergeur du site, Netlify, ne dépose aucun cookie sur les
+**Aucune mesure d'audience n'est active** : aucun outil de mesure n'est chargé, et seul votre choix
+est retenu (cookie `consentement`). Une mesure activée plus tard ne le sera qu'avec votre accord,
+et cette page la décrira auparavant. L'hébergeur du site, Netlify, ne dépose aucun cookie sur les
 pages publiques (en-têtes des réponses relevés le 5 novembre 2026).
 
 ## Services tiers
@@ -73,8 +73,15 @@ Aucun cookie publicitaire ni de réseau social.
   que prestakonnect.com, sans conséquence sur l'affichage.
 - **Vérification anti-robot** : sur les formulaires d'inscription, de connexion et de mot de
   passe oublié, elle s'exécute dans un cadre servi par Cloudflare (Turnstile), le temps de la
-  vérification (politique de confidentialité, section 5).
+  vérification (politique de confidentialité, section 5). Ce cadre, d'origine
+  `challenges.cloudflare.com`, écrit dans son propre stockage local une clé `cf.turnstile.u`
+  (relevé du 5 novembre 2026 sur le site en ligne) ; elle n'est lisible que par Cloudflare. Son
+  rôle et sa durée de conservation ne sont pas publiés par Cloudflare : [À CONFIRMER AUPRÈS DE
+  CLOUDFLARE].
 
-> **À vérifier avec la clé de production** : ce que le cadre de Cloudflare dépose
-> éventuellement sur l'appareil. Avec la clé d'essai, le 5 octobre 2026 : aucun cookie ni
-> stockage constaté.
+> **Relevé du 05/11/2026** (clé de production, visiteur sans compte, sans envoi de formulaire) :
+> `cf.turnstile.u` dans le `localStorage` de `https://challenges.cloudflare.com` sur /connexion,
+> /inscription et /mot-de-passe-oublie ; aucun cookie de Cloudflare sur prestakonnect.com. Valeur
+> non relevée. Finalité et durée : non documentées par Cloudflare (question ouverte sur son forum
+> communautaire, sans réponse officielle lue) ; à demander, ne rien affirmer d'ici là. Le test
+> `e2e/inventaire-stockage.spec.ts` relève désormais le stockage de chaque cadre, avec son origine.

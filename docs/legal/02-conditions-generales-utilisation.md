@@ -1,7 +1,8 @@
 # Conditions générales d'utilisation
 
 > **Version 0.5, applicable à sa publication** (date retenue par l'éditrice : 5 novembre 2026 ;
-> comptes existants : 20 novembre 2026, CGU article 2). Validation de l'éditrice et relecture
+> comptes existants : 15 jours après leur information effective, date arbitrée par l'avocat,
+> CGU article 2). Validation de l'éditrice et relecture
 > de l'avocat en cours (`publication-0.5.md`, `00-note-au-client.md`).
 > Aucun paiement ne transite aujourd'hui par la Plateforme ; l'acompte : `projets/paiement-acompte.md`.
 > Version 0.5 — 5 novembre 2026.
