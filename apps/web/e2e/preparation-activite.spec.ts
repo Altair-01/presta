@@ -97,7 +97,7 @@ test('prestation : Réessayer après des options refusées ne recrée ni prestat
   } finally { await d.nettoyer(); }
 });
 
-test('D24-1 : renommer une fiche vérifiée conserve le dossier ancien sans proposer un renvoi impossible', async ({ page }) => {
+test('renommer une fiche vérifiée rouvre son dossier et conserve le parcours de dépôt', async ({ page }) => {
   const d = await jeu();
   try {
     const badge = await d.s.from('prestataires').update({ verifie: true }).eq('id', d.fiche!);
@@ -108,10 +108,25 @@ test('D24-1 : renommer une fiche vérifiée conserve le dossier ancien sans prop
     await page.getByLabel('Nom d’entreprise', { exact: true }).fill('Préparation fictive renommée');
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(page).toHaveURL(/\/espace$/);
+    await expect(page.getByText('À compléter', { exact: true })).toBeVisible();
+    expect((await d.s.from('prestataires').select('verifie').eq('id', d.fiche!).single()).data?.verifie).toBe(false);
+    expect((await d.s.from('verifications').select('statut').eq('prestataire_id', d.fiche!).single()).data?.statut).toBe('brouillon');
+    await page.getByRole('link', { name: 'Vérification →', exact: true }).click();
+    await expect(page.getByText('À compléter', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Envoyer à l’équipe', exact: true })).toBeVisible();
+    await expect(page.getByText('Vérification à clarifier', { exact: true })).toHaveCount(0);
+  } finally { await d.nettoyer(); }
+});
+
+test('D24-1 : un état désynchronisé badge absent et dossier validé ne promet ni visibilité ni renvoi', async ({ page }) => {
+  const d = await jeu();
+  try {
+    // État contrôlé distinct du renommage normal, qui rouvre le dossier par déclencheur SQL.
+    const dossier = await d.s.from('verifications').insert({ prestataire_id: d.fiche!, statut: 'validee' });
+    if (dossier.error) throw dossier.error;
+    await seConnecter(page, d.compte, '/espace');
     await expect(page.getByText('Vérification à clarifier', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Continuer : Vérification →', exact: true })).toHaveCount(0);
-    expect((await d.s.from('prestataires').select('verifie').eq('id', d.fiche!).single()).data?.verifie).toBe(false);
-    expect((await d.s.from('verifications').select('statut').eq('prestataire_id', d.fiche!).single()).data?.statut).toBe('validee');
     await page.getByRole('link', { name: 'Vérification →', exact: true }).click();
     await expect(page.getByText('Vérification à clarifier', { exact: true })).toBeVisible();
     await expect(page.getByText('Votre fiche est vérifiée : les clients la voient et peuvent vous réserver.', { exact: true })).toHaveCount(0);

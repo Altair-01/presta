@@ -28,8 +28,8 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let rendu: ReactTestRenderer | undefined;
 const texte = () => JSON.stringify(rendu!.toJSON());
 beforeEach(() => {
-  // Fiche vérifiée puis renommée : le déclencheur prestataires_revalider_si_identite_change remet verifie à false,
-  // sans toucher verifications.statut, qui reste 'validee' (dossier_modifiable() = false).
+  // État volontairement désynchronisé : badge absent et ancien dossier validé.
+  // Le renommage normal est différent : verification_rouvrir() remet son dossier en brouillon.
   donnees.valeurs = {
     prestataires: { data: { id: 'fiche-a', verifie: false } }, prestations: { count: 1 }, disponibilites_hebdo: { count: 1 },
     verifications: { data: { statut: 'validee' } }, pieces_verification: { data: [] },
