@@ -43,6 +43,7 @@ export const catalogueEn: Record<string, string> = {
   'Tresseuse': 'Braider',
   'Animateur / MC': 'Host / MC',
   'Décorateur / décoratrice': 'Decorator',
+  'Autre métier': 'Other trade',
   'DJ': 'DJ',
   'Fleuriste': 'Florist',
   "Hôtesses & agents d'accueil": 'Hosts & reception staff',

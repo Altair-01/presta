@@ -120,3 +120,23 @@ test('@mobile page de service lisible sur téléphone', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Fil d’Ariane' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+/** Catalogue (05/11/2026) : un métier pourvu est un lien de 44 px avec son nombre ; les autres sont nommés sans promesse. */
+test('catalogue : métiers pourvus en liens, métiers vides en clair', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  await page.goto('/services');
+  const liens = page.locator('.grille a.puce');
+  expect(await liens.count()).toBeGreaterThan(0);
+  const premier = liens.first();
+  expect((await premier.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(premier).toHaveAccessibleName(/, \d+ prestataires? vérifiés?$/);
+  await expect(page.locator('.grille span.puce')).toHaveCount(0);
+  await expect(page.locator('[title="bientôt"]')).toHaveCount(0);
+  const vide = page.locator('.metiers-vides').first();
+  if (await vide.count()) {
+    await expect(vide).toContainText('Aucun prestataire vérifié actuellement : ');
+    await expect(vide).not.toContainText(/bientôt/i);
+  }
+  await page.goto('/en/services');
+  await expect(page.locator('.grille a.puce').first()).toHaveAccessibleName(/, \d+ verified providers?$/);
+});
