@@ -1,6 +1,6 @@
 # Détail des cookies
 
-> **Proposition 0.5, non applicable.** Page tirée de la section 11 de la politique de
+> **Proposition 0.5 à l'éditrice, à valider par elle ; non applicable.** Page tirée de la section 11 de la politique de
 > confidentialité (05/11/2026) ; relecture par un avocat indispensable. Liste vérifiée dans le code du site le
 > 5 novembre 2026 : tout nouveau cookie s'ajoute ici avant sa mise en ligne.
 > Version 0.5 — 5 novembre 2026.

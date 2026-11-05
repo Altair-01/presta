@@ -1,6 +1,6 @@
 # Conditions générales d'utilisation
 
-> **Proposition 0.5, non applicable.** Version de l'éditrice (Khady Drame, 05/11/2026), alignée sur
+> **Proposition 0.5 à l'éditrice, à valider par elle ; non applicable.** Version de l'éditrice (Khady Drame, 05/11/2026), alignée sur
 > le fonctionnement actuel : aucun paiement ne transite par la Plateforme. Les dispositions sur
 > l'acompte sont dans un projet distinct (`../projets/paiement-acompte.md`). Relecture par un avocat
 > inscrit au barreau du Sénégal indispensable avant publication ; publication : voir `LISEZMOI.md`.

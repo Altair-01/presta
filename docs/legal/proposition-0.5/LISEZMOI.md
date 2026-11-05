@@ -14,8 +14,8 @@ Le paiement de l'acompte n'est **pas** dans la 0.5 : projet distinct, `../projet
 
 ## Avant de publier
 
-1. Avis de l'avocat sur la 0.5 (questions encadrées dans chaque texte) et arbitrage des
-   formalités CDP (`../04-dossier-cdp.md`, section 1).
+1. Validation de la proposition par l'éditrice ; avis de l'avocat sur les questions encadrées
+   dans chaque texte et sur les formalités CDP (`../04-dossier-cdp.md`, section 1).
 2. Champs restants complétés : téléphone de l'éditrice (mentions légales) ; entités des
    sous-traitants confirmées avec les contrats acceptés (Supabase Pte. Ltd., Plus Five Five, Inc.).
 3. Inventaire des cookies revérifié (`06-detail-des-cookies.md`) : tests `e2e/inventaire-stockage.spec.ts`
@@ -50,7 +50,7 @@ jour n'établit pas qu'elle l'a accepté.
    `conditions_en_vigueur()`) rend le numéro, la date et une empreinte des textes publiés.
 2. **Le client présente cette version** : il affiche les liens vers les textes de ce numéro, et
    garde le numéro et l'empreinte reçus.
-3. **La personne confirme** : à l'inscription (création du compte) ou par « J'accepte » ; le client
+3. **La personne confirme** : à l'inscription (création du compte) ; le client
    renvoie le numéro et l'empreinte **présentés**.
 4. **Le serveur vérifie et consigne** : il n'enregistre l'acceptation que si la version présentée
    est la version publiée ; sinon, refus avec un motif (`conditions_perimees`), et le client
@@ -60,9 +60,8 @@ jour n'établit pas qu'elle l'a accepté.
    builds existantes ; l'historique existant (inscriptions déjà faites) est gardé tel quel.
 5. **Anciennes builds** (qui envoient une version figée, sans empreinte) : leur acceptation est
    consignée **comme déclarée par la build**, marquée « présentation non vérifiée », sans jamais
-   être réécrite en version publiée ; si cette version n'est plus la version publiée, la personne
-   est invitée à confirmer la nouvelle à sa prochaine connexion sur une build à jour ou sur le
-   site. Une version minimale d'application peut être exigée si l'avocat l'estime nécessaire.
+   être réécrite en version publiée. Aucune confirmation ne leur est redemandée (décision de
+   l'éditrice, 05/11/2026).
 6. **Erreurs** : version présentée périmée (texte changé entre l'affichage et l'envoi) → refus et
    nouvel affichage ; empreinte inconnue → refus ; panne du serveur → l'inscription n'aboutit pas,
    rien n'est enregistré à moitié.
@@ -85,6 +84,7 @@ jour n'établit pas qu'elle l'a accepté.
   d'informer tout le monde n'existe aujourd'hui** (pas de bandeau ni de notification groupée) :
   à construire avant la publication (une build antérieure à la 11 ne connaît pas les nouveaux
   types de notification).
-- Information seule (acceptation par l'usage, article 2) ou **réacceptation explicite** (étape 3 du
-  mécanisme, à la prochaine connexion) : **à trancher par l'avocat**. Dans les deux cas, seule une
-  confirmation explicite est enregistrée comme acceptation.
+- **Décision de l'éditrice (05/11/2026) : rien n'est demandé aux utilisateurs existants**, ni
+  pour la correction factuelle de la 0.4 (hébergeur), ni pour la 0.5. La nouvelle version
+  s'applique selon l'article 2 des CGU, après l'information de 15 jours ; seule une confirmation
+  explicite (inscription) est enregistrée comme acceptation.

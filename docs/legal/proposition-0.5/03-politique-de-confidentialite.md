@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-> **Proposition 0.5, non applicable.** Version de l'éditrice (Khady Drame, 05/11/2026), alignée sur
+> **Proposition 0.5 à l'éditrice, à valider par elle ; non applicable.** Version de l'éditrice (Khady Drame, 05/11/2026), alignée sur
 > le fonctionnement actuel : aucun paiement ne transite par les Services ; les traitements liés à
 > l'acompte sont dans `../projets/paiement-acompte.md`. Relecture par un avocat indispensable, et
 > formalités auprès de la CDP à arbitrer avec lui (voir le dossier CDP). Publication : `LISEZMOI.md`.
@@ -218,7 +218,7 @@ administratives lorsque la loi l'impose.
 > **Hébergement du site** (05/11/2026) : Netlify depuis le 03/11/2026 (`docs/exploitation/netlify-production.md`).
 > Région des fonctions lue dans la configuration du site le 05/11/2026 : `us-east-2` (Ohio) ;
 > l'offre actuelle ne permet pas d'en changer (offre Pro). Les textes applicables 0.4 annoncent
-> encore Vercel à Francfort : **inexact depuis le 03/11/2026**, à corriger par la publication.
+> Vercel à Francfort : inexact depuis le 03/11/2026, corrigé le 05/11/2026 (correction factuelle de la 0.4).
 >
 > **Paiement** (05/11/2026) : la version de l'éditrice ajoutait ici Wave et Orange Money, et les
 > données de paiement en 2.2, 2.4 et 3. Reporté dans `../projets/paiement-acompte.md` : aucun

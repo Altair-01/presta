@@ -256,7 +256,9 @@ aucun pays de traitement n'est garanti au-delà de la région configurée.
 
 > **Écart avec les textes en ligne** : la politique 0.4 publiée annonce Vercel à Francfort et des
 > données dans l'Union européenne. Depuis le 03/11/2026, le site est chez Netlify et ses fonctions
-> s'exécutent aux États-Unis. À signaler à l'avocat ; la proposition 0.5 le corrige.
+> s'exécutent aux États-Unis. **Corrigé le 05/11/2026** dans les textes 0.4 (mentions légales,
+> politique, sections 5 et 6 ; correction factuelle, version inchangée, sans nouvelle acceptation)
+> et dans la proposition 0.5 ; en ligne au prochain déploiement du site.
 >
 > Vercel Inc. reste cité comme second hébergeur (décision du 05/11/2026) : son projet est conservé
 > pour le retour arrière (`docs/exploitation/netlify-production.md`) et peut servir le site.

@@ -10,10 +10,10 @@
 
 | Document | Statut | Où il apparaîtra |
 |---|---|---|
-| Mentions légales (proposition 0.5) | À valider par l'avocat | prestakonnect.com/mentions-legales |
-| Conditions générales d'utilisation (proposition 0.5) | À valider par l'avocat | prestakonnect.com/conditions, acceptées à l'inscription |
-| Politique de confidentialité (proposition 0.5) | À valider par l'avocat | prestakonnect.com/confidentialite |
-| Détail des cookies (proposition 0.5, nouveau) | À valider par l'avocat | prestakonnect.com/cookies, lien depuis la politique |
+| Mentions légales (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/mentions-legales |
+| Conditions générales d'utilisation (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/conditions, acceptées à l'inscription |
+| Politique de confidentialité (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/confidentialite |
+| Détail des cookies (proposition 0.5, nouveau) | Proposition, à valider par vous | prestakonnect.com/cookies, lien depuis la politique |
 | Projet « paiement de l'acompte » | **Fonctionnalité future**, non applicable | Nulle part tant que ses conditions ne sont pas remplies |
 | Projet « mesure d'audience » | **Scénario futur**, inactif | Nulle part tant qu'aucune mesure n'est activée |
 | Dossier CDP | Document interne, à déposer à la CDP | — |
@@ -42,7 +42,8 @@
   **Supabase Pte. Ltd. (Singapour)**, et Resend est **Plus Five Five, Inc.** (États-Unis).
 - **Hébergement du site** : Netlify depuis le 3 novembre, fonctions **aux États-Unis** (Ohio) ;
   Vercel (États-Unis) reste cité comme second hébergeur, qui peut servir le site à sa place. La
-  politique en ligne dit encore « Vercel, Francfort » et « Union européenne » : la 0.5 le corrige.
+  politique en ligne disait « Vercel, Francfort » : **corrigée** (correction factuelle de la 0.4,
+  mentions légales et politique, sections 5 et 6), en ligne au prochain déploiement du site.
 - **Mesure d'audience** : aucune n'est active ; sa description (outils de Vercel) passe dans un
   projet distinct.
 - **Cookies** : la liste détaillée passe sur une page à part ; un cookie manquait (`presta-apercu`).
@@ -59,13 +60,15 @@
 
 ## 2. Décisions à prendre
 
-1. **Calendrier de publication de la 0.5**, après l'avis de l'avocat ; elle s'annonce 15 jours
+1. **Validation de la proposition 0.5**, puis son calendrier de publication ; elle s'annonce 15 jours
    avant son entrée en vigueur (CGU, article 2).
 2. **Mesure d'audience du site** : aucune n'est active ; l'outil préparé (Vercel) ne fonctionne pas
    chez Netlify. À reprendre seulement si vous souhaitez mesurer (projet « mesure d'audience »).
 3. **Région de l'hébergement** : garder les fonctions du site aux États-Unis, ou passer à l'offre
    Pro de Netlify pour les placer en Europe (coût à vérifier).
 4. **Acompte** : voir le projet ; rien ne se publie avant le contrat avec l'agrégateur.
+5. **Utilisateurs existants** (décidé le 05/11/2026) : **rien ne leur est demandé** ; ni la
+   correction de la 0.4 ni la 0.5 ne demandent de nouvelle acceptation.
 
 ## 3. Questions pour l'avocat
 
@@ -76,8 +79,8 @@
   du Sénégal, dont Supabase (Singapour) et Resend (États-Unis), qui hébergent dans l'UE.
 - Acceptation tacite après 72 heures, valeur de preuve de l'historique horodaté (CGU, article 7).
 - Masquage des coordonnées avant confirmation : proportionnalité (CGU, article 6).
-- Hébergement chez Netlify (États-Unis) alors que la politique en ligne annonce l'Union
-  européenne : information des utilisateurs et transfert à déclarer.
+- Hébergement chez Netlify (États-Unis) : transfert à déclarer ; la politique 0.4 est corrigée
+  sans nouvelle acceptation (décision de l'éditrice).
 - Fondement d'une mesure d'audience, si elle est un jour activée.
 - Acompte : circuit financier et réglementation des services de paiement de l'UEMOA ; clause
   « Frais de paiement » ; règles d'annulation (projet, section 2).
@@ -85,8 +88,8 @@
 
 ## 4. Ordre des opérations proposé
 
-1. L'avocat relit la proposition 0.5, le projet d'acompte et le dossier CDP, et tranche les
-   formalités CDP.
-2. Dépôt à la CDP selon son avis.
-3. Publication de la 0.5 (site, puis application) : procédure dans `proposition-0.5/LISEZMOI.md`.
-4. L'acompte, plus tard, par une nouvelle version, une fois ses conditions remplies.
+1. Vous validez la proposition 0.5 (ou la corrigez) : c'est une proposition qui vous est faite.
+2. L'avocat est consulté sur les questions de la section 3, dont les formalités CDP.
+3. Dépôt à la CDP selon son avis.
+4. Publication de la 0.5 (site, puis application) : procédure dans `proposition-0.5/LISEZMOI.md`.
+5. L'acompte, plus tard, par une nouvelle version, une fois ses conditions remplies.

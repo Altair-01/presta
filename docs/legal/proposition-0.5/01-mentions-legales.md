@@ -1,6 +1,6 @@
 # Mentions légales
 
-> **Proposition 0.5, non applicable.** Champs entre crochets à compléter par l'éditrice (adresse,
+> **Proposition 0.5 à l'éditrice, à valider par elle ; non applicable.** Champs entre crochets à compléter par l'éditrice (adresse,
 > NINEA et RCCM repris de sa politique de confidentialité du 05/11/2026) ; le document doit être
 > relu par un avocat inscrit au barreau du Sénégal avant publication.
 > Version 0.5 — 5 novembre 2026.
