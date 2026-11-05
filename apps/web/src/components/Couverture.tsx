@@ -10,21 +10,26 @@ import { vignette } from '@/lib/vignettes';
  * jamais. Le montage vérifie donc aussi l'image déjà finie mais vide.
  */
 export function useVignette(photo: string | null) {
-  const [original, setOriginal] = useState(false);
-  // L'original aussi refusé : plus rien à montrer, la carte prend son repli.
-  const [perdue, setPerdue] = useState(false);
-  const src = photo && !perdue ? (original ? photo : vignette(photo)) : null;
+  // L'étape du repli appartient à la photo qu'elle concerne : une nouvelle adresse repart de sa
+  // vignette, même sur la même instance, et l'échec d'une ancienne ne la condamne pas (R28-1).
+  const [etat, setEtat] = useState<{ photo: string | null; etape: Etape }>({ photo, etape: 'vignette' });
+  const etape: Etape = etat.photo === photo ? etat.etape : 'vignette';
+  const src = !photo || etape === 'perdue' ? null : etape === 'original' ? photo : vignette(photo);
   const ref = useRef<HTMLImageElement>(null);
-  const repli = () => {
-    if (src !== photo) setOriginal(true);
-    else setPerdue(true);
+  /** Vignette refusée → l'original ; original refusé aussi → plus rien (la carte prend son repli). */
+  const repli = (echouee?: string | null) => {
+    if (!photo || !src) return;
+    if (echouee && echouee !== src) return; // erreur d'une adresse qui n'est plus affichée
+    setEtat({ photo, etape: src !== photo ? 'original' : 'perdue' });
   };
   useEffect(() => {
     const el = ref.current;
-    if (el && el.complete && el.naturalWidth === 0) repli();
+    if (el && el.complete && el.naturalWidth === 0) repli(el.getAttribute('src'));
   });
-  return { src, ref, onError: repli };
+  return { src, ref, onError: (e?: { currentTarget: HTMLImageElement }) => repli(e?.currentTarget.getAttribute('src')) };
 }
+
+type Etape = 'vignette' | 'original' | 'perdue';
 
 /**
  * Couverture d'une carte : la vignette, entière sur un fond flou tiré d'elle-même.
