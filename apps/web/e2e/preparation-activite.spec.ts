@@ -55,7 +55,7 @@ test('planning : échec conserve la saisie et le serveur, succès enlève la pro
     await expect(lundi).toBeEnabled(); await lundi.check();
     await page.route('**/rest/v1/rpc/enregistrer_semaine', panne);
     await page.getByRole('button', { name: 'Enregistrer le planning', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveText('Planning non enregistré. Vérifiez votre connexion.');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Planning non enregistré. Vérifiez votre connexion.');
     await expect(lundi).toBeChecked();
     expect((await d.s.from('disponibilites_hebdo').select('id').eq('prestataire_id', d.fiche!)).data).toHaveLength(0);
     await page.unroute('**/rest/v1/rpc/enregistrer_semaine', panne);
@@ -88,7 +88,7 @@ test('prestation : Réessayer après des options refusées ne recrée ni prestat
     }
     await page.route('**/rest/v1/prestation_options?**', panne);
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveText('Prestation enregistrée, mais certaines options non. Réessayez.');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Prestation enregistrée, mais certaines options non. Réessayez.');
     await page.unroute('**/rest/v1/prestation_options?**', panne);
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(page).toHaveURL(/\/espace\/prestations$/);
