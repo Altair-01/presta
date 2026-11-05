@@ -10,6 +10,7 @@ import { Signaler } from '@/components/Signaler';
 import { Galerie } from '@/components/Visionneuse';
 import { ProchainesDates } from '@/components/ProchainesDates';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { famillesParMetier } from '@/components/PictoFamille';
 import { FilAriane } from '@/components/FilAriane';
 import { JsonLd } from '@/components/JsonLd';
 import { Evenement } from '@/components/Evenement';
@@ -116,6 +117,7 @@ export default async function Fiche({ params }: Params) {
   const metier = d.services.find((x) => x.id === fiche.category_id) ?? null;
   const region = d.region(fiche.region ?? '');
   const similaires = metier ? await voisins(id, metier.id, metier.parent_id) : [];
+  const familleDe = famillesParMetier(d.services);
   const etapes: Etape[] = [
     { nom: t('Accueil'), chemin: lien(o.langue, '/') },
     ...(metier ? [{ nom: o.catalogue(metier.label), chemin: lien(o.langue, `/services/${d.slug(metier, o.langue)}`) }] : []),
@@ -299,7 +301,7 @@ export default async function Fiche({ params }: Params) {
           <h2 id="similaires">{t('Prestataires similaires')}</h2>
           <div className="grille">
             {similaires.map((p) => (
-              <CarteFiche key={p.id} p={p} o={o} />
+              <CarteFiche key={p.id} p={p} o={o} famille={familleDe.get(p.metier)} />
             ))}
           </div>
         </section>

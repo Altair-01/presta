@@ -9,6 +9,7 @@ import { ADRESSE_SITE } from '@/lib/indexation';
 import { PRESENTATIONS } from '@/lib/presentations';
 import type { Outils } from '@/lib/outils';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { famillesParMetier } from '@/components/PictoFamille';
 import { FilAriane } from '@/components/FilAriane';
 import { JsonLd } from '@/components/JsonLd';
 
@@ -84,11 +85,12 @@ function faits(o: Outils, fiches: FicheSeo[], d: DonneesSeo, avecRegions: boolea
   return phrases.join(' ');
 }
 
-function Liste({ fiches, o, vide }: { fiches: FicheSeo[]; o: Outils; vide: string }) {
+function Liste({ fiches, d, o, vide }: { fiches: FicheSeo[]; d: DonneesSeo; o: Outils; vide: string }) {
+  const familleDe = famillesParMetier(d.services);
   return fiches.length ? (
     <div className="grille">
       {fiches.map((f) => (
-        <CarteFiche key={f.id} p={f} o={o} />
+        <CarteFiche key={f.id} p={f} o={o} famille={familleDe.get(f.metier)} />
       ))}
     </div>
   ) : (
@@ -289,7 +291,7 @@ export async function PageService({ slug }: { slug: string }) {
         {x.presentation ? <p className="introduction">{x.presentation}</p> : null}
         {fiches.length ? <p className="secondaire">{faits(o, fiches, d, true)}</p> : null}
       </div>
-      <Liste fiches={fiches} o={o} vide={t('Pas encore de prestataire vérifié pour ce service')} />
+      <Liste fiches={fiches} d={d} o={o} vide={t('Pas encore de prestataire vérifié pour ce service')} />
       <Voisins titre={t('Par région')} liens={regions} />
       <Voisins titre={famille ? t('Métiers proches') : t('Les métiers de cette famille')} liens={proches} />
       <CommentReserver o={o} heures={heures} />
@@ -359,7 +361,7 @@ export async function PageRegion({ code }: { code: string }) {
         {description ? <p className="introduction">{description}</p> : null}
       </div>
       <Voisins titre={t('Services dans la région de {region}', { region: r.nom })} liens={metiers} />
-      <Liste fiches={fiches} o={o} vide={t('Pas encore de prestataire vérifié dans cette région')} />
+      <Liste fiches={fiches} d={d} o={o} vide={t('Pas encore de prestataire vérifié dans cette région')} />
       <Voisins titre={t('Autres régions')} liens={autres} />
       <CommentReserver o={o} heures={heures} />
     </div>
@@ -427,7 +429,7 @@ export async function PageServiceRegion({ code, slug }: { code: string; slug: st
           </Link>
         </p>
       </div>
-      <Liste fiches={fiches} o={o} vide={t('Pas encore de prestataire vérifié pour ce service dans cette région')} />
+      <Liste fiches={fiches} d={d} o={o} vide={t('Pas encore de prestataire vérifié pour ce service dans cette région')} />
       <Voisins titre={t('Ailleurs au Sénégal')} liens={ailleurs} />
       <Voisins titre={t('Autres services dans la région de {region}', { region: r.nom })} liens={autres} />
       <CommentReserver o={o} heures={heures} />
