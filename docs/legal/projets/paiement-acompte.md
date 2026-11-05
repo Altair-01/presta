@@ -14,20 +14,20 @@ Toutes doivent être remplies avant d'intégrer ces dispositions aux textes publ
 
 | # | Condition | Responsable | État au 05/11/2026 |
 |---|---|---|---|
-| 1 | Agrégateur choisi, contrat signé, compte marchand ouvert | Éditrice | Non |
+| 1 | Agrégateur choisi (**PayDunya ou PayTech**, agrégateur de Presta Konnect), contrat signé, compte marchand ouvert | Éditrice | Candidats retenus ; choix final, contrat et compte : non |
 | 2 | Circuit financier décrit par ce contrat : qui encaisse, sur quel compte, qui reverse au prestataire, quand ; comment la commission est prélevée ; qui supporte les frais ; comment et par qui un remboursement est exécuté | Éditrice, agrégateur | Non connu |
 | 3 | Avis de l'avocat sur ce circuit au regard de la réglementation des services de paiement de l'UEMOA (BCEAO), et sur les clauses de la section 2 | Avocat | Non demandé |
-| 4 | Commission : **10 %, à la charge du prestataire, qui l'inclut dans ses prix** (décidé) ; assiette (prix convenu, à confirmer) et mode de prélèvement selon le contrat ; l'écran qui l'affiche au prestataire | Éditrice ; développement | Taux et charge arrêtés ; assiette et prélèvement non arrêtés |
+| 4 | Commission : **10 % du prix convenu, à la charge du prestataire, qui l'inclut dans ses prix** (décidé) ; mode de prélèvement selon le contrat ; l'écran qui l'affiche au prestataire | Éditrice ; développement | Taux, assiette et charge arrêtés ; prélèvement non arrêté |
 | 5 | Règles d'annulation après confirmation (acompte acquis ou rendu, délais, annulation par le prestataire, force majeure) | Éditrice, avocat | Non arrêtées |
 | 6 | Développement et tests : paiement, webhook signé, idempotence, montant recalculé côté serveur, remboursement, affichage des frais avant validation | Développement | Non commencé |
 | 7 | Politique de confidentialité : agrégateur ajouté aux destinataires (nom, rôle, pays) ; transfert éventuel déclaré à la CDP | Éditrice, avocat | Non |
 | 8 | Nouvelle version des textes, annoncée 15 jours avant son entrée en vigueur (CGU, art. 2) | Éditrice | — |
 
 **Décidé** : taux de l'acompte de **40 %** du prix convenu (éditrice, 05/11/2026) ; acompte réservé
-aux prestataires dont le NINEA ou le RCCM est vérifié ; **le paiement va à l'agrégateur, pas à
-Presta Konnect** (éditrice, 05/11/2026) ; **commission de la plateforme de 10 %, à la charge du
+aux prestataires dont le NINEA ou le RCCM est vérifié ; **le paiement passe par l'agrégateur de Presta
+Konnect, PayDunya ou PayTech** (éditrice, 05/11/2026) ; **commission de la plateforme de 10 %, à la charge du
 prestataire, qui l'inclut dans ses prix** (éditrice, 05/11/2026) : le client ne paie aucun
-supplément ; assiette (prix convenu) à confirmer. Tout le reste est à établir.
+supplément ; elle porte sur le prix convenu. Tout le reste est à établir.
 
 ## 2. Dispositions proposées (version de l'éditrice, à reprendre selon le contrat)
 
@@ -58,10 +58,11 @@ renvoi à l'accord des parties ?
 > qu'ils conviennent. Pour les autres Prestataires, le prix est réglé en totalité directement
 > entre le Client et le Prestataire, hors de la Plateforme.
 >
-> **Encaissement et reversement.** [Selon le contrat : l'acompte est payé à l'agrégateur de
-> paiement, qui le reverse au Prestataire. Aucun paiement ne transite par la Plateforme.]
+> **Encaissement et reversement.** L'acompte est payé par l'intermédiaire de [PayDunya ou
+> PayTech], agrégateur de paiement de la Plateforme, [qui le reverse au Prestataire selon les
+> modalités de son contrat].
 >
-> **Commission.** La Plateforme perçoit une commission de dix pour cent (10 %) [du prix convenu],
+> **Commission.** La Plateforme perçoit une commission de dix pour cent (10 %) du prix convenu,
 > à la charge du Prestataire, qui l'inclut dans les prix qu'il affiche ; aucun supplément n'est
 > facturé au Client à ce titre. [Prélevée selon le contrat de l'agrégateur.] Son montant est
 > indiqué au Prestataire dans les Services.
@@ -75,8 +76,8 @@ renvoi à l'accord des parties ?
 Version de l'éditrice, différente : « La Plateforme encaisse l'acompte au nom et pour le compte
 du Prestataire, en vertu du mandat que celui-ci lui donne en acceptant les présentes, puis le lui
 reverse » et « La Plateforme perçoit une commission, à la charge du Prestataire, prélevée sur
-l'acompte avant son reversement ». Écartée par sa décision du 05/11/2026 (le paiement va à
-l'agrégateur) ; la clause « Frais de paiement » n'était pas dans sa version (proposée le
+l'acompte avant son reversement ». Écartée par sa décision du 05/11/2026 (le paiement passe par
+l'agrégateur de Presta Konnect) ; la clause « Frais de paiement » n'était pas dans sa version (proposée le
 05/11/2026, à valider).
 
 ### CGU, article 10 — Litiges

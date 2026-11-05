@@ -55,8 +55,10 @@ Rien n'est écrit dans le stockage de session ni dans une base locale (IndexedDB
 
 ## Mesure d'audience
 
-**Aucune mesure d'audience n'est active** : aucun outil de mesure n'est chargé, et seul votre choix
-est retenu (cookie `consentement`). L'hébergeur du site, Netlify, ne dépose aucun cookie sur les
+La mesure de fréquentation et de rapidité du site (outils de Vercel, politique de
+confidentialité, 2.5) **n'a lieu qu'avec votre accord** : elle ne dépose aucun cookie et n'écrit
+rien sur votre appareil ; seul votre choix est retenu (cookie `consentement`). Si vous refusez,
+ou si votre navigateur envoie « Global Privacy Control » ou « Ne pas me pister », rien n'est chargé. L'hébergeur du site, Netlify, ne dépose aucun cookie sur les
 pages publiques (en-têtes des réponses relevés le 5 novembre 2026).
 
 ## Services tiers

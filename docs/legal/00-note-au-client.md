@@ -15,10 +15,10 @@
 | Politique de confidentialité (proposition 0.5) | Proposition, à valider par vous | prestakonnect.com/confidentialite |
 | Détail des cookies (proposition 0.5, nouveau) | Proposition, à valider par vous | prestakonnect.com/cookies, lien depuis la politique |
 | Projet « paiement de l'acompte » | **Fonctionnalité future**, non applicable | Nulle part tant que ses conditions ne sont pas remplies |
-| Projet « mesure d'audience » | **Scénario futur**, inactif | Nulle part tant qu'aucune mesure n'est activée |
-| Dossier CDP | Document interne, à déposer à la CDP | — |
+| Dossier CDP | Document interne ; formalités **en cours** | — |
 
-**Les textes en ligne restent la version 0.4** tant que la 0.5 n'est pas validée et publiée.
+**Les textes en ligne restent la version 0.4** tant que la 0.5 n'est pas publiée. Date retenue
+pour la 0.5 : **5 novembre 2026** (votre décision ; voir section 2, point 1).
 
 ## Votre version du 5 novembre : ce qui a été repris
 
@@ -31,12 +31,12 @@
 
 **Ce qui a été corrigé** :
 
-- **L'acompte n'est pas présenté comme disponible.** Aucun paiement ne transite aujourd'hui par la
-  plateforme : les CGU et la politique 0.5 le disent. Vos dispositions (40 %, encaissement,
-  commission, frais, remboursements) sont gardées dans le projet distinct, avec la liste de ce
-  qu'il faut avant de les publier (contrat de l'agrégateur, avis de l'avocat, développement).
-- **Formalités CDP** : votre texte disait « Presta Konnect accomplit les déclarations… ». Elles
-  ne sont pas faites : la politique le dit, et le point est à arbitrer avec l'avocat (ci-dessous).
+- **L'acompte n'est pas présenté comme disponible** : le paiement en ligne n'est pas encore
+  développé. Vos décisions sont dans le projet distinct : paiement par l'agrégateur de Presta
+  Konnect (**PayDunya ou PayTech**), acompte de 40 %, commission de 10 % du prix convenu à la charge
+  du prestataire, incluse dans ses prix. Ils entreront dans les textes à l'ouverture du paiement.
+- **Formalités CDP** : **en cours** (votre décision) ; la politique le dit, et les références du
+  récépissé y seront reportées dès réception.
 - **Adresse du client** : le prestataire n'en voit que la zone avant confirmation (politique, 4).
 - **Sous-traitants** : vérifiés sur leurs pages officielles. Le contrat de Supabase est passé avec
   **Supabase Pte. Ltd. (Singapour)**, et Resend est **Plus Five Five, Inc.** (États-Unis).
@@ -44,8 +44,8 @@
   Vercel (États-Unis) reste cité comme second hébergeur, qui peut servir le site à sa place. La
   politique en ligne disait « Vercel, Francfort » : **corrigée** (correction factuelle de la 0.4,
   mentions légales et politique, sections 5 et 6), en ligne au prochain déploiement du site.
-- **Mesure d'audience** : aucune n'est active ; sa description (outils de Vercel) passe dans un
-  projet distinct.
+- **Mesure d'audience** : elle sera activée, **au choix du visiteur** (bandeau des cookies) ; la
+  politique (2.5) décrit les outils de Vercel prévus, et la page des cookies le dit.
 - **Cookies** : la liste détaillée passe sur une page à part ; un cookie manquait (`presta-apercu`).
 
 ## 1. Informations encore manquantes
@@ -54,16 +54,20 @@
 - **Adresse postale de Resend** (Plus Five Five, Inc.) : absente de ses conditions ; à lire dans
   son accord de traitement.
 - **Accords de traitement (DPA)** des sous-traitants, à télécharger depuis chaque compte.
-- Pour l'acompte : nom de l'agrégateur, pays de traitement, contrat ; pour la commission (10 %, à la
-  charge du prestataire, incluse dans ses prix) : confirmer qu'elle porte sur le prix convenu, et
-  comment elle est prélevée (projet, section 1).
+- Pour l'acompte : choix entre PayDunya et PayTech, contrat et compte marchand de Presta Konnect,
+  pays de traitement, mode de prélèvement de la commission (projet, section 1).
+- Références du récépissé de la CDP, dès réception.
+- Pour la mesure d'audience : lieu de traitement et durée de conservation chez Vercel (son DPA).
 
 ## 2. Décisions à prendre
 
-1. **Validation de la proposition 0.5**, puis son calendrier de publication ; elle s'annonce 15 jours
-   avant son entrée en vigueur (CGU, article 2).
-2. **Mesure d'audience du site** : aucune n'est active ; l'outil préparé (Vercel) ne fonctionne pas
-   chez Netlify. À reprendre seulement si vous souhaitez mesurer (projet « mesure d'audience »).
+1. **Date de la 0.5 : 5 novembre 2026** (décidé). L'article 2 des CGU prévoit d'informer les
+   utilisateurs existants 15 jours avant l'entrée en vigueur : proposition, applicable aux
+   nouvelles inscriptions dès la publication, et aux comptes existants le **20 novembre 2026**,
+   sans rien leur demander. À confirmer avec l'avocat.
+2. **Mesure d'audience** (décidé : activée, au choix du visiteur) : les outils de Vercel ne
+   fonctionnent que si Vercel sert le site ; chez Netlify, ils ne mesurent rien. Choisir où le
+   site est servi, ou un autre outil, avant l'activation.
 3. **Région de l'hébergement** : garder les fonctions du site aux États-Unis, ou passer à l'offre
    Pro de Netlify pour les placer en Europe (coût à vérifier).
 4. **Acompte** : voir le projet ; rien ne se publie avant le contrat avec l'agrégateur.
@@ -72,24 +76,26 @@
 
 ## 3. Questions pour l'avocat
 
-- **Formalités CDP** : le site est public et les inscriptions ouvertes depuis octobre, sans
-  déclaration ni autorisation déposées. Conséquences sur l'exploitation, calendrier de dépôt, et
-  rédaction de la politique sur ce point.
+- **Formalités CDP** (en cours) : le site est public et les inscriptions ouvertes depuis octobre,
+  avant le récépissé. Conséquences sur l'exploitation d'ici là.
 - Régime CDP de la vérification d'identité (autorisation ou déclaration) et des transferts hors
   du Sénégal, dont Supabase (Singapour) et Resend (États-Unis), qui hébergent dans l'UE.
 - Acceptation tacite après 72 heures, valeur de preuve de l'historique horodaté (CGU, article 7).
 - Masquage des coordonnées avant confirmation : proportionnalité (CGU, article 6).
 - Hébergement chez Netlify (États-Unis) : transfert à déclarer ; la politique 0.4 est corrigée
   sans nouvelle acceptation (décision de l'éditrice).
-- Fondement d'une mesure d'audience, si elle est un jour activée.
-- Acompte : circuit financier et réglementation des services de paiement de l'UEMOA ; clause
+- Mesure d'audience au consentement : suffit-il au regard de la loi n° 2008-12 ; empreinte de
+  visite de 24 heures, anonyme ou pseudonyme ?
+- Acompte encaissé par l'agrégateur de Presta Konnect (PayDunya ou PayTech) : qui encaisse pour
+  le compte de qui, et réglementation des services de paiement de l'UEMOA (BCEAO) ; clause
   « Frais de paiement » ; règles d'annulation (projet, section 2).
+- Date d'effet de la 0.5 pour les comptes existants (CGU, article 2).
 - Responsabilité personnelle de l'entrepreneure individuelle (assurance, passage en société).
 
 ## 4. Ordre des opérations proposé
 
 1. Vous validez la proposition 0.5 (ou la corrigez) : c'est une proposition qui vous est faite.
-2. L'avocat est consulté sur les questions de la section 3, dont les formalités CDP.
-3. Dépôt à la CDP selon son avis.
+2. L'avocat est consulté sur les questions de la section 3.
+3. Formalités CDP : suivi du dépôt en cours, références reportées dans la politique.
 4. Publication de la 0.5 (site, puis application) : procédure dans `proposition-0.5/LISEZMOI.md`.
 5. L'acompte, plus tard, par une nouvelle version, une fois ses conditions remplies.

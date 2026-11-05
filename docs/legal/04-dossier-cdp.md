@@ -22,8 +22,8 @@ l'entreprise sont réunies** (section 6).
 
 | Point | État | Source |
 |---|---|---|
-| Déclaration des traitements à la CDP | **Non déposée** | Éditrice, 05/11/2026 |
-| Demande d'autorisation (T3, transferts) | **Non déposée** | Éditrice, 05/11/2026 |
+| Déclaration des traitements à la CDP | **En cours** | Éditrice, 05/11/2026 |
+| Demande d'autorisation (T3, transferts) | **En cours** | Éditrice, 05/11/2026 |
 | Site prestakonnect.com | Ouvert au public, référencement ouvert depuis le 12/10/2026 ; hébergé chez Netlify depuis le 03/11/2026 | `CLAUDE.md`, `docs/exploitation/netlify-production.md` |
 | Applications | iOS : build 29 en **TestFlight interne**, sans groupe externe ni lien public ; installation par chaque testeur et diffusion Android Play non établies | Lecture App Store Connect du 05/11/2026 à 20 h 41 (revue Codex, `verification-bilan-mvp/`) |
 | Inscriptions réelles | Possibles sur le site et dans les applications | Fonctionnement actuel |
@@ -32,8 +32,8 @@ l'entreprise sont réunies** (section 6).
 > **À arbitrer par l'avocat** : les traitements fonctionnent déjà (site public, inscriptions
 > ouvertes) alors que la formalité devait les précéder. Conséquences sur l'exploitation (continuer,
 > limiter les inscriptions, repasser le site en construction jusqu'au récépissé), calendrier de
-> dépôt, et rédaction de la politique sur ce point (la proposition 0.5 dit que les formalités ne
-> sont pas encore accomplies).
+> dépôt, et rédaction de la politique sur ce point (la proposition 0.5 dit que les formalités sont
+> en cours).
 
 ## 2. Régime proposé, traitement par traitement
 
@@ -42,7 +42,7 @@ l'entreprise sont réunies** (section 6).
 | T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
 | **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne tenant sa pièce, conservées le seul temps du contrôle (effacées à la validation, 30 jours au plus) ; la photo est examinée à l'œil, sans traitement biométrique. La loi soumet à autorisation les traitements portant sur un identifiant national : **demander à la CDP si un examen sans conservation relève encore de l'autorisation** |
 | **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Base et e-mails dans l'Union européenne ; site servi par Netlify (fonctions aux États-Unis) ; notifications et anti-robot par des services américains |
-| **T13 — Mesure d'audience du site** | Sans objet aujourd'hui (aucune mesure active) | À déclarer seulement si une mesure est activée (voir T13) |
+| **T13 — Mesure d'audience du site** | **Déclaration** (activation décidée, au consentement) | À déclarer avant l'activation (voir T13) |
 
 > **Question à poser à la CDP** : un dépôt unique couvrant l'ensemble (déclaration avec volet
 > autorisation pour T3 et les transferts), ou des dossiers séparés.
@@ -209,17 +209,20 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 
 ### T12 — Paiement de l'acompte *(à venir, non déclaré)*
 
-Projet : `projets/paiement-acompte.md` (acompte de 40 %, payé à l'agrégateur, jamais à Presta
-Konnect — décisions de l'éditrice du 05/11/2026). À déclarer (ou à ajouter par modification) à
+Projet : `projets/paiement-acompte.md` (acompte de 40 %, payé par l'agrégateur de Presta Konnect,
+PayDunya ou PayTech ; commission de 10 % du prix convenu — décisions de l'éditrice du 05/11/2026). À déclarer (ou à ajouter par modification) à
 l'ouverture du paiement : références de transaction, montants, statuts ; aucune donnée bancaire
 conservée ; destinataire : [AGRÉGATEUR, PAYS] ; durée comptable de 10 ans.
 
-### T13 — Mesure d'audience et de performance du site *(inactive, scénario futur, non déclaré)*
+### T13 — Mesure d'audience et de performance du site *(activation décidée, pas encore active)*
 
-Aucune mesure n'est active au 05/11/2026. L'outil préparé (Vercel Web Analytics et Speed
-Insights) ne fonctionne pas sur l'hébergement actuel (Netlify depuis le 03/11/2026). Description
-d'octobre et conditions d'activation : `projets/mesure-audience.md`. À déclarer seulement si une
-mesure est activée, avec l'outil retenu.
+Décision de l'éditrice (05/11/2026) : activée au choix du visiteur (bandeau, cookie
+`consentement` ; GPC et « Ne pas me pister » valent refus). Outils : Vercel Web Analytics et Speed
+Insights (adresse réduite à son modèle, provenance, pays / région / ville déduits de l'IP, type
+d'appareil et de connexion, temps de chargement ; empreinte de visite de 24 heures, sans cookie).
+Ils ne fonctionnent que si Vercel sert le site (pas chez Netlify). Fondement : consentement.
+Destinataire : Vercel Inc. (États-Unis). Durée : [À CONFIRMER, DPA Vercel]. Conditions :
+`projets/mesure-audience.md`.
 
 ## 4. Sous-traitants et transferts
 

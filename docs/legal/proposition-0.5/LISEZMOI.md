@@ -20,7 +20,9 @@ Le paiement de l'acompte n'est **pas** dans la 0.5 : projet distinct, `../projet
    sous-traitants confirmées avec les contrats acceptés (Supabase Pte. Ltd., Plus Five Five, Inc.).
 3. Inventaire des cookies revérifié (`06-detail-des-cookies.md`) : tests `e2e/inventaire-stockage.spec.ts`
    et `src/lib/inventaire-cookies.test.ts`, plus la vérification avec la clé Turnstile de production.
-4. Date d'entrée en vigueur fixée, **15 jours au moins** après l'annonce (CGU, article 2).
+4. Date : **5 novembre 2026** (décision de l'éditrice). CGU, article 2 : 15 jours d'information
+   pour les comptes existants, soit le 20 novembre 2026 pour eux (proposé, à confirmer par l'avocat) ;
+   rien ne leur est demandé.
 
 ## Publier (une seule PR, dans cet ordre)
 

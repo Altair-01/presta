@@ -1,15 +1,13 @@
 # Projet — mesure d'audience et de performance du site
 
-> **Scénario futur, inactif et non publié** (05/11/2026). Aucune mesure n'est active : la
-> variable `MESURE_AUDIENCE` n'est pas posée, et le site est hébergé chez **Netlify** depuis le
-> 03/11/2026, alors que la mesure préparée (`apps/web/src/lib/mesure.ts`) repose sur les outils de
-> **Vercel**, servis sous `/_vercel/…` par l'hébergement Vercel. Sur Netlify, ces adresses
-> n'existent pas : l'activer demanderait de réexaminer l'outil (celui de Netlify, un autre, ou
-> aucun), puis de réécrire la section ci-dessous, d'ajouter le destinataire à la section 5 de la
-> politique et sa durée à la section 7, et de déclarer le traitement (dossier CDP, T13).
+> **Activation décidée** par l'éditrice (05/11/2026), **au choix du visiteur** (bandeau des
+> cookies). Le texte ci-dessous est repris dans la proposition 0.5 de la politique (2.5). Il n'est
+> pas encore actif : la variable `MESURE_AUDIENCE` n'est pas posée, et les outils de **Vercel**
+> (`apps/web/src/lib/mesure.ts`, adresses `/_vercel/…`) ne fonctionnent que si Vercel sert le site ;
+> chez **Netlify** (depuis le 03/11/2026), ils ne mesurent rien.
 >
-> Conditions : avis de l'avocat sur le fondement (consentement ou autre), outil choisi et
-> vérifié (données, lieu de traitement, durée), nouvelle version des textes.
+> Avant d'activer : choisir où le site est servi (ou un autre outil), vérifier lieu de traitement
+> et durée de conservation (DPA), avis de l'avocat sur le fondement, déclaration (dossier CDP, T13).
 
 ## Texte préparé en octobre 2026 pour les outils de Vercel (à reprendre si l'outil change)
 
