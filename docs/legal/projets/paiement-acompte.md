@@ -17,7 +17,7 @@ Toutes doivent être remplies avant d'intégrer ces dispositions aux textes publ
 | 1 | Agrégateur choisi, contrat signé, compte marchand ouvert | Éditrice | Non |
 | 2 | Circuit financier décrit par ce contrat : qui encaisse, sur quel compte, qui reverse au prestataire, quand ; comment la commission est prélevée ; qui supporte les frais ; comment et par qui un remboursement est exécuté | Éditrice, agrégateur | Non connu |
 | 3 | Avis de l'avocat sur ce circuit au regard de la réglementation des services de paiement de l'UEMOA (BCEAO), et sur les clauses de la section 2 | Avocat | Non demandé |
-| 4 | Commission : montant, assiette, à la charge de qui ; l'écran qui l'affiche au prestataire | Éditrice ; développement | Non arrêtée |
+| 4 | Commission : **taux de 10 % décidé** ; assiette (acompte ou prix convenu), à la charge de qui, mode de prélèvement selon le contrat ; l'écran qui l'affiche au prestataire | Éditrice ; développement | Taux arrêté (10 %) ; le reste non arrêté |
 | 5 | Règles d'annulation après confirmation (acompte acquis ou rendu, délais, annulation par le prestataire, force majeure) | Éditrice, avocat | Non arrêtées |
 | 6 | Développement et tests : paiement, webhook signé, idempotence, montant recalculé côté serveur, remboursement, affichage des frais avant validation | Développement | Non commencé |
 | 7 | Politique de confidentialité : agrégateur ajouté aux destinataires (nom, rôle, pays) ; transfert éventuel déclaré à la CDP | Éditrice, avocat | Non |
@@ -25,7 +25,8 @@ Toutes doivent être remplies avant d'intégrer ces dispositions aux textes publ
 
 **Décidé** : taux de l'acompte de **40 %** du prix convenu (éditrice, 05/11/2026) ; acompte réservé
 aux prestataires dont le NINEA ou le RCCM est vérifié ; **le paiement va à l'agrégateur, pas à
-Presta Konnect** (éditrice, 05/11/2026). Tout le reste est à établir.
+Presta Konnect** (éditrice, 05/11/2026) ; **commission de la plateforme de 10 %** (éditrice,
+05/11/2026), assiette et charge à préciser. Tout le reste est à établir.
 
 ## 2. Dispositions proposées (version de l'éditrice, à reprendre selon le contrat)
 
@@ -59,8 +60,9 @@ renvoi à l'accord des parties ?
 > **Encaissement et reversement.** [Selon le contrat : l'acompte est payé à l'agrégateur de
 > paiement, qui le reverse au Prestataire. Aucun paiement ne transite par la Plateforme.]
 >
-> **Commission.** [Selon la décision et le contrat : montant, à la charge de qui, comment elle
-> est prélevée.] Son montant est indiqué au Prestataire dans les Services.
+> **Commission.** La Plateforme perçoit une commission de dix pour cent (10 %) [du prix convenu
+> ou de l'acompte], [à la charge du Prestataire ou du Client], [prélevée selon le contrat de
+> l'agrégateur]. Son montant est indiqué au Prestataire dans les Services.
 >
 > **Frais de paiement.** Le paiement de l'acompte peut donner lieu à des frais facturés par
 > [l'agrégateur ou l'opérateur de paiement]. Leur montant est indiqué au Client avant qu'il ne

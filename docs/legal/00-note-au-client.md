@@ -53,7 +53,8 @@
 - **Adresse postale de Resend** (Plus Five Five, Inc.) : absente de ses conditions ; à lire dans
   son accord de traitement.
 - **Accords de traitement (DPA)** des sous-traitants, à télécharger depuis chaque compte.
-- Pour l'acompte : nom de l'agrégateur, pays de traitement, contrat, commission (projet, section 1).
+- Pour l'acompte : nom de l'agrégateur, pays de traitement, contrat ; pour la commission (10 %,
+  décidée) : son assiette (prix convenu ou acompte) et qui la supporte (projet, section 1).
 
 ## 2. Décisions à prendre
 
