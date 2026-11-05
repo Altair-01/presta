@@ -669,3 +669,24 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
 @media (min-width: 900px) { .grille-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tuile-stat { padding: 14px; gap: 4px; }
 .tuile-stat strong { font-size: 24px; }
+
+/* Fiche : « Signaler cette fiche » à 44 px, comme toute cible (05/11/2026). */
+.signaler-fiche .bouton { min-height: 44px; font-size: 15px; }
+
+/* Fiche sur téléphone (05/11/2026, revue design) : l'action principale reste à portée, en bas.
+   La page s'allonge de la hauteur de la barre (--barre-fiche, mesurée), et le bandeau des cookies
+   s'en écarte : rien n'est masqué. Trop bas (paysage, zoom fort) : pas de barre, le panneau suffit. */
+.barre-action-fiche { display: none; }
+@media (max-width: 767px) and (min-height: 480px) {
+  .barre-action-fiche {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); border-top: 1px solid var(--trait); box-shadow: 0 -8px 24px rgba(53, 21, 15, 0.08);
+  }
+  .barre-action-tarif { display: grid; gap: 2px; margin: 0; min-width: 0; }
+  .barre-action-tarif strong { color: var(--laiton-clair); font-size: 17px; font-weight: 700; }
+  .barre-action-fiche .bouton { flex: 1 1 140px; max-width: 100%; text-align: center; }
+  body:has(.barre-action-fiche) { padding-bottom: var(--barre-fiche, 0px); }
+  body:has(.barre-action-fiche) .bandeau-cookies { bottom: calc(var(--barre-fiche, 0px) + 12px); }
+}

@@ -120,3 +120,33 @@ test('@mobile page de service lisible sur téléphone', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Fil d’Ariane' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+/** Fiche sur téléphone (05/11/2026) : tarif et action en bas, rien de masqué, « Signaler » à 44 px. */
+test('@mobile fiche : barre d’action fixe, contenu dégagé', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  const barre = page.getByRole('region', { name: 'Réservation' });
+  await expect(barre).toBeVisible();
+  await expect(barre).toContainText('Tarif indicatif');
+  const action = barre.getByRole('link');
+  const panneau = page.locator('aside').getByRole('link').first();
+  await expect(action).toHaveText((await panneau.textContent())!);
+  await expect(action).toHaveAttribute('href', (await panneau.getAttribute('href'))!);
+  const hauteur = (await barre.boundingBox())!.height;
+  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom))).toBeCloseTo(hauteur, 0);
+  const signaler = page.getByRole('button', { name: 'Signaler cette fiche' });
+  expect((await signaler.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Tout en bas, le pied de page finit au-dessus de la barre.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const fin = await page.evaluate(() => document.querySelector('footer')!.getBoundingClientRect().bottom);
+  expect(fin).toBeLessThanOrEqual((await barre.boundingBox())!.y + 1);
+});
+
+test('fiche sur ordinateur : pas de barre fixe', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  await expect(page.getByRole('region', { name: 'Réservation' })).toBeHidden();
+  expect((await page.getByRole('button', { name: 'Signaler cette fiche' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
