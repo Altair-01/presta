@@ -9,6 +9,8 @@ import { Calendrier } from '@/components/Calendrier';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
+import { useModifications } from '@/lib/client/useModifications';
+import { AbandonModifications } from '@/components/AbandonModifications';
 
 type Jour = { ouvert: boolean; debut: number; fin: number };
 const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
@@ -29,6 +31,8 @@ function Planning({ moi }: { moi: User }) {
   // Chargement raté : on le dit, et rien ne s'enregistre par-dessus le vrai
   // planning, qu'on n'a pas pu lire.
   const [echec, setEchec] = useState(false);
+  const [charge, setCharge] = useState(false);
+  const modifications = useModifications(JSON.stringify([semaine, capacite]), charge);
 
   const charger = useCallback(async () => {
     setEchec(false);
@@ -42,6 +46,7 @@ function Planning({ moi }: { moi: User }) {
     const plan = Array.from({ length: 7 }, () => ({ ouvert: false, debut: 9 * 60, fin: 18 * 60 }));
     for (const p of data ?? []) plan[p.jour_semaine - 1] = { ouvert: true, debut: minutes(p.heure_debut), fin: minutes(p.heure_fin) };
     setSemaine(plan);
+    setCharge(true);
     setRecharge((r) => r + 1);
   }, [supabase, moi.id]);
   useEffect(() => {
@@ -78,7 +83,7 @@ function Planning({ moi }: { moi: User }) {
   };
 
   async function enregistrer() {
-    if (!fiche) return;
+    if (!fiche || envoi) return;
     const plages = semaine
       .map((j, i) => ({ jour_semaine: i + 1, heure_debut: hhmm(j.debut), heure_fin: hhmm(j.fin), ouvert: j.ouvert }))
       .filter((p) => p.ouvert)
@@ -89,14 +94,15 @@ function Planning({ moi }: { moi: User }) {
     }
     setEnvoi(true);
     // Une seule transaction côté serveur : le planning est remplacé en entier, ou pas du tout.
-    const { error } = await supabase.rpc('enregistrer_semaine', { plages, ...(capacite !== fiche.capacite ? { capacite } : {}) });
-    setEnvoi(false);
-    setMessage(
-      error
-        ? { ton: 'erreur', texte: t('Planning non enregistré. Vérifiez votre connexion.') }
-        : { ton: 'succes', texte: t('Planning enregistré.') },
-    );
-    charger();
+    try {
+      const { error } = await supabase.rpc('enregistrer_semaine', { plages, ...(capacite !== fiche.capacite ? { capacite } : {}) });
+      if (error) return setMessage({ ton: 'erreur', texte: t('Planning non enregistré. Vérifiez votre connexion.') });
+      modifications.accepter();
+      setFiche({ ...fiche, capacite });
+      setRecharge((r) => r + 1);
+      setMessage({ ton: 'succes', texte: t('Planning enregistré.') });
+    } catch { setMessage({ ton: 'erreur', texte: t('Planning non enregistré. Vérifiez votre connexion.') }); }
+    finally { setEnvoi(false); }
   }
 
   async function exception(disponible: boolean | null) {
@@ -109,6 +115,9 @@ function Planning({ moi }: { moi: User }) {
 
   return (
     <div className="page etroite">
+      <Link href="/espace">← {t('Préparation de votre activité')}</Link>
+      <fieldset className="formulaire-activite" disabled={envoi || !charge}>
+      <legend className="visuellement-cache">{t('Mes disponibilités')}</legend>
       <div className="pile">
         <h1>{t('Mes disponibilités')}</h1>
         <p className="secondaire">{t('Les clients ne peuvent demander que des créneaux ouverts.')}</p>
@@ -155,10 +164,13 @@ function Planning({ moi }: { moi: User }) {
           ))}
         </div>
       </section>
-      {message ? <p className={message.ton}>{message.texte}</p> : null}
+      {modifications.modifie ? <p className="secondaire" role="status">{t('Planning modifié, pas encore enregistré.')}</p> : null}
+      {message ? <p className={message.ton} role={message.ton === 'erreur' ? 'alert' : 'status'}>{message.texte}</p> : null}
       <button className="bouton plein" disabled={envoi} onClick={enregistrer} style={{ justifySelf: 'start' }}>
         {t('Enregistrer le planning')}
       </button>
+      </fieldset>
+      <AbandonModifications etat={modifications} />
 
       <section className="pile">
         <h2>{t('Exceptions')}</h2>
@@ -184,5 +196,5 @@ function Planning({ moi }: { moi: User }) {
 }
 
 export default function Page() {
-  return <Connecte>{(moi) => <Planning moi={moi} />}</Connecte>;
+  return <Connecte>{(moi) => <Planning key={moi.id} moi={moi} />}</Connecte>;
 }

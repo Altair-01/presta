@@ -6,6 +6,17 @@
  * devis, « booking » pour réservation, « request » pour demande.
  */
 export const en: Record<string, string> = {
+  'Les modifications non enregistrées de cette page seront perdues.': 'Unsaved changes on this page will be lost.',
+  'Vérification à clarifier': 'Verification needs clarification',
+  'Votre fiche n’est plus vérifiée, mais votre ancien dossier reste validé. Contactez l’équipe pour connaître la suite.': 'Your listing is no longer verified, but your previous submission is still approved. Contact our team about the next steps.',
+  'Contacter l’équipe': 'Contact our team',
+  'Quitter sans enregistrer': 'Leave without saving',
+  'Créée': 'Created',
+  'Préparation de votre activité': 'Prepare your business',
+  'Préparez votre activité, une étape à la fois.': 'Prepare your business, one step at a time.',
+  'Certaines informations n’ont pas pu être actualisées.': 'Some information could not be refreshed.',
+  'Mon profil personnel': 'My personal profile',
+  'Quitter sans enregistrer vos modifications ?': 'Leave without saving your changes?',
   'Des messages non lus sont plus anciens.': 'There are unread messages earlier in this conversation.',
   'Messages non lus plus haut : {nombre}': 'Unread messages above: {nombre}',
   'Impossible de charger les messages précédents. Réessayez.': 'Earlier messages couldn’t be loaded. Try again.',

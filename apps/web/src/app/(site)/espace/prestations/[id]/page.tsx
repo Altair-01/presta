@@ -1,5 +1,5 @@
 'use client';
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import type { ChampDemande, FormeTemps, GabaritMetier, Mecanique, PrestationAvecOptions, ReglePrix } from '@presta/types';
@@ -11,6 +11,8 @@ import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import Link from 'next/link';
+import { useModifications } from '@/lib/client/useModifications';
+import { AbandonModifications } from '@/components/AbandonModifications';
 
 type Option = { id?: string; libelle: string; prix: string };
 const FORMES: FormeTemps[] = ['creneau', 'journee', 'delai'];
@@ -45,8 +47,13 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
   // qu'on prendrait pour une nouvelle prestation.
   const [etat, setEtat] = useState<'ok' | 'echec' | 'introuvable'>('ok');
   const [essai, setEssai] = useState(0);
+  const [chargement, setChargement] = useState(true);
+  const idEnregistre = useRef<string | null>(nouvelle ? null : id);
+  const modifications = useModifications(JSON.stringify([titre, description, mecanique, forme, urgence, recurrence, regle, prix, prixMax, unite, duree, actif, champs, options]),
+    !chargement && !!ficheId && etat === 'ok');
 
   useEffect(() => {
+    setChargement(true);
     (async () => {
       setEtat('ok');
       const { data: fiche, error: eFiche } = await supabase.from('prestataires').select('id, category_id').eq('profil_id', moi.id).maybeSingle();
@@ -90,11 +97,11 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
           setOptions(g.options.map((x) => ({ libelle: x.libelle, prix: String(x.prix_fcfa) })));
         }
       }
-    })();
+    })().catch(() => setEtat('echec')).finally(() => setChargement(false));
   }, [supabase, moi.id, id, nouvelle, essai]);
 
   async function enregistrer() {
-    if (!ficheId) return;
+    if (!ficheId || envoi) return;
     setErreur(null);
     const saisie = schemaPrestation.safeParse({
       titre,
@@ -118,6 +125,7 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
       valides.push({ id: x.id, ...r.data, ordre: i });
     }
     setEnvoi(true);
+    try {
     const valeurs = {
       ...saisie.data,
       description: saisie.data.description ?? null,
@@ -127,9 +135,9 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
       duree_minutes: saisie.data.duree_minutes ?? null,
       champs,
     };
-    const resultat = nouvelle
-      ? await supabase.from('prestations').insert({ ...valeurs, prestataire_id: ficheId }).select('id').single()
-      : await supabase.from('prestations').update(valeurs).eq('id', id).select('id').single();
+    const resultat = idEnregistre.current
+      ? await supabase.from('prestations').update(valeurs).eq('id', idEnregistre.current).select('id').single()
+      : await supabase.from('prestations').insert({ ...valeurs, prestataire_id: ficheId }).select('id').single();
     if (resultat.error || !resultat.data) {
       setEnvoi(false);
       return setErreur(
@@ -137,17 +145,25 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
       );
     }
     const pid = resultat.data.id;
+    idEnregistre.current = pid;
     const gardees = new Set(valides.map((x) => x.id).filter(Boolean));
     const retirees = idsInitiaux.filter((x) => !gardees.has(x));
-    const reponses = await Promise.all([
+    const [retrait, ajouts] = await Promise.all([
       retirees.length ? supabase.from('prestation_options').delete().in('id', retirees) : null,
-      ...valides.map(({ id: idOption, ...x }) =>
-        idOption ? supabase.from('prestation_options').update(x).eq('id', idOption) : supabase.from('prestation_options').insert({ ...x, prestation_id: pid }),
-      ),
+      Promise.all(valides.map(({ id: idOption, ...x }) =>
+        idOption ? supabase.from('prestation_options').update(x).eq('id', idOption).select('id').single() : supabase.from('prestation_options').insert({ ...x, prestation_id: pid }).select('id').single(),
+      )),
     ]);
+    // Après un succès partiel, Réessayer modifie la même prestation et les options déjà créées.
+    const nouvellesOptions = options.map((x, i) => ({ ...x, id: ajouts[i].data?.id ?? x.id }));
+    setOptions(nouvellesOptions);
+    setIdsInitiaux([...new Set([...(retrait?.error ? idsInitiaux : idsInitiaux.filter((x) => !retirees.includes(x))), ...nouvellesOptions.flatMap((x) => x.id ? [x.id] : [])])]);
     setEnvoi(false);
-    if (reponses.some((r) => r?.error)) return setErreur(t('Prestation enregistrée, mais certaines options non. Réessayez.'));
+    if (retrait?.error || ajouts.some((r) => r.error)) return setErreur(t('Prestation enregistrée, mais certaines options non. Réessayez.'));
+    modifications.accepter();
     router.push('/espace/prestations');
+    } catch { setErreur(t('Prestation non enregistrée. Vérifiez votre connexion, puis réessayez.')); }
+    finally { setEnvoi(false); }
   }
 
   async function supprimer() {
@@ -164,7 +180,7 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
       </div>
     );
   }
-  if (ficheId === undefined) return <Chargement />;
+  if (chargement || ficheId === undefined) return <Chargement />;
   // Sans fiche, « Enregistrer » ne pouvait rien faire : on le dit avant la saisie.
   if (ficheId === null) {
     return (
@@ -196,6 +212,9 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
 
   return (
     <div className="page etroite">
+      <Link href="/espace">← {t('Préparation de votre activité')}</Link>
+      <fieldset className="formulaire-activite" disabled={envoi}>
+      <legend className="visuellement-cache">{t('Prestation')}</legend>
       <h1>{nouvelle ? t('Nouvelle prestation') : titre || t('Prestation')}</h1>
       <label className="champ">
         {t('Titre')}
@@ -315,6 +334,7 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
       </label>
 
       {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
+      {modifications.modifie ? <p className="secondaire" role="status">{t('Modifications non enregistrées.')}</p> : null}
       <div className="ligne">
         <button className="bouton plein" disabled={envoi} onClick={enregistrer}>
           {t('Enregistrer')}
@@ -325,11 +345,13 @@ function Editeur({ id, moi }: { id: string; moi: User }) {
           </button>
         ) : null}
       </div>
+      </fieldset>
+      <AbandonModifications etat={modifications} />
     </div>
   );
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <Connecte>{(moi) => <Editeur id={id} moi={moi} />}</Connecte>;
+  return <Connecte>{(moi) => <Editeur key={JSON.stringify([id, moi.id])} id={id} moi={moi} />}</Connecte>;
 }

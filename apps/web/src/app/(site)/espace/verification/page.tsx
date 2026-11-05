@@ -78,11 +78,13 @@ function Dossier({ moi }: { moi: User }) {
     );
   }
 
-  const statut = verification?.statut ?? 'brouillon';
+  // Le badge est l'autorité de visibilité ; un ancien dossier validé ne le rétablit pas.
+  const verificationAClarifier = !fiche.verifie && verification?.statut === 'validee';
+  const statut = fiche.verifie ? 'validee' : verification?.statut ?? 'brouillon';
   const modifiable = statut === 'brouillon' || statut === 'refusee';
   const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type)) && !!nature;
-  const libelleStatut = { brouillon: t('À compléter'), soumise: t('En cours d’examen'), validee: t('Vérifiée'), refusee: t('À corriger') }[statut];
-  const explication = {
+  const libelleStatut = verificationAClarifier ? t('Vérification à clarifier') : { brouillon: t('À compléter'), soumise: t('En cours d’examen'), validee: t('Vérifiée'), refusee: t('À corriger') }[statut];
+  const explication = verificationAClarifier ? t('Votre fiche n’est plus vérifiée, mais votre ancien dossier reste validé. Contactez l’équipe pour connaître la suite.') : {
     brouillon: t('Déposez les pièces ci-dessous, puis envoyez votre dossier. Tant que votre fiche n’est pas vérifiée, les clients ne la voient pas.'),
     soumise: t('Dossier envoyé le {date}. L’équipe l’examine : vous serez prévenu dès que c’est fait.', {
       date: verification?.soumise_le ? new Date(verification.soumise_le).toLocaleDateString(o.locale, { day: 'numeric', month: 'long' }) : '',
@@ -158,12 +160,14 @@ function Dossier({ moi }: { moi: User }) {
 
   return (
     <div className="page etroite">
+      <Link href="/espace">← {t('Préparation de votre activité')}</Link>
       <div className="pile">
         <h1>{t('Vérification')}</h1>
         <p className="secondaire">{libelleStatut}</p>
       </div>
       <div className="carte">
         <p>{explication}</p>
+        {verificationAClarifier ? <a className="bouton vide" href="mailto:contact@prestakonnect.com">{t('Contacter l’équipe')}</a> : null}
         {statut === 'refusee' && verification?.motif_refus ? <p className="laiton">{verification.motif_refus}</p> : null}
         <p className="tertiaire">
           {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a validé votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification. Si une correction vous est demandée, rien n’est supprimé : complétez seulement ce qui manque.')}
@@ -316,5 +320,5 @@ function Entreprise() {
 }
 
 export default function Page() {
-  return <Connecte>{(moi) => <Dossier moi={moi} />}</Connecte>;
+  return <Connecte>{(moi) => <Dossier key={moi.id} moi={moi} />}</Connecte>;
 }
