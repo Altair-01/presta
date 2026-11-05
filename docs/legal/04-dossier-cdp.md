@@ -24,8 +24,8 @@ l'entreprise sont réunies** (section 6).
 |---|---|---|
 | Déclaration des traitements à la CDP | **Non déposée** | Éditrice, 05/11/2026 |
 | Demande d'autorisation (T3, transferts) | **Non déposée** | Éditrice, 05/11/2026 |
-| Site prestakonnect.com | Ouvert au public, référencement ouvert depuis le 12/10/2026 | `CLAUDE.md` (référencement) |
-| Applications | Aucune publication sur les stores faite par le développement ; diffusion aux testeurs : [À CONFIRMER] | — |
+| Site prestakonnect.com | Ouvert au public, référencement ouvert depuis le 12/10/2026 ; hébergé chez Netlify depuis le 03/11/2026 | `CLAUDE.md`, `docs/exploitation/netlify-production.md` |
+| Applications | iOS : build 29 en **TestFlight interne**, sans groupe externe ni lien public ; installation par chaque testeur et diffusion Android Play non établies | Lecture App Store Connect du 05/11/2026 à 20 h 41 (revue Codex, `verification-bilan-mvp/`) |
 | Inscriptions réelles | Possibles sur le site et dans les applications | Fonctionnement actuel |
 | NINEA, RCCM, adresse de l'éditrice | Fournis par l'éditrice le 05/11/2026 (proposition 0.5) | Sa version Word |
 
@@ -41,8 +41,8 @@ l'entreprise sont réunies** (section 6).
 |---|---|---|
 | T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
 | **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne tenant sa pièce, conservées le seul temps du contrôle (effacées à la validation, 30 jours au plus) ; la photo est examinée à l'œil, sans traitement biométrique. La loi soumet à autorisation les traitements portant sur un identifiant national : **demander à la CDP si un examen sans conservation relève encore de l'autorisation** |
-| **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Hébergement dans l'Union européenne ; notifications par des services américains |
-| **T13 — Mesure d'audience du site** | **Déclaration**, à confirmer | Statistiques de fréquentation et de rapidité, sans cookie ; fondement à trancher avant activation (voir T13) |
+| **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Base et e-mails dans l'Union européenne ; site servi par Netlify (fonctions aux États-Unis) ; notifications et anti-robot par des services américains |
+| **T13 — Mesure d'audience du site** | Sans objet aujourd'hui (aucune mesure active) | À déclarer seulement si une mesure est activée (voir T13) |
 
 > **Question à poser à la CDP** : un dépôt unique couvrant l'ensemble (déclaration avec volet
 > autorisation pour T3 et les transferts), ou des dossiers séparés.
@@ -77,7 +77,7 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Personnes** : prestataires.
 - **Données** : nom d'entreprise, métier, présentation, région, ville, quartier, zones,
   tarifs, prestations, photos, horaires et jours de fermeture, note moyenne.
-- **Destinataires** : public (fiches vérifiées) ; Supabase, Vercel.
+- **Destinataires** : public (fiches vérifiées) ; Supabase, Netlify (hébergement du site).
 - **Durée** : tant que la fiche est publiée ou que le compte existe.
 - **Fondement** : exécution du contrat.
 
@@ -214,30 +214,19 @@ Konnect — décisions de l'éditrice du 05/11/2026). À déclarer (ou à ajoute
 l'ouverture du paiement : références de transaction, montants, statuts ; aucune donnée bancaire
 conservée ; destinataire : [AGRÉGATEUR, PAYS] ; durée comptable de 10 ans.
 
-### T13 — Mesure d'audience et de performance du site *(prête, inactive)*
+### T13 — Mesure d'audience et de performance du site *(inactive, scénario futur, non déclaré)*
 
-- **Finalité** : connaître la fréquentation des pages du site et leur rapidité, pour
-  l'améliorer.
-- **Personnes** : visiteurs du site prestakonnect.com (pas des applications), sauf refus
-  exprimé par le navigateur (Global Privacy Control, « Ne pas me pister ») ; l'espace de
-  l'équipe n'est pas mesuré.
-- **Données** : adresse de la page réduite à son modèle (sans identifiant ni paramètre), site
-  de provenance extérieur, pays, région et ville déduits de l'adresse IP, type d'appareil,
-  système, navigateur, qualité de la connexion, temps de chargement et de réaction. Selon
-  Vercel, une visite est reconnue par une empreinte de la requête effacée après 24 heures.
-  Aucun cookie, rien d'écrit sur l'appareil.
-- **Destinataires** : Vercel (Web Analytics et Speed Insights) ; l'équipe, sous forme de
-  statistiques.
-- **Durée proposée** : [À CONFIRMER auprès de Vercel].
-- **Fondement** : [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12 ; voir
-  la politique, 2.5]. La mesure reste inactive tant que ce point n'est pas tranché.
+Aucune mesure n'est active au 05/11/2026. L'outil préparé (Vercel Web Analytics et Speed
+Insights) ne fonctionne pas sur l'hébergement actuel (Netlify depuis le 03/11/2026). Description
+d'octobre et conditions d'activation : `projets/mesure-audience.md`. À déclarer seulement si une
+mesure est activée, avec l'outil retenu.
 
 ## 4. Sous-traitants et transferts
 
 | Sous-traitant (entité contractante) | Siège | Rôle | Pays des données | Garantie à joindre |
 |---|---|---|---|---|
 | **Supabase Pte. Ltd.** (pas « Supabase Inc. », sauf achat par AWS Marketplace) | 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 | Base, authentification, fichiers | Allemagne (AWS Francfort, région `eu-central-1` du projet) | DPA Supabase |
-| Vercel Inc. | 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Hébergement du site ; mesure d'audience (T13) | Allemagne (Francfort, `fra1`) ; mesures : États-Unis ou UE (Vercel) | DPA Vercel |
+| **Netlify, Inc.** | 101 2nd Street, San Francisco, CA 94105, États-Unis | Hébergement du site (toutes les requêtes : adresse IP, pages, cookies du site, formulaires) | Fonctions aux États-Unis : région `us-east-2` (Ohio) dans la configuration du site, lue le 05/11/2026 ; réseau de diffusion mondial. Changer de région demande l'offre Pro | DPA Netlify |
 | **Plus Five Five, Inc.** (Resend) | [ADRESSE : non publiée dans ses conditions] , États-Unis | E-mails de compte et de réservation | Irlande (région d'envoi `eu-west-1` choisie) ; société américaine | DPA Resend |
 | IONOS SE | Elgendorfer Str. 57, 56410 Montabaur, Allemagne | Nom de domaine, messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
 | Cloudflare, Inc. | 101 Townsend St., San Francisco, CA 94107, États-Unis | Vérification anti-robot (Turnstile) ; protection du stockage Supabase (`__cf_bm`) | États-Unis (réseau mondial) | DPA Cloudflare |
@@ -246,7 +235,10 @@ conservée ; destinataire : [AGRÉGATEUR, PAYS] ; durée comptable de 10 ans.
 
 Vérification des entités et sièges le 5 novembre 2026, sur les pages officielles : conditions de
 Supabase (supabase.com/terms, art. 1(j)) et sa politique (supabase.com/privacy : « Supabase Pte.
-Ltd. is the data controller ») ; conditions de Vercel (vercel.com/legal/terms, 23.3.4) ;
+Ltd. is the data controller ») ; politique de Netlify (netlify.com/privacy : « Netlify, Inc. », sans pays de traitement nommé)
+et sa documentation des fonctions (région par défaut des nouveaux sites : Ohio ; choix de la
+région réservé aux offres Pro et Enterprise) ; configuration du site `presta-konnect` lue par
+l'API de Netlify (`functions_region: us-east-2`), en lecture seule ;
 conditions de Resend (resend.com/legal/terms-of-service, art. 1, sans adresse) ; conditions
 d'Expo (expo.dev/terms) ; politique de Cloudflare (cloudflare.com/privacypolicy) ; mentions
 d'IONOS (ionos.de/impressum). Les DPA eux-mêmes sont à télécharger depuis les comptes (section 6).
@@ -258,7 +250,15 @@ d'IONOS (ionos.de/impressum). Les DPA eux-mêmes sont à télécharger depuis le
 Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom
 de l'expéditeur et le début du message (140 caractères au plus) ; pour la vérification
 anti-robot, l'adresse IP et les caractéristiques techniques du navigateur ou du téléphone.
-Mesure d'audience du site (T13) : États-Unis ou Union européenne, selon Vercel.
+Site : chaque requête passe par Netlify (États-Unis), dont les cookies de session et l'adresse IP ;
+aucun pays de traitement n'est garanti au-delà de la région configurée.
+
+> **Écart avec les textes en ligne** : la politique 0.4 publiée annonce Vercel à Francfort et des
+> données dans l'Union européenne. Depuis le 03/11/2026, le site est chez Netlify et ses fonctions
+> s'exécutent aux États-Unis. À signaler à l'avocat ; la proposition 0.5 le corrige.
+>
+> Ancien hébergeur : Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723), projet conservé
+> pour le retour arrière (`docs/exploitation/netlify-production.md`).
 
 ## 5. Mesures de sécurité (à décrire dans le formulaire)
 
@@ -305,14 +305,18 @@ Fait (état au 05/11/2026) :
   l'administration (Paramètres → Confidentialité) : il suffit d'y reporter les durées arrêtées.
 - **Version des CGU acceptée** enregistrée à l'inscription, avec sa date.
 - Module « Données personnelles » de l'administration (file des demandes, échéance de 30 jours).
-- **Adresse du client** (D4) : avant confirmation, le prestataire n'en lit que la zone ; vérifié côté
-  serveur par `supabase/tests/34_adresse_privee.test.sql` et par un balayage de toutes les tables,
-  vues et listes qu'il peut lire (`39_adresse_balayage.test.sql`, 05/11/2026).
+- **Adresse du client** (D4) : avant confirmation, le prestataire n'en lit que la zone. Vérifié sur
+  la **base locale** par `supabase/tests/34_adresse_privee.test.sql` et
+  `39_adresse_balayage.test.sql` (05/11/2026) : les 28 tables et vues de `public` lisibles par
+  `authenticated`, lues sous les règles du prestataire (une lecture en erreur fait échouer le
+  test), quatre fonctions de lecture (`mes_reservations`, `mes_conversations`, `mon_activite`,
+  `historique_reservation`) et `adresse_reservation`. Les autres fonctions ne sont pas appelées ;
+  la production n'est pas vérifiée par ces tests.
 
 Reste à faire :
 
 1. **Purge ou anonymisation** des réservations, conversations, historiques et du journal de
    l'équipe au-delà de 3 ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
-2. Version des conditions : la base enregistre celle qu'envoie l'application (le site, ou une
-   build) ; une build ancienne enverra 0.4 après la publication de la 0.5
-   (`proposition-0.5/LISEZMOI.md`).
+2. Acceptation des conditions : la base enregistre la version qu'envoie le client à
+   l'inscription, sans lien vérifié avec le texte présenté ; mécanisme proposé dans
+   `proposition-0.5/LISEZMOI.md` (sans migration à ce stade).

@@ -42,7 +42,7 @@ Nous ne traitons que ce dont les Services ont besoin pour fonctionner.
 Vous pouvez parcourir le catalogue et les fiches sans compte. Nous n'enregistrons alors
 aucune donnée vous concernant, en dehors des journaux techniques que tiennent nos hébergeurs
 (adresse IP, date, page demandée), conservés quelques jours pour la sécurité et le
-dépannage, de la mesure de fréquentation et de rapidité du site, sans cookie (2.5), et de la
+dépannage, de votre choix sur la mesure d'audience (2.5, aucune n'est active) et de la
 préférence de langue décrite à l'article 11.
 
 ### 2.2 Avec un compte
@@ -122,8 +122,8 @@ Supabase conserve la clé de ce facteur, liée à leur compte.
 - **Aucun accès** à vos contacts, à votre agenda, à votre position ou à votre micro.
   L'appareil photo et vos photos ne sont ouverts que lorsque vous choisissez d'y prendre ou
   d'y choisir une image ; l'application ne lit que ce que vous sélectionnez.
-- **Aucune publicité, aucun traceur publicitaire.** Seules la fréquentation et la rapidité
-  du site sont mesurées, sans cookie (2.5) ; les applications ne mesurent rien.
+- **Aucune publicité, aucun traceur publicitaire, aucune mesure d'audience active** (2.5), ni
+  sur le site, ni dans les applications.
 - **Aucune donnée bancaire** : à ce jour, aucun paiement ne transite par les Services.
 - **Aucune vente ni location** de vos données.
 - **Aucune reconnaissance faciale** : la photo de vérification est examinée à l'œil par une
@@ -131,42 +131,16 @@ Supabase conserve la clé de ce facteur, liée à leur compte.
 
 ### 2.5 Mesure d'audience et de performance du site
 
-Pour savoir quelles pages sont consultées et si elles s'affichent assez vite, notamment sur
-les connexions mobiles, le site prestakonnect.com — pas les applications — utilise deux outils
-de son hébergeur, Vercel : Web Analytics (fréquentation) et Speed Insights (rapidité). À chaque
-page consultée, ils reçoivent :
+**Aucune mesure d'audience ni de performance n'est active** sur le site ni dans les
+applications. Le bandeau de la première visite recueille déjà votre choix (refuser est aussi
+simple qu'accepter ; « Gérer les cookies » en bas de page le rouvre ; Global Privacy Control ou
+« Ne pas me pister » valent refus) : si une mesure était un jour activée, elle ne le serait
+qu'avec votre accord, et cette politique décrirait auparavant l'outil, les données recueillies,
+leurs destinataires et leur durée de conservation.
 
-- l'adresse de la page **réduite à son modèle** (par exemple « /prestataires/[id] ») : jamais
-  l'identifiant d'une fiche, d'une réservation ou d'une conversation, ni le texte d'une
-  recherche ou d'un autre paramètre ;
-- le site d'où vous arrivez, s'il n'est pas Presta Konnect ;
-- votre pays, votre région et votre ville, que Vercel déduit de votre adresse IP ;
-- le type d'appareil (téléphone, tablette, ordinateur), son système et son navigateur, et la
-  qualité de la connexion (« 4G », « 3G »…) ;
-- les temps de chargement et de réaction de la page, avec la désignation technique de
-  l'élément concerné (sa place dans la page, jamais son contenu).
-
-Aucun cookie n'est déposé et rien n'est écrit sur votre appareil. Selon Vercel, une visite est
-reconnue par une empreinte calculée à partir de la requête, effacée au bout de 24 heures : vous
-n'êtes suivi ni d'un jour à l'autre, ni d'un site à l'autre. Les résultats ne sont consultés
-que sous forme de statistiques. L'espace de l'équipe n'est pas mesuré.
-
-**Cette mesure n'a lieu qu'avec votre accord**, donné ou refusé dans le bandeau qui s'affiche à
-votre première visite (refuser est aussi simple qu'accepter) ; vous changez d'avis à tout moment
-par le lien « Gérer les cookies » en bas de page. Votre choix est retenu six mois, puis la
-question vous est reposée. Si votre navigateur envoie le signal « Global Privacy Control » ou
-« Ne pas me pister », cela vaut refus : rien n'est demandé ni chargé.
-
-> **À valider avant d'activer la mesure** (variable `MESURE_AUDIENCE` du site, inactive au
-> 6 octobre 2026) :
-> - **fondement** : les autres traitements reposent sur le contrat ou sur une obligation
->   légale. La loi n° 2008-12 (article 33, à vérifier) admet-elle un fondement comparable à
->   l'intérêt légitime du RGPD ? Sinon, le consentement est requis : choix explicite du
->   visiteur avant tout chargement (bandeau), ou renoncement à la mesure ;
-> - **empreinte de visite** de 24 heures : donnée anonyme, ou pseudonyme ?
-> - **lieu de traitement et durée de conservation** chez Vercel, que sa documentation ne
->   donne pas : le plan Hobby garantit un mois de consultation, et Vercel indique pouvoir
->   garder les données plus longtemps. À lire dans son DPA, ou à lui demander.
+> **Mesure d'audience** (05/11/2026) : la description des outils de Vercel (Web Analytics, Speed
+> Insights) est reportée dans `../projets/mesure-audience.md`. Le site est hébergé chez Netlify
+> depuis le 03/11/2026 ; ces outils ne sont pas actifs, et leur usage serait à réexaminer.
 
 ## 3. Pourquoi, et sur quel fondement
 
@@ -181,7 +155,6 @@ question vous est reposée. Si votre navigateur envoie le signal « Global Priva
 | Examiner les litiges | Exécution du contrat |
 | Établir et conserver la preuve des étapes d'une réservation et de sa clôture (historique, dossier de clôture) | Exécution du contrat ; défense de nos droits en cas de litige (preuve) |
 | Sécuriser les Services, prévenir la fraude et les abus (dont la vérification anti-robot des formulaires d'identification), tracer les actions de l'équipe, détecter les erreurs et les pannes | Obligation légale de sécurité du responsable du traitement, et exécution du contrat |
-| Mesurer la fréquentation et la rapidité du site pour l'améliorer (2.5) | Votre consentement, recueilli par le bandeau de la première visite et retirable à tout moment |
 | Répondre à vos demandes sur vos données | Obligation légale |
 | Tenir la comptabilité | Obligation légale |
 
@@ -230,7 +203,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 | Destinataire | Rôle | Où sont les données |
 |---|---|---|
 | **Supabase Pte. Ltd.** (Singapour) | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
-| **Vercel Inc.** | Hébergement du site ; mesure de sa fréquentation et de sa rapidité, sans cookie (2.5) | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial ; mesures : États-Unis ou Union européenne (Vercel) |
+| **Netlify, Inc.** (États-Unis) | Hébergement du site : il reçoit chaque requête (adresse IP, page demandée, cookies du site, données des formulaires) pour afficher les pages | Fonctions du site exécutées aux États-Unis (Ohio) ; pages diffusées par un réseau mondial |
 | **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
 | **Resend** (Plus Five Five, Inc., États-Unis) | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
@@ -241,6 +214,11 @@ Ces prestataires agissent sur nos instructions et sont tenus à la confidentiali
 contrat. Vos données peuvent en outre être communiquées aux autorités judiciaires ou
 administratives lorsque la loi l'impose.
 
+> **Hébergement du site** (05/11/2026) : Netlify depuis le 03/11/2026 (`docs/exploitation/netlify-production.md`).
+> Région des fonctions lue dans la configuration du site le 05/11/2026 : `us-east-2` (Ohio) ;
+> l'offre actuelle ne permet pas d'en changer (offre Pro). Les textes applicables 0.4 annoncent
+> encore Vercel à Francfort : **inexact depuis le 03/11/2026**, à corriger par la publication.
+>
 > **Paiement** (05/11/2026) : la version de l'éditrice ajoutait ici Wave et Orange Money, et les
 > données de paiement en 2.2, 2.4 et 3. Reporté dans `../projets/paiement-acompte.md` : aucun
 > paiement ne transite aujourd'hui.
@@ -253,10 +231,10 @@ administratives lorsque la loi l'impose.
 ## 6. Transferts hors du Sénégal
 
 Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
-(Allemagne, Irlande). Les notifications, ainsi que la vérification anti-robot des formulaires
-d'identification (Cloudflare), passent par des services situés aux États-Unis. Les mesures de
-fréquentation et de rapidité du site (2.5) sont traitées par Vercel, société américaine,
-dont les serveurs peuvent se situer aux États-Unis ou dans l'Union européenne. Supabase et Resend, qui hébergent
+(Allemagne, Irlande). Le site lui-même est servi par Netlify, société américaine : ses
+fonctions s'exécutent aux États-Unis et ses pages passent par un réseau mondial. Les
+notifications, ainsi que la vérification anti-robot des formulaires d'identification
+(Cloudflare), passent par des services situés aux États-Unis. Supabase et Resend, qui hébergent
 nos données dans l'Union européenne, sont des sociétés établies hors de l'Union (Singapour,
 États-Unis).
 
@@ -286,7 +264,6 @@ de ces garanties à contact@prestakonnect.com.
 | Journal des actions de l'équipe | 3 ans |
 | Journaux techniques des hébergeurs | Quelques jours, selon l'hébergeur |
 | Erreurs techniques du site et de l'application | 30 jours |
-| Mesures de fréquentation et de rapidité du site | Empreinte de visite : 24 heures ; statistiques : conservées par Vercel selon sa propre durée de conservation |
 | Pièces comptables | 10 ans, selon la réglementation comptable |
 
 À l'issue de ces durées, les données sont supprimées ou rendues anonymes.
@@ -346,10 +323,9 @@ sont posés : votre session et sa sécurité, la langue choisie, votre choix sur
 d'audience. Aucun cookie tiers ni publicitaire. [Voir le détail des cookies](/cookies) :
 le nom, le rôle, l'émetteur et la durée de chacun.
 
-La mesure d'audience (2.5) ne dépose aucun cookie et n'écrit rien sur l'appareil ; elle n'est
-chargée qu'avec votre accord, demandé à la première visite et modifiable par le lien « Gérer
-les cookies » en bas de page. Les cookies nécessaires peuvent être effacés dans votre
-navigateur, ce qui vous déconnecte.
+Aucune mesure d'audience n'est active (2.5) ; votre choix sur ce point est retenu dans le cookie
+`consentement`, modifiable par le lien « Gérer les cookies » en bas de page. Les cookies
+nécessaires peuvent être effacés dans votre navigateur, ce qui vous déconnecte.
 
 Sur les formulaires d'inscription, de connexion et de mot de passe oublié, la vérification
 anti-robot s'exécute dans un cadre servi par Cloudflare (voir la section 5).

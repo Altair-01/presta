@@ -1,10 +1,14 @@
 -- D4, balayage (05/11/2026, revue de la PR #32) : avant confirmation, l'adresse précise du client
--- n'apparaît dans AUCUNE table, vue ou fonction de lecture que le prestataire peut interroger par
--- l'API — pas seulement dans les quelques endroits connus (34_adresse_privee). Puis, confirmée,
--- elle s'ouvre. Transaction annulée.
+-- n'apparaît dans aucune des **tables et vues du schéma `public` que le rôle `authenticated` peut
+-- lire** (lues ligne par ligne sous les règles d'accès du prestataire), ni dans **quatre fonctions
+-- de lecture** (`mes_reservations`, `mes_conversations`, `mon_activite`, `historique_reservation`),
+-- ni par `adresse_reservation`. Ce n'est pas un balayage de toutes les fonctions (RPC) : les autres
+-- ne sont pas appelées ici. Base locale uniquement ; la production n'est pas vérifiée par ce test.
+-- Une relation qui ne peut pas être lue fait échouer le test (aucune erreur ignorée) ; une
+-- contre-épreuve vérifie que le balayage signale bien une lecture en erreur. Transaction annulée.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(8);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000041', 'awa40@tests.sn',  '{"nom_complet": "Awa Balayage", "role": "client"}'),
@@ -23,12 +27,11 @@ insert into public.reservations (id, prestataire_id, client_id, date_evenement, 
    current_date + 5, 'e0000000-0000-4000-8000-000000000041', '{"lieu": "Villa 77, allée du Balayage, Mermoz"}', 'Mermoz',
    'Merci de confirmer');
 
--- Le prestataire : tout ce qu'il peut lire, ligne par ligne, converti en texte.
-select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000042", "role": "authenticated"}', true);
-create temp table fuites (source text) on commit drop;
-grant insert, select on fuites to authenticated;
-
-do $$
+-- Balayage : chaque relation lisible, ligne par ligne, convertie en texte. Rien n'est ignoré : une
+-- lecture en erreur est notée avec son message, et fait échouer le test.
+reset role;
+create function pg_temp.balayer(motif text)
+returns table (relation text, resultat text) language plpgsql as $$
 declare
   rel record;
   n bigint;
@@ -38,16 +41,30 @@ begin
     from pg_class c join pg_namespace s on s.oid = c.relnamespace
     where s.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p')
       and has_table_privilege('authenticated', c.oid, 'select')
+    order by 1
   loop
     begin
-      execute format('select count(*) from %s t where t::text ilike %L', rel.nom, '%allée du Balayage%') into n;
-      if n > 0 then insert into fuites values (rel.nom); end if;
-    exception when others then null; -- vue qui exige des paramètres de session : ignorée
+      execute format('select count(*) from %s t where t::text ilike %L', rel.nom, '%' || motif || '%') into n;
+      relation := rel.nom; resultat := case when n > 0 then 'fuite' else 'lue' end;
+    exception when others then
+      relation := rel.nom; resultat := 'erreur : ' || sqlerrm;
     end;
+    return next;
   end loop;
 end $$;
-select is((select string_agg(source, ', ') from fuites), null,
-  'avant confirmation, aucune table ni vue lisible du prestataire ne contient l''adresse');
+create temp table balayage on commit drop as select * from pg_temp.balayer('') where false;
+grant all on balayage to authenticated;
+
+-- Le prestataire.
+select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000042", "role": "authenticated"}', true);
+set local role authenticated;
+insert into balayage select * from pg_temp.balayer('allée du Balayage');
+select diag('relations lues : ' || (select count(*) from balayage) || ' — ' || (select string_agg(relation, ', ') from balayage));
+
+select is((select string_agg(relation || ' (' || resultat || ')', ', ') from balayage where resultat like 'erreur%'), null,
+  'toutes les relations lisibles ont été lues, sans erreur');
+select is((select string_agg(relation, ', ') from balayage where resultat = 'fuite'), null,
+  'avant confirmation, aucune de ces tables ou vues ne contient l''adresse');
 
 select ok(
   (select coalesce(string_agg(x::text, ''), '') from public.mes_reservations(50, null, null) x) not ilike '%allée du Balayage%'
@@ -61,6 +78,17 @@ select is(public.adresse_reservation('c0000000-0000-4000-8000-000000000041'), nu
 select ok(
   (select lieu from public.reservations where id = 'c0000000-0000-4000-8000-000000000041') = 'Mermoz',
   'il voit la zone');
+
+-- Contre-épreuve : une vue lisible dont la lecture échoue est signalée, pas tue.
+reset role;
+create view public.zz_contre_epreuve_balayage as select 1 / 0 as x;
+grant select on public.zz_contre_epreuve_balayage to authenticated;
+set local role authenticated;
+select is((select resultat from pg_temp.balayer('allée du Balayage') where relation = 'zz_contre_epreuve_balayage'),
+  'erreur : division by zero', 'contre-épreuve : une lecture en erreur est signalée');
+reset role;
+drop view public.zz_contre_epreuve_balayage;
+set local role authenticated;
 
 -- Confirmée : l'adresse s'ouvre au prestataire.
 update public.reservations set statut = 'confirmee' where id = 'c0000000-0000-4000-8000-000000000041';

@@ -32,24 +32,59 @@ Le paiement de l'acompte n'est **pas** dans la 0.5 : projet distinct, `../projet
 4. Contrôles (`scripts/controles.sh`), puis `./scripts/deployer-site.sh`.
 5. Nouvelle build des applications (elles embarquent `VERSION_CONDITIONS`).
 
+## Trois versions à distinguer
+
+| Notion | Définition | Où elle vit aujourd'hui |
+|---|---|---|
+| **Version publiée** | Le texte en vigueur sur le site à un instant donné | `VERSION_JURIDIQUE` (`apps/web/src/contenu/juridique.ts`), ligne « Version » de `docs/legal/` |
+| **Version présentée** | Le texte que la personne a eu sous les yeux (ou à portée d'un lien) au moment d'accepter | Nulle part : l'application ouvre les pages du site, qui montrent la version publiée, quelle que soit la build |
+| **Version acceptée** | Celle que la personne a confirmée, par un geste à elle (créer son compte, ou un bouton « J'accepte ») | `profils.conditions_version` et `conditions_acceptees_le`, posés par le serveur à l'inscription d'après la valeur **envoyée par le client** (`VERSION_CONDITIONS`, figée dans chaque build) |
+
+Le serveur ne doit **jamais** écrire de lui-même la version publiée comme version acceptée : ce ne
+serait la preuve d'aucun geste de la personne. De même, avoir ouvert un lien vers un texte mis à
+jour n'établit pas qu'elle l'a accepté.
+
+## Mécanisme proposé (à implémenter plus tard ; aucune migration dans cette PR)
+
+1. **Le serveur fournit la version publiée** : une lecture publique (par exemple
+   `conditions_en_vigueur()`) rend le numéro, la date et une empreinte des textes publiés.
+2. **Le client présente cette version** : il affiche les liens vers les textes de ce numéro, et
+   garde le numéro et l'empreinte reçus.
+3. **La personne confirme** : à l'inscription (création du compte) ou par « J'accepte » ; le client
+   renvoie le numéro et l'empreinte **présentés**.
+4. **Le serveur vérifie et consigne** : il n'enregistre l'acceptation que si la version présentée
+   est la version publiée ; sinon, refus avec un motif (`conditions_perimees`), et le client
+   recharge les textes et redemande. Chaque acceptation va dans un historique en insertion seule
+   (personne, version, empreinte, date, canal : site ou build, mode : inscription ou
+   réacceptation). `profils.conditions_version` reste la dernière version acceptée, pour les
+   builds existantes ; l'historique existant (inscriptions déjà faites) est gardé tel quel.
+5. **Anciennes builds** (qui envoient une version figée, sans empreinte) : leur acceptation est
+   consignée **comme déclarée par la build**, marquée « présentation non vérifiée », sans jamais
+   être réécrite en version publiée ; si cette version n'est plus la version publiée, la personne
+   est invitée à confirmer la nouvelle à sa prochaine connexion sur une build à jour ou sur le
+   site. Une version minimale d'application peut être exigée si l'avocat l'estime nécessaire.
+6. **Erreurs** : version présentée périmée (texte changé entre l'affichage et l'envoi) → refus et
+   nouvel affichage ; empreinte inconnue → refus ; panne du serveur → l'inscription n'aboutit pas,
+   rien n'est enregistré à moitié.
+
 ## Transition site / applications
 
 - **Textes affichés** : le site montre la version publiée ; l'application ouvre les pages du site
   (`apps/mobile/src/lib/juridique.ts`), donc la même version, dès le déploiement.
-- **Version enregistrée à l'inscription** : c'est la valeur envoyée par le client. Le site envoie
-  0.5 dès son déploiement ; **une build déjà installée continue d'envoyer 0.4** alors qu'elle
-  affiche la 0.5. L'écart dure jusqu'à la mise à jour de toutes les builds.
-  Recommandation, avant la publication : que le serveur enregistre lui-même la version en vigueur
-  (paramètre, lu par `handle_new_user`), au lieu de la valeur envoyée. Cela demande une migration :
-  non faite ici, à décider.
+- **Version enregistrée à l'inscription aujourd'hui** : la valeur envoyée par le client. Le site
+  envoie 0.5 dès son déploiement ; **une build déjà installée continue d'envoyer 0.4** alors
+  qu'elle affiche la 0.5. Sans le mécanisme ci-dessus, cet écart n'est ni détecté ni corrigé :
+  à mettre en place avant la publication, ou à accepter en connaissance de cause (avis de l'avocat).
 
 ## Utilisateurs existants
 
-- Leur compte garde `conditions_version = '0.4'` et sa date : c'est la version qu'ils ont acceptée.
+- Leur compte garde `conditions_version = '0.4'` et sa date : c'est la version qu'ils ont acceptée,
+  et elle ne sera pas réécrite.
 - CGU, article 2 : ils sont informés **dans les Services** au moins 15 jours avant ; sans
   suppression de leur compte, la nouvelle version s'applique à la date annoncée. **Aucun moyen
   d'informer tout le monde n'existe aujourd'hui** (pas de bandeau ni de notification groupée) :
-  à construire avant la publication (bandeau sur le site et dans l'application, ou notification
-  à chacun ; une build antérieure à la 11 ne connaît pas les nouveaux types de notification).
-- Faut-il une nouvelle acceptation explicite (écran à la prochaine connexion, nouvelle date
-  enregistrée) plutôt que l'acceptation par l'usage ? **À trancher par l'avocat.**
+  à construire avant la publication (une build antérieure à la 11 ne connaît pas les nouveaux
+  types de notification).
+- Information seule (acceptation par l'usage, article 2) ou **réacceptation explicite** (étape 3 du
+  mécanisme, à la prochaine connexion) : **à trancher par l'avocat**. Dans les deux cas, seule une
+  confirmation explicite est enregistrée comme acceptation.

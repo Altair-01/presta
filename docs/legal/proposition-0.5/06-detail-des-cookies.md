@@ -55,9 +55,9 @@ Rien n'est écrit dans le stockage de session ni dans une base locale (IndexedDB
 
 ## Mesure d'audience
 
-La mesure de fréquentation et de rapidité du site (politique de confidentialité, section 2.5)
-**ne dépose aucun cookie** et n'écrit rien sur votre appareil. Elle n'est chargée qu'avec votre
-accord.
+**Aucune mesure d'audience n'est active** : aucun outil de mesure n'est chargé, et seul votre choix
+est retenu (cookie `consentement`). L'hébergeur du site, Netlify, ne dépose aucun cookie sur les
+pages publiques (en-têtes des réponses relevés le 5 novembre 2026).
 
 ## Services tiers
 

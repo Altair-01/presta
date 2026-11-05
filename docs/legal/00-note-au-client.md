@@ -15,6 +15,7 @@
 | Politique de confidentialité (proposition 0.5) | À valider par l'avocat | prestakonnect.com/confidentialite |
 | Détail des cookies (proposition 0.5, nouveau) | À valider par l'avocat | prestakonnect.com/cookies, lien depuis la politique |
 | Projet « paiement de l'acompte » | **Fonctionnalité future**, non applicable | Nulle part tant que ses conditions ne sont pas remplies |
+| Projet « mesure d'audience » | **Scénario futur**, inactif | Nulle part tant qu'aucune mesure n'est activée |
 | Dossier CDP | Document interne, à déposer à la CDP | — |
 
 **Les textes en ligne restent la version 0.4** tant que la 0.5 n'est pas validée et publiée.
@@ -39,6 +40,11 @@
 - **Adresse du client** : le prestataire n'en voit que la zone avant confirmation (politique, 4).
 - **Sous-traitants** : vérifiés sur leurs pages officielles. Le contrat de Supabase est passé avec
   **Supabase Pte. Ltd. (Singapour)**, et Resend est **Plus Five Five, Inc.** (États-Unis).
+- **Hébergement du site** : Netlify depuis le 3 novembre, et non plus Vercel. Ses fonctions
+  s'exécutent **aux États-Unis** (Ohio) ; la politique en ligne dit encore « Vercel, Francfort »,
+  la proposition 0.5 le corrige.
+- **Mesure d'audience** : aucune n'est active ; sa description (outils de Vercel) passe dans un
+  projet distinct.
 - **Cookies** : la liste détaillée passe sur une page à part ; un cookie manquait (`presta-apercu`).
 
 ## 1. Informations encore manquantes
@@ -53,8 +59,11 @@
 
 1. **Calendrier de publication de la 0.5**, après l'avis de l'avocat ; elle s'annonce 15 jours
    avant son entrée en vigueur (CGU, article 2).
-2. **Mesure d'audience du site** : l'activer ou non, après l'avis de l'avocat sur son fondement.
-3. **Acompte** : voir le projet ; rien ne se publie avant le contrat avec l'agrégateur.
+2. **Mesure d'audience du site** : aucune n'est active ; l'outil préparé (Vercel) ne fonctionne pas
+   chez Netlify. À reprendre seulement si vous souhaitez mesurer (projet « mesure d'audience »).
+3. **Région de l'hébergement** : garder les fonctions du site aux États-Unis, ou passer à l'offre
+   Pro de Netlify pour les placer en Europe (coût à vérifier).
+4. **Acompte** : voir le projet ; rien ne se publie avant le contrat avec l'agrégateur.
 
 ## 3. Questions pour l'avocat
 
@@ -65,7 +74,9 @@
   du Sénégal, dont Supabase (Singapour) et Resend (États-Unis), qui hébergent dans l'UE.
 - Acceptation tacite après 72 heures, valeur de preuve de l'historique horodaté (CGU, article 7).
 - Masquage des coordonnées avant confirmation : proportionnalité (CGU, article 6).
-- Fondement de la mesure d'audience (consentement ou autre).
+- Hébergement chez Netlify (États-Unis) alors que la politique en ligne annonce l'Union
+  européenne : information des utilisateurs et transfert à déclarer.
+- Fondement d'une mesure d'audience, si elle est un jour activée.
 - Acompte : circuit financier et réglementation des services de paiement de l'UEMOA ; clause
   « Frais de paiement » ; règles d'annulation (projet, section 2).
 - Responsabilité personnelle de l'entrepreneure individuelle (assurance, passage en société).
