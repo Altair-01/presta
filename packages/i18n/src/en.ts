@@ -75,6 +75,8 @@ export const en: Record<string, string> = {
   'vérifié': 'verified',
   'Nouveau': 'New',
   'dès {prix}': 'from {prix}',
+  '{note} sur 5 ({n} avis)': '{note} out of 5 ({n} reviews)',
+  '{note} sur 5 (1 avis)': '{note} out of 5 (1 review)',
   'Réserver': 'Book',
   'Peu importe': 'Any time',
   'Aujourd’hui': 'Today',

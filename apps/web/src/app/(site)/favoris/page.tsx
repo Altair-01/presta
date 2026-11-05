@@ -6,6 +6,7 @@ import { supabaseNavigateur } from '@/lib/supabase/client';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import { Connecte } from '@/components/Connecte';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { famillesParMetier } from '@/components/PictoFamille';
 import { useOutils } from '@/components/Langue';
 
 type Brut = {
@@ -24,6 +25,7 @@ type Brut = {
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
   const [fiches, setFiches] = useState<FicheListee[] | null>(null);
+  const [familleDe, setFamilleDe] = useState<Map<string, string>>(new Map());
   const [echec, setEchec] = useState(false);
   const [essai, setEssai] = useState(0);
   useEffect(() => {
@@ -41,6 +43,9 @@ function Liste({ moi }: { moi: User }) {
       const { data: notes } = liste.length
         ? await supabase.from('prestataires_notes').select('*').in('prestataire_id', liste.map((p) => p.id))
         : { data: [] };
+      // Le catalogue, pour l'icône de famille d'une carte sans photo ; sans lui, le signe neutre.
+      const { data: categories } = await supabase.from('categories').select('id, key, label, parent_id');
+      setFamilleDe(famillesParMetier(categories ?? []));
       const parId = new Map((notes ?? []).map((n) => [n.prestataire_id, n]));
       setFiches(
         liste.map((p) => ({
@@ -74,7 +79,7 @@ function Liste({ moi }: { moi: User }) {
       ) : (
         <div className="grille">
           {fiches.map((f) => (
-            <CarteFiche key={f.id} p={f} o={o} />
+            <CarteFiche key={f.id} p={f} o={o} famille={familleDe.get(f.metier)} />
           ))}
         </div>
       )}

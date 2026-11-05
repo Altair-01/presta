@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Outils } from '@/lib/outils';
 import { lien } from '@/lib/seo';
 import { Couverture } from './Couverture';
+import { PictoFamille } from './PictoFamille';
 
 export type FicheListee = {
   id: string;
@@ -20,32 +21,61 @@ export type FicheListee = {
   horaires_publies?: boolean | null;
 };
 
-/** Un prestataire dans une liste : couverture, métier, lieu, note et tarif. */
-export function CarteFiche({ p, o }: { p: FicheListee; o: Outils }) {
+/**
+ * Un prestataire dans une liste (lot 3, 05/11/2026), le même gabarit partout : couverture
+ * (ou icône de sa famille), badge, nom et note au même endroit, métier et lieu, puis le prix.
+ * La carte entière est un seul lien ; son nom accessible reprend ce qui est écrit, nom en tête.
+ * Aucune disponibilité n'y est annoncée, sauf l'état du jour qu'une recherche datée a demandé.
+ */
+export function CarteFiche({ p, o, famille }: { p: FicheListee; o: Outils; famille?: string | null }) {
+  const { t } = o;
   const lieu = [p.quartier, p.ville].filter(Boolean).join(', ');
+  const metier = o.catalogue(p.metier);
   const note =
     p.note_moyenne !== null && p.nb_avis > 0
-      ? Number(p.note_moyenne).toLocaleString(o.locale, { minimumFractionDigits: 1 })
+      ? Number(p.note_moyenne).toLocaleString(o.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : null;
+  const prix = p.a_partir_de_fcfa !== null ? t('dès {prix}', { prix: o.fcfa(p.a_partir_de_fcfa) }) : t('Sur devis');
+  const etat =
+    p.etat_jour === 'libre'
+      ? p.horaires_publies === false
+        ? { classe: 'secondaire', texte: t('Date à confirmer') }
+        : { classe: 'succes', texte: t('Disponible ce jour') }
+      : p.etat_jour === 'pris'
+        ? { classe: 'tertiaire', texte: t('Complet') }
+        : p.etat_jour === 'ferme'
+          ? { classe: 'tertiaire', texte: t('Fermé ce jour') }
+          : null;
+  const nom = [
+    p.nom_entreprise,
+    note
+      ? p.nb_avis > 1
+        ? t('{note} sur 5 ({n} avis)', { note, n: p.nb_avis })
+        : t('{note} sur 5 (1 avis)', { note })
+      : t('Nouveau'),
+    [metier, lieu].filter(Boolean).join(', '),
+    prix,
+    etat?.texte,
+    t('Vérifié'),
+  ]
+    .filter(Boolean)
+    .join('. ');
   return (
-    <Link href={lien(o.langue, `/prestataires/${p.slug ?? p.id}`)} className="fiche-carte">
+    <Link href={lien(o.langue, `/prestataires/${p.slug ?? p.id}`)} className="fiche-carte" aria-label={nom}>
       {/* La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné. */}
-      <Couverture photo={p.photo}>
-        <span className="verifie">✓ {o.t('Vérifié')}</span>
+      <Couverture photo={p.photo} repli={<PictoFamille famille={famille} />}>
+        <span className="verifie">✓ {t('Vérifié')}</span>
       </Couverture>
       <div className="corps">
-        <div className="ligne entre">
-          <h3>{p.nom_entreprise}</h3>
-          <span className="petit secondaire chiffres">{note ? `★ ${note} (${p.nb_avis})` : o.t('Nouveau')}</span>
+        <div className="tete">
+          <h3 className="nom">{p.nom_entreprise}</h3>
+          <span className="note chiffres">{note ? `★ ${note} (${p.nb_avis})` : t('Nouveau')}</span>
         </div>
-        <span className="petit secondaire">{[o.catalogue(p.metier), lieu].filter(Boolean).join(' · ')}</span>
-        {p.a_partir_de_fcfa !== null ? (
-          <span className="laiton chiffres">{o.t('dès {prix}', { prix: o.fcfa(p.a_partir_de_fcfa) })}</span>
-        ) : null}
-        {p.etat_jour === 'libre' && p.horaires_publies !== false ? <span className="succes">{o.t('Disponible ce jour')}</span> : null}
-        {p.etat_jour === 'libre' && p.horaires_publies === false ? <span className="secondaire">{o.t('Date à confirmer')}</span> : null}
-        {p.etat_jour === 'pris' ? <span className="tertiaire">{o.t('Complet')}</span> : null}
-        {p.etat_jour === 'ferme' ? <span className="tertiaire">{o.t('Fermé ce jour')}</span> : null}
+        <span className="metier">{[metier, lieu].filter(Boolean).join(' · ')}</span>
+        <div className="pied">
+          <span className="prix chiffres">{prix}</span>
+          {etat ? <span className={`etat ${etat.classe}`}>{etat.texte}</span> : null}
+        </div>
       </div>
     </Link>
   );
