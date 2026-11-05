@@ -51,7 +51,8 @@ it('un dossier soumis reste chez l’équipe, les horaires sans lignes restent c
 });
 it('le champ verifie fait foi, un dossier validee seul ne publie pas la fiche', async () => {
   donnees.valeurs.verifications = { data: { statut: 'validee' } }; await monter();
-  expect(texte()).toContain('Fiche non visible'); expect(texte()).toContain('Continuer : Vérification');
+  expect(texte()).toContain('Fiche non visible'); expect(texte()).toContain('Vérification à clarifier');
+  expect(texte()).not.toContain('Continuer : Vérification');
   donnees.valeurs.prestataires = { data: { id: 'fiche-a', verifie: true } };
   await act(async () => { doc.dispatchEvent(new Event('visibilitychange')); });
   expect(texte()).toContain('Votre activité est en place'); expect(texte()).not.toContain('Fiche non visible');

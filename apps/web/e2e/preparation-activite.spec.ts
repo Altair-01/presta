@@ -96,3 +96,26 @@ test('prestation : Réessayer après des options refusées ne recrée ni prestat
     expect(prestations.data).toHaveLength(1); expect(prestations.data![0].prestation_options).toHaveLength(2);
   } finally { await d.nettoyer(); }
 });
+
+test('D24-1 : renommer une fiche vérifiée conserve le dossier ancien sans proposer un renvoi impossible', async ({ page }) => {
+  const d = await jeu();
+  try {
+    const badge = await d.s.from('prestataires').update({ verifie: true }).eq('id', d.fiche!);
+    if (badge.error) throw badge.error;
+    const dossier = await d.s.from('verifications').upsert({ prestataire_id: d.fiche!, statut: 'validee' });
+    if (dossier.error) throw dossier.error;
+    await seConnecter(page, d.compte, '/espace/fiche');
+    await page.getByLabel('Nom d’entreprise', { exact: true }).fill('Préparation fictive renommée');
+    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+    await expect(page).toHaveURL(/\/espace$/);
+    await expect(page.getByText('Vérification à clarifier', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Continuer : Vérification →', exact: true })).toHaveCount(0);
+    expect((await d.s.from('prestataires').select('verifie').eq('id', d.fiche!).single()).data?.verifie).toBe(false);
+    expect((await d.s.from('verifications').select('statut').eq('prestataire_id', d.fiche!).single()).data?.statut).toBe('validee');
+    await page.getByRole('link', { name: 'Vérification →', exact: true }).click();
+    await expect(page.getByText('Vérification à clarifier', { exact: true })).toBeVisible();
+    await expect(page.getByText('Votre fiche est vérifiée : les clients la voient et peuvent vous réserver.', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Envoyer à l’équipe|Renvoyer le dossier)$/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Contacter l’équipe', exact: true })).toHaveAttribute('href', 'mailto:contact@prestakonnect.com');
+  } finally { await d.nettoyer(); }
+});

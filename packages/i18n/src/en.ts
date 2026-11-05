@@ -6,7 +6,10 @@
  * devis, « booking » pour réservation, « request » pour demande.
  */
 export const en: Record<string, string> = {
-  'Les modifications de cette page ne seront pas conservées.': 'Changes on this page will not be kept.',
+  'Les modifications non enregistrées de cette page seront perdues.': 'Unsaved changes on this page will be lost.',
+  'Vérification à clarifier': 'Verification needs clarification',
+  'Votre fiche n’est plus vérifiée, mais votre ancien dossier reste validé. Contactez l’équipe pour connaître la suite.': 'Your listing is no longer verified, but your previous submission is still approved. Contact our team about the next steps.',
+  'Contacter l’équipe': 'Contact our team',
   'Quitter sans enregistrer': 'Leave without saving',
   'Créée': 'Created',
   'Préparation de votre activité': 'Prepare your business',
