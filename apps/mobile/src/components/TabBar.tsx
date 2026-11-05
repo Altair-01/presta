@@ -53,7 +53,9 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
         elevation.flottant,
       ]}
     >
-      <View style={[styles.coque, { borderColor: c.bordure }]}>
+      {/* iOS : le rôle `tab` des onglets ne porte aucun trait ; c'est la barre (`tabbar`) qui fait
+          annoncer « Onglet, 2 sur 4 » par VoiceOver et les expose comme onglets (audit iOS du 05/11/2026). */}
+      <View accessibilityRole="tabbar" style={[styles.coque, { borderColor: c.bordure }]}>
         {opaque ? (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface }]} />
         ) : (
