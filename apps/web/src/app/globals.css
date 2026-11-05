@@ -314,6 +314,10 @@ a.carte:hover { background: var(--surface-haute); }
 
 /* Conversation */
 .fil { display: grid; gap: 10px; }
+.fil-message { display: grid; gap: 4px; scroll-margin-top: calc(var(--hauteur-entete, 122px) + 16px); }
+.fil-jour { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 4px; font-size: 13px; color: var(--creme-3); }
+.fil-jour::before, .fil-jour::after { content: ''; height: 1px; background: var(--trait); flex: 1; }
+.fil-non-lus { color: var(--lien); font-weight: 600; text-align: center; font-size: 14px; margin: 8px 0; }
 .bulle { max-width: 78%; padding: 10px 14px; border-radius: 18px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 .bulle.moi { justify-self: end; background: var(--surface-haute); border-bottom-right-radius: 6px; }
 .bulle.autre { justify-self: start; border-bottom-left-radius: 6px; }

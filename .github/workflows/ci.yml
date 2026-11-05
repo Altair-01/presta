@@ -97,3 +97,17 @@ jobs:
         run: cd apps/web && pnpm test:e2e
       - name: Campagne d'audit (site compilé en production, base locale)
         run: cd apps/web && pnpm test:audit --project chromium
+      - name: Diagnostic PostgreSQL du runner en cas d'échec
+        if: failure()
+        # Lecture de la seule base jetable du runner. Ne masque aucun échec de test.
+        run: |
+          python3 - <<'PY'
+          import re, subprocess
+          logs = subprocess.run(['docker', 'logs', '--tail', '200', 'supabase_db_presta'], capture_output=True, text=True)
+          if logs.returncode:
+              print('Journal PostgreSQL du runner indisponible.')
+          for ligne in (logs.stdout + logs.stderr).splitlines():
+              if re.search(r'\b(ERROR|FATAL|DETAIL|HINT|CONTEXT):', ligne):
+                  # Aucune requête SQL ou valeur de paramètre ; masquer aussi tout JWT éventuel.
+                  print(re.sub(r'eyJ[A-Za-z0-9_.-]+', '[jeton masqué]', ligne))
+          PY

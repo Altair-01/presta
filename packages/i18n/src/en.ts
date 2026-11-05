@@ -6,6 +6,9 @@
  * devis, « booking » pour réservation, « request » pour demande.
  */
 export const en: Record<string, string> = {
+  'Des messages non lus sont plus anciens.': 'There are unread messages earlier in this conversation.',
+  'Messages non lus plus haut : {nombre}': 'Unread messages above: {nombre}',
+  'Impossible de charger les messages précédents. Réessayez.': 'Earlier messages couldn’t be loaded. Try again.',
   'Nouveau message': 'New message',
   'Nouveaux messages': 'New messages',
   '{nombre} nouveaux messages': '{nombre} new messages',

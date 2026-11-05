@@ -1,6 +1,7 @@
 'use client';
 import type { User } from '@supabase/supabase-js';
 import { creerMemoireSession } from './memoire-session';
+import { viderBrouillons } from '../client/brouillons-fil';
 
 /**
  * Session du navigateur, sans le client Supabase : la mise en page commune (surveillance de
@@ -12,6 +13,7 @@ import { creerMemoireSession } from './memoire-session';
 export type SessionNavigateur = { user: User; jeton: string; expire: number } | null;
 
 const abonnes = new Set<(s: SessionNavigateur) => void>();
+let compteNotifie: string | undefined;
 
 async function lire(): Promise<SessionNavigateur> {
   const r = await fetch('/api/session', { cache: 'no-store', credentials: 'same-origin' });
@@ -21,6 +23,8 @@ async function lire(): Promise<SessionNavigateur> {
 }
 
 function notifier(s: SessionNavigateur) {
+  if (!s || (compteNotifie && compteNotifie !== s.user.id)) viderBrouillons();
+  compteNotifie = s?.user.id;
   abonnes.forEach((f) => f(s));
 }
 
@@ -40,6 +44,7 @@ export function sessionNavigateur(): Promise<SessionNavigateur> {
 const canal = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('presta-session');
 if (canal) {
   canal.onmessage = () => {
+    viderBrouillons();
     memoire.invalider();
     void sessionNavigateur().then(notifier);
   };
@@ -47,6 +52,7 @@ if (canal) {
 
 /** À appeler après une connexion, une déconnexion ou une suppression de compte. */
 export async function sessionChangee() {
+  viderBrouillons();
   memoire.invalider();
   canal?.postMessage('session');
   notifier(await sessionNavigateur());

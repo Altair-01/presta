@@ -1,6 +1,6 @@
 'use client';
 import { demandeDepassee, nomClient, teteDeSerie } from '@presta/schemas';
-import { use, useCallback, useEffect, useRef, useState, Suspense } from 'react';
+import { use, useCallback, useEffect, useRef, useState, Suspense, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { contexteFilWeb } from '@/lib/contexte-fil';
 import Link from 'next/link';
@@ -31,6 +31,10 @@ import { Historique } from '@/components/Historique';
 import { Report } from '@/components/Report';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
+import { useBrouillonFil } from '@/lib/client/useBrouillonFil';
+import { apresEnvoiBrouillon } from '@/lib/client/brouillons-fil';
+import { fusionnerMessages, curseurMessages } from '@/lib/client/fil-messages';
+import { useLectureFil } from '@/lib/client/useLectureFil';
 
 type Conversation = {
   id: string;
@@ -226,7 +230,11 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
   const [toutCharge, setToutCharge] = useState(false);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
   const [propositions, setPropositions] = useState<Proposition[]>([]);
-  const [saisie, setSaisie] = useState('');
+  const [saisie, setSaisie] = useBrouillonFil(moi.id, id);
+  const [premierNonLu, setPremierNonLu] = useState<string | undefined>(undefined);
+  const [echecAnciens, setEchecAnciens] = useState(false);
+  const [chargementAnciens, setChargementAnciens] = useState(false);
+  const vivant = useRef(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [action, setAction] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
@@ -257,6 +265,8 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
     setBloqueParMoi(bloquer);
   }
   const bas = useRef<HTMLDivElement>(null);
+  const conteneur = useRef<HTMLDivElement>(null);
+  const composeur = useRef<HTMLDivElement>(null);
   const fichier = useRef<HTMLInputElement>(null);
 
   const chargerContexte = useCallback(async () => {
@@ -288,75 +298,98 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
     }
     } catch { if (requeteContexte.current === numero) setEchecContexte(true); }
   }, [supabase, id]);
-  useEffect(() => () => { requeteContexte.current += 1; }, []);
+  useEffect(() => {
+    vivant.current = true;
+    return () => { vivant.current = false; requeteContexte.current += 1; };
+  }, []);
 
-  const marquerLus = useCallback(async () => {
-    await supabase.from('messages').update({ lu_le: new Date().toISOString() }).eq('conversation_id', id).is('lu_le', null).neq('auteur_id', moi.id);
+  const marquerLus = useCallback(async (ids: string[]) => {
+    if (!vivant.current || !ids.length) return false;
+    const date = new Date().toISOString();
+    const { data, error } = await supabase.from('messages').update({ lu_le: date }).eq('conversation_id', id)
+      .in('id', ids).is('lu_le', null).neq('auteur_id', moi.id).select('id, lu_le');
+    if (!vivant.current || error) return false;
+    let confirmes = data ?? [];
+    if (confirmes.length < ids.length) {
+      const verification = await supabase.from('messages').select('id, lu_le').eq('conversation_id', id).in('id', ids).neq('auteur_id', moi.id);
+      if (!vivant.current || verification.error) return false;
+      confirmes = verification.data ?? [];
+    }
+    if (confirmes.length !== ids.length || confirmes.some((m) => !m.lu_le)) return false;
+    const dates = new Map(confirmes.map((m) => [m.id, m.lu_le]));
+    setMessages((liste) => liste?.map((m) => dates.has(m.id) ? { ...m, lu_le: dates.get(m.id)! } : m) ?? null);
+    return true;
   }, [supabase, id, moi.id]);
+  const lecture = useLectureFil({ messages, compte: moi.id, pret: !!conversation && messages !== null, marquerLus, conteneur, composeur, bas });
 
   useEffect(() => {
-    chargerContexte();
-    supabase
+    let actif = true;
+    let charge = false;
+    const directs: Message[] = [];
+    void chargerContexte();
+    void Promise.all([supabase
       .from('messages')
       .select('*')
       .eq('conversation_id', id)
       .order('created_at', { ascending: false })
-      .limit(PAGE_MESSAGES)
-      .then(({ data, error }) => {
-        if (error) return setEchecFil(true);
+      .order('id', { ascending: false }).limit(PAGE_MESSAGES),
+      supabase.from('messages').select('id').eq('conversation_id', id).is('lu_le', null).neq('auteur_id', moi.id)
+        .order('created_at').order('id').limit(1).maybeSingle(),
+    ]).then(([{ data, error }, premier]) => {
+        if (!actif) return;
+        if (error || premier.error) return setEchecFil(true);
         const recus = (data ?? []) as Message[];
-        setMessages(recus.reverse());
+        charge = true;
+        setPremierNonLu(premier.data?.id);
+        setMessages(fusionnerMessages(recus, directs));
         setToutCharge(recus.length < PAGE_MESSAGES);
-        marquerLus();
-      });
+      }).catch(() => { if (actif) setEchecFil(true); });
     const canal = supabase
       .channel(`fil-${id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` }, (e) => {
         const recu = e.new as Message;
+        if (!actif || !recu?.id) return;
+        if (!charge) { directs.push(recu); return; }
         setMessages((liste) => {
           const l = liste ?? [];
           const i = l.findIndex((m) => m.id === recu.id);
           // Un message plus ancien que ceux affichés (lu à l'ouverture) : ignoré.
-          if (i === -1) return e.eventType === 'INSERT' ? [...l, recu] : l;
-          const copie = [...l];
-          copie[i] = recu;
-          return copie;
+          if (i === -1 && e.eventType !== 'INSERT') return l;
+          return fusionnerMessages(l, [recu]);
         });
+        if (recu.lu_le) setPremierNonLu((ancien) => ancien === recu.id ? undefined : ancien);
         if (e.eventType === 'INSERT') {
-          if (recu.auteur_id !== moi.id) marquerLus();
           // Demande, devis, réponse au devis : le contexte a peut-être changé.
           if (recu.type !== 'texte' || recu.contenu.startsWith('Devis de')) chargerContexte();
         }
-      })
-      .subscribe();
+      });
+    void supabase.realtime.setAuth().then(() => { if (actif) canal.subscribe(); }).catch(() => {});
     return () => {
+      actif = false;
       supabase.removeChannel(canal);
     };
-  }, [supabase, id, moi.id, chargerContexte, marquerLus]);
-
-  // Descendre au dernier message quand il change — pas quand des messages
-  // précédents s'ajoutent en haut. Le fil ne s'affiche qu'avec sa conversation.
-  const dernierId = messages?.[messages.length - 1]?.id;
-  const affiche = conversation !== undefined;
-  useEffect(() => {
-    bas.current?.scrollIntoView({ block: 'end' });
-  }, [dernierId, affiche]);
+  }, [supabase, id, moi.id, chargerContexte]);
 
   async function plusAnciens() {
-    if (!messages?.length) return;
-    const { data } = await supabase
+    if (!messages?.length || chargementAnciens) return;
+    setChargementAnciens(true);
+    setEchecAnciens(false);
+    try {
+    const { data, error } = await supabase
       .from('messages')
       .select('*')
       .eq('conversation_id', id)
-      .lt('created_at', messages[0].created_at)
+      .or(curseurMessages(messages[0]))
       .order('created_at', { ascending: false })
-      .limit(PAGE_MESSAGES);
-    const precedents = ((data ?? []) as Message[]).reverse();
-    setMessages((liste) => {
-      const deja = new Set((liste ?? []).map((m) => m.id));
-      return [...precedents.filter((m) => !deja.has(m.id)), ...(liste ?? [])];
-    });
+      .order('id', { ascending: false }).limit(PAGE_MESSAGES);
+    if (!vivant.current) return;
+    if (error) return setEchecAnciens(true);
+    const precedents = (data ?? []) as Message[];
+    lecture.conserverPosition();
+    setMessages((liste) => fusionnerMessages(precedents, liste ?? []));
     setToutCharge(precedents.length < PAGE_MESSAGES);
+    } catch { if (vivant.current) setEchecAnciens(true); }
+    finally { if (vivant.current) setChargementAnciens(false); }
   }
 
   if (echecFil) {
@@ -423,28 +456,35 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
   async function envoyerTexte(e: React.FormEvent) {
     e.preventDefault();
     const contenu = saisie.trim();
-    if (!contenu) return;
+    if (!contenu || envoi) return;
+    const finirBrouillon = apresEnvoiBrouillon(moi.id, id, saisie);
     setEnvoi(true);
+    try {
     const { data, error } = await supabase.from('messages').insert({ conversation_id: id, auteur_id: moi.id, contenu }).select().single();
-    setEnvoi(false);
-    if (error)
+    if (!error && data) finirBrouillon();
+    if (!vivant.current) return;
+    if (error || !data)
       return setErreur(
-        error.hint === 'bloque'
+        error?.hint === 'bloque'
           ? t('Vous ne pouvez plus écrire dans cette conversation.')
-          : error.hint === 'trop_vite'
+          : error?.hint === 'trop_vite'
             ? t('Vous envoyez beaucoup de messages à la suite. Patientez une minute, puis réessayez.')
             : t('Message non envoyé. Vérifiez votre connexion.'),
       );
     // Affiché tout de suite, sans attendre l'écho du temps réel (dédoublonné par id).
-    setMessages((l) => (l?.some((m) => m.id === data.id) ? l : [...(l ?? []), data as Message]));
+    setMessages((l) => fusionnerMessages(l ?? [], [data as Message]));
+    lecture.allerDernier();
     setErreur(null);
-    setSaisie('');
+    } catch { if (vivant.current) setErreur(t('Message non envoyé. Vérifiez votre connexion.')); }
+    finally { if (vivant.current) setEnvoi(false); }
   }
 
   async function joindre(f: File | undefined) {
     if (!f) return;
     setEnvoi(true);
     const probleme = await envoyerPieceJointe(f, id, moi.id);
+    if (!vivant.current) return;
+    if (!probleme) lecture.allerDernier();
     setEnvoi(false);
     setErreur(
       probleme === 'video'
@@ -509,24 +549,27 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
         </div>
       ) : null}
 
-      <div className="fil">
+      <div className="fil" ref={conteneur}>
+        {premierNonLu && !messages.some((m) => m.id === premierNonLu) && !toutCharge ? <p className="secondaire petit" role="status">{t('Des messages non lus sont plus anciens.')}</p> : null}
         {toutCharge ? null : (
-          <button className="bouton discret" style={{ justifySelf: 'center' }} onClick={plusAnciens}>
-            {t('Messages précédents')}
+          <button className="bouton discret" style={{ justifySelf: 'center' }} disabled={chargementAnciens} onClick={plusAnciens}>
+            {chargementAnciens ? t('Chargement…') : t('Messages précédents')}
           </button>
         )}
+        {echecAnciens ? <p className="erreur" role="alert">{t('Impossible de charger les messages précédents. Réessayez.')}</p> : null}
         {messages.length === 0 ? <p className="tertiaire" style={{ textAlign: 'center' }}>{t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</p> : null}
-        {messages.map((m) => {
+        {messages.map((m, index) => {
+          let contenu: ReactNode;
           if (m.type === 'demande') {
             const r = m.reservation_id ? parId.get(m.reservation_id) : undefined;
-            return r ? <CarteDemande key={m.id} r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} moi={moi.id} tete={teteDeSerie(r, reservations)} o={o} onChange={chargerContexte} /> : null;
-          }
-          if (m.type === 'proposition' && m.proposition_id && parDevis.get(m.proposition_id)) {
-            return <CarteDevis key={m.id} p={parDevis.get(m.proposition_id)!} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onRepondu={chargerContexte} />;
-          }
+            if (!r) return null;
+            contenu = <CarteDemande r={r} horodatage={m.created_at} pourLeClient={jeSuisClient} moi={moi.id} tete={teteDeSerie(r, reservations)} o={o} onChange={chargerContexte} />;
+          } else if (m.type === 'proposition' && m.proposition_id && parDevis.get(m.proposition_id)) {
+            contenu = <CarteDevis p={parDevis.get(m.proposition_id)!} horodatage={m.created_at} pourLeClient={jeSuisClient} o={o} onRepondu={chargerContexte} />;
+          } else {
           const deMoi = m.auteur_id === moi.id;
-          return (
-            <div key={m.id} className="fil" style={{ gap: 4 }}>
+          contenu = (
+            <div className="fil" style={{ gap: 4 }}>
               <div className={`bulle ${deMoi ? 'moi' : 'autre'}`}>{m.type === 'media' ? <PieceJointe m={m} o={o} /> : texteMessage(o, m.contenu)}</div>
               <span className={`heure chiffres ${deMoi ? 'moi' : ''}`}>
                 {new Date(m.created_at).toLocaleTimeString(o.locale, { hour: 'numeric', minute: '2-digit' })}
@@ -540,11 +583,20 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
               </span>
             </div>
           );
+          }
+          return <div key={m.id} className="fil-message" data-message-id={m.id}>
+            {index === 0 || m.created_at.slice(0, 10) !== messages[index - 1].created_at.slice(0, 10) ? <p className="fil-jour"><span>{o.dateCourte(m.created_at.slice(0, 10))}</span></p> : null}
+            {m.id === lecture.repere ? <p className="fil-non-lus">{t('Nouveaux messages')}</p> : null}
+            {contenu}
+          </div>;
         })}
         <div ref={bas} />
       </div>
 
-      <div className="composeur">
+      <div className="composeur" ref={composeur}>
+        {lecture.horsVue.haut.length ? <button type="button" className="bouton vide" onClick={() => lecture.allerMessage(lecture.horsVue.haut[0])}>↑ {t('Messages non lus plus haut : {nombre}', { nombre: lecture.horsVue.haut.length })}</button> : null}
+        {lecture.horsVue.bas.length ? <button type="button" className="bouton plein" onClick={() => lecture.allerMessage(lecture.horsVue.bas[0])}>↓ {lecture.horsVue.bas.length === 1 ? t('Nouveau message') : t('{nombre} nouveaux messages', { nombre: lecture.horsVue.bas.length })}</button> : null}
+        {lecture.echec ? <div className="ligne entre" role="alert"><span>{t('Lecture non enregistrée. Réessayez.')}</span><button type="button" className="bouton vide" onClick={lecture.reessayer}>{t('Réessayer')}</button></div> : null}
         {aRepondre ? (
           <div className="carte pile" style={{ padding: 14 }}>
             <p className="secondaire petit">
@@ -698,7 +750,7 @@ function FilConversation({ id, moi, reservationChoisie }: { id: string; moi: Use
             style={{ minHeight: 46, flex: 1 }}
             onChange={(e) => setSaisie(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 e.currentTarget.form?.requestSubmit();
               }
