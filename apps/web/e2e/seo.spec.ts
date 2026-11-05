@@ -204,6 +204,18 @@ test('@mobile fiche : la barre s’efface pendant une saisie', async ({ page, co
   await page.getByRole('dialog').locator('textarea').focus();
   await expect(barre).toHaveCount(0);
   await page.keyboard.press('Escape');
+  // La barre revient ; si l'action du panneau est à l'écran, elle reste repliée (O26-2, lot 4) :
+  // dans les deux cas, une seule action de réservation est visible.
+  // (repliée, la barre sort de l'arbre d'accessibilité : on la compte par sa classe)
+  await expect(page.locator('.barre-action-fiche')).toHaveCount(1);
+  const panneau = page.locator('aside.fiche-reservation .bouton').first();
+  const panneauVisible = () =>
+    panneau.evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    });
+  await expect.poll(async () => (await barre.isVisible()) !== (await panneauVisible())).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(barre).toBeVisible();
 });
 

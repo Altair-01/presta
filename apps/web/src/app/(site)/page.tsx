@@ -6,6 +6,7 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import s from './accueil.module.css';
 import { ChampSuggestions } from '@/components/ChampSuggestions';
+import { ChampDate } from '@/components/ChampDate';
 import { Carrousel, CaseCarrousel } from '@/components/Carrousel';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { PictoFamille, famillesParMetier } from '@/components/PictoFamille';
@@ -103,14 +104,7 @@ export default async function Accueil() {
                 <input name="zone" placeholder={t('Quartier, ville ou zone')} autoComplete="off" enterKeyHint="search" />
               </span>
             </label>
-            <label className="segment">
-              <span className="segment-texte">
-                <span className="segment-titre">
-                  {t('Quand')} <span className="facultatif">· {t('facultatif')}</span>
-                </span>
-                <input type="date" name="jour" min={new Date().toISOString().slice(0, 10)} />
-              </span>
-            </label>
+            <ChampDate min={new Date().toISOString().slice(0, 10)} />
             <button className="bouton plein" type="submit">
               {t('Rechercher')}
             </button>

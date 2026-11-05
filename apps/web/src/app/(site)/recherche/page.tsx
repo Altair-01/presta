@@ -4,6 +4,7 @@ import { termeDeRecherche } from '@presta/i18n';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { ChampDate } from '@/components/ChampDate';
 import { famillesParMetier } from '@/components/PictoFamille';
 import { ChampSuggestions } from '@/components/ChampSuggestions';
 import { NON_INDEXEE } from '@/lib/seo';
@@ -110,14 +111,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
             <input name="zone" defaultValue={p.zone} placeholder={t('Quartier, ville ou zone')} />
           </span>
         </label>
-        <label className="segment">
-          <span className="segment-texte">
-            <span className="segment-titre">
-              {t('Quand')} <span className="facultatif">· {t('facultatif')}</span>
-            </span>
-            <input type="date" name="jour" defaultValue={jour} min={aujourdhui} />
-          </span>
-        </label>
+        <ChampDate defaultValue={jour} min={aujourdhui} />
         <button className="bouton plein" type="submit">
           {t('Rechercher')}
         </button>

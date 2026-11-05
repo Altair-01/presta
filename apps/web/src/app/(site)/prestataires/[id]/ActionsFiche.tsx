@@ -137,6 +137,9 @@ export function BarreActionFiche({
   const moi = useUtilisateur();
   const barre = useRef<HTMLDivElement>(null);
   const [saisie, setSaisie] = useState(false);
+  // O26-2 (lot 4) : quand l'action du panneau de la fiche est à l'écran, la barre s'efface,
+  // pour qu'une seule action orange se montre à la fois. Sa place reste réservée : rien ne saute.
+  const [doublon, setDoublon] = useState(false);
 
   useEffect(() => {
     const el = barre.current;
@@ -161,6 +164,14 @@ export function BarreActionFiche({
   }, [saisie]);
 
   useEffect(() => {
+    const action = document.querySelector('.fiche-reservation .bouton');
+    if (!action || typeof IntersectionObserver === 'undefined') return;
+    const observateur = new IntersectionObserver(([e]) => setDoublon(e.isIntersecting), { threshold: 0.5 });
+    observateur.observe(action);
+    return () => observateur.disconnect();
+  }, []);
+
+  useEffect(() => {
     const champ = (x: EventTarget | null) =>
       x instanceof HTMLElement && (x.matches('input:not([type=radio]):not([type=checkbox]), textarea, select') || x.isContentEditable);
     const entree = (e: FocusEvent) => setSaisie(champ(e.target));
@@ -177,7 +188,7 @@ export function BarreActionFiche({
   const titulaire = Boolean(moi && moi.id === proprietaireId);
   const reserver = `/prestataires/${prestataireId}/reserver${prestationUnique ? `?prestation=${prestationUnique}` : ''}`;
   return (
-    <div ref={barre} className="barre-action-fiche" role="region" aria-label={t('Réservation')}>
+    <div ref={barre} className={`barre-action-fiche${doublon ? ' masquee' : ''}`} role="region" aria-label={t('Réservation')}>
       <p className="barre-action-tarif">
         <span className="tertiaire petit">{t('Tarif indicatif')}</span>
         <strong className="chiffres">{tarif}</strong>
