@@ -45,7 +45,9 @@ test('fil : pagination à dates égales et brouillon conservé pendant un détou
     expect(new Set(await page.locator('[data-message-id]').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.messageId))).size).toBe(71);
     const champ = page.getByRole('textbox', { name: 'Message', exact: true });
     await champ.fill('Brouillon privé du test de navigation');
-    await page.locator('header nav').getByRole('link', { name: 'Messages', exact: true }).click();
+    const listeMessages = page.locator('header nav a[href="/messages"]');
+    await expect(listeMessages).toHaveAccessibleName(/^Messages non lus : \d+$/);
+    await listeMessages.click();
     await page.getByRole('link', { name: /Atelier Fil E2E/ }).click();
     await expect(champ).toHaveValue('Brouillon privé du test de navigation');
     await page.getByRole('button', { name: 'Mon compte', exact: true }).click();
