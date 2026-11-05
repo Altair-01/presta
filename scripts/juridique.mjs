@@ -7,7 +7,7 @@
 // destinées à la relecture : ils ne partent pas sur le site.
 //
 //   node scripts/juridique.mjs
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +16,13 @@ const sources = {
   mentions: '01-mentions-legales.md',
   conditions: '02-conditions-generales-utilisation.md',
   confidentialite: '03-politique-de-confidentialite.md',
-  cookies: '06-detail-des-cookies.md',
 };
+// Publiés seulement s'ils sont dans docs/legal (sinon la page répond 404) : le détail des cookies
+// arrive avec la version 0.5 (docs/legal/proposition-0.5/LISEZMOI.md).
+const facultatifs = { cookies: '06-detail-des-cookies.md' };
+for (const [cle, fichier] of Object.entries(facultatifs)) {
+  if (existsSync(join(racine, 'docs/legal', fichier))) sources[cle] = fichier;
+}
 
 let version = null;
 const mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -58,6 +63,10 @@ writeFileSync(
     `export const VERSION_JURIDIQUE = ${JSON.stringify(version)};\n\n` +
     Object.entries(textes)
       .map(([cle, texte]) => `export const ${cle} = ${JSON.stringify(texte)};\n`)
-      .join('\n'),
+      .join('\n') +
+    Object.keys(facultatifs)
+      .filter((cle) => !(cle in textes))
+      .map((cle) => `\nexport const ${cle}: string | null = null;\n`)
+      .join(''),
 );
 console.log(`${sortie.replace(racine + '/', '')} : version ${version.numero} du ${version.date}`);

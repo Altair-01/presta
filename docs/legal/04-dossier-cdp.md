@@ -4,7 +4,8 @@
 > personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires
 > officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur
 > ce document. Le régime applicable à chaque traitement est à **confirmer avec la CDP et
-> l'avocat**. Version 0.4 — 27 octobre 2026.
+> l'avocat**. Mis à jour le 5 novembre 2026, avec la proposition 0.5 des textes
+> (`proposition-0.5/`) ; textes applicables : version 0.4 du 27 octobre 2026.
 
 ## 1. Pourquoi, et quand
 
@@ -16,6 +17,23 @@ l'exposition est faible ; l'ouverture au public doit attendre le récépissé.
 
 Le délai d'instruction n'étant pas maîtrisé, **déposer dès que les informations de
 l'entreprise sont réunies** (section 6).
+
+**État factuel au 5 novembre 2026** :
+
+| Point | État | Source |
+|---|---|---|
+| Déclaration des traitements à la CDP | **Non déposée** | Éditrice, 05/11/2026 |
+| Demande d'autorisation (T3, transferts) | **Non déposée** | Éditrice, 05/11/2026 |
+| Site prestakonnect.com | Ouvert au public, référencement ouvert depuis le 12/10/2026 | `CLAUDE.md` (référencement) |
+| Applications | Aucune publication sur les stores faite par le développement ; diffusion aux testeurs : [À CONFIRMER] | — |
+| Inscriptions réelles | Possibles sur le site et dans les applications | Fonctionnement actuel |
+| NINEA, RCCM, adresse de l'éditrice | Fournis par l'éditrice le 05/11/2026 (proposition 0.5) | Sa version Word |
+
+> **À arbitrer par l'avocat** : les traitements fonctionnent déjà (site public, inscriptions
+> ouvertes) alors que la formalité devait les précéder. Conséquences sur l'exploitation (continuer,
+> limiter les inscriptions, repasser le site en construction jusqu'au récépissé), calendrier de
+> dépôt, et rédaction de la politique sur ce point (la proposition 0.5 dit que les formalités ne
+> sont pas encore accomplies).
 
 ## 2. Régime proposé, traitement par traitement
 
@@ -70,8 +88,8 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Personnes** : prestataires.
 - **Données** : pièce d'identité recto et verso (dont numéro, photo, date de naissance),
   justificatif NINEA ou RCCM, photos de réalisations, décision et motif ; NINEA et numéro
-  RCCM saisis (lisibles par l'équipe seule ; un NINEA ou RCCM vérifié ouvre l'acompte en
-  ligne) ; photo du prestataire tenant sa pièce (examinée à l'œil, sans traitement
+  RCCM saisis (lisibles par l'équipe seule ; un NINEA ou RCCM vérifié ouvrira l'acompte en
+  ligne, voir T12) ; photo du prestataire tenant sa pièce (examinée à l'œil, sans traitement
   biométrique) ; nature de la pièce, indiquée par le prestataire ; attestation du contrôle
   (mode : document, téléphone ou appel vidéo sans enregistrement ; type de pièce ; date ;
   membre de l'équipe).
@@ -189,10 +207,12 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
   d'erreurs, refus de permission en série, changements dans l'équipe, réinitialisations ou
   connexions suspectes), sans adresse e-mail ni IP dans le message.
 
-### T12 — Paiement de l'acompte *(à venir)*
+### T12 — Paiement de l'acompte *(à venir, non déclaré)*
 
-À ajouter à l'ouverture du paiement en ligne : références de transaction Wave / Orange Money,
-montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10] ans.
+Projet : `projets/paiement-acompte.md` (acompte de 40 %, payé à l'agrégateur, jamais à Presta
+Konnect — décisions de l'éditrice du 05/11/2026). À déclarer (ou à ajouter par modification) à
+l'ouverture du paiement : références de transaction, montants, statuts ; aucune donnée bancaire
+conservée ; destinataire : [AGRÉGATEUR, PAYS] ; durée comptable de 10 ans.
 
 ### T13 — Mesure d'audience et de performance du site *(prête, inactive)*
 
@@ -214,20 +234,31 @@ montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10
 
 ## 4. Sous-traitants et transferts
 
-| Sous-traitant | Rôle | Pays des données | Garantie à joindre |
-|---|---|---|---|
-| Supabase Inc. | Base, authentification, fichiers | Allemagne (AWS Francfort) | Accord de traitement (DPA) Supabase |
-| Vercel Inc. | Hébergement du site ; mesure d'audience du site (T13) | Allemagne (Francfort) ; mesures : [LIEU À CONFIRMER] | DPA Vercel |
-| Resend | E-mails de compte et de réservation | Irlande | DPA Resend |
-| IONOS SE | Messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
-| Cloudflare, Inc. | Vérification anti-robot (Turnstile) des formulaires d'identification | États-Unis (réseau mondial) | Conditions et DPA Cloudflare |
-| Expo (650 Industries, Inc.) | Acheminement des notifications | États-Unis | Conditions et DPA Expo |
-| Apple Inc., Google LLC | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
+| Sous-traitant (entité contractante) | Siège | Rôle | Pays des données | Garantie à joindre |
+|---|---|---|---|---|
+| **Supabase Pte. Ltd.** (pas « Supabase Inc. », sauf achat par AWS Marketplace) | 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 | Base, authentification, fichiers | Allemagne (AWS Francfort, région `eu-central-1` du projet) | DPA Supabase |
+| Vercel Inc. | 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Hébergement du site ; mesure d'audience (T13) | Allemagne (Francfort, `fra1`) ; mesures : États-Unis ou UE (Vercel) | DPA Vercel |
+| **Plus Five Five, Inc.** (Resend) | [ADRESSE : non publiée dans ses conditions] , États-Unis | E-mails de compte et de réservation | Irlande (région d'envoi `eu-west-1` choisie) ; société américaine | DPA Resend |
+| IONOS SE | Elgendorfer Str. 57, 56410 Montabaur, Allemagne | Nom de domaine, messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
+| Cloudflare, Inc. | 101 Townsend St., San Francisco, CA 94107, États-Unis | Vérification anti-robot (Turnstile) ; protection du stockage Supabase (`__cf_bm`) | États-Unis (réseau mondial) | DPA Cloudflare |
+| 650 Industries, Inc. (Expo) | 624 University Ave FL1, Palo Alto, CA 94301, États-Unis (adresse des avis de droit d'auteur ; litiges : PO Box 205, Burlingame, CA 94011) | Acheminement des notifications | États-Unis | DPA Expo |
+| Apple Inc., Google LLC | — | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
+
+Vérification des entités et sièges le 5 novembre 2026, sur les pages officielles : conditions de
+Supabase (supabase.com/terms, art. 1(j)) et sa politique (supabase.com/privacy : « Supabase Pte.
+Ltd. is the data controller ») ; conditions de Vercel (vercel.com/legal/terms, 23.3.4) ;
+conditions de Resend (resend.com/legal/terms-of-service, art. 1, sans adresse) ; conditions
+d'Expo (expo.dev/terms) ; politique de Cloudflare (cloudflare.com/privacypolicy) ; mentions
+d'IONOS (ionos.de/impressum). Les DPA eux-mêmes sont à télécharger depuis les comptes (section 6).
+
+> **Conséquence** : la proposition 0.5 nomme Supabase Pte. Ltd. et Plus Five Five, Inc. (Resend) ;
+> les textes applicables 0.4 disent « Supabase Inc. » et « Resend ». À faire confirmer par
+> l'avocat avec les contrats réellement acceptés dans les tableaux de bord.
 
 Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom
 de l'expéditeur et le début du message (140 caractères au plus) ; pour la vérification
 anti-robot, l'adresse IP et les caractéristiques techniques du navigateur ou du téléphone.
-Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
+Mesure d'audience du site (T13) : États-Unis ou Union européenne, selon Vercel.
 
 ## 5. Mesures de sécurité (à décrire dans le formulaire)
 
@@ -249,11 +280,12 @@ Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 
 ## 6. Pièces et informations à réunir
 
-- [ ] RCCM (ou déclaration d'entreprenant) et NINEA de l'entreprise individuelle.
+- [x] NINEA (013461231) et RCCM (SN.DKR.2026.A.38775), donnés par l'éditrice le 05/11/2026 ;
+      pièces justificatives à joindre.
 - [ ] Pièce d'identité de Khady Drame, qui exploite l'entreprise et répond des traitements.
-- [ ] Nom et coordonnées du service chargé des droits (adresse dédiée à créer :
-      [donnees@prestakonnect.com]).
-- [ ] Désignation éventuelle d'un correspondant à la protection des données.
+- [x] Contact pour les droits : contact@prestakonnect.com (choix de l'éditrice, 05/11/2026 ; plus
+      d'adresse donnees@ à créer).
+- [x] Correspondant à la protection des données : non désigné (éditrice, 05/11/2026).
 - [ ] Politique de confidentialité validée (document 03).
 - [ ] Accords de traitement des sous-traitants (section 4), téléchargés depuis leurs comptes.
 - [ ] Schéma des flux de données (application, site, base, notifications, e-mails).
@@ -264,7 +296,7 @@ Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 Ces engagements figurent dans la politique ; ils doivent être tenus par le code avant
 l'ouverture au public :
 
-Fait (état au 27/10/2026) :
+Fait (état au 05/11/2026) :
 
 - **Pièces de vérification** effacées à la validation, au plus tard 30 jours après le dépôt
   (tâche quotidienne, 13/10/2026).
@@ -273,9 +305,14 @@ Fait (état au 27/10/2026) :
   l'administration (Paramètres → Confidentialité) : il suffit d'y reporter les durées arrêtées.
 - **Version des CGU acceptée** enregistrée à l'inscription, avec sa date.
 - Module « Données personnelles » de l'administration (file des demandes, échéance de 30 jours).
+- **Adresse du client** (D4) : avant confirmation, le prestataire n'en lit que la zone ; vérifié côté
+  serveur par `supabase/tests/34_adresse_privee.test.sql` et par un balayage de toutes les tables,
+  vues et listes qu'il peut lire (`39_adresse_balayage.test.sql`, 05/11/2026).
 
 Reste à faire :
 
-1. **Purge ou anonymisation** des réservations, conversations et historiques au-delà de [3]
-   ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
-2. Adresse **donnees@** à créer chez IONOS, puis à indiquer dans la politique.
+1. **Purge ou anonymisation** des réservations, conversations, historiques et du journal de
+   l'équipe au-delà de 3 ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
+2. Version des conditions : la base enregistre celle qu'envoie l'application (le site, ou une
+   build) ; une build ancienne enverra 0.4 après la publication de la 0.5
+   (`proposition-0.5/LISEZMOI.md`).

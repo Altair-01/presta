@@ -1,9 +1,9 @@
 # Conditions générales d'utilisation
 
-> **Version de l'éditrice** (Khady Drame, 05/11/2026), reprise dans la source ; relecture par un
-> avocat inscrit au barreau du Sénégal indispensable avant publication. Version 0.5 — 5 novembre 2026.
+> **Projet à valider.** Champs entre crochets à compléter ; relecture par un avocat inscrit
+> au barreau du Sénégal indispensable avant publication. Version 0.4 — 27 octobre 2026.
 
-**Dernière mise à jour** : 5 novembre 2026
+**Dernière mise à jour** : [DATE DE PUBLICATION]
 
 ## Article 1 — Objet
 
@@ -26,7 +26,7 @@ La création d'un compte suppose l'acceptation des CGU et de la politique de con
 présentées à l'inscription. Le catalogue et les fiches restent consultables sans compte.
 
 La Plateforme peut modifier les CGU. Les Utilisateurs en sont informés dans les Services au
-moins 15 jours avant l'entrée en vigueur de la nouvelle version, qui indique sa date. Un
+moins [15] jours avant l'entrée en vigueur de la nouvelle version, qui indique sa date. Un
 Utilisateur qui la refuse peut supprimer son compte dans les conditions de l'article 13 ; à
 défaut, la nouvelle version s'applique à la date annoncée.
 
@@ -77,15 +77,17 @@ tard trente (30) jours après leur dépôt ; une demande de correction ne les ef
 une correction ou refuser la publication, en motivant sa décision.
 
 **NINEA, RCCM et acompte.** Le NINEA et le numéro RCCM ne sont visibles que de l'équipe de la
-Plateforme. Seul un Prestataire dont le NINEA ou le RCCM a été vérifié peut recevoir un acompte
-en ligne (article 8) ; avec les autres Prestataires, le paiement se règle directement entre le
-Client et le Prestataire, hors de la Plateforme.
+Plateforme. Aucun acompte ne transite aujourd'hui par la Plateforme (article sur les prix et
+le paiement). Lorsque ce service sera ouvert, seul un Prestataire dont le NINEA ou le RCCM aura
+été vérifié pourra recevoir un acompte par la Plateforme ; avec les autres Prestataires, le
+paiement continuera de se régler directement entre le Client et le Prestataire, hors de la
+Plateforme.
 
-> Note de travail (05/11/2026) : l'éditrice décrit l'acompte au présent (sa version du 05/11),
-> alors qu'il n'est pas encore en service : agrégateur à choisir, compte marchand à ouvrir, rien
-> de développé. Publier ce texte avant l'ouverture annoncerait un service absent. Faire valider
-> par l'avocat la distinction entre prestataires avec et sans NINEA / RCCM, et la responsabilité
-> de la Plateforme pour un paiement réglé hors ligne.
+> Note de travail (27/10/2026) : l'acompte en ligne fait partie du premier déploiement (décision
+> de l'éditrice du 17/10/2026), mais n'ouvrira qu'une fois l'agrégateur de paiement choisi et
+> son compte marchand ouvert. D'ici là, la rédaction reste au futur. Faire valider par l'avocat
+> cette rédaction, la distinction entre prestataires avec et sans NINEA / RCCM, et la
+> responsabilité de la Plateforme pour un paiement réglé hors ligne.
 
 **Mention « vérifié ».** Elle signifie que ces éléments ont été contrôlés à la date indiquée ;
 elle ne garantit ni la qualité des prestations, ni les qualifications professionnelles du
@@ -164,14 +166,9 @@ auprès d'un même Prestataire est limité (trois à la date des présentes).
 Services, sans frais. Une fois la réservation confirmée, une annulation se convient entre les
 parties dans la conversation, et peut donner lieu à un litige (article 10).
 
-**Annulation et acompte.** Lorsqu'un acompte a été payé, le sort de l'acompte en cas
-d'annulation se règle entre le Client et le Prestataire dans la conversation ; à défaut
-d'accord, le litige est traité selon l'article 10. L'acompte remboursé au Client l'est dans les
-délais de l'agrégateur et de l'opérateur de paiement.
-
-> **À valider par l'avocat** : faut-il fixer des règles d'annulation après confirmation (délai
-> au-delà duquel l'acompte reste acquis au Prestataire, annulation par le Prestataire, force
-> majeure) plutôt que de renvoyer à l'accord des parties ?
+> **À compléter à l'ouverture du paiement en ligne** : règles d'annulation après
+> confirmation (délai au-delà duquel l'acompte reste acquis au Prestataire, annulation par le
+> Prestataire, force majeure) et délai de remboursement, qui dépend de l'opérateur de paiement.
 
 **Fin de prestation et clôture.** À partir du jour de la prestation, le Prestataire déclare
 dans les Services la prestation terminée. Le Client dispose alors de **72 heures** (délai en
@@ -202,32 +199,15 @@ Les tarifs affichés sont **indicatifs**, exprimés en francs CFA (FCFA) et fix�
 le Prestataire, qui répond de leur exactitude et du respect de la réglementation des prix. Le
 prix définitif est celui convenu entre le Client et le Prestataire, le cas échéant par devis.
 
-**Acompte en ligne.** Pour les Prestataires dont le NINEA ou le RCCM est vérifié, le Client
-règle en ligne, par Wave ou Orange Money, un acompte de **quarante pour cent (40 %)** du prix
-convenu. Le solde est réglé directement entre le Client et le Prestataire, selon les modalités
-qu'ils conviennent. Pour les autres Prestataires, le prix est réglé en totalité directement
-entre le Client et le Prestataire, hors de la Plateforme.
+**À la date des présentes, aucun paiement ne transite par la Plateforme** : le prix est réglé
+directement entre le Client et le Prestataire, selon les modalités qu'ils conviennent.
 
-**Encaissement et reversement.** L'acompte est payé à l'agrégateur de paiement désigné dans les
-Services, qui le reverse au Prestataire. **Aucun paiement ne transite par la Plateforme** : elle
-ne détient à aucun moment les fonds et ne reçoit de l'agrégateur que le résultat de l'opération.
-
-**Commission.** La Plateforme perçoit une commission, à la charge du Prestataire, retenue par
-l'agrégateur sur l'acompte lors de son reversement. Son montant est indiqué au Prestataire dans
-les Services.
-
-**Frais de paiement.** Le paiement de l'acompte peut donner lieu à des frais facturés par
-l'agrégateur ou l'opérateur de paiement. Leur montant est indiqué au Client avant qu'il ne
-valide le paiement. Ces frais ne sont pas perçus par la Plateforme ; en cas de remboursement de
-l'acompte, ils ne sont pas remboursés par la Plateforme, sauf lorsque l'annulation est imputable
-au Prestataire ou à la Plateforme, ou lorsque l'agrégateur les restitue lui-même.
-
-> **À valider par l'avocat** (05/11/2026) : taux de 40 % décidé par l'éditrice ; fonds payés à
-> l'agrégateur, jamais à la Plateforme (décision du 05/11/2026). Restent : le nom de l'agrégateur
-> et son contrat (reversement, partage de la commission, remboursement et frais), le montant de
-> la commission (aucun écran ne l'affiche encore), l'exception de la clause « Frais de
-> paiement » (qui rembourse les frais quand l'annulation n'est pas du fait du Client), et la
-> conformité du montage à la réglementation des services de paiement de l'UEMOA.
+> **À compléter à l'ouverture du paiement en ligne** : taux de l'acompte ([30 / 40 / 50] %),
+> encaissement (directement par le Prestataire, ou par la Plateforme au nom et pour le compte
+> du Prestataire, sous mandat), opérateurs (Wave, Orange Money), commission éventuelle
+> ([MONTANT / POURCENTAGE], supportée par [le Prestataire / le Client]) et reversement. Ce
+> montage relève de la réglementation des services de paiement de l'UEMOA : à valider avec
+> l'avocat avant toute ouverture.
 
 ## Article 9 — Avis et signalements
 
@@ -253,10 +233,8 @@ l'équipe décide alors si la prestation a été réalisée ou non, et clôture 
 conséquence. Un litige ouvert par le Prestataire suspend la clôture le temps de son examen.
 
 L'équipe examine le dossier et rend une décision motivée, qui peut consister à proposer un
-remboursement. Aucun paiement ne transitant par la Plateforme, elle ne verse elle-même aucun
-remboursement : un remboursement proposé est **consigné** dans le dossier ; lorsqu'il porte sur
-un acompte, il est exécuté par l'agrégateur de paiement, dans ses délais, et sinon il se règle
-entre les parties.
+remboursement. Tant qu'aucun paiement ne transite par la Plateforme, un remboursement proposé
+est **consigné** dans le dossier et se règle entre les parties : la Plateforme ne le verse pas.
 
 L'examen par l'équipe ne prive aucune partie de son droit de saisir le juge compétent.
 
@@ -281,7 +259,7 @@ L'accès frauduleux à un système informatique est réprimé par la loi n° 200
 
 En cas de manquement aux CGU, la Plateforme peut suspendre ou bloquer un compte, retirer une
 fiche ou la mention « vérifié », après information de l'Utilisateur et, sauf urgence ou
-illicéité manifeste, mise en demeure restée sans effet pendant 8 jours. La décision est
+illicéité manifeste, mise en demeure restée sans effet pendant [8] jours. La décision est
 motivée ; l'Utilisateur peut la contester auprès de contact@prestakonnect.com.
 
 ## Article 13 — Suppression du compte
@@ -326,7 +304,7 @@ Le traitement des données personnelles est décrit dans la
 ## Article 17 — Réclamations
 
 Toute réclamation est adressée à contact@prestakonnect.com. La Plateforme en accuse réception
-sous 5 jours ouvrés et y répond sous 30 jours.
+sous [5] jours ouvrés et y répond sous [30] jours.
 
 Avant toute action en justice, les parties s'efforcent de régler leur différend à l'amiable,
 le cas échéant par la médiation d'un tiers choisi d'un commun accord.

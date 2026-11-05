@@ -1,9 +1,8 @@
 # Mentions légales
 
-> **Projet à valider.** Champs entre crochets à compléter par l'éditrice (adresse, NINEA et
-> RCCM repris de sa politique de confidentialité du 05/11/2026) ; le document doit être relu par
-> un avocat inscrit au barreau du Sénégal avant publication.
-> Version 0.5 — 5 novembre 2026.
+> **Projet à valider.** Les champs entre crochets doivent être complétés par l'éditeur ;
+> le document doit être relu par un avocat inscrit au barreau du Sénégal avant publication.
+> Version 0.4 — 27 octobre 2026.
 
 Les présentes mentions concernent le site **prestakonnect.com** et les applications mobiles
 **Presta Konnect** pour iPhone et Android (ensemble, les « Services »).
@@ -14,9 +13,10 @@ Les Services sont édités par :
 
 - **Éditrice** : Khady Drame, entrepreneure individuelle (entreprise individuelle), exerçant
   sous le nom commercial « Presta Konnect »
-- **Adresse de l'établissement** : Fann Point E, rue Tamba x Kaolack, Dakar, Sénégal
-- **NINEA** : 013461231
-- **Registre du commerce et du crédit mobilier (RCCM)** : SN.DKR.2026.A.38775
+- **Adresse de l'établissement** : [ADRESSE COMPLÈTE], [VILLE], Sénégal
+- **NINEA** : [NUMÉRO]
+- **Registre du commerce et du crédit mobilier (RCCM)** : [NUMÉRO], [GREFFE] — ou, pour un
+  entreprenant, numéro de déclaration d'activité : [NUMÉRO]
 - **Directrice de la publication** : Khady Drame
 - **Adresse électronique** : contact@prestakonnect.com
 - **Téléphone** : [+221 XX XXX XX XX]

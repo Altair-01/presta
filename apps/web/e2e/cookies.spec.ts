@@ -35,23 +35,9 @@ test('bandeau anglais : le lien de confidentialité conserve la langue', async (
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-// Détail des cookies (05/11/2026) : la politique y renvoie, et chaque cookie que le site dépose
-// figure dans le tableau — un cookie nouveau sans sa ligne fait échouer ce test.
-test('détail des cookies : lien depuis la politique, et chaque cookie déposé est listé', async ({ page, context }) => {
-  await page.goto('/?langue=fr');
-  await page.getByRole('region', { name: 'Vos choix sur ce site' }).getByRole('button', { name: 'Accepter' }).click();
-  await page.goto('/confidentialite');
-  await page.getByRole('link', { name: 'Voir le détail des cookies' }).click();
-  await expect(page).toHaveURL(/\/cookies$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Détail des cookies' })).toBeVisible();
-  const tableaux = (await page.locator('table').allInnerTexts()).join('\n');
-  for (const nom of ['sb-…-auth-token', 'presta-ouverture', 'presta-activite', 'presta-apercu', 'langue', 'consentement']) {
-    expect(tableaux, nom).toContain(nom);
-  }
-  const deposes = (await context.cookies()).map((c) => c.name);
-  expect(deposes).toContain('consentement');
-  for (const nom of deposes) {
-    const generique = nom.replace(/^sb-[^-]+(-auth-token.*?)(\.\d+)?$/, 'sb-…$1');
-    expect(tableaux, `cookie « ${nom} » absent du détail`).toContain(generique);
-  }
+// Détail des cookies (05/11/2026) : la page est prête mais ne s'ouvre qu'avec la publication de la
+// version 0.5 (docs/legal/proposition-0.5/LISEZMOI.md) ; d'ici là, elle n'existe pas.
+test('détail des cookies : absent tant que la version 0.5 n\'est pas publiée', async ({ page }) => {
+  const reponse = await page.goto('/cookies');
+  expect(reponse?.status()).toBe(404);
 });

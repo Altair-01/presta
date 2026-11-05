@@ -1,96 +1,79 @@
 # Note d'accompagnement — documents juridiques Presta Konnect
 
 **À l'attention de** : Khady Drame, fondatrice
-**Date** : 27 octobre 2026 (version 0.4 ; remplace la 0.3 du 1er octobre)
-**Objet** : quatre documents à valider, les informations à fournir et les décisions à prendre
+**Date** : 5 novembre 2026 (proposition 0.5 ; textes en ligne : version 0.4 du 27 octobre)
+**Objet** : votre version du 5 novembre, ce qui en a été repris, ce qui reste à valider
 
 ---
 
 ## Ce que contient cet envoi
 
-| Document | Rôle | Où il apparaît |
+| Document | Statut | Où il apparaîtra |
 |---|---|---|
-| Mentions légales | Identifient l'éditrice et les hébergeurs (obligatoires pour un service en ligne, loi n° 2008-08) | prestakonnect.com/mentions-legales, lien dans l'application |
-| Conditions générales d'utilisation | Le contrat entre la plateforme et ses utilisateurs, clients et prestataires | prestakonnect.com/conditions, acceptées à l'inscription |
-| Politique de confidentialité | Les données traitées, qui les voit, où elles sont, combien de temps, les droits des personnes (loi n° 2008-12) | prestakonnect.com/confidentialite, exigée par l'App Store et Google Play |
-| Dossier CDP | La préparation des formalités auprès de la CDP : registre des traitements, régime, pièces | Document interne, à déposer à la CDP |
+| Mentions légales (proposition 0.5) | À valider par l'avocat | prestakonnect.com/mentions-legales |
+| Conditions générales d'utilisation (proposition 0.5) | À valider par l'avocat | prestakonnect.com/conditions, acceptées à l'inscription |
+| Politique de confidentialité (proposition 0.5) | À valider par l'avocat | prestakonnect.com/confidentialite |
+| Détail des cookies (proposition 0.5, nouveau) | À valider par l'avocat | prestakonnect.com/cookies, lien depuis la politique |
+| Projet « paiement de l'acompte » | **Fonctionnalité future**, non applicable | Nulle part tant que ses conditions ne sont pas remplies |
+| Dossier CDP | Document interne, à déposer à la CDP | — |
 
-**Ces textes sont des projets.** Ils décrivent le fonctionnement réel de la plateforme au
-27 octobre 2026 et sont établis au regard du droit sénégalais. Ils doivent être **relus par un
-avocat inscrit au barreau du Sénégal** avant publication définitive : certaines références de
-textes et le régime CDP applicable sont à confirmer. Les passages encadrés « Note de travail »
-ou « À valider » sont des questions pour l'avocat ; ils ne sont pas publiés sur le site.
+**Les textes en ligne restent la version 0.4** tant que la 0.5 n'est pas validée et publiée.
 
-## Ce qui a changé depuis le 1er octobre
+## Votre version du 5 novembre : ce qui a été repris
 
-- **Numéro de téléphone obligatoire** pour tout compte, un seul compte par numéro, et
-  **connexion par e-mail ou par numéro** avec le mot de passe (CGU, article 4). Chaque
-  changement de numéro est consigné (numéros masqués) et la personne en est avertie.
-- **Coordonnées masquées** dans les conversations, les demandes et les devis tant qu'aucune
-  réservation n'est confirmée, pour éviter que la relation sorte de la plateforme (CGU,
-  article 6 ; politique, 2.3).
-- **Vérification des prestataires réduite au minimum** : pièce d'identité et photo avec la
-  pièce effacées dès la validation, 30 jours au plus ; contrôle possible par téléphone ou appel
-  vidéo ; NINEA et RCCM visibles de l'équipe seule.
-- **Clôture des réservations** : le prestataire déclare la prestation terminée, le client a
-  72 heures pour la confirmer ou ouvrir un litige ; chaque étape est inscrite dans un
-  historique horodaté qui ne se modifie pas.
-- **Bandeau de cookies** à la première visite du site : la mesure d'audience ne se charge
-  qu'après accord (elle reste par ailleurs désactivée tant que l'avocat n'a pas tranché).
-- **Purges automatiques** en place (notifications, signalements, litiges clos, demandes
-  traitées, historique des numéros), réglables dans l'administration.
-- **Acompte en ligne** : il fait partie du premier déploiement, mais n'ouvrira qu'avec
-  l'agrégateur de paiement que vous choisirez. D'ici là, les textes en parlent au futur et
-  disent qu'aucun paiement ne passe par la plateforme.
+- Identité, adresse, NINEA, RCCM ; contact@prestakonnect.com pour les données (plus d'adresse
+  donnees@) ; correspondant non désigné.
+- Délais et durées sans crochets : préavis de 15 jours, mise en demeure de 8 jours, réclamation
+  sous 5 jours ouvrés et 30 jours ; conservation 3 ans / 12 mois ; pièces comptables 10 ans.
+- Fondements tranchés (preuve : défense de vos droits), passages auparavant en note (historique
+  des réservations, supervision des erreurs).
 
-## 1. Informations que vous seule pouvez fournir
+**Ce qui a été corrigé** :
 
-- **Statut d'entreprise individuelle** : commerçante immatriculée au RCCM, ou entreprenant
-  (simple déclaration d'activité).
-- **NINEA** et **numéro RCCM** (ou de déclaration d'entreprenant).
-- **Adresse de l'établissement** et **téléphone** de contact.
-- **Adresse dédiée aux données personnelles** : nous proposons `donnees@prestakonnect.com`, à
-  créer chez IONOS comme contact@.
-- **Correspondant à la protection des données** : une personne désignée, ou « non désigné à
-  ce jour ».
+- **L'acompte n'est pas présenté comme disponible.** Aucun paiement ne transite aujourd'hui par la
+  plateforme : les CGU et la politique 0.5 le disent. Vos dispositions (40 %, encaissement,
+  commission, frais, remboursements) sont gardées dans le projet distinct, avec la liste de ce
+  qu'il faut avant de les publier (contrat de l'agrégateur, avis de l'avocat, développement).
+- **Formalités CDP** : votre texte disait « Presta Konnect accomplit les déclarations… ». Elles
+  ne sont pas faites : la politique le dit, et le point est à arbitrer avec l'avocat (ci-dessous).
+- **Adresse du client** : le prestataire n'en voit que la zone avant confirmation (politique, 4).
+- **Sous-traitants** : vérifiés sur leurs pages officielles. Le contrat de Supabase est passé avec
+  **Supabase Pte. Ltd. (Singapour)**, et Resend est **Plus Five Five, Inc.** (États-Unis).
+- **Cookies** : la liste détaillée passe sur une page à part ; un cookie manquait (`presta-apercu`).
+
+## 1. Informations encore manquantes
+
+- **Téléphone** de contact de l'éditrice (mentions légales).
+- **Adresse postale de Resend** (Plus Five Five, Inc.) : absente de ses conditions ; à lire dans
+  son accord de traitement.
+- **Accords de traitement (DPA)** des sous-traitants, à télécharger depuis chaque compte.
+- Pour l'acompte : nom de l'agrégateur, pays de traitement, contrat, commission (projet, section 1).
 
 ## 2. Décisions à prendre
 
-1. **Acompte** : agrégateur (Wave, Orange Money ou autre), taux (30, 40 ou 50 %), qui
-   l'encaisse (le prestataire directement, ou la plateforme pour son compte, ce qui relève de
-   la réglementation des services de paiement de l'UEMOA), règles d'annulation et de
-   remboursement, commission éventuelle.
-2. **Durées de conservation** (politique, article 7) : nous proposons 3 ans pour les
-   réservations, conversations, litiges et signalements ; 12 mois pour les notifications et
-   l'historique des numéros. Plus c'est court, plus c'est simple devant la CDP.
-3. **Préavis** avant une modification des CGU (nous proposons 15 jours) et **délai de mise en
-   demeure** avant suspension d'un compte (nous proposons 8 jours).
-4. **Mesure d'audience du site** : l'activer ou non, après l'avis de l'avocat sur son
-   fondement.
+1. **Calendrier de publication de la 0.5**, après l'avis de l'avocat ; elle s'annonce 15 jours
+   avant son entrée en vigueur (CGU, article 2).
+2. **Mesure d'audience du site** : l'activer ou non, après l'avis de l'avocat sur son fondement.
+3. **Acompte** : voir le projet ; rien ne se publie avant le contrat avec l'agrégateur.
 
-## 3. Questions principales pour l'avocat
+## 3. Questions pour l'avocat
 
-- Acceptation tacite de la prestation après 72 heures, et valeur de preuve de l'historique
-  horodaté (CGU, article 7).
-- Masquage des coordonnées avant confirmation : proportionnalité de cette restriction (CGU,
-  article 6).
-- Régime CDP de la vérification d'identité (autorisation ou déclaration, alors que les pièces
-  ne sont pas conservées) et des transferts hors du Sénégal.
+- **Formalités CDP** : le site est public et les inscriptions ouvertes depuis octobre, sans
+  déclaration ni autorisation déposées. Conséquences sur l'exploitation, calendrier de dépôt, et
+  rédaction de la politique sur ce point.
+- Régime CDP de la vérification d'identité (autorisation ou déclaration) et des transferts hors
+  du Sénégal, dont Supabase (Singapour) et Resend (États-Unis), qui hébergent dans l'UE.
+- Acceptation tacite après 72 heures, valeur de preuve de l'historique horodaté (CGU, article 7).
+- Masquage des coordonnées avant confirmation : proportionnalité (CGU, article 6).
 - Fondement de la mesure d'audience (consentement ou autre).
-- Montage de l'acompte au regard de la réglementation UEMOA.
-- Responsabilité personnelle de l'entrepreneure individuelle (assurance responsabilité civile
-  professionnelle, passage éventuel en société).
+- Acompte : circuit financier et réglementation des services de paiement de l'UEMOA ; clause
+  « Frais de paiement » ; règles d'annulation (projet, section 2).
+- Responsabilité personnelle de l'entrepreneure individuelle (assurance, passage en société).
 
-## 4. Formalités CDP
+## 4. Ordre des opérations proposé
 
-Le détail est dans le dossier CDP. En résumé : **déclaration** des traitements courants,
-**demande d'autorisation** (à confirmer) pour la vérification des prestataires et pour les
-transferts hors du Sénégal. La formalité doit précéder **l'ouverture au public** ; le dépôt
-peut partir dès que la section 1 est complète.
-
-## 5. Ordre des opérations
-
-1. Vous complétez la section 1 et tranchez la section 2.
-2. L'avocat relit les quatre documents et confirme le régime CDP.
-3. Nous mettons à jour les textes en ligne et déposons le dossier à la CDP.
-4. Ouverture au public après le récépissé (et l'autorisation, le cas échéant).
+1. L'avocat relit la proposition 0.5, le projet d'acompte et le dossier CDP, et tranche les
+   formalités CDP.
+2. Dépôt à la CDP selon son avis.
+3. Publication de la 0.5 (site, puis application) : procédure dans `proposition-0.5/LISEZMOI.md`.
+4. L'acompte, plus tard, par une nouvelle version, une fois ses conditions remplies.

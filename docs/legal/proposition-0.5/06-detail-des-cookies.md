@@ -1,7 +1,7 @@
 # Détail des cookies
 
-> **Version de l'éditrice**, page tirée de la section 11 de la politique de confidentialité
-> (05/11/2026) ; relecture par un avocat indispensable. Liste vérifiée dans le code du site le
+> **Proposition 0.5, non applicable.** Page tirée de la section 11 de la politique de
+> confidentialité (05/11/2026) ; relecture par un avocat indispensable. Liste vérifiée dans le code du site le
 > 5 novembre 2026 : tout nouveau cookie s'ajoute ici avant sa mise en ligne.
 > Version 0.5 — 5 novembre 2026.
 
@@ -19,7 +19,7 @@ navigateur vous déconnecte.
 | Cookie | Émetteur | Rôle | Durée | Lisible par les scripts de la page |
 |---|---|---|---|---|
 | `sb-…-auth-token` (parfois découpé en `.0`, `.1`…) | prestakonnect.com | Maintenir votre session une fois connecté | Jusqu'à la déconnexion, un an au plus | Non |
-| `sb-…-auth-token-code-verifier` | prestakonnect.com | Sécuriser le lien « mot de passe oublié » ou de confirmation d'adresse | Le temps de la réinitialisation | Non |
+| `sb-…-auth-token-code-verifier`, `sb-…-auth-token-flows-code-verifier`, `sb-…-auth-token-flow-<empreinte>-code-verifier` | prestakonnect.com | Sécuriser le lien « mot de passe oublié » ou de confirmation d'adresse : prouver que le lien est ouvert depuis le navigateur qui l'a demandé | Un an au plus | Non |
 | `presta-ouverture` | prestakonnect.com | Fermer la session au-delà de sa durée maximale, fixée par l'équipe | 90 jours au plus | Non |
 | `presta-activite` | prestakonnect.com | Fermer la session après une période d'inactivité, fixée par l'équipe | 90 jours au plus | Non |
 | `presta-apercu` | prestakonnect.com | Donner accès au site pendant une période de travaux, aux seules personnes qui ont reçu une clé d'aperçu | 30 jours | Non |
@@ -32,6 +32,26 @@ navigateur vous déconnecte.
 | `consentement` | prestakonnect.com | Retenir votre choix sur la mesure d'audience (accepter ou refuser) | Six mois, puis la question vous est reposée | Oui |
 
 Vous changez ce choix à tout moment par le lien « Gérer les cookies » en bas de page.
+
+## Stockage local du navigateur
+
+Le site écrit aussi dans le stockage local du navigateur (`localStorage`), qui ne part pas avec les
+requêtes :
+
+| Clé | Rôle | Durée |
+|---|---|---|
+| `presta.langue` | Retenir la langue choisie dans le pied de page | Jusqu'à son effacement dans le navigateur |
+| `presta.langue.serveur.<identifiant du compte>` | Éviter de renvoyer au serveur, à chaque visite, la langue de vos notifications | Jusqu'à son effacement dans le navigateur ; il reste après la déconnexion |
+
+Rien n'est écrit dans le stockage de session ni dans une base locale (IndexedDB).
+
+> **Constat du 05/11/2026** (parcours « mot de passe oublié », `e2e/inventaire-stockage.spec.ts`) :
+> la bibliothèque de Supabase dépose **trois** cookies de vérification, et pour un an (durée bornée
+> par le site), non « le temps de la réinitialisation » comme le disent les textes applicables 0.4.
+> Correctif technique possible : borner ces cookies à quelques heures ; sinon, les textes disent un an.
+>
+> **Note technique** (05/11/2026) : la seconde clé contient l'identifiant du compte et n'est pas
+> effacée à la déconnexion. À l'effacer à la déconnexion (correctif à faire), ou à le dire ainsi.
 
 ## Mesure d'audience
 
