@@ -164,12 +164,50 @@ export function BarreActionFiche({
   }, [saisie]);
 
   useEffect(() => {
-    const action = document.querySelector('.fiche-reservation .bouton');
-    if (!action || typeof IntersectionObserver === 'undefined') return;
-    const observateur = new IntersectionObserver(([e]) => setDoublon(e.isIntersecting), { threshold: 0.5 });
-    observateur.observe(action);
-    return () => observateur.disconnect();
-  }, []);
+    const el = barre.current;
+    const action = document.querySelector<HTMLElement>('.fiche-reservation .bouton.large');
+    if (!el || !action) return;
+    const entete = document.querySelector<HTMLElement>('.entete');
+    // R29-3 : la barre ne se replie que si l'action du panneau est réellement utilisable — entière
+    // entre le bas de l'en-tête collant et le haut de la place de la barre, et sans rien par-dessus
+    // en son centre (bandeau, dialogue). « À moitié à l'écran » ne suffit pas : derrière l'en-tête,
+    // elle n'est pas touchable. Ce critère ne dépend pas de l'état de la barre (sa place reste
+    // réservée) : pas d'oscillation.
+    const utilisable = () => {
+      if (getComputedStyle(el).display === 'none') return false;
+      const r = action.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return false;
+      const haut = Math.max(0, entete?.getBoundingClientRect().bottom ?? 0);
+      const bas = window.innerHeight - el.offsetHeight;
+      if (r.top < haut || r.bottom > bas) return false;
+      const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return Boolean(dessus && action.contains(dessus));
+    };
+    let image = 0;
+    const evaluer = () => {
+      image = 0;
+      // Une action de la barre qui a le focus reste visible : on ne cache jamais ce qu'on utilise.
+      setDoublon(!el.contains(document.activeElement) && utilisable());
+    };
+    const planifier = () => {
+      if (!image) image = requestAnimationFrame(evaluer);
+    };
+    evaluer();
+    window.addEventListener('scroll', planifier, { passive: true });
+    window.addEventListener('resize', planifier);
+    el.addEventListener('focusin', planifier);
+    el.addEventListener('focusout', planifier);
+    const taille = new ResizeObserver(planifier);
+    taille.observe(document.body);
+    return () => {
+      if (image) cancelAnimationFrame(image);
+      window.removeEventListener('scroll', planifier);
+      window.removeEventListener('resize', planifier);
+      el.removeEventListener('focusin', planifier);
+      el.removeEventListener('focusout', planifier);
+      taille.disconnect();
+    };
+  }, [saisie]);
 
   useEffect(() => {
     const champ = (x: EventTarget | null) =>

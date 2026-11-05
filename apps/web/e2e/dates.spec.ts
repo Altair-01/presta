@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { service } from './local';
+import { actionsStables, actionsUtilisables, panneauA } from './actions-fiche';
 
 /**
  * Lot 4 (05/11/2026) : le segment « Quand » écrit la date dans la langue de la page, quelle que
@@ -160,29 +161,141 @@ test('@mobile quand : au doigt, la touche atteint le champ natif', async ({ page
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('@mobile fiche : une seule action orange à la fois (O26-2)', async ({ page, baseURL }) => {
+/**
+ * R29-1 (revue Codex) : une date choisie dans le champ natif **avant** l'hydratation est gardée —
+ * affichage, valeur et envoi concordent. Seuls les scripts sont retenus ; le serveur n'est pas touché.
+ */
+async function avantHydratation(page: Page, chemin: string, choisir: () => Promise<void>) {
+  let lacher!: () => void;
+  const verrou = new Promise<void>((r) => (lacher = r));
+  await page.route('**/*.js', async (route) => {
+    await verrou;
+    await route.continue();
+  });
+  await page.goto(chemin, { waitUntil: 'commit' });
+  await page.locator('input[name="jour"]').waitFor({ state: 'attached' });
+  await choisir();
+  lacher();
+  await page.waitForLoadState('networkidle');
+}
+const envoye = (page: Page) =>
+  page.locator('input[name="jour"]').evaluate((e: HTMLInputElement) => new FormData(e.form!).get('jour'));
+
+test('quand : une date choisie avant le chargement des scripts est gardée (R29-1)', async ({ page, baseURL }) => {
+  const jour = jourAVenir(15);
+  await langue(page, baseURL, 'fr');
+  await avantHydratation(page, '/recherche', () => page.locator('input[name="jour"]').fill(jour));
+  await expect(segment(page).locator('.date-choix')).toHaveText(lue(jour, 'fr-FR'));
+  await expect(page.locator('input[name="jour"]')).toHaveValue(jour);
+  expect(await envoye(page)).toBe(jour);
+  // Et le champ reste vivant : effacer remet tout à vide.
+  await segment(page).getByRole('button', { name: 'Effacer la date' }).click();
+  await expect(segment(page).locator('.date-choix')).toHaveText('Toutes les dates');
+  expect(await envoye(page)).toBe('');
+});
+
+test('@mobile quand : au doigt avant le chargement des scripts, la date touchée est gardée (R29-1)', async ({ page, baseURL }) => {
+  const jour = jourAVenir(16);
+  await langue(page, baseURL, 'fr');
+  await avantHydratation(page, '/recherche', async () => {
+    // Le doigt atteint le champ natif transparent, même sans scripts (CSS seule)…
+    const boite = (await segment(page).boundingBox())!;
+    await page.touchscreen.tap(boite.x + boite.width / 3, boite.y + boite.height / 2);
+    await expect(page.locator('input[name="jour"]')).toBeFocused();
+    // …et le sélecteur du système y écrit la date.
+    await page.locator('input[name="jour"]').fill(jour);
+  });
+  await expect(segment(page).locator('.date-choix')).toHaveText(lue(jour, 'fr-FR'));
+  await expect(page.locator('input[name="jour"]')).toHaveValue(jour);
+  expect(await envoye(page)).toBe(jour);
+  await page.getByRole('main').getByRole('button', { name: 'Rechercher' }).click();
+  await expect(page).toHaveURL(new RegExp(`jour=${jour}`));
+});
+
+test('quand : sans showPicker, Effacer au clavier rend le focus au champ natif (R29-2)', async ({ page, baseURL }) => {
+  await page.addInitScript(() => {
+    delete (HTMLInputElement.prototype as Partial<HTMLInputElement>).showPicker;
+  });
+  const jour = jourAVenir(17);
+  await langue(page, baseURL, 'fr');
+  await page.goto('/recherche');
+  await page.locator('input[name="zone"]').focus();
+  await page.keyboard.press('Tab');
+  await expect(segment(page).locator('.date-choix')).toBeFocused();
+  await page.keyboard.press('Enter');
+  const natif = page.locator('input[name="jour"]');
+  await expect(segment(page)).toHaveClass(/repli/);
+  await expect(natif).toBeFocused();
+  await natif.fill(jour);
+  // Tab parcourt d'abord les sous-champs du champ natif (jour, mois, année), puis atteint Effacer.
+  const effacer = segment(page).getByRole('button', { name: 'Effacer la date' });
+  for (let i = 0; i < 4 && !(await effacer.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(effacer).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(natif).toBeFocused();
+  await expect(natif).toHaveValue('');
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('INPUT');
+  // Le contrôle qui a le focus est bien visible.
+  expect(await natif.evaluate((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0)).toBe(true);
+});
+
+/**
+ * O26-2 et R29-3 : sur la fiche en téléphone, **exactement une** action de réservation utilisable,
+ * à chaque position — courte fiche (écran haut) comme longue (écran bas), panneau derrière
+ * l'en-tête, entrée et sortie de l'écran.
+ */
+test('@mobile fiche : exactement une action de réservation utilisable (O26-2, R29-3)', async ({ page, baseURL }) => {
   await langue(page, baseURL, 'fr');
   const { data: publiques } = await service().rpc('seo_fiches');
-  await page.goto(`/prestataires/${publiques![0].slug}`);
-  const barre = page.getByRole('region', { name: 'Réservation' });
-  const panneau = page.locator('aside.fiche-reservation .bouton').first();
-  const pleinsVisibles = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('.bouton.plein')].filter((b) => {
-        const r = b.getBoundingClientRect();
-        const s = getComputedStyle(b);
-        return r.bottom > 0 && r.top < innerHeight && r.width > 0 && s.visibility !== 'hidden' && getComputedStyle(b.closest('.barre-action-fiche') ?? b).visibility !== 'hidden';
-      }).length,
-    );
-  const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y <= hauteur; y += 300) {
-    await page.evaluate((y) => window.scrollTo(0, y), y);
-    await page.waitForTimeout(260);
-    expect(await pleinsVisibles(), `à ${y} px`).toBeLessThanOrEqual(1);
+  const etats = new Set<string>();
+  for (const hauteur of [600, 844, 2000]) {
+    await page.setViewportSize({ width: 390, height: hauteur });
+    await page.goto(`/prestataires/${publiques![0].slug}`);
+    const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (let y = 0; y <= total + 150; y += 150) {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      await actionsStables(page, 1, `${hauteur} px, à ${y} px`);
+      etats.add((await actionsUtilisables(page))[0]);
+    }
   }
-  await panneau.scrollIntoViewIfNeeded();
-  await expect(barre).toBeHidden();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // Les deux cas ont été rencontrés : l'action passe bien de la barre au panneau et retour.
+  expect([...etats].sort()).toEqual(['barre', 'panneau']);
   // La place de la barre reste réservée : la page ne saute pas quand elle revient.
   expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom))).toBeGreaterThan(0);
+});
+
+test('@mobile fiche : panneau derrière l’en-tête, la barre reste là (R29-3)', async ({ page, baseURL }) => {
+  await langue(page, baseURL, 'fr');
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  const entete = await page.evaluate(() => document.querySelector('.entete')!.getBoundingClientRect().bottom);
+  // Entièrement derrière l'en-tête mais dans l'écran (cas relevé : y = 8 sous un en-tête de 65), puis à moitié.
+  for (const y of [8, entete - 22, entete + 4]) {
+    await panneauA(page, y);
+    const attendu = y >= entete ? 'panneau' : 'barre';
+    await actionsStables(page, [attendu], `haut du panneau à ${y} px`);
+  }
+});
+
+test('@mobile fiche : une action de la barre qui a le focus reste visible (R29-3)', async ({ page, baseURL }) => {
+  await langue(page, baseURL, 'fr');
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  const action = page.locator('.barre-action-fiche .bouton');
+  // Panneau passé au-dessus de l'écran : la barre est là ; le clavier y entre.
+  await panneauA(page, -200);
+  await actionsStables(page, ['barre'], 'panneau au-dessus de l’écran');
+  await action.focus();
+  // Le panneau arrive à l'écran : la barre ne se replie pas sous le focus.
+  await panneauA(page, 300);
+  await page.waitForTimeout(300);
+  await expect(action).toBeFocused();
+  await expect(action).toBeVisible();
+  expect(await actionsUtilisables(page)).toContain('barre');
+  // Le focus part ailleurs : la barre se replie, il reste l'action du panneau.
+  await page.locator('.fiche-reservation .bouton.large').focus();
+  await actionsStables(page, ['panneau'], 'focus sur le panneau');
+  await expect(page.locator('.fiche-reservation .bouton.large')).toBeFocused();
 });
