@@ -77,7 +77,7 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Personnes** : prestataires.
 - **Données** : nom d'entreprise, métier, présentation, région, ville, quartier, zones,
   tarifs, prestations, photos, horaires et jours de fermeture, note moyenne.
-- **Destinataires** : public (fiches vérifiées) ; Supabase, Netlify (hébergement du site).
+- **Destinataires** : public (fiches vérifiées) ; Supabase, Netlify et Vercel (hébergement du site).
 - **Durée** : tant que la fiche est publiée ou que le compte existe.
 - **Fondement** : exécution du contrat.
 
@@ -227,6 +227,7 @@ mesure est activée, avec l'outil retenu.
 |---|---|---|---|---|
 | **Supabase Pte. Ltd.** (pas « Supabase Inc. », sauf achat par AWS Marketplace) | 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 | Base, authentification, fichiers | Allemagne (AWS Francfort, région `eu-central-1` du projet) | DPA Supabase |
 | **Netlify, Inc.** | 101 2nd Street, San Francisco, CA 94105, États-Unis | Hébergement du site (toutes les requêtes : adresse IP, pages, cookies du site, formulaires) | Fonctions aux États-Unis : région `us-east-2` (Ohio) dans la configuration du site, lue le 05/11/2026 ; réseau de diffusion mondial. Changer de région demande l'offre Pro | DPA Netlify |
+| **Vercel Inc.** | 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Second hébergeur du site (projet conservé, peut servir le site à la place de Netlify : mêmes données) | Société aux États-Unis ; fonctions réglées à Francfort (`apps/web/vercel.json`, `fra1`) quand il sert le site ; réseau de diffusion mondial | DPA Vercel |
 | **Plus Five Five, Inc.** (Resend) | [ADRESSE : non publiée dans ses conditions] , États-Unis | E-mails de compte et de réservation | Irlande (région d'envoi `eu-west-1` choisie) ; société américaine | DPA Resend |
 | IONOS SE | Elgendorfer Str. 57, 56410 Montabaur, Allemagne | Nom de domaine, messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
 | Cloudflare, Inc. | 101 Townsend St., San Francisco, CA 94107, États-Unis | Vérification anti-robot (Turnstile) ; protection du stockage Supabase (`__cf_bm`) | États-Unis (réseau mondial) | DPA Cloudflare |
@@ -257,8 +258,8 @@ aucun pays de traitement n'est garanti au-delà de la région configurée.
 > données dans l'Union européenne. Depuis le 03/11/2026, le site est chez Netlify et ses fonctions
 > s'exécutent aux États-Unis. À signaler à l'avocat ; la proposition 0.5 le corrige.
 >
-> Ancien hébergeur : Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723), projet conservé
-> pour le retour arrière (`docs/exploitation/netlify-production.md`).
+> Vercel Inc. reste cité comme second hébergeur (décision du 05/11/2026) : son projet est conservé
+> pour le retour arrière (`docs/exploitation/netlify-production.md`) et peut servir le site.
 
 ## 5. Mesures de sécurité (à décrire dans le formulaire)
 

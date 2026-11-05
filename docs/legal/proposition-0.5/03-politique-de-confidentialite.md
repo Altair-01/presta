@@ -204,6 +204,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 |---|---|---|
 | **Supabase Pte. Ltd.** (Singapour) | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
 | **Netlify, Inc.** (États-Unis) | Hébergement du site : il reçoit chaque requête (adresse IP, page demandée, cookies du site, données des formulaires) pour afficher les pages | Fonctions du site exécutées aux États-Unis (Ohio) ; pages diffusées par un réseau mondial |
+| **Vercel Inc.** (États-Unis) | Second hébergeur du site, qui peut le servir à la place de Netlify : il reçoit alors les mêmes données | Société aux États-Unis ; pages diffusées par un réseau mondial |
 | **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
 | **Resend** (Plus Five Five, Inc., États-Unis) | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
@@ -232,7 +233,8 @@ administratives lorsque la loi l'impose.
 
 Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
 (Allemagne, Irlande). Le site lui-même est servi par Netlify, société américaine : ses
-fonctions s'exécutent aux États-Unis et ses pages passent par un réseau mondial. Les
+fonctions s'exécutent aux États-Unis et ses pages passent par un réseau mondial. Vercel, société
+américaine, peut le servir à sa place. Les
 notifications, ainsi que la vérification anti-robot des formulaires d'identification
 (Cloudflare), passent par des services situés aux États-Unis. Supabase et Resend, qui hébergent
 nos données dans l'Union européenne, sont des sociétés établies hors de l'Union (Singapour,

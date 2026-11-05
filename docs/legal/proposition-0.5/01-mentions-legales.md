@@ -27,6 +27,7 @@ Les Services sont édités par :
 |---|---|---|
 | **Supabase Pte. Ltd.**, 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 | Base de données, comptes, fichiers déposés (photos, documents) | Serveurs Amazon Web Services à Francfort (Allemagne) |
 | **Netlify, Inc.**, 101 2nd Street, San Francisco, CA 94105, États-Unis | Site prestakonnect.com | Fonctions du site aux États-Unis (Ohio) ; réseau de diffusion mondial pour les pages |
+| **Vercel Inc.**, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Site prestakonnect.com (second hébergeur, peut servir le site à la place de Netlify) | Société aux États-Unis ; réseau de diffusion mondial pour les pages |
 | **IONOS SE**, Elgendorfer Str. 57, 56410 Montabaur, Allemagne | Nom de domaine et messagerie contact@prestakonnect.com | Union européenne |
 
 Les applications mobiles sont distribuées par **Apple Inc.** (App Store) et **Google LLC**

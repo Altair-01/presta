@@ -40,9 +40,9 @@
 - **Adresse du client** : le prestataire n'en voit que la zone avant confirmation (politique, 4).
 - **Sous-traitants** : vérifiés sur leurs pages officielles. Le contrat de Supabase est passé avec
   **Supabase Pte. Ltd. (Singapour)**, et Resend est **Plus Five Five, Inc.** (États-Unis).
-- **Hébergement du site** : Netlify depuis le 3 novembre, et non plus Vercel. Ses fonctions
-  s'exécutent **aux États-Unis** (Ohio) ; la politique en ligne dit encore « Vercel, Francfort »,
-  la proposition 0.5 le corrige.
+- **Hébergement du site** : Netlify depuis le 3 novembre, fonctions **aux États-Unis** (Ohio) ;
+  Vercel (États-Unis) reste cité comme second hébergeur, qui peut servir le site à sa place. La
+  politique en ligne dit encore « Vercel, Francfort » et « Union européenne » : la 0.5 le corrige.
 - **Mesure d'audience** : aucune n'est active ; sa description (outils de Vercel) passe dans un
   projet distinct.
 - **Cookies** : la liste détaillée passe sur une page à part ; un cookie manquait (`presta-apercu`).
@@ -53,8 +53,9 @@
 - **Adresse postale de Resend** (Plus Five Five, Inc.) : absente de ses conditions ; à lire dans
   son accord de traitement.
 - **Accords de traitement (DPA)** des sous-traitants, à télécharger depuis chaque compte.
-- Pour l'acompte : nom de l'agrégateur, pays de traitement, contrat ; pour la commission (10 %,
-  décidée) : son assiette (prix convenu ou acompte) et qui la supporte (projet, section 1).
+- Pour l'acompte : nom de l'agrégateur, pays de traitement, contrat ; pour la commission (10 %, à la
+  charge du prestataire, incluse dans ses prix) : confirmer qu'elle porte sur le prix convenu, et
+  comment elle est prélevée (projet, section 1).
 
 ## 2. Décisions à prendre
 
