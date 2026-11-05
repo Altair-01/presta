@@ -16,7 +16,7 @@ export const CLE_APERCU = process.env.CONSTRUCTION_APERCU ?? '';
 export const COOKIE_APERCU = 'presta-apercu';
 
 const OUVERTS =
-  /^\/(api|auth|admin|connexion|mot-de-passe-oublie|nouveau-mot-de-passe|compte\/telephone|mentions-legales|conditions|confidentialite)(\/|$)/;
+  /^\/(api|auth|admin|connexion|mot-de-passe-oublie|nouveau-mot-de-passe|compte\/telephone|mentions-legales|conditions|confidentialite|cookies)(\/|$)/;
 
 /** La page demandée reste-t-elle accessible pendant la construction ? */
 export function resteOuvert(chemin: string): boolean {

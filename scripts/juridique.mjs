@@ -16,6 +16,7 @@ const sources = {
   mentions: '01-mentions-legales.md',
   conditions: '02-conditions-generales-utilisation.md',
   confidentialite: '03-politique-de-confidentialite.md',
+  cookies: '06-detail-des-cookies.md',
 };
 
 let version = null;

@@ -17,6 +17,7 @@ convertir 01-mentions-legales.md "01 - Mentions légales"
 convertir 02-conditions-generales-utilisation.md "02 - Conditions générales d'utilisation"
 convertir 03-politique-de-confidentialite.md "03 - Politique de confidentialité"
 convertir 04-dossier-cdp.md "04 - Dossier CDP"
+convertir 06-detail-des-cookies.md "06 - Détail des cookies"
 (cd builds && zip -qr "$nom.zip" "$nom")
 ls -1 "$dossier"
 echo "→ builds/$nom.zip"

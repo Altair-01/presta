@@ -185,7 +185,8 @@ l'instant).
   l'e-mail. Ils alimentent la note moyenne, le tri et les filtres.
 - **Remboursement après annulation** : le délai dépend de l'agrégateur de
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
-- **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
+- **Taux d'acompte** : 40 % (décision de l'éditrice, 05/11/2026). Aucun paiement ne transite par la
+  plateforme : l'acompte est payé à l'agrégateur, qui le reverse au prestataire (CGU 0.5, art. 8).
 
 ## Notifications push
 Les notifications partent de la base : un trigger sur `notifications` appelle
@@ -565,7 +566,9 @@ Source unique : `docs/legal/` (Markdown, relu par l'avocat) — mentions légale
 conditions d'utilisation, politique de confidentialité, dossier CDP et note au
 client. Les encadrés (lignes `>`) sont des notes de travail : ils ne sont pas
 publiés. `node scripts/juridique.mjs` recopie les trois textes publics dans
-`apps/web/src/contenu/juridique.ts` (rien n'est lu sur le disque à l'exécution) ;
+`apps/web/src/contenu/juridique.ts` (rien n'est lu sur le disque à l'exécution), avec le **détail des
+cookies** (`06-detail-des-cookies.md`, page `/cookies`, lien depuis la section 11 de la politique ; tout
+nouveau cookie y prend sa ligne, `e2e/cookies.spec.ts` le vérifie) ;
 le relancer à chaque modification. Pages : `/mentions-legales`, `/conditions`,
 `/confidentialite`, avec un bandeau « projet » tant que la version n'est pas
 validée ; les champs entre crochets y sont surlignés. L'application les ouvre dans
@@ -1089,7 +1092,9 @@ la consultation des fiches restent ouvertes aux visiteurs.
 - ~~Acompte en ligne~~ : écarté le 16/10/2026, **réintégré au premier déploiement le 17/10/2026** à la
   demande de l'éditrice (contrat, article 3.4 et annexe A, partie 2 bis), avec l'agrégateur qu'elle
   choisira. Rien n'est développé : on attend l'agrégateur, le compte marchand, le taux et les règles
-  de remboursement. D'ici là, le client règle le prestataire directement, et les textes le disent au futur.
+  de remboursement. D'ici là, le client règle le prestataire directement. Depuis la version 0.5 des textes
+  (05/11/2026, version de l'éditrice), les CGU le décrivent au présent : taux 40 %, fonds chez l'agrégateur,
+  commission retenue au reversement ; ne pas publier cette version avant l'ouverture sans l'accord de l'éditrice.
 - Statistiques de performance prestataire
 - Abonnement / commission avancée
 - Espace administrateur (reporté juste après la bêta)
