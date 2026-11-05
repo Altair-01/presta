@@ -5,7 +5,7 @@ import type { JourCalendrier, PrestationAvecOptions } from '@presta/types';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import { actionDe, actionPrincipale, dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
-import { ActionsFiche } from './ActionsFiche';
+import { ActionsFiche, BarreActionFiche } from './ActionsFiche';
 import { Signaler } from '@/components/Signaler';
 import { Galerie } from '@/components/Visionneuse';
 import { ProchainesDates } from '@/components/ProchainesDates';
@@ -281,8 +281,17 @@ export default async function Fiche({ params }: Params) {
             action={actionPrincipale(o, prestations)}
             prestationUnique={prestations.length === 1 ? prestations[0].id : null}
           />
-          <Signaler cible="prestataire" id={id} libelle={t('Signaler cette fiche')} />
+          <div className="signaler-fiche">
+            <Signaler cible="prestataire" id={id} libelle={t('Signaler cette fiche')} />
+          </div>
         </aside>
+        <BarreActionFiche
+          prestataireId={id}
+          proprietaireId={fiche.profil_id}
+          action={actionPrincipale(o, prestations)}
+          prestationUnique={prestations.length === 1 ? prestations[0].id : null}
+          tarif={fiche.a_partir_de_fcfa !== null ? t('à partir de {prix}', { prix: o.fcfa(fiche.a_partir_de_fcfa) }) : t('Prix à préciser')}
+        />
       </div>
 
       {similaires.length ? (

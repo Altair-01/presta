@@ -408,6 +408,7 @@ export const en: Record<string, string> = {
   'Cette famille de métiers est introuvable.': 'This trade family can’t be found.',
   '{n} prestataires vérifiés': '{n} verified providers',
   '{n} prestataire vérifié': '{n} verified provider',
+  'Aucun prestataire vérifié actuellement : {metiers}': 'No verified provider at the moment: {metiers}',
   'Liste indisponible': 'List unavailable',
   'Pas encore de prestataire': 'No providers yet',
   "Chaque profil est vérifié par l'équipe avant d'être publié. Revenez bientôt.":

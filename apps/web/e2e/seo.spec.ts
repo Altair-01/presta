@@ -120,3 +120,109 @@ test('@mobile page de service lisible sur téléphone', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Fil d’Ariane' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+/** Fiche sur téléphone (05/11/2026) : tarif et action en bas, rien de masqué, « Signaler » à 44 px. */
+test('@mobile fiche : barre d’action fixe, contenu dégagé', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  const barre = page.getByRole('region', { name: 'Réservation' });
+  await expect(barre).toBeVisible();
+  await expect(barre).toContainText('Tarif indicatif');
+  const action = barre.getByRole('link');
+  const panneau = page.locator('aside').getByRole('link').first();
+  await expect(action).toHaveText((await panneau.textContent())!);
+  await expect(action).toHaveAttribute('href', (await panneau.getAttribute('href'))!);
+  const hauteur = (await barre.boundingBox())!.height;
+  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom))).toBeCloseTo(hauteur, 0);
+  const signaler = page.getByRole('button', { name: 'Signaler cette fiche' });
+  expect((await signaler.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Tout en bas, le pied de page finit au-dessus de la barre.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const fin = await page.evaluate(() => document.querySelector('footer')!.getBoundingClientRect().bottom);
+  expect(fin).toBeLessThanOrEqual((await barre.boundingBox())!.y + 1);
+});
+
+test('fiche sur ordinateur : pas de barre fixe', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  await expect(page.getByRole('region', { name: 'Réservation' })).toBeHidden();
+  expect((await page.getByRole('button', { name: 'Signaler cette fiche' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+/**
+ * R26-1 (revue Codex du 05/11/2026) : une date atteinte au clavier restait à 93 % sous la barre.
+ * Vraie tabulation depuis le haut de la page (galerie comprise), sans clic ni défilement forcé :
+ * la date et son contour tiennent entre l’en-tête collant et la barre, à 390 et 320 px.
+ */
+test('@mobile fiche : une date atteinte par Tab reste visible au-dessus de la barre', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  for (const largeur of [390, 320]) {
+    await page.setViewportSize({ width: largeur, height: largeur === 320 ? 640 : 844 });
+    // Une fiche publique dont au moins un jour se choisit (lien).
+    let trouvee = false;
+    for (const f of publiques!) {
+      await page.goto(`/prestataires/${f.slug}`);
+      if (await page.locator('a.jour-dispo').count()) { trouvee = true; break; }
+    }
+    expect(trouvee, 'aucune fiche avec un jour à choisir').toBe(true);
+    const barre = page.getByRole('region', { name: 'Réservation' });
+    await expect(barre).toBeVisible();
+    let atteinte = false;
+    for (let i = 0; i < 80 && !atteinte; i++) {
+      await page.keyboard.press('Tab');
+      atteinte = await page.evaluate(() => document.activeElement?.matches('a.jour-dispo') ?? false);
+    }
+    expect(atteinte, 'Tab n’atteint aucune date').toBe(true);
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement;
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      const contour = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+      return {
+        haut: r.top - contour,
+        bas: r.bottom + contour,
+        entete: document.querySelector('.entete')!.getBoundingClientRect().bottom,
+        barre: document.querySelector('.barre-action-fiche')!.getBoundingClientRect().top,
+      };
+    });
+    expect(m.haut, `largeur ${largeur}`).toBeGreaterThanOrEqual(m.entete);
+    expect(m.bas, `largeur ${largeur}`).toBeLessThanOrEqual(m.barre);
+  }
+});
+
+test('@mobile fiche : la barre s’efface pendant une saisie', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  const { data: publiques } = await service().rpc('seo_fiches');
+  await page.goto(`/prestataires/${publiques![0].slug}`);
+  const barre = page.getByRole('region', { name: 'Réservation' });
+  await expect(barre).toBeVisible();
+  await page.getByRole('button', { name: 'Signaler cette fiche' }).click();
+  await page.getByRole('dialog').locator('textarea').focus();
+  await expect(barre).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(barre).toBeVisible();
+});
+
+/** Catalogue (05/11/2026) : un métier pourvu est un lien de 44 px avec son nombre ; les autres sont nommés sans promesse. */
+test('catalogue : métiers pourvus en liens, métiers vides en clair', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'langue', value: 'fr', url: baseURL! }]);
+  await page.goto('/services');
+  const liens = page.locator('.grille a.puce');
+  expect(await liens.count()).toBeGreaterThan(0);
+  const premier = liens.first();
+  expect((await premier.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(premier).toHaveAccessibleName(/, \d+ prestataires? vérifiés?$/);
+  await expect(page.locator('.grille span.puce')).toHaveCount(0);
+  await expect(page.locator('[title="bientôt"]')).toHaveCount(0);
+  const vide = page.locator('.metiers-vides').first();
+  if (await vide.count()) {
+    await expect(vide).toContainText('Aucun prestataire vérifié actuellement : ');
+    await expect(vide).not.toContainText(/bientôt/i);
+  }
+  await page.goto('/en/services');
+  await expect(page.locator('.grille a.puce').first()).toHaveAccessibleName(/, \d+ verified providers?$/);
+});

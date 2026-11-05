@@ -193,7 +193,7 @@ progress { width: 100%; height: 10px; accent-color: var(--accent); }
 .choix-langue { display: flex; gap: 6px; }
 .choix-langue button { background: none; border: 1px solid var(--trait); color: var(--creme-2); border-radius: 999px; padding: 5px 13px; font: inherit; font-size: 14px; cursor: pointer; }
 .choix-langue button:hover { color: var(--creme); }
-.choix-langue button[aria-pressed='true'] { color: var(--creme); border-color: var(--laiton); cursor: default; }
+.choix-langue button[aria-pressed='true'] { color: var(--creme); border-color: var(--creme); box-shadow: inset 0 0 0 1px var(--creme); cursor: default; }
 
 /* Boutons */
 .bouton {
@@ -261,18 +261,23 @@ a.carte:hover { background: var(--surface-haute); }
 /* Puces de choix */
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .puce {
-  min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--trait-fort);
+  min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--trait-fort);
   background: transparent; color: var(--creme); font: inherit; font-size: 15px; cursor: pointer;
   display: inline-flex; align-items: center; text-decoration: none;
 }
 /* Choix fait : bouton enfoncé (aria-pressed) ou option cochée (aria-checked, le
    type de compte à l'inscription). La coche le dit aussi par la forme, pas
-   seulement par la couleur ; les lecteurs d'écran lisent déjà l'état. */
-.puce[aria-pressed='true'], .puce[aria-checked='true'] { background: var(--surface-haute); border-color: var(--laiton); }
+   seulement par la couleur ; les lecteurs d'écran lisent déjà l'état.
+   Fond blanc, contour brun de 2 px (le second pixel en ombre intérieure, sans
+   décaler la mise en page), coche brune : le jaune soleil reste à ce qui
+   atteste (badge « Vérifié »), une sélection ne s'en sert pas. */
+.puce[aria-pressed='true'], .puce[aria-checked='true'] {
+  background: var(--surface); border-color: var(--creme); box-shadow: inset 0 0 0 1px var(--creme);
+}
 .puce[aria-pressed='true']::before, .puce[aria-checked='true']::before {
   content: '✓';
   content: '✓' / '';
-  margin-right: 6px; color: var(--laiton); font-weight: 600;
+  margin-right: 6px; color: var(--creme); font-weight: 700;
 }
 .puce[disabled] { opacity: 0.35; cursor: default; }
 
@@ -417,7 +422,8 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
    défiler une bande horizontale, retour du 07/10/2026). Sur téléphone, une bande qui défile au doigt. */
 .prochaines-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) {
-  .prochaines-dates { display: flex; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  /* La bande défile : sans marge, elle rognait le contour de focus (3 px + 2 px) d'une date. */
+  .prochaines-dates { display: flex; overflow-x: auto; padding: 6px 6px 10px; margin: -6px; scroll-padding-inline: 6px; scroll-snap-type: x proximity; }
   .prochaines-dates .jour-dispo { flex: none; width: 68px; scroll-snap-align: start; }
 }
 .jour-dispo { min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
@@ -544,6 +550,9 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .introduction { max-width: 68ch; color: var(--creme-2); font-size: 17px; line-height: 1.6; }
 .liens-voisins { display: flex; flex-wrap: wrap; gap: 8px; }
 .liens-voisins .puce { text-decoration: none; }
+ul.puces { list-style: none; margin: 0; padding: 0; }
+.puces .nombre { color: var(--creme-3); font-variant-numeric: tabular-nums; margin-left: 6px; }
+.metiers-vides { color: var(--creme-3); font-size: 14px; line-height: 1.5; margin: 0; }
 .liens-voisins .nombre { color: var(--creme-3); font-variant-numeric: tabular-nums; margin-left: 4px; }
 .etapes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: etape; padding: 0; margin: 0; list-style: none; }
 .etapes li { counter-increment: etape; }
@@ -669,3 +678,29 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
 @media (min-width: 900px) { .grille-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tuile-stat { padding: 14px; gap: 4px; }
 .tuile-stat strong { font-size: 24px; }
+
+/* Fiche : « Signaler cette fiche » à 44 px, comme toute cible (05/11/2026). */
+.signaler-fiche .bouton { min-height: 44px; font-size: 15px; }
+
+/* Fiche sur téléphone (05/11/2026, revue design) : l'action principale reste à portée, en bas.
+   La page s'allonge de la hauteur de la barre (--barre-fiche, mesurée), et le bandeau des cookies
+   s'en écarte : rien n'est masqué. Trop bas (paysage, zoom fort) : pas de barre, le panneau suffit. */
+.barre-action-fiche { display: none; }
+@media (max-width: 767px) and (min-height: 480px) {
+  .barre-action-fiche {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); border-top: 1px solid var(--trait); box-shadow: 0 -8px 24px rgba(53, 21, 15, 0.08);
+  }
+  .barre-action-tarif { display: grid; gap: 2px; margin: 0; min-width: 0; }
+  .barre-action-tarif strong { color: var(--laiton-clair); font-size: 17px; font-weight: 700; }
+  .barre-action-fiche .bouton { flex: 1 1 140px; max-width: 100%; text-align: center; }
+  body:has(.barre-action-fiche) { padding-bottom: var(--barre-fiche, 0px); }
+  /* Défilement vers le focus (Tab) : ni sous la barre, ni sous l'en-tête collant ; 8 px pour le contour. */
+  html:has(.barre-action-fiche) {
+    scroll-padding-top: calc(var(--entete-fiche, 0px) + 8px);
+    scroll-padding-bottom: calc(var(--barre-fiche, 0px) + 8px);
+  }
+  body:has(.barre-action-fiche) .bandeau-cookies { bottom: calc(var(--barre-fiche, 0px) + 12px); }
+}

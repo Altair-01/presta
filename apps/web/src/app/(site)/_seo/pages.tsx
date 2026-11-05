@@ -179,21 +179,40 @@ export async function PageServices() {
                 {o.catalogue(f.label)}
               </Link>
             </h2>
-            <div className="puces">
-              {d.metiersDe(f).map((m) => {
-                const nb = d.nbService(m);
-                const nom = o.catalogue(m.label);
-                return nb > 0 ? (
-                  <Link key={m.id} className="puce" href={cheminService(d, m, o)}>
-                    {nom}
-                  </Link>
-                ) : (
-                  <span key={m.id} className="puce" aria-disabled="true" style={{ opacity: 0.45 }} title={t('bientôt')}>
-                    {nom}
-                  </span>
-                );
-              })}
-            </div>
+            {(() => {
+              // Métiers pourvus : liens, avec leur vrai nombre de fiches. Les
+              // autres sont nommés sur une ligne, sans lien ni promesse.
+              const metiers = d.metiersDe(f).map((m) => ({ m, nb: d.nbService(m), nom: o.catalogue(m.label) }));
+              const pourvus = metiers.filter((x) => x.nb > 0);
+              const vides = metiers.filter((x) => x.nb === 0);
+              return (
+                <>
+                  {pourvus.length ? (
+                    <ul className="puces metiers-pourvus">
+                      {pourvus.map(({ m, nb, nom }) => (
+                        <li key={m.id}>
+                          <Link
+                            className="puce"
+                            href={cheminService(d, m, o)}
+                            aria-label={`${nom}, ${nb > 1 ? t('{n} prestataires vérifiés', { n: nb }) : t('{n} prestataire vérifié', { n: nb })}`}
+                          >
+                            {nom}
+                            <span className="nombre" aria-hidden="true">{nb}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {vides.length ? (
+                    <p className="metiers-vides">
+                      {t('Aucun prestataire vérifié actuellement : {metiers}', {
+                        metiers: new Intl.ListFormat(o.langue, { style: 'long', type: 'conjunction' }).format(vides.map((x) => x.nom)),
+                      })}
+                    </p>
+                  ) : null}
+                </>
+              );
+            })()}
           </section>
         ))}
       </div>
