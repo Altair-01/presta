@@ -147,8 +147,13 @@ test('version 0.4 consultable pendant la transition, sans passer pour la version
     const note = page.getByRole('note');
     await expect(note).toContainText('Version précédente 0.4 du 27 octobre 2026, consultable pendant la transition');
     await expect(note.getByRole('link', { name: 'Lire la version 0.5' })).toHaveAttribute('href', `/${texte}`);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/${texte}$`));
+    // Ce que lit un moteur : le HTML servi (après une navigation côté client, le site de
+    // développement garde un instant la balise robots de la page précédente à côté de la nouvelle).
+    const html = await (await page.request.get(`/${texte}/0.4`)).text();
+    const robots = [...html.matchAll(/<meta name="robots" content="([^"]*)"/g)].map((m) => m[1]);
+    expect(robots.length).toBeGreaterThan(0);
+    for (const r of robots) expect(r).toMatch(/noindex/);
+    expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*/${texte}"`));
   }
   // Une archive ne renvoie pas vers la version suivante.
   await page.goto('/conditions/0.4');
