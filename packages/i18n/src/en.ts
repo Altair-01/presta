@@ -1812,6 +1812,7 @@ export const en: Record<string, string> = {
   'Conditions d’utilisation': 'Terms of use',
   'Politique de confidentialité': 'Privacy policy',
   'Mentions légales': 'Legal notice',
+  'Détail des cookies': 'Cookie details',
   'Projet de document, version {version} du {date}, en cours de validation juridique. Les éléments surlignés seront complétés avant la publication définitive.': 'Draft document, version {version} of {date}, under legal review. Highlighted items will be completed before final publication.',
   'Ce document n’existe qu’en français.': 'This document is only available in French.',
   // Annulation d'une demande par le client
