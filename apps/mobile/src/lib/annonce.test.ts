@@ -210,3 +210,41 @@ describe('date d’effet (revue du 06/11/2026)', () => {
     expect(h.annonce?.date_effet).toBe('2026-11-30');
   });
 });
+
+// Revue Codex R33-3 (recontrole-pr33-8a0f803/lecture-tardive), repris tel quel.
+describe('lecture commencée avant la confirmation de la note', () => {
+  const lireSansDate = (i: number) =>
+    act(async () => source.lectures[i].resoudre({
+      data: [annonce('A', { delai_jours: 15 })],
+      error: null,
+    }));
+
+  it('une lecture de premier plan périmée ne retire pas la date confirmée', async () => {
+    await monter();
+    await lireSansDate(0);
+    await act(async () => h.presenter());
+    expect(source.notes).toHaveLength(1);
+
+    // La lecture démarre alors que la présentation est encore en cours.
+    await act(async () => source.premierPlan('active'));
+    expect(source.lectures).toHaveLength(2);
+    await act(async () => source.notes[0].resoudre({ data: '2026-11-22', error: null }));
+    expect(h.annonce?.date_effet).toBe('2026-11-22');
+
+    // La lecture a vu le serveur avant la présentation, mais arrive après sa confirmation.
+    await lireSansDate(1);
+    expect(h.annonce?.date_effet).toBe('2026-11-22');
+  });
+
+  it('une lecture de premier plan périmée ne rouvre pas une annonce fermée', async () => {
+    await monter();
+    await lireSansDate(0);
+    await act(async () => h.fermer());
+    expect(h.annonce).toBeNull();
+    await act(async () => source.premierPlan('active'));
+    expect(source.lectures).toHaveLength(2);
+    await act(async () => source.notes[0].resoudre({ data: '2026-11-22', error: null }));
+    await lireSansDate(1);
+    expect(h.annonce).toBeNull();
+  });
+});

@@ -39,6 +39,11 @@ Branche `feat/annonce-0-5`. Texte proposé à l'éditrice : `annonce-0.5-texte.m
   le site et l'application. Elle relit la file à chaque tour : une fermeture faite pendant l'envoi
   de « présentée » part à la suite, la note d'un nouveau compte aussi, sous son compte. Arrêt sur
   erreur réseau (reprise au retour du réseau ou au premier plan), sans nouvel essai en boucle.
+  Application (revue Codex R33-3) : quand le serveur confirme une date ou une fermeture pour le
+  compte actif, les lectures déjà en cours sont invalidées. Une lecture partie avant
+  l'acquittement (retour au premier plan pendant l'envoi) ne retire plus la date confirmée et ne
+  rouvre plus une annonce fermée. Le site n'a pas ce cas : il ne relit pas l'annonce côté
+  navigateur.
 - **Site** : bandeau en tête des pages d'un compte concerné (`components/AnnonceConditions.tsx`),
   liens vers les quatre textes et vers la version 0.4 ; la notification mène à `/conditions`.
 - **Application** : carte en tête de l'accueil (`components/AnnonceConditions.tsx`,

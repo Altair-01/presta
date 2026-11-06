@@ -76,11 +76,16 @@ export function useAnnonceConditions() {
         compte: () => compte.current,
         noter: async (note) => {
           const { resultat, date } = await noter(note);
-          // Date calculée sur la présentation enregistrée : elle remplace le délai affiché.
-          if (resultat === 'ok' && note.profil === compte.current)
+          if (resultat === 'ok' && note.profil === compte.current) {
+            // Une lecture partie avant cet acquittement décrit l'ancien état du serveur (sans date,
+            // ou annonce encore ouverte) : invalidée, elle ne retire ni la date ni la fermeture
+            // (revue Codex R33-3).
+            if (date || note.evenement === 'fermee') generation.current += 1;
+            // Date calculée sur la présentation enregistrée : elle remplace le délai affiché.
             setLue((l) =>
               l && l.profil === note.profil && l.annonce?.version === note.version ? { ...l, annonce: avecDateConfirmee(l.annonce, date) } : l,
             );
+          }
           return resultat;
         },
       });
