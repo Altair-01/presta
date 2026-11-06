@@ -126,3 +126,44 @@ describe('présentation', () => {
     expect(source.notes.map((n) => n.evenement)).toEqual(['fermee']);
   });
 });
+
+describe('file d’envoi (revue Codex R33-1)', () => {
+  const envoyees = () => source.notes.map((n) => `${n.pour}:${n.evenement}@${n.uid}`);
+
+  it('fermer pendant que « présentée » part : la fermeture part à la fin de cet envoi', async () => {
+    await monter();
+    await repondre(0, 'A');
+    await act(async () => h.presenter());
+    await act(async () => h.fermer());
+    expect(envoyees()).toEqual(['A:presentee@A']);
+    await act(async () => source.notes[0].resoudre({ error: null }));
+    expect(envoyees()).toEqual(['A:presentee@A', 'A:fermee@A']);
+    await act(async () => source.notes[1].resoudre({ error: null }));
+    expect(source.notes).toHaveLength(2);
+  });
+
+  it('note de B ajoutée pendant la fin de l’envoi de A : elle part sous B, et rien de A sous B', async () => {
+    await monter();
+    await repondre(0, 'A');
+    await act(async () => h.presenter());
+    await changerDeCompte('B');
+    await repondre(1, 'B');
+    await act(async () => h.presenter());
+    expect(envoyees()).toEqual(['A:presentee@A']);
+    await act(async () => source.notes[0].resoudre({ error: null }));
+    expect(envoyees()).toEqual(['A:presentee@A', 'B:presentee@B']);
+    expect(source.notes.filter((n) => n.pour !== n.uid)).toHaveLength(0);
+  });
+
+  it('erreur réseau pendant que la fermeture attend : arrêt, puis reprise au premier plan', async () => {
+    await monter();
+    await repondre(0, 'A');
+    await act(async () => h.presenter());
+    await act(async () => h.fermer());
+    await act(async () => source.notes[0].resoudre({ error: { code: 'reseau', hint: null } }));
+    // Pas de nouvel essai en boucle : la fermeture attend le retour au premier plan.
+    expect(source.notes).toHaveLength(1);
+    await act(async () => source.premierPlan('active'));
+    expect(envoyees()).toEqual(['A:presentee@A', 'A:fermee@A']);
+  });
+});

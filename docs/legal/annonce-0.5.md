@@ -31,6 +31,10 @@ Branche `feat/annonce-0-5`. Texte proposé à l'éditrice : `annonce-0.5-texte.m
 - **Changement de compte** : chaque lecture et chaque note portent leur compte ; une réponse
   arrivée après un changement de compte ou une déconnexion est ignorée, une note en attente d'un
   compte n'est jamais envoyée sous la session d'un autre (site : composant remonté par compte).
+- **File d'envoi** (revue Codex R33-1) : une seule boucle, `viderFile()` de `@presta/schemas`, pour
+  le site et l'application. Elle relit la file à chaque tour : une fermeture faite pendant l'envoi
+  de « présentée » part à la suite, la note d'un nouveau compte aussi, sous son compte. Arrêt sur
+  erreur réseau (reprise au retour du réseau ou au premier plan), sans nouvel essai en boucle.
 - **Site** : bandeau en tête des pages d'un compte concerné (`components/AnnonceConditions.tsx`),
   liens vers les quatre textes et vers la version 0.4 ; la notification mène à `/conditions`.
 - **Application** : carte en tête de l'accueil (`components/AnnonceConditions.tsx`,
@@ -38,17 +42,22 @@ Branche `feat/annonce-0-5`. Texte proposé à l'éditrice : `annonce-0.5-texte.m
 - **Version 0.4 consultable** : `/conditions/0.4`, `/confidentialite/0.4`, `/mentions-legales/0.4`
   (`docs/legal/archives/0.4/`, compilées par `scripts/juridique.mjs`, `VERSION_PRECEDENTE` dans
   `@presta/schemas`) ; `noindex`, canonique vers la version applicable, bandeau « version
-  précédente » et lien vers la 0.5. Texte de la dernière publication de la 0.4 (commit `6291152`,
-  hébergeur corrigé le 05/11/2026), identique au caractère près à ce que le site servait, sauf
-  ses deux liens vers `/confidentialite`, dirigés vers `/confidentialite/0.4`. Le détail des
+  précédente » et lien vers la 0.5. Texte **réellement publié** en dernier sous le numéro 0.4 : source `169843b`, que
+  le site compilait à l'identique (`4a674e8`, artefact publié `6aecd642…`). Comparé au texte
+  compilé de `4a674e8` : identique au caractère près pour les trois textes, une fois ramenés à
+  `/<texte>` les liens que l'archive dirige vers `/<texte>/0.4` (un dans les mentions, un dans les
+  CGU). La correction de l'hébergeur écrite le 05/11/2026 (commit `6291152`, Netlify et Vercel)
+  n'a **jamais été publiée** sous le numéro 0.4 : elle n'est pas dans l'archive, et le texte
+  applicable (0.5) la porte (revue Codex R33-2, 06/11/2026). Le détail des
   cookies n'existe qu'en 0.5. Ouvertes en mode « construction », comme les autres textes.
 - **Hors ligne** : la note attend en mémoire (aucune clé de stockage nouvelle, donc rien à ajouter
   au détail des cookies) et repart au retour du réseau (site) ou au premier plan (application).
 - **Builds déjà distribuées** (vérifié avec le code de `main`, edee681, sur simulateur) : pas de
   carte ; la notification `annonce` s'affiche dans la couleur de repli, et la toucher la marque lue
   sans rien ouvrir. Son texte dit donc où trouver les conditions, au lieu de « touchez pour lire ».
-- **Reste ouvert** : quelle version de la 0.4 archiver si l'avocat juge que la correction de
-  l'hébergeur du 05/11 en fait une autre (question 7 de `annonce-0.5-texte.md`) ; le suivi donne
+- **Reste ouvert** : la durée de mise en ligne de l'archive, et s'il faut signaler, à côté du
+  texte 0.4 tel que publié, que l'hébergeur qu'il nomme n'était plus exact (question 7 de
+  `annonce-0.5-texte.md`) ; le suivi donne
   des nombres, pas de date d'effet par compte. Essais menés sur la base locale (comptes jetables),
   pas sur le backend de recette distant.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajouterNote, assezVisible, noteDefinitive, notesDuCompte, texteAnnonce, type AnnonceAffichee } from './annonce';
+import { ajouterNote, assezVisible, noteDefinitive, notesDuCompte, texteAnnonce, viderFile, type AnnonceAffichee, type NoteAnnonce, type ResultatNote } from './annonce';
 
 const annonce: AnnonceAffichee = {
   version: '0.5',
@@ -61,5 +61,63 @@ describe('annonce des textes', () => {
     expect(assezVisible(-100, 200, 800)).toBe(true);
     expect(assezVisible(900, 200, 800)).toBe(false);
     expect(assezVisible(0, 0, 800)).toBe(false);
+  });
+});
+
+describe('viderFile (revue Codex R33-1)', () => {
+  const note = (profil: string, evenement: 'presentee' | 'fermee'): NoteAnnonce => ({ profil, version: '0.5', evenement });
+  function banc(compte: string | null, reponses: ResultatNote[]) {
+    const etat = { file: [] as NoteAnnonce[], compte, envoyees: [] as string[] };
+    const noter = async (n: NoteAnnonce) => {
+      etat.envoyees.push(`${n.profil}:${n.evenement}`);
+      return reponses.shift() ?? 'ok';
+    };
+    const vider = () => viderFile({ lire: () => etat.file, ecrire: (f) => void (etat.file = f), compte: () => etat.compte, noter });
+    return { etat, vider };
+  }
+
+  it('relit la file à chaque tour : une note ajoutée pendant un envoi part à la suite', async () => {
+    const { etat, vider } = banc(A, []);
+    etat.file = [note(A, 'presentee')];
+    const fin = vider();
+    etat.file = ajouterNote(etat.file, note(A, 'fermee'));
+    await fin;
+    expect(etat.envoyees).toEqual([`${A}:presentee`, `${A}:fermee`]);
+    expect(etat.file).toEqual([]);
+  });
+
+  it('erreur réseau sur le compte courant : arrêt, la note reste en attente', async () => {
+    const { etat, vider } = banc(A, ['reessayer']);
+    etat.file = [note(A, 'fermee')];
+    await vider();
+    expect(etat.envoyees).toEqual([`${A}:fermee`]);
+    expect(etat.file).toEqual([note(A, 'fermee')]);
+  });
+
+  it('compte changé pendant un envoi en échec : la note est abandonnée, celle du nouveau compte part', async () => {
+    const { etat, vider } = banc(A, ['reessayer']);
+    etat.file = [note(A, 'presentee')];
+    const fin = vider();
+    etat.compte = B;
+    etat.file = [...etat.file, note(B, 'presentee')];
+    await fin;
+    expect(etat.envoyees).toEqual([`${A}:presentee`, `${B}:presentee`]);
+    expect(etat.file).toEqual([]);
+  });
+
+  it('note définitive : retirée, la suite continue (pas de boucle sans fin)', async () => {
+    const { etat, vider } = banc(A, ['definitive', 'definitive']);
+    etat.file = [note(A, 'presentee'), { ...note(A, 'fermee'), version: '0.6' }];
+    await vider();
+    expect(etat.envoyees).toHaveLength(2);
+    expect(etat.file).toEqual([]);
+  });
+
+  it('sans compte : rien ne part', async () => {
+    const { etat, vider } = banc(null, []);
+    etat.file = [note(A, 'presentee')];
+    await vider();
+    expect(etat.envoyees).toEqual([]);
+    expect(etat.file).toEqual([]);
   });
 });

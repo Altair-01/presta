@@ -45,6 +45,34 @@ export function notesDuCompte(file: readonly NoteAnnonce[], profil: string | nul
   return profil ? file.filter((n) => n.profil === profil) : [];
 }
 
+export type ResultatNote = 'ok' | 'definitive' | 'reessayer';
+
+/**
+ * Envoie les notes en attente, une à une, dans l'ordre (revue Codex R33-1, 06/11/2026). La file est
+ * **relue à chaque tour** : une note ajoutée pendant un envoi (« fermée » pendant que « présentée »
+ * part, ou la note d'un nouveau compte pendant la fin de l'envoi de l'ancien) part à la suite, sans
+ * second appel. Seules les notes du compte courant partent. Sur une erreur réseau, on s'arrête
+ * (reprise au retour du réseau ou au premier plan) ; si la note en échec n'est plus au compte
+ * courant, elle est abandonnée et la suite continue. Chaque tour retire une note : pas de boucle sans
+ * fin. L'appelant garantit qu'un seul envoi tourne à la fois.
+ */
+export async function viderFile(o: {
+  lire: () => readonly NoteAnnonce[];
+  ecrire: (file: NoteAnnonce[]) => void;
+  compte: () => string | null;
+  noter: (note: NoteAnnonce) => Promise<ResultatNote>;
+}): Promise<void> {
+  for (;;) {
+    const file = notesDuCompte(o.lire(), o.compte());
+    o.ecrire(file);
+    const note = file[0];
+    if (!note) return;
+    const resultat = await o.noter(note);
+    if (resultat === 'reessayer' && note.profil === o.compte()) return;
+    o.ecrire(o.lire().filter((n) => n !== note));
+  }
+}
+
 /**
  * Part visible d'un élément dans la fenêtre : il compte pour « présenté » quand au moins la
  * moitié de sa hauteur est à l'écran.

@@ -154,6 +154,13 @@ test('version 0.4 consultable pendant la transition, sans passer pour la version
   await page.goto('/conditions/0.4');
   await expect(page.locator('article a[href="/confidentialite"]')).toHaveCount(0);
   await expect(page.locator('article a[href="/confidentialite/0.4"]').first()).toBeVisible();
+  // Le texte réellement publié sous 0.4 (revue Codex R33-2) : la correction de l'hébergeur écrite
+  // ensuite, jamais publiée sous ce numéro, n'y est pas.
+  for (const texte of ['mentions-legales', 'confidentialite']) {
+    await page.goto(`/${texte}/0.4`);
+    await expect(page.locator('article')).toContainText('Vercel Inc.');
+    await expect(page.locator('article')).not.toContainText('Netlify');
+  }
   // Une version inconnue n'existe pas ; le détail des cookies n'a pas de version précédente.
   for (const adresse of ['/conditions/9.9', '/cookies/0.4']) expect((await page.request.get(adresse)).status()).toBe(404);
 });

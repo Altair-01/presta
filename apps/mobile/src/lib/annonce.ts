@@ -5,9 +5,11 @@ import {
   ajouterNote,
   noteDefinitive,
   notesDuCompte,
+  viderFile,
   type AnnonceAffichee,
   type EvenementAnnonce,
   type NoteAnnonce,
+  type ResultatNote,
 } from '@presta/schemas';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
@@ -18,7 +20,7 @@ function build(): string | null {
   return n === undefined || n === null ? null : String(n).slice(0, 20);
 }
 
-async function noter(note: NoteAnnonce): Promise<'ok' | 'definitive' | 'reessayer'> {
+async function noter(note: NoteAnnonce): Promise<ResultatNote> {
   try {
     const { error } = await supabase.rpc('noter_annonce_conditions', {
       v: note.version,
@@ -63,13 +65,15 @@ export function useAnnonceConditions() {
     if (envoiEnCours.current) return;
     envoiEnCours.current = true;
     try {
-      attente.current = notesDuCompte(attente.current, compte.current);
-      for (const note of attente.current) {
-        // Le compte a changé pendant l'envoi : la suite n'est plus à lui.
-        if (note.profil !== compte.current) break;
-        if ((await noter(note)) === 'reessayer') break;
-        attente.current = attente.current.filter((n) => n !== note);
-      }
+      // File relue à chaque tour : une note ajoutée pendant l'envoi part à la suite (R33-1).
+      await viderFile({
+        lire: () => attente.current,
+        ecrire: (file) => {
+          attente.current = file;
+        },
+        compte: () => compte.current,
+        noter,
+      });
     } finally {
       envoiEnCours.current = false;
     }

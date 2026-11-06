@@ -92,9 +92,11 @@ applies to new accounts. Read version 0.5*).
    « présentés »).
 7. **Version 0.4 consultable** pendant la transition (demandé dans `annonce-0.5.md`) : elle est
    prête sur `/conditions/0.4`, `/confidentialite/0.4` et `/mentions-legales/0.4`, non indexée.
-   Texte archivé : la dernière publication de la 0.4, avec l'hébergeur corrigé le 5 novembre
-   (Netlify, Vercel) sous le même numéro de version. Faut-il plutôt archiver le texte d'avant la
-   correction, ou les deux ? Combien de temps la garder en ligne ?
+   Texte archivé : celui que le site a réellement publié en dernier sous le numéro 0.4 (Vercel
+   comme hébergeur du site). La correction écrite le 5 novembre (Netlify, Vercel) n'a jamais été
+   publiée sous ce numéro et n'est pas dans l'archive ; la 0.5 la porte. Faut-il signaler, à côté
+   de l'archive, que l'hébergeur qu'elle nomme n'était plus exact depuis le 3 novembre ? Combien
+   de temps la garder en ligne ?
 
 ## Une fois validé
 

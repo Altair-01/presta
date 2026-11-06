@@ -218,8 +218,7 @@ chose est inscrite dans un journal inaltérable (auteur, date, motif, adresse IP
 | Destinataire | Rôle | Où sont les données |
 |---|---|---|
 | **Supabase Inc.** | Base de données, authentification, stockage des fichiers | Allemagne (Francfort, serveurs Amazon Web Services) |
-| **Netlify, Inc.** | Hébergement du site : il reçoit chaque requête (adresse IP, page demandée, cookies du site, données des formulaires) | États-Unis (fonctions du site exécutées dans l'Ohio) ; pages diffusées par un réseau mondial |
-| **Vercel Inc.** | Second hébergeur du site, qui peut le servir à la place de Netlify (mêmes données) ; mesure de sa fréquentation et de sa rapidité, sans cookie (2.5) | Société aux États-Unis ; fonctions du site à Francfort (Allemagne) lorsqu'il le sert ; pages diffusées par un réseau mondial ; mesures : [LIEU À CONFIRMER] |
+| **Vercel Inc.** | Hébergement du site ; mesure de sa fréquentation et de sa rapidité, sans cookie (2.5) | Allemagne (Francfort) ; pages publiques diffusées par un réseau mondial ; mesures : [LIEU À CONFIRMER] |
 | **Cloudflare, Inc.** | Vérification anti-robot (Turnstile) des formulaires d'inscription, de connexion et de mot de passe oublié, sur le site et dans les applications : adresse IP et caractéristiques techniques du navigateur ou du téléphone, le temps de la vérification. Ni votre adresse e-mail ni votre mot de passe | États-Unis ; réseau mondial |
 | **Resend** | Envoi des e-mails de compte (confirmation d'adresse, mot de passe oublié, code de confirmation) et des e-mails de réservation (nom de l'interlocuteur, prestation, date, lieu, prix) | Irlande |
 | **IONOS SE** | Messagerie contact@prestakonnect.com | Union européenne |
@@ -238,15 +237,10 @@ administratives lorsque la loi l'impose.
 > enregistré tel que vous le donnez, sans vérification, et un numéro ne peut servir qu'à un seul
 > compte (17/10/2026).
 
-> **Correction factuelle du 05/11/2026** (hébergeur du site, Netlify depuis le 03/11/2026) : seules
-> les lignes Netlify et Vercel de la section 5 et la phrase sur le site de la section 6 changent ;
-> version 0.4 inchangée, aucune nouvelle acceptation demandée (décision de l'éditrice).
-
 ## 6. Transferts hors du Sénégal
 
 Vos données sont hébergées **hors du Sénégal**, principalement dans l'Union européenne
-(Allemagne, Irlande). Le site lui-même est servi par Netlify, société américaine, dont les
-fonctions s'exécutent aux États-Unis : chaque requête faite au site y passe. Les notifications, ainsi que la vérification anti-robot des formulaires
+(Allemagne, Irlande). Les notifications, ainsi que la vérification anti-robot des formulaires
 d'identification (Cloudflare), passent par des services situés aux États-Unis. Les mesures de
 fréquentation et de rapidité du site (2.5) sont traitées par Vercel, société américaine,
 [LIEU À CONFIRMER].

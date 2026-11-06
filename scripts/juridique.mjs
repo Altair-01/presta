@@ -57,8 +57,10 @@ if (declaree !== version.numero) {
 
 // Versions précédentes (docs/legal/archives/<x.y>/, 06/11/2026) : consultables pendant la transition
 // vers la version applicable (docs/legal/annonce-0.5.md), aux adresses /<texte>/<x.y>. Le texte est
-// celui de la dernière publication de la version ; seuls ses liens vers un autre texte juridique
-// restent dans la même version (une archive ne renvoie pas vers la version suivante).
+// celui que le site a réellement servi en dernier sous ce numéro (0.4 : source 169843b, compilée à
+// l'identique dans 4a674e8) — une correction écrite ensuite sans être publiée n'y entre pas (revue
+// Codex R33-2). Seuls ses liens vers un autre texte juridique restent dans la même version (une
+// archive ne renvoie pas vers la version suivante).
 const archives = {};
 const dossierArchives = join(racine, 'docs/legal/archives');
 if (existsSync(dossierArchives)) {

@@ -5,16 +5,17 @@ import {
   adresseTexteJuridique,
   ajouterNote,
   noteDefinitive,
-  notesDuCompte,
+  viderFile,
   texteAnnonce,
   VERSION_PRECEDENTE,
   type AnnonceAffichee,
   type EvenementAnnonce,
   type NoteAnnonce,
+  type ResultatNote,
 } from '@presta/schemas';
 import { useFormats, useLangue, useT } from './Langue';
 
-async function noter(note: NoteAnnonce): Promise<'ok' | 'definitive' | 'reessayer'> {
+async function noter(note: NoteAnnonce): Promise<ResultatNote> {
   try {
     // Client chargé à la demande, seulement pour un compte qui a une annonce à voir.
     const { supabaseNavigateur } = await import('@/lib/supabase/client');
@@ -50,16 +51,29 @@ export function AnnonceConditions({ annonce, profil }: { annonce: AnnonceAffiche
   const envoiEnCours = useRef(false);
   const presentee = useRef(false);
   const section = useRef<HTMLElement>(null);
+  // Composant démonté (changement de compte : `key`) : un envoi encore en vol s'arrête après la
+  // note en cours ; rien de ce compte ne part plus sous la session suivante.
+  const monte = useRef(true);
+  useEffect(() => {
+    monte.current = true;
+    return () => {
+      monte.current = false;
+    };
+  }, []);
 
   const vider = useCallback(async () => {
     if (envoiEnCours.current) return;
     envoiEnCours.current = true;
     try {
-      attente.current = notesDuCompte(attente.current, profil);
-      for (const note of attente.current) {
-        if ((await noter(note)) === 'reessayer') break;
-        attente.current = attente.current.filter((n) => n !== note);
-      }
+      // File relue à chaque tour : une note ajoutée pendant l'envoi part à la suite (R33-1).
+      await viderFile({
+        lire: () => attente.current,
+        ecrire: (file) => {
+          attente.current = file;
+        },
+        compte: () => (monte.current ? profil : null),
+        noter,
+      });
     } finally {
       envoiEnCours.current = false;
     }
