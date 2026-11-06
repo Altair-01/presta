@@ -40,6 +40,8 @@ export default function Parametres() {
       'report.max_par_reservation': t('Reports acceptés au plus par réservation'),
       'report.validite_heures': t('Durée de validité d’une proposition de report (heures)'),
       'reservation.expiration_active': t('Expiration automatique des demandes dépassées (0 : non, 1 : oui ; seulement quand plus aucune version 27 ou antérieure de l’appli n’est utilisée)'),
+      'disponibilites.ouverture_defaut': t('Ouverture supposée d’un prestataire sans horaires publiés (minutes depuis minuit, 480 = 08:00)'),
+      'disponibilites.fermeture_defaut': t('Fermeture supposée d’un prestataire sans horaires publiés (minutes depuis minuit, 1200 = 20:00)'),
       'report.propositions_max': t('Propositions de report au plus par réservation (tous statuts)'),
       'moderation.signalements_par_jour': t('Signalements par personne et par jour'),
       'messagerie.messages_par_minute': t('Messages qu’une personne peut envoyer par minute'),

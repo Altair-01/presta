@@ -42,6 +42,16 @@ const ERREURS: Record<string, string> = {
   propre_fiche: t('Vous ne pouvez pas réserver votre propre fiche.'),
 };
 
+/**
+ * Date de livraison : une livraison n'occupe pas de créneau, un jour « complet » reste donc
+ * choisissable ; un jour fermé ou passé, non (07/11/2026, le serveur refuse aussi un jour fermé).
+ */
+function joursDeLivraison(jours: Record<string, JourCalendrier>): Record<string, JourCalendrier> {
+  const r: Record<string, JourCalendrier> = {};
+  for (const [cle, j] of Object.entries(jours)) r[cle] = j.etat === 'pris' ? { ...j, etat: 'libre' } : j;
+  return r;
+}
+
 /** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */
 function jourLocal(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -85,9 +95,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   const livraison = p.forme === 'delai';
   const rendezVous = p.forme === 'creneau';
-  // Une date de livraison n'est pas un rendez-vous : le calendrier du
-  // prestataire ne s'applique pas, tout jour à venir se choisit.
-  const joursAffiches: Record<string, JourCalendrier> | null = livraison ? null : jours;
+  // Une date de livraison n'est pas un rendez-vous : aucune heure, et un jour « complet » se
+  // choisit ; les jours fermés du prestataire restent exclus. `null` tant que le mois charge.
+  const joursAffiches = useMemo(() => (jours && livraison ? joursDeLivraison(jours) : jours), [jours, livraison]);
   // La même prestation à intervalle régulier : ménage du mardi, cours du samedi.
   const serieOuverte = p.accepte_recurrence && !urgence && !livraison && periode === 'journee';
   const serie = serieOuverte && repetition ? { frequence: repetition, occurrences: fois } : null;
@@ -334,8 +344,6 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                 fin={fin}
                 onChoisir={choisir}
                 onMois={changerMois}
-                toutSelectionnable={livraison}
-                sansLegende={livraison}
               />
               {rendezVous && debut ? (
                 heures.length > 0 ? (

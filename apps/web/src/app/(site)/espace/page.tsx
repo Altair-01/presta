@@ -18,8 +18,8 @@ function Preparation({ moi }: { moi: User }) {
     { titre: t('Ma fiche'), href: '/espace/fiche', etat: d.fiche ? 'fait' : 'a_faire', detail: d.fiche ? t('Créée') : t('À créer') },
     { titre: t('Mes prestations'), href: '/espace/prestations', etat: !d.fiche ? 'bloque' : d.prestations === undefined ? 'inconnu' : d.prestations > 0 ? 'fait' : 'a_faire',
       detail: !d.fiche ? t('Créez d’abord votre fiche') : d.prestations === undefined ? inconnu : d.prestations === 0 ? t('Aucune active') : d.prestations === 1 ? t('1 active') : t('{n} actives', { n: d.prestations }) },
-    { titre: t('Mes disponibilités'), href: '/espace/disponibilites', etat: !d.fiche ? 'bloque' : d.horaires === undefined ? 'inconnu' : d.horaires ? 'fait' : 'conseille',
-      detail: !d.fiche ? t('Créez d’abord votre fiche') : d.horaires === undefined ? inconnu : d.horaires ? t('Horaires publiés') : t('Vos jours s’affichent « À confirmer » aux clients.') },
+    { titre: t('Mes disponibilités'), href: '/espace/disponibilites', etat: !d.fiche ? 'bloque' : d.horaires === undefined ? 'inconnu' : d.horaires ? 'fait' : 'a_faire',
+      detail: !d.fiche ? t('Créez d’abord votre fiche') : d.horaires === undefined ? inconnu : d.horaires ? t('Horaires publiés') : t('Publiez vos jours et heures d’ouverture : sans eux, vos jours s’affichent « À confirmer » aux clients.') },
     { titre: t('Vérification'), href: '/espace/verification', etat: !d.fiche ? 'bloque' : d.fiche.verifie ? 'fait' : d.dossier === undefined ? 'inconnu' : verificationAClarifier ? 'a_clarifier' : d.dossier === 'soumise' ? 'en_cours' : 'a_faire',
       detail: !d.fiche ? t('Créez d’abord votre fiche') : d.fiche.verifie ? t('Vérifiée') : d.dossier === undefined ? inconnu : verificationAClarifier ? t('Votre fiche n’est plus vérifiée, mais votre ancien dossier reste validé. Contactez l’équipe pour connaître la suite.') : d.dossier === 'soumise' ? t('En cours d’examen') : d.dossier === 'refusee' ? t('À corriger') : t('À compléter') },
   ];

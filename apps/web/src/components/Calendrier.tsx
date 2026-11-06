@@ -8,7 +8,9 @@ import { useOutils } from './Langue';
 
 /**
  * Mois du prestataire : jours libres, complets, fermés. `toutSelectionnable`
- * ignore son planning (une date de livraison n'est pas un rendez-vous).
+ * ignore son planning (le prestataire qui règle ses exceptions). `livraison` : une
+ * date de livraison n'occupe pas de créneau, un jour complet se choisit, un jour
+ * fermé non (07/11/2026, le serveur le refuse aussi).
  */
 export function Calendrier({
   prestataireId,
@@ -17,6 +19,7 @@ export function Calendrier({
   onChoisir,
   onJours,
   toutSelectionnable = false,
+  livraison = false,
   recharge = 0,
   depart,
 }: {
@@ -28,6 +31,7 @@ export function Calendrier({
   onChoisir: (jour: string) => void;
   onJours?: (jours: Record<string, JourCalendrier>) => void;
   toutSelectionnable?: boolean;
+  livraison?: boolean;
   recharge?: number;
 }) {
   const o = useOutils();
@@ -115,7 +119,7 @@ export function Calendrier({
             ? jour >= aujourdhui
               ? 'libre'
               : 'passe'
-            : (jours?.[jour] ? etatAffiche(jours[jour]) : null) ?? 'passe';
+            : (jours?.[jour] ? etatAffiche(livraison && jours[jour].etat === 'pris' ? { ...jours[jour], etat: 'libre' } : jours[jour]) : null) ?? 'passe';
           const choisi = jour === debut || jour === fin || (debut && fin && jour > debut && jour < fin);
           const libelle = {
             libre: o.t('libre'),
@@ -145,7 +149,7 @@ export function Calendrier({
           {jours && Object.values(jours).some((j) => etatAffiche(j) === 'a_confirmer') ? (
             <span className="libre a_confirmer">{o.t('à confirmer')}</span>
           ) : null}
-          <span className="pris">{o.t('déjà réservé')}</span>
+          {!livraison ? <span className="pris">{o.t('déjà réservé')}</span> : null}
           <span className="ferme">{o.t('fermé')}</span>
         </p>
       ) : null}

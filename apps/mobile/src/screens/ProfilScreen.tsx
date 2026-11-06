@@ -77,7 +77,7 @@ function PreparationActivite({ fiche, statutDossier, preparation, onReessayer }:
     ajouterPrestation: t('Ce que vos clients peuvent réserver'),
     horairesPublies: t('Horaires publiés'),
     horairesAbsents: t('Sans horaires'),
-    aConfirmer: t('Vos jours s’affichent « À confirmer » aux clients.'),
+    aConfirmer: t('Publiez vos jours et heures d’ouverture : sans eux, vos jours s’affichent « À confirmer » aux clients.'),
     verifiee: t('Vérifiée'),
     dossier: LIBELLES_STATUT_VERIFICATION,
     invisible: t('Les clients voient votre fiche une fois vérifiée par l’équipe.'),

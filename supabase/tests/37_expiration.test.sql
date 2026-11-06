@@ -21,6 +21,11 @@ set local role authenticated;
 insert into public.reservations (id, prestataire_id, client_id, date_evenement) values
   ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', current_date + 2),
   ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', current_date + 9);
+-- Un horaire à minuit (commencé à toute heure du jour de l'essai) : hors de la plage par défaut
+-- (08:00–20:00, 20261107100000), ouverte ici dès minuit.
+reset role;
+update public.parametres set valeur = '0' where cle = 'disponibilites.ouverture_defaut';
+set local role authenticated;
 insert into public.reservations (id, prestataire_id, client_id, date_evenement, type_creneau, heure_debut, duree_heures) values
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', current_date + 3, 'horaire', '00:00', 1);
 select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);

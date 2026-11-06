@@ -19,7 +19,7 @@ describe('préparation du prestataire', () => {
   });
 
   it('fiche créée : prestations à ajouter d’abord, horaires conseillés, dossier à compléter', () => {
-    expect(etats(base)).toEqual([['fiche', 'fait'], ['prestations', 'a_faire'], ['disponibilites', 'conseille'], ['verification', 'a_faire']]);
+    expect(etats(base)).toEqual([['fiche', 'fait'], ['prestations', 'a_faire'], ['disponibilites', 'a_faire'], ['verification', 'a_faire']]);
     expect(prochaineEtape(etapesPreparation(base, l))?.cle).toBe('prestations');
   });
 
@@ -63,8 +63,8 @@ describe('préparation du prestataire', () => {
     expect(etapesPreparation({ ...base, fiche: { verifie: true }, statutDossier: undefined }, l)[3]).toMatchObject({ etat: 'fait' });
   });
 
-  it('seuls les horaires manquent : ils sont proposés, sans être présentés comme obligatoires', () => {
+  it('seuls les horaires manquent : ils sont demandés (07/11/2026)', () => {
     const e = etapesPreparation({ ...base, fiche: { verifie: true }, prestationsActives: 1, horairesPublies: false }, l);
-    expect(prochaineEtape(e)).toMatchObject({ cle: 'disponibilites', etat: 'conseille', detail: 'À confirmer' });
+    expect(prochaineEtape(e)).toMatchObject({ cle: 'disponibilites', etat: 'a_faire', detail: 'À confirmer' });
   });
 });
