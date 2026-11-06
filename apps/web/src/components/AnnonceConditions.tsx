@@ -4,6 +4,8 @@ import Link from 'next/link';
 import {
   adresseTexteJuridique,
   ajouterNote,
+  avecDateConfirmee,
+  echeanceAnnonce,
   noteDefinitive,
   viderFile,
   texteAnnonce,
@@ -15,11 +17,12 @@ import {
 } from '@presta/schemas';
 import { useFormats, useLangue, useT } from './Langue';
 
-async function noter(note: NoteAnnonce): Promise<ResultatNote> {
+/** Résultat de la note, et la date d'effet que le serveur en tire (présentation enregistrée). */
+async function noter(note: NoteAnnonce): Promise<{ resultat: ResultatNote; date: string | null }> {
   try {
     // Client chargé à la demande, seulement pour un compte qui a une annonce à voir.
     const { supabaseNavigateur } = await import('@/lib/supabase/client');
-    const { error } = await supabaseNavigateur().rpc('noter_annonce_conditions', {
+    const { data, error } = await supabaseNavigateur().rpc('noter_annonce_conditions', {
       v: note.version,
       evenement: note.evenement,
       canal: 'site',
@@ -27,10 +30,10 @@ async function noter(note: NoteAnnonce): Promise<ResultatNote> {
       // compte dans un autre onglet, file hors ligne).
       pour: note.profil,
     });
-    if (!error) return 'ok';
-    return noteDefinitive(error) ? 'definitive' : 'reessayer';
+    if (!error) return { resultat: 'ok', date: typeof data === 'string' ? data : null };
+    return { resultat: noteDefinitive(error) ? 'definitive' : 'reessayer', date: null };
   } catch {
-    return 'reessayer';
+    return { resultat: 'reessayer', date: null };
   }
 }
 
@@ -47,6 +50,8 @@ export function AnnonceConditions({ annonce, profil }: { annonce: AnnonceAffiche
   const langue = useLangue();
   const { locale } = useFormats();
   const [fermee, setFermee] = useState(false);
+  // Date d'effet rendue par la note : seule date calendaire annoncée pour un délai relatif.
+  const [confirmee, setConfirmee] = useState<{ version: string; date: string | null } | null>(null);
   const attente = useRef<NoteAnnonce[]>([]);
   const envoiEnCours = useRef(false);
   const presentee = useRef(false);
@@ -72,7 +77,11 @@ export function AnnonceConditions({ annonce, profil }: { annonce: AnnonceAffiche
           attente.current = file;
         },
         compte: () => (monte.current ? profil : null),
-        noter,
+        noter: async (note) => {
+          const { resultat, date } = await noter(note);
+          if (resultat === 'ok' && monte.current && note.profil === profil) setConfirmee({ version: note.version, date });
+          return resultat;
+        },
       });
     } finally {
       envoiEnCours.current = false;
@@ -125,9 +134,11 @@ export function AnnonceConditions({ annonce, profil }: { annonce: AnnonceAffiche
 
   if (!annonce || fermee) return null;
   const { titre, corps } = texteAnnonce(annonce, langue);
-  const dateEffet = annonce.date_effet
-    ? new Date(`${annonce.date_effet}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
-    : null;
+  const echeance = echeanceAnnonce(confirmee?.version === annonce.version ? avecDateConfirmee(annonce, confirmee.date) : annonce);
+  const dateEffet =
+    echeance.genre === 'date'
+      ? new Date(`${echeance.date}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+      : null;
 
   return (
     <section ref={section} className="annonce-conditions" aria-labelledby="annonce-conditions-titre" data-version={annonce.version}>
@@ -137,7 +148,11 @@ export function AnnonceConditions({ annonce, profil }: { annonce: AnnonceAffiche
         <p className="annonce-conditions-date">
           {dateEffet
             ? t('Version {version}, en vigueur pour votre compte le {date}.', { version: annonce.version, date: dateEffet })
-            : t('Version {version} : la date d’entrée en vigueur pour votre compte vous sera communiquée.', { version: annonce.version })}
+            : echeance.genre === 'delai'
+              ? echeance.jours > 1
+                ? t('Version {version}, en vigueur pour votre compte {jours} jours après la première présentation de cette annonce.', { version: annonce.version, jours: echeance.jours })
+                : t('Version {version}, en vigueur pour votre compte {jours} jour après la première présentation de cette annonce.', { version: annonce.version, jours: echeance.jours })
+              : t('Version {version} : la date d’entrée en vigueur pour votre compte vous sera communiquée.', { version: annonce.version })}
         </p>
         <nav aria-label={t('Textes de la version {version}', { version: annonce.version })} className="annonce-conditions-liens">
           <Link className="lien" href={adresseTexteJuridique('', 'conditions', langue)}>{t('Conditions')}</Link>

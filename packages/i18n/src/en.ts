@@ -2524,5 +2524,7 @@ export const en: Record<string, string> = {
   'Lire la version {version}': 'Read version {version}',
   'version {version}': 'version {version}',
   'Version {version} : la date d’entrée en vigueur pour votre compte vous sera communiquée.': 'Version {version}: the effective date for your account will be communicated to you.',
+  'Version {version}, en vigueur pour votre compte {jours} jours après la première présentation de cette annonce.': 'Version {version}, effective for your account {jours} days after this notice is first shown to you.',
+  'Version {version}, en vigueur pour votre compte {jours} jour après la première présentation de cette annonce.': 'Version {version}, effective for your account {jours} day after this notice is first shown to you.',
   'Textes de la version {version}': 'Version {version} documents',
 };

@@ -43,10 +43,14 @@ montre que la notification.
 
 | Cas | Français | Anglais |
 |---|---|---|
-| Date arbitrée (fixe, ou délai depuis la première présentation) | Version 0.5, en vigueur pour votre compte le 21 novembre 2026. | Version 0.5, effective for your account on 21 November 2026. |
+| Date fixe, ou délai une fois la première présentation **enregistrée par le serveur** | Version 0.5, en vigueur pour votre compte le 21 novembre 2026. | Version 0.5, effective for your account on 21 November 2026. |
+| Délai, présentation pas encore enregistrée (premier affichage, hors ligne) | Version 0.5, en vigueur pour votre compte 15 jours après la première présentation de cette annonce. | Version 0.5, effective for your account 15 days after this notice is first shown to you. |
 | Repli (ne doit pas paraître en production : la publication est refusée sans date) | Version 0.5 : la date d'entrée en vigueur pour votre compte vous sera communiquée. | Version 0.5: the effective date for your account will be communicated to you. |
 
-*La date du premier cas est un exemple : le jour de la première présentation + 15 jours.*
+*La date du premier cas est un exemple : le jour (à Dakar) de la première présentation + 15 jours.
+Avec un délai, aucune date calendaire n'est annoncée avant que le serveur ait enregistré la
+présentation : une annonce chargée avant minuit et vue après aurait annoncé la veille. La date
+s'affiche dès que le serveur confirme la présentation (revue du 06/11/2026).*
 
 ### Liens
 

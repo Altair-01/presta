@@ -16,7 +16,8 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 vi.mock('next/link', () => ({ default: 'a' }));
-vi.mock('./Langue', () => ({ useT: () => (s: string) => s, useLangue: () => 'fr', useFormats: () => ({ locale: 'fr-FR' }) }));
+vi.mock('./Langue', () => ({
+  useT: () => (s: string, p?: Record<string, unknown>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(p?.[k])), useLangue: () => 'fr', useFormats: () => ({ locale: 'fr-FR' }) }));
 
 import { AnnonceConditions } from './AnnonceConditions';
 
@@ -26,7 +27,8 @@ Object.assign(globalThis, {
   addEventListener: (type: string, f: () => void) => type === 'online' && source.enLigne.push(f),
   removeEventListener: (type: string, f: () => void) => type === 'online' && (source.enLigne = source.enLigne.filter((g) => g !== f)),
 });
-const annonce = { version: '0.5', titre_fr: 'T', titre_en: 'T', corps_fr: 'C', corps_en: 'C', date_effet: null };
+const base = { version: '0.5', titre_fr: 'T', titre_en: 'T', corps_fr: 'C', corps_en: 'C', date_effet: null as string | null, delai_jours: null as number | null };
+let annonce = base;
 let rendu: ReactTestRenderer;
 /** Le layout remonte le bandeau à chaque compte (`key`). */
 const bandeau = (profil: string) => createElement(AnnonceConditions, { key: profil, annonce, profil });
@@ -36,6 +38,7 @@ const resoudre = (i: number, r: unknown) => act(async () => source.notes[i].reso
 const envoyees = () => source.notes.map((n) => `${n.pour}:${n.evenement}@${n.session}`);
 
 beforeEach(() => {
+  annonce = base;
   source.session = 'A';
   source.notes = [];
   source.enLigne = [];
@@ -75,5 +78,35 @@ describe('file d’envoi du bandeau', () => {
     expect(source.notes).toHaveLength(1);
     await act(async () => source.enLigne.forEach((f) => f()));
     expect(envoyees()).toEqual(['A:presentee@A', 'A:fermee@A']);
+  });
+});
+
+describe('date d’effet affichée (revue du 06/11/2026)', () => {
+  const ligne = () => rendu.root.findByProps({ className: 'annonce-conditions-date' }).props.children as string;
+
+  it('délai relatif, chargée avant minuit à Dakar et présentée après : le délai, puis la date du serveur', async () => {
+    // Lue à 23 h 59 : le serveur ne donne pas de date tant que la présentation n'est pas enregistrée.
+    annonce = { ...base, delai_jours: 15 };
+    await monter('A');
+    expect(ligne()).toBe('Version 0.5, en vigueur pour votre compte 15 jours après la première présentation de cette annonce.');
+    expect(ligne()).not.toMatch(/novembre/);
+    // Présentation enregistrée à 0 h 00 01 : la note rend le 22, jamais le 21 de la veille.
+    await resoudre(0, { data: '2026-11-22', error: null });
+    expect(ligne()).toBe('Version 0.5, en vigueur pour votre compte le 22 novembre 2026.');
+  });
+
+  it('délai relatif, note en échec (hors ligne) : toujours le délai, aucune date supposée', async () => {
+    annonce = { ...base, delai_jours: 15 };
+    await monter('A');
+    await resoudre(0, { error: { code: 'reseau', hint: null } });
+    expect(ligne()).toMatch(/jours après la première présentation/);
+  });
+
+  it('date fixe : annoncée avant comme après la présentation', async () => {
+    annonce = { ...base, date_effet: '2026-11-30' };
+    await monter('A');
+    expect(ligne()).toBe('Version 0.5, en vigueur pour votre compte le 30 novembre 2026.');
+    await resoudre(0, { data: '2026-11-30', error: null });
+    expect(ligne()).toBe('Version 0.5, en vigueur pour votre compte le 30 novembre 2026.');
   });
 });

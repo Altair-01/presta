@@ -29,13 +29,18 @@ vi.mock('@react-navigation/native', () => ({ useIsFocused: () => source.focus })
 vi.mock('./Typo', () => ({ Typo: 'Typo' }));
 vi.mock('./Button', () => ({ Button: 'Button' }));
 vi.mock('../theme', () => ({ radius: {}, spacing: {}, useTheme: () => ({ c: new Proxy({}, { get: () => '#000' }) }) }));
-vi.mock('../lib/langue', () => ({ langue: () => 'fr', locale: () => 'fr-FR', t: (s: string) => s }));
+vi.mock('../lib/langue', () => ({
+  langue: () => 'fr',
+  locale: () => 'fr-FR',
+  t: (s: string, p?: Record<string, unknown>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(p?.[k])),
+}));
 vi.mock('../lib/juridique', () => ({ ouvrirTexteJuridique: vi.fn() }));
 
 import { AnnonceConditions } from './AnnonceConditions';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-const annonce = { version: '0.5', titre_fr: 'T', titre_en: 'T', corps_fr: 'C', corps_en: 'C', date_effet: null };
+const base = { version: '0.5', titre_fr: 'T', titre_en: 'T', corps_fr: 'C', corps_en: 'C', date_effet: null as string | null, delai_jours: null as number | null };
+let annonce = base;
 let rendu: ReactTestRenderer;
 let presentee: ReturnType<typeof vi.fn<() => void>>;
 
@@ -51,6 +56,7 @@ const rerendre = (verification = 0) => act(async () => rendu.update(element(veri
 const repondre = () => act(async () => source.mesures.splice(0).forEach((cb) => cb(0, 100, 380, 300)));
 
 beforeEach(() => {
+  annonce = base;
   source.focus = true;
   source.etat = 'active';
   source.mesures = [];
@@ -98,5 +104,32 @@ describe('présentation réelle', () => {
     await rerendre(1);
     await repondre();
     expect(presentee).toHaveBeenCalled();
+  });
+});
+
+describe('ligne de date', () => {
+  const ligne = () => rendu.root.findByProps({ chiffres: true }).props.children as string;
+
+  it('délai relatif sans présentation enregistrée : le délai, aucune date calendaire', async () => {
+    annonce = { ...base, delai_jours: 15 };
+    await monter();
+    expect(ligne()).toBe('Version 0.5, en vigueur pour votre compte 15 jours après la première présentation de cette annonce.');
+  });
+
+  it('délai d’un jour : au singulier', async () => {
+    annonce = { ...base, delai_jours: 1 };
+    await monter();
+    expect(ligne()).toMatch(/1 jour après/);
+  });
+
+  it('date donnée par le serveur (fixe, ou présentation enregistrée) : la date', async () => {
+    annonce = { ...base, date_effet: '2026-11-30' };
+    await monter();
+    expect(ligne()).toBe('Version 0.5, en vigueur pour votre compte le 30 novembre 2026.');
+  });
+
+  it('ni date ni délai : la date sera communiquée', async () => {
+    await monter();
+    expect(ligne()).toMatch(/vous sera communiquée/);
   });
 });

@@ -116,13 +116,31 @@ as $$
 $$;
 revoke all on function public.annonce_concerne(uuid, text) from public, anon, authenticated;
 
+-- ─── Date d'effet d'un compte ──────────────────────────────────────────────
+-- La date fixe arbitrée ; sinon le jour (à Dakar) de la première présentation **enregistrée**,
+-- plus le délai ; sinon nulle. Tant que la présentation n'est pas enregistrée, un délai relatif ne
+-- donne aucune date : les écrans annoncent le délai, jamais une date calendaire supposée (une
+-- annonce chargée avant minuit et vue après aurait affiché la veille ; revue du 06/11/2026).
+create or replace function public.annonce_date_effet(date_fixe date, delai integer, presentee timestamptz)
+returns date
+language sql
+immutable
+set timezone = 'Africa/Dakar'
+as $$
+  select coalesce(date_fixe,
+                  case when delai is not null and presentee is not null
+                       then (presentee at time zone 'Africa/Dakar')::date + delai end);
+$$;
+revoke all on function public.annonce_date_effet(date, integer, timestamptz) from public, anon, authenticated;
+
 -- ─── Ce que voit la personne connectée ─────────────────────────────────────
--- La dernière annonce publiée qui la concerne et qu'elle n'a pas fermée. date_effet : la date
--- fixe arbitrée, sinon première présentation + délai, sinon nulle (« communiquée prochainement »).
+-- La dernière annonce publiée qui la concerne et qu'elle n'a pas fermée. date_effet : voir
+-- annonce_date_effet ; delai_jours : le délai relatif, que les écrans annoncent tant que la
+-- présentation n'est pas enregistrée (date_effet nulle).
 create or replace function public.mon_annonce_conditions()
 returns table (
   version text, date_version date, titre_fr text, titre_en text, corps_fr text, corps_en text,
-  date_effet date, presentee_le timestamptz
+  date_effet date, presentee_le timestamptz, delai_jours integer
 )
 language sql
 stable
@@ -131,12 +149,9 @@ set search_path = public
 set timezone = 'Africa/Dakar'
 as $$
   select a.version, a.date_version, a.titre_fr, a.titre_en, a.corps_fr, a.corps_en,
-         -- Délai compté depuis la première présentation ; pas encore présentée, elle l'est à
-         -- cet affichage : aujourd'hui, à Dakar.
-         coalesce(a.date_effet,
-                  case when a.delai_jours is not null
-                       then (coalesce(p.presentee_le, now()) at time zone 'Africa/Dakar')::date + a.delai_jours end),
-         p.presentee_le
+         public.annonce_date_effet(a.date_effet, a.delai_jours, p.presentee_le),
+         p.presentee_le,
+         case when a.date_effet is null then a.delai_jours end
     from public.annonces_conditions a
     left join public.annonces_presentations p
       on p.version = a.version and p.profil_id = (select auth.uid())
@@ -152,17 +167,20 @@ revoke all on function public.mon_annonce_conditions() from public, anon;
 grant execute on function public.mon_annonce_conditions() to authenticated;
 
 -- Présentée (la première fois compte, une seule fois, tous appareils confondus) ou fermée.
--- Rejouable sans effet. N'écrit rien d'autre que annonces_presentations.
+-- Rejouable sans effet. N'écrit rien d'autre que annonces_presentations. Rend la date d'effet du
+-- compte, calculée sur la présentation enregistrée : les écrans l'affichent telle quelle.
 create or replace function public.noter_annonce_conditions(v text, evenement text, canal text, pour uuid,
                                                            build text default null)
-returns void
+returns date
 language plpgsql
 volatile
 security definer
 set search_path = public
+set timezone = 'Africa/Dakar'
 as $$
 declare
   moi uuid := auth.uid();
+  resultat date;
 begin
   if moi is null then
     raise exception 'connexion requise' using errcode = '42501';
@@ -189,6 +207,11 @@ begin
        set fermee_le = now(), canal_fermeture = canal
      where profil_id = moi and version = v and fermee_le is null;
   end if;
+  select public.annonce_date_effet(a.date_effet, a.delai_jours, p.presentee_le) into resultat
+    from public.annonces_conditions a
+    join public.annonces_presentations p on p.version = a.version and p.profil_id = moi
+   where a.version = v;
+  return resultat;
 end;
 $$;
 revoke all on function public.noter_annonce_conditions(text, text, text, uuid, text) from public, anon;

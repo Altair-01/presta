@@ -2771,6 +2771,10 @@ export type Database = {
         Args: { personne: string; v: string }
         Returns: boolean
       }
+      annonce_date_effet: {
+        Args: { date_fixe: string; delai: number; presentee: string }
+        Returns: string
+      }
       anonymiser_compte: { Args: { personne: string }; Returns: undefined }
       appareil_actif: { Args: { session: string }; Returns: boolean }
       bloque_entre: { Args: { a: string; b: string }; Returns: boolean }
@@ -3208,6 +3212,7 @@ export type Database = {
           corps_fr: string
           date_effet: string
           date_version: string
+          delai_jours: number
           presentee_le: string
           titre_en: string
           titre_fr: string
@@ -3235,7 +3240,7 @@ export type Database = {
           pour: string
           v: string
         }
-        Returns: undefined
+        Returns: string
       }
       noter_masquage: {
         Args: { auteur: string; conversation: string; source: string }

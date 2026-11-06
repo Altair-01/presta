@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajouterNote, assezVisible, noteDefinitive, notesDuCompte, texteAnnonce, viderFile, type AnnonceAffichee, type NoteAnnonce, type ResultatNote } from './annonce';
+import { ajouterNote, assezVisible, avecDateConfirmee, echeanceAnnonce, noteDefinitive, notesDuCompte, texteAnnonce, viderFile, type AnnonceAffichee, type NoteAnnonce, type ResultatNote } from './annonce';
 
 const annonce: AnnonceAffichee = {
   version: '0.5',
@@ -8,6 +8,7 @@ const annonce: AnnonceAffichee = {
   corps_fr: 'Texte',
   corps_en: 'Text',
   date_effet: null,
+  delai_jours: null,
 };
 const A = 'compte-a';
 const B = 'compte-b';
@@ -119,5 +120,20 @@ describe('viderFile (revue Codex R33-1)', () => {
     await vider();
     expect(etat.envoyees).toEqual([]);
     expect(etat.file).toEqual([]);
+  });
+});
+
+describe('échéance annoncée', () => {
+  it('date du serveur : la date ; délai sans date : le délai ; ni l’un ni l’autre : inconnue', () => {
+    expect(echeanceAnnonce({ ...annonce, date_effet: '2026-11-30' })).toEqual({ genre: 'date', date: '2026-11-30' });
+    expect(echeanceAnnonce({ ...annonce, delai_jours: 15 })).toEqual({ genre: 'delai', jours: 15 });
+    expect(echeanceAnnonce({ ...annonce, delai_jours: 0 })).toEqual({ genre: 'delai', jours: 0 });
+    expect(echeanceAnnonce(annonce)).toEqual({ genre: 'inconnue' });
+  });
+
+  it('la date confirmée par la note l’emporte ; une réponse sans date ne retire rien', () => {
+    const relatif = { ...annonce, delai_jours: 15 };
+    expect(echeanceAnnonce(avecDateConfirmee(relatif, '2026-11-22'))).toEqual({ genre: 'date', date: '2026-11-22' });
+    expect(avecDateConfirmee(relatif, null)).toBe(relatif);
   });
 });

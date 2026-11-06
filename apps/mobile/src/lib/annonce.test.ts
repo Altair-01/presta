@@ -34,7 +34,7 @@ vi.mock('expo-constants', () => ({ default: { expoConfig: { ios: { buildNumber: 
 import { useAnnonceConditions } from './annonce';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-const annonce = (titre: string) => ({ version: '0.5', titre_fr: titre, titre_en: titre, corps_fr: titre, corps_en: titre, date_effet: null, date_version: '2026-11-05', presentee_le: null });
+const annonce = (titre: string, echeance: { date_effet?: string | null; delai_jours?: number | null } = {}) => ({ version: '0.5', titre_fr: titre, titre_en: titre, corps_fr: titre, corps_en: titre, date_effet: null, delai_jours: null, date_version: '2026-11-05', presentee_le: null, ...echeance });
 let rendu: ReactTestRenderer;
 let h: ReturnType<typeof useAnnonceConditions>;
 function Vue() {
@@ -165,5 +165,48 @@ describe('file d’envoi (revue Codex R33-1)', () => {
     expect(source.notes).toHaveLength(1);
     await act(async () => source.premierPlan('active'));
     expect(envoyees()).toEqual(['A:presentee@A', 'A:fermee@A']);
+  });
+});
+
+describe('date d’effet (revue du 06/11/2026)', () => {
+  const lire = (i: number, echeance: { date_effet?: string | null; delai_jours?: number | null }) =>
+    act(async () => source.lectures[i].resoudre({ data: [annonce('A', echeance)], error: null }));
+
+  it('délai relatif, chargée avant minuit à Dakar et présentée après : pas de date, puis celle du serveur', async () => {
+    await monter();
+    // Lue à 23 h 59 : présentation pas encore enregistrée, le serveur ne rend que le délai.
+    await lire(0, { delai_jours: 15 });
+    expect(h.annonce).toMatchObject({ date_effet: null, delai_jours: 15 });
+    await act(async () => h.presenter());
+    // Enregistrée à 0 h 00 01 : la note rend le 22 novembre.
+    await act(async () => source.notes[0].resoudre({ data: '2026-11-22', error: null }));
+    expect(h.annonce?.date_effet).toBe('2026-11-22');
+  });
+
+  it('note en échec : la date reste inconnue, le délai seul', async () => {
+    await monter();
+    await lire(0, { delai_jours: 15 });
+    await act(async () => h.presenter());
+    await act(async () => source.notes[0].resoudre({ error: { code: 'reseau', hint: null } }));
+    expect(h.annonce).toMatchObject({ date_effet: null, delai_jours: 15 });
+  });
+
+  it('date confirmée pour A, arrivée après le passage à B : l’annonce de B n’est pas touchée', async () => {
+    await monter();
+    await lire(0, { delai_jours: 15 });
+    await act(async () => h.presenter());
+    await changerDeCompte('B');
+    await lire(1, { delai_jours: 15 });
+    await act(async () => source.notes[0].resoudre({ data: '2026-11-22', error: null }));
+    expect(h.annonce?.date_effet).toBeNull();
+  });
+
+  it('date fixe : annoncée avant la présentation, inchangée après', async () => {
+    await monter();
+    await lire(0, { date_effet: '2026-11-30' });
+    expect(h.annonce?.date_effet).toBe('2026-11-30');
+    await act(async () => h.presenter());
+    await act(async () => source.notes[0].resoudre({ data: '2026-11-30', error: null }));
+    expect(h.annonce?.date_effet).toBe('2026-11-30');
   });
 });

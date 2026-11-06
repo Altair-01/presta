@@ -3,6 +3,7 @@ import { AppState, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import {
   ajouterNote,
+  avecDateConfirmee,
   noteDefinitive,
   notesDuCompte,
   viderFile,
@@ -20,9 +21,10 @@ function build(): string | null {
   return n === undefined || n === null ? null : String(n).slice(0, 20);
 }
 
-async function noter(note: NoteAnnonce): Promise<ResultatNote> {
+/** Résultat de la note, et la date d'effet que le serveur en tire (présentation enregistrée). */
+async function noter(note: NoteAnnonce): Promise<{ resultat: ResultatNote; date: string | null }> {
   try {
-    const { error } = await supabase.rpc('noter_annonce_conditions', {
+    const { data, error } = await supabase.rpc('noter_annonce_conditions', {
       v: note.version,
       evenement: note.evenement,
       canal: 'application',
@@ -30,10 +32,10 @@ async function noter(note: NoteAnnonce): Promise<ResultatNote> {
       pour: note.profil,
       build: build() ?? undefined,
     });
-    if (!error) return 'ok';
-    return noteDefinitive(error) ? 'definitive' : 'reessayer';
+    if (!error) return { resultat: 'ok', date: typeof data === 'string' ? data : null };
+    return { resultat: noteDefinitive(error) ? 'definitive' : 'reessayer', date: null };
   } catch {
-    return 'reessayer';
+    return { resultat: 'reessayer', date: null };
   }
 }
 
@@ -72,7 +74,15 @@ export function useAnnonceConditions() {
           attente.current = file;
         },
         compte: () => compte.current,
-        noter,
+        noter: async (note) => {
+          const { resultat, date } = await noter(note);
+          // Date calculée sur la présentation enregistrée : elle remplace le délai affiché.
+          if (resultat === 'ok' && note.profil === compte.current)
+            setLue((l) =>
+              l && l.profil === note.profil && l.annonce?.version === note.version ? { ...l, annonce: avecDateConfirmee(l.annonce, date) } : l,
+            );
+          return resultat;
+        },
       });
     } finally {
       envoiEnCours.current = false;
@@ -105,7 +115,7 @@ export function useAnnonceConditions() {
       profil,
       annonce:
         a && !fermeeIci
-          ? { version: a.version, titre_fr: a.titre_fr, titre_en: a.titre_en, corps_fr: a.corps_fr, corps_en: a.corps_en, date_effet: a.date_effet }
+          ? { version: a.version, titre_fr: a.titre_fr, titre_en: a.titre_en, corps_fr: a.corps_fr, corps_en: a.corps_en, date_effet: a.date_effet, delai_jours: a.delai_jours }
           : null,
     });
   }, []);

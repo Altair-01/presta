@@ -13,11 +13,15 @@ Branche `feat/annonce-0-5`. Texte proposé à l'éditrice : `annonce-0.5-texte.m
   `annonces_conditions` (texte FR / EN, `publiee_le` nul = brouillon, `date_effet` **ou**
   `delai_jours`) et `annonces_presentations` (première présentation : canal, build ; fermeture :
   canal) — RLS, aucune écriture par l'API, **aucune colonne « acceptée »**.
-  `mon_annonce_conditions()` (l'annonce à montrer, avec la date d'effet du compte ; tant qu'elle
-  n'est pas présentée, le délai se compte depuis aujourd'hui),
-  `noter_annonce_conditions(v, 'presentee' | 'fermee', canal, pour, build)` (rien d'autre ; `pour`
-  = le compte qui a vu l'annonce, refusé s'il n'est pas celui de la session : hint
-  `annonce_autre_compte`), `admin_publier_annonce_conditions(v, raison)` (Super Admin,
+  `mon_annonce_conditions()` (l'annonce à montrer, avec la date d'effet du compte et le délai
+  relatif), `noter_annonce_conditions(v, 'presentee' | 'fermee', canal, pour, build)` (rien
+  d'autre ; `pour` = le compte qui a vu l'annonce, refusé s'il n'est pas celui de la session : hint
+  `annonce_autre_compte` ; rend la date d'effet du compte). **Date d'effet** (`annonce_date_effet`,
+  revue du 06/11/2026) : la date fixe, sinon le jour à Dakar de la première présentation
+  *enregistrée* plus le délai. Tant que la présentation n'est pas enregistrée, un délai ne donne
+  aucune date : les écrans annoncent « 15 jours après la première présentation », puis la date
+  rendue par la note. Une annonce chargée avant minuit à Dakar et présentée après n'annonce donc
+  jamais la veille (`supabase/tests/40`, tests des écrans). `admin_publier_annonce_conditions(v, raison)` (Super Admin,
   journalisée, une notification `annonce` par compte concerné, nombre gardé dans
   `annonces_conditions.notifiees`, **refusée sans date d'effet arbitrée** : hint
   `annonce_sans_date`), suivi en nombres `admin_annonce_conditions_suivi(v)` (« notifiés » = ceux

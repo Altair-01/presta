@@ -15,9 +15,33 @@ export type AnnonceAffichee = {
   titre_en: string;
   corps_fr: string;
   corps_en: string;
-  /** Date d'entrée en vigueur pour ce compte ; nulle tant que l'avocat ne l'a pas arbitrée. */
+  /**
+   * Date d'entrée en vigueur pour ce compte, calculée par le serveur : la date fixe arbitrée, ou
+   * la première présentation **enregistrée** plus le délai. Nulle sinon.
+   */
   date_effet: string | null;
+  /** Délai relatif (jours depuis la première présentation), sans date fixe ; nul sinon. */
+  delai_jours: number | null;
 };
+
+/** Ce que la carte ou le bandeau dit de l'entrée en vigueur. */
+export type EcheanceAnnonce = { genre: 'date'; date: string } | { genre: 'delai'; jours: number } | { genre: 'inconnue' };
+
+/**
+ * Une date calendaire n'est annoncée que si le serveur l'a donnée. Délai relatif et présentation
+ * pas encore enregistrée : le délai seul, jamais une date supposée depuis l'heure de l'appareil ou
+ * du chargement (chargée avant minuit à Dakar, vue après, elle aurait annoncé la veille).
+ */
+export function echeanceAnnonce(a: AnnonceAffichee): EcheanceAnnonce {
+  if (a.date_effet) return { genre: 'date', date: a.date_effet };
+  if (a.delai_jours !== null && a.delai_jours !== undefined) return { genre: 'delai', jours: a.delai_jours };
+  return { genre: 'inconnue' };
+}
+
+/** La date rendue par la note (présentation enregistrée) remplace l'échéance affichée. */
+export function avecDateConfirmee(a: AnnonceAffichee, date: string | null): AnnonceAffichee {
+  return date ? { ...a, date_effet: date } : a;
+}
 
 export type EvenementAnnonce = 'presentee' | 'fermee';
 export type CanalAnnonce = 'site' | 'application';

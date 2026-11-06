@@ -99,23 +99,37 @@ test('prestataire en anglais : texte et date en anglais ; fermée hors ligne, no
   expect(await conditions(presta.id)).toEqual(avant);
 });
 
-test('onglet masqué : rien n’est noté avant que la page soit visible', async ({ page }) => {
+test('onglet masqué : rien n’est noté avant que la page soit visible ; délai relatif annoncé sans date jusque-là', async ({ page }) => {
   const d = lire();
   const compte = d.comptes.presta;
-  // La page croit être en arrière-plan tant que le test ne dit pas le contraire.
-  await page.addInitScript(() => {
-    const w = window as unknown as { __visible?: boolean };
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (w.__visible ? 'visible' : 'hidden') });
-  });
-  await seConnecter(page, compte, '/recherche');
-  await expect(page.locator('.annonce-conditions')).toBeVisible();
-  await page.waitForTimeout(1_500);
-  expect(await presentation(compte.id)).toBeNull();
-  await page.evaluate(() => {
-    (window as unknown as { __visible?: boolean }).__visible = true;
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await expect.poll(async () => (await presentation(compte.id))?.canal_presentation).toBe('site');
+  // Délai relatif (15 jours depuis la première présentation) : pas de date tant qu'elle n'est pas enregistrée.
+  await s.from('annonces_conditions').update({ delai_jours: 15 }).eq('version', VERSION);
+  try {
+    // La page croit être en arrière-plan tant que le test ne dit pas le contraire.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __visible?: boolean };
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (w.__visible ? 'visible' : 'hidden') });
+    });
+    await seConnecter(page, compte, '/recherche');
+    await expect(page.locator('.annonce-conditions')).toBeVisible();
+    await expect(page.locator('.annonce-conditions-date')).toHaveText(
+      'Version 0.5, en vigueur pour votre compte 15 jours après la première présentation de cette annonce.',
+    );
+    await page.waitForTimeout(1_500);
+    expect(await presentation(compte.id)).toBeNull();
+    await page.evaluate(() => {
+      (window as unknown as { __visible?: boolean }).__visible = true;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect.poll(async () => (await presentation(compte.id))?.canal_presentation).toBe('site');
+    // Présentation enregistrée : la date rendue par le serveur (jour de Dakar, UTC+0, + 15) remplace le délai.
+    const jour = new Date((await presentation(compte.id))!.presentee_le);
+    const effet = new Date(Date.UTC(jour.getUTCFullYear(), jour.getUTCMonth(), jour.getUTCDate() + 15, 12));
+    const attendu = effet.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    await expect(page.locator('.annonce-conditions-date')).toHaveText(`Version 0.5, en vigueur pour votre compte le ${attendu}.`);
+  } finally {
+    await s.from('annonces_conditions').update({ delai_jours: null }).eq('version', VERSION);
+  }
 });
 
 test('un compte inscrit en 0.5 ne voit aucune annonce', async ({ page }) => {

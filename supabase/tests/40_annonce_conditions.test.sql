@@ -3,7 +3,7 @@
 -- Transaction annulée : aucune notification ne reste, aucun push ne part (type sans push).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(44);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a4000000-0000-4000-8000-000000000001', 'ancien@tests.sn',   '{"nom_complet": "Ancien Client", "role": "client", "conditions": "0.4"}'),
@@ -70,10 +70,23 @@ select is(public.admin_publier_annonce_conditions('0.5', 'Rejeu'), 0, 'rejouée 
 -- Le compte ancien la voit ; la date d'effet suit le délai arbitré.
 select set_config('request.jwt.claims', '{"sub": "a4000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
 select is((select version from public.mon_annonce_conditions()), '0.5', 'compte existant : annonce 0.5 montrée');
-select is((select date_effet from public.mon_annonce_conditions()), (now() at time zone 'Africa/Dakar')::date + 15,
-  'pas encore présentée : délai compté depuis aujourd''hui (l''affichage la présente)');
-select public.noter_annonce_conditions('0.5', 'presentee', 'application', auth.uid(), '29');
-select public.noter_annonce_conditions('0.5', 'presentee', 'site', auth.uid());
+-- Délai relatif, présentation pas encore enregistrée : aucune date calendaire, le délai seul.
+select is((select date_effet from public.mon_annonce_conditions()), null::date,
+  'pas encore présentée : aucune date d''effet supposée');
+select is((select delai_jours from public.mon_annonce_conditions()), 15,
+  'pas encore présentée : le délai relatif est rendu, pour l''annoncer');
+-- La note rend la date calculée sur la présentation enregistrée (now() : début de la transaction).
+select is(public.noter_annonce_conditions('0.5', 'presentee', 'application', auth.uid(), '29'),
+          (now() at time zone 'Africa/Dakar')::date + 15,
+  'présentée : la note rend la date d''effet, depuis la présentation enregistrée');
+select is(public.noter_annonce_conditions('0.5', 'presentee', 'site', auth.uid()),
+          (select (presentee_le at time zone 'Africa/Dakar')::date + 15 from public.annonces_presentations
+            where profil_id = 'a4000000-0000-4000-8000-000000000001' and version = '0.5'),
+  'deuxième appareil : même date, celle de la première présentation');
+select is((select date_effet from public.mon_annonce_conditions()),
+          (select (presentee_le at time zone 'Africa/Dakar')::date + 15 from public.annonces_presentations
+            where profil_id = 'a4000000-0000-4000-8000-000000000001' and version = '0.5'),
+  'présentée : la lecture rend la même date que la note');
 select is((select canal_presentation || '|' || build_presentation from public.annonces_presentations
             where profil_id = 'a4000000-0000-4000-8000-000000000001'), 'application|29',
   'deux appareils : la première présentation compte, une seule fois');
@@ -107,6 +120,55 @@ update public.annonces_presentations set fermee_le = null, canal_fermeture = nul
 select set_config('request.jwt.claims', '{"sub": "a4000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
 set local role authenticated;
 select is((select date_effet from public.mon_annonce_conditions()), date '2026-11-25', 'délai arbitré : compté depuis la présentation');
+reset role;
+
+-- Passage de minuit à Dakar (UTC+0, sans heure d'été) : chargée la veille, présentée le lendemain.
+-- Seule compte la présentation enregistrée ; le fuseau de la session n'y change rien.
+reset role;
+update public.annonces_presentations set presentee_le = timestamptz '2026-11-06 23:59:59+00'
+ where profil_id = 'a4000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select is((select date_effet from public.mon_annonce_conditions()), date '2026-11-21',
+  'présentée à 23 h 59 59 à Dakar : effet le 21 novembre');
+reset role;
+update public.annonces_presentations set presentee_le = timestamptz '2026-11-07 00:00:01+00'
+ where profil_id = 'a4000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select is((select date_effet from public.mon_annonce_conditions()), date '2026-11-22',
+  'chargée avant minuit, présentée à 0 h 00 01 : effet le 22 novembre, jour de la présentation enregistrée');
+set local timezone = 'America/Los_Angeles';
+select is((select date_effet from public.mon_annonce_conditions()), date '2026-11-22',
+  'session dans un autre fuseau (le 6 novembre à Los Angeles) : toujours le jour de Dakar');
+select is(public.noter_annonce_conditions('0.5', 'presentee', 'site', auth.uid()), date '2026-11-22',
+  'note rejouée après minuit : la date reste celle de la première présentation');
+reset timezone;
+select throws_ok($$ select public.annonce_date_effet(null, 15, now()) $$, '42501', null,
+  'le calcul de la date n''est pas ouvert à l''API');
+reset role;
+select is(public.annonce_date_effet(null, 15, timestamptz '2026-11-06 23:59:59-08'), date '2026-11-22',
+  'calcul : 23 h 59 à Los Angeles est déjà le 7 novembre à Dakar');
+
+-- Date fixe : la même pour tous, avant comme après la présentation, quel que soit le jour.
+reset role;
+update public.annonces_conditions set date_effet = date '2026-11-30', delai_jours = null where version = '0.5';
+update public.annonces_presentations set fermee_le = null, canal_fermeture = null
+ where profil_id = 'a4000000-0000-4000-8000-000000000003';
+delete from public.annonces_presentations where profil_id = 'a4000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select is((select date_effet::text || '|' || coalesce(delai_jours::text, 'aucun') from public.mon_annonce_conditions()),
+          '2026-11-30|aucun', 'date fixe, pas encore présentée : la date est annoncée, pas de délai');
+select is(public.noter_annonce_conditions('0.5', 'presentee', 'site', auth.uid()), date '2026-11-30',
+  'date fixe : la note rend la date fixe');
+reset role;
+update public.annonces_presentations set presentee_le = timestamptz '2026-11-07 00:00:01+00'
+ where profil_id = 'a4000000-0000-4000-8000-000000000001';
+select set_config('request.jwt.claims', '{"sub": "a4000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
+set local role authenticated;
+select is((select date_effet from public.mon_annonce_conditions()), date '2026-11-30',
+  'date fixe : même date pour un compte présenté un autre jour');
+select set_config('request.jwt.claims', '{"sub": "a4000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+select is((select date_effet from public.mon_annonce_conditions()), date '2026-11-30',
+  'date fixe : présentation après minuit sans effet sur la date');
 reset role;
 
 -- Suivi : les notifiés sont ceux de cette version, pas toute notification « annonce ».

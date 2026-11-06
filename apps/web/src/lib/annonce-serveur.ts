@@ -19,6 +19,7 @@ export const annonceServeur = cache(async (): Promise<AnnonceAffichee | null> =>
       corps_fr: a.corps_fr,
       corps_en: a.corps_en,
       date_effet: a.date_effet,
+      delai_jours: a.delai_jours,
     };
   } catch {
     return null;

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Dimensions, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { assezVisible, texteAnnonce, VERSION_PRECEDENTE, type AnnonceAffichee } from '@presta/schemas';
+import { assezVisible, echeanceAnnonce, texteAnnonce, VERSION_PRECEDENTE, type AnnonceAffichee } from '@presta/schemas';
 import { Typo } from './Typo';
 import { Button } from './Button';
 import { radius, spacing, useTheme } from '../theme';
@@ -59,9 +59,13 @@ export function AnnonceConditions({
   }, [verifier, verification]);
 
   const { titre, corps } = texteAnnonce(annonce, langue());
-  const dateEffet = annonce.date_effet
-    ? new Date(`${annonce.date_effet}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
-    : null;
+  // Une date calendaire seulement si le serveur l'a donnée ; sinon le délai (relatif à la première
+  // présentation enregistrée), jamais une date supposée.
+  const echeance = echeanceAnnonce(annonce);
+  const dateEffet =
+    echeance.genre === 'date'
+      ? new Date(`${echeance.date}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
+      : null;
   return (
     <View
       ref={vue}
@@ -77,7 +81,11 @@ export function AnnonceConditions({
       <Typo niveau="subheadline" chiffres style={styles.date}>
         {dateEffet
           ? t('Version {version}, en vigueur pour votre compte le {date}.', { version: annonce.version, date: dateEffet })
-          : t('Version {version} : la date d’entrée en vigueur pour votre compte vous sera communiquée.', { version: annonce.version })}
+          : echeance.genre === 'delai'
+            ? echeance.jours > 1
+              ? t('Version {version}, en vigueur pour votre compte {jours} jours après la première présentation de cette annonce.', { version: annonce.version, jours: echeance.jours })
+              : t('Version {version}, en vigueur pour votre compte {jours} jour après la première présentation de cette annonce.', { version: annonce.version, jours: echeance.jours })
+            : t('Version {version} : la date d’entrée en vigueur pour votre compte vous sera communiquée.', { version: annonce.version })}
       </Typo>
       <View style={styles.actions}>
         <Button compact variante="secondaire" label={t('Conditions')} onPress={() => void ouvrirTexteJuridique('conditions')} />
