@@ -170,6 +170,93 @@ export type Database = {
         }
         Relationships: []
       }
+      annonces_conditions: {
+        Row: {
+          corps_en: string
+          corps_fr: string
+          created_at: string
+          date_effet: string | null
+          date_version: string
+          delai_jours: number | null
+          notifiees: number | null
+          publiee_le: string | null
+          titre_en: string
+          titre_fr: string
+          version: string
+        }
+        Insert: {
+          corps_en: string
+          corps_fr: string
+          created_at?: string
+          date_effet?: string | null
+          date_version: string
+          delai_jours?: number | null
+          notifiees?: number | null
+          publiee_le?: string | null
+          titre_en: string
+          titre_fr: string
+          version: string
+        }
+        Update: {
+          corps_en?: string
+          corps_fr?: string
+          created_at?: string
+          date_effet?: string | null
+          date_version?: string
+          delai_jours?: number | null
+          notifiees?: number | null
+          publiee_le?: string | null
+          titre_en?: string
+          titre_fr?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      annonces_presentations: {
+        Row: {
+          build_presentation: string | null
+          canal_fermeture: string | null
+          canal_presentation: string
+          fermee_le: string | null
+          presentee_le: string
+          profil_id: string
+          version: string
+        }
+        Insert: {
+          build_presentation?: string | null
+          canal_fermeture?: string | null
+          canal_presentation: string
+          fermee_le?: string | null
+          presentee_le?: string
+          profil_id: string
+          version: string
+        }
+        Update: {
+          build_presentation?: string | null
+          canal_fermeture?: string | null
+          canal_presentation?: string
+          fermee_le?: string | null
+          presentee_le?: string
+          profil_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "annonces_presentations_profil_id_fkey"
+            columns: ["profil_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "annonces_presentations_version_fkey"
+            columns: ["version"]
+            isOneToOne: false
+            referencedRelation: "annonces_conditions"
+            referencedColumns: ["version"]
+          },
+        ]
+      }
       appareils: {
         Row: {
           created_at: string
@@ -1987,6 +2074,7 @@ export type Database = {
           zone: string | null
           activite_ligne: Json | null
           debut_creneau: string | null
+          demande_depassee: boolean | null
           etat_de_cloture: Json | null
           fin_creneau: string | null
           montant_reservation: number | null
@@ -2390,6 +2478,17 @@ export type Database = {
         Args: { email: string; role: string }
         Returns: undefined
       }
+      admin_annonce_conditions_suivi: {
+        Args: { v: string }
+        Returns: {
+          concernes: number
+          fermes: number
+          notifies: number
+          par_l_application: number
+          par_le_site: number
+          presentes: number
+        }[]
+      }
       admin_annuler_reservation: {
         Args: { raison: string; reservation: string }
         Returns: undefined
@@ -2566,6 +2665,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_publier_annonce_conditions: {
+        Args: { raison: string; v: string }
+        Returns: number
+      }
       admin_recherche: { Args: { q: string }; Returns: Json }
       admin_reservation: { Args: { reservation: string }; Returns: Json }
       admin_reservation_cloture: {
@@ -2663,6 +2766,10 @@ export type Database = {
       alerter: {
         Args: { cle: string; resume: string; titre: string; type: string }
         Returns: undefined
+      }
+      annonce_concerne: {
+        Args: { personne: string; v: string }
+        Returns: boolean
       }
       anonymiser_compte: { Args: { personne: string }; Returns: undefined }
       appareil_actif: { Args: { session: string }; Returns: boolean }
@@ -2799,6 +2906,10 @@ export type Database = {
         Returns: undefined
       }
       definir_langue: { Args: { langue: string }; Returns: undefined }
+      demande_depassee: {
+        Args: { r: Database["public"]["Tables"]["reservations"]["Row"] }
+        Returns: boolean
+      }
       demander_mes_donnees: {
         Args: { details?: string; type: string }
         Returns: string
@@ -3090,6 +3201,19 @@ export type Database = {
         Returns: string
       }
       mon_activite: { Args: Record<PropertyKey, never>; Returns: Json }
+      mon_annonce_conditions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          corps_en: string
+          corps_fr: string
+          date_effet: string
+          date_version: string
+          presentee_le: string
+          titre_en: string
+          titre_fr: string
+          version: string
+        }[]
+      }
       mon_entreprise: { Args: Record<PropertyKey, never>; Returns: Json }
       mon_litige: { Args: { litige: string }; Returns: Json }
       montant_reservation: {
@@ -3103,6 +3227,16 @@ export type Database = {
       }
       nom_client: { Args: { profil: string }; Returns: string }
       nombre_non_lus: { Args: Record<PropertyKey, never>; Returns: number }
+      noter_annonce_conditions: {
+        Args: {
+          build?: string
+          canal: string
+          evenement: string
+          pour: string
+          v: string
+        }
+        Returns: undefined
+      }
       noter_masquage: {
         Args: { auteur: string; conversation: string; source: string }
         Returns: undefined

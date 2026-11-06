@@ -1,0 +1,128 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement, useEffect } from 'react';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+
+/**
+ * Annonce des textes, hook mobile (06/11/2026) : changement de compte et réponses tardives
+ * (précontrôle Codex, A1), notes rattachées à leur compte. Lectures et notes passent par une
+ * fausse RPC que le test résout dans l'ordre qu'il veut ; ni réseau ni appareil.
+ */
+type Lecture = { uid: string | null; resoudre: (r: unknown) => void };
+type Note = { pour: string; evenement: string; uid: string | null; resoudre: (r: unknown) => void };
+const source = vi.hoisted(() => ({
+  uid: 'A' as string | null,
+  lectures: [] as Lecture[],
+  notes: [] as Note[],
+  premierPlan: (_etat: string) => {},
+}));
+vi.mock('./useSession', () => ({ useSession: () => ({ session: source.uid ? { user: { id: source.uid } } : null }) }));
+vi.mock('./supabase', () => ({
+  supabase: {
+    rpc: (op: string, args: { pour: string; evenement: string }) =>
+      new Promise((resoudre) => {
+        if (op === 'mon_annonce_conditions') source.lectures.push({ uid: source.uid, resoudre });
+        else source.notes.push({ pour: args.pour, evenement: args.evenement, uid: source.uid, resoudre });
+      }),
+  },
+}));
+vi.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
+  AppState: { addEventListener: (_: string, rappel: (e: string) => void) => ((source.premierPlan = rappel), { remove: vi.fn() }) },
+}));
+vi.mock('expo-constants', () => ({ default: { expoConfig: { ios: { buildNumber: '30' } } } }));
+
+import { useAnnonceConditions } from './annonce';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+const annonce = (titre: string) => ({ version: '0.5', titre_fr: titre, titre_en: titre, corps_fr: titre, corps_en: titre, date_effet: null, date_version: '2026-11-05', presentee_le: null });
+let rendu: ReactTestRenderer;
+let h: ReturnType<typeof useAnnonceConditions>;
+function Vue() {
+  const valeur = useAnnonceConditions();
+  // Relu par le test après chaque rendu (act vide les effets).
+  useEffect(() => {
+    h = valeur;
+  });
+  return null;
+}
+const monter = () => act(async () => void (rendu = create(createElement(Vue))));
+const changerDeCompte = (uid: string | null) => act(async () => ((source.uid = uid), rendu.update(createElement(Vue))));
+const repondre = (i: number, titre: string | null) =>
+  act(async () => source.lectures[i].resoudre({ data: titre ? [annonce(titre)] : [], error: null }));
+
+beforeEach(() => {
+  source.uid = 'A';
+  source.lectures = [];
+  source.notes = [];
+});
+afterEach(async () => {
+  await act(async () => rendu?.unmount());
+});
+
+describe('changement de compte', () => {
+  it('témoin : la réponse du compte courant affiche son annonce', async () => {
+    await monter();
+    await repondre(0, 'A');
+    expect(h.annonce?.titre_fr).toBe('A');
+  });
+
+  it('une réponse tardive de A ne remplace pas celle de B', async () => {
+    await monter();
+    await changerDeCompte('B');
+    expect(source.lectures.map((l) => l.uid)).toEqual(['A', 'B']);
+    await repondre(1, 'B');
+    await repondre(0, 'A');
+    expect(h.annonce?.titre_fr).toBe('B');
+  });
+
+  it('une réponse tardive après déconnexion ne rétablit pas l’annonce', async () => {
+    await monter();
+    await changerDeCompte(null);
+    await repondre(0, 'A');
+    expect(h.annonce).toBeNull();
+  });
+
+  it('A → B → A : seule la dernière lecture de A compte', async () => {
+    await monter();
+    await changerDeCompte('B');
+    await changerDeCompte('A');
+    await repondre(2, 'A récent');
+    await repondre(0, 'A ancien');
+    await repondre(1, 'B');
+    expect(h.annonce?.titre_fr).toBe('A récent');
+  });
+
+  it('une note en attente de A ne part jamais sous la session de B', async () => {
+    await monter();
+    await repondre(0, 'A');
+    await act(async () => h.presenter());
+    // Hors ligne : l'envoi de A échoue, la note reste en attente.
+    await act(async () => source.notes[0].resoudre({ error: { code: 'reseau', hint: null } }));
+    await changerDeCompte('B');
+    await repondre(1, 'B');
+    // Retour au premier plan sous B : seule une note de B peut partir.
+    await act(async () => source.premierPlan('active'));
+    expect(source.notes.filter((n) => n.pour === 'A' && n.uid === 'B')).toHaveLength(0);
+  });
+});
+
+describe('présentation', () => {
+  it('rien n’est noté au chargement : seul presenter() note, et une seule fois', async () => {
+    await monter();
+    await repondre(0, 'A');
+    expect(source.notes).toHaveLength(0);
+    expect(h.aPresenter).toBe(true);
+    await act(async () => h.presenter());
+    await act(async () => h.presenter());
+    expect(source.notes.map((n) => `${n.pour}:${n.evenement}`)).toEqual(['A:presentee']);
+    expect(h.aPresenter).toBe(false);
+  });
+
+  it('fermer retire l’annonce et note « fermée », jamais « acceptée »', async () => {
+    await monter();
+    await repondre(0, 'A');
+    await act(async () => h.fermer());
+    expect(h.annonce).toBeNull();
+    expect(source.notes.map((n) => n.evenement)).toEqual(['fermee']);
+  });
+});

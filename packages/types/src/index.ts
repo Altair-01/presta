@@ -74,7 +74,12 @@ export type TypeNotification =
   | 'validation_rappel'
   | 'securite'
   | 'report'
-  | 'demande_expiree';
+  | 'demande_expiree'
+  // Annonce d'une nouvelle version des textes (06/11/2026) : sans réservation, sans push.
+  | 'annonce';
+
+/** Annonce de nouvelle version des textes, telle que la rend `mon_annonce_conditions()`. */
+export type AnnonceConditions = Database['public']['Functions']['mon_annonce_conditions']['Returns'][number];
 export type Notification = Omit<Tables['notifications']['Row'], 'type'> & { type: TypeNotification };
 
 /** Avis publics : prénom et initiales de l'auteur, jamais son nom complet. */

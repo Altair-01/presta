@@ -15,7 +15,7 @@ async function compteJetable(role: 'client' | 'prestataire') {
 }
 async function ficheJetable(profil: string, verifie: boolean) {
   const s = service();
-  const { data: cat, error: eCat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+  const { data: cat, error: eCat } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').limit(1).single();
   if (eCat) throw eCat;
   const { data, error } = await s.from('prestataires').insert({ profil_id: profil, category_id: cat!.id,
     nom_entreprise: 'Atelier Accueil E2E', ville: 'Dakar', verifie }).select('id').single();

@@ -10,5 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Confidentialite() {
   const o = await outilsServeur();
-  return <TexteJuridique source={confidentialite} o={o} />;
+  return <TexteJuridique source={confidentialite} o={o} adresse="confidentialite" />;
 }

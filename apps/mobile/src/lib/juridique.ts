@@ -9,8 +9,9 @@ export type { TexteJuridique } from '@presta/schemas';
  * relit) ; l'application les ouvre dans le navigateur intégré, sans quitter
  * l'écran en cours.
  */
-export function ouvrirTexteJuridique(texte: TexteJuridique): Promise<unknown> {
-  return WebBrowser.openBrowserAsync(adresseTexteJuridique(ADRESSE_SITE_PUBLIC, texte, langue()), {
+export function ouvrirTexteJuridique(texte: TexteJuridique, version?: string): Promise<unknown> {
+  // `version` : une version précédente, consultable pendant la transition (/conditions/0.4).
+  return WebBrowser.openBrowserAsync(adresseTexteJuridique(ADRESSE_SITE_PUBLIC, texte, langue(), version), {
     presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
   });
 }

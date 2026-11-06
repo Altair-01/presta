@@ -445,4 +445,5 @@ export * from './historique';
 export * from './reports';
 export * from './reprise';
 export * from './statistiques';
-export { adresseTexteJuridique, langueTexteJuridique, type TexteJuridique } from './juridique';
+export * from './annonce';
+export { adresseTexteJuridique, langueTexteJuridique, VERSION_PRECEDENTE, type TexteArchive, type TexteJuridique } from './juridique';

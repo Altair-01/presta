@@ -1,9 +1,56 @@
 # Annonce de la version 0.5 aux comptes existants — plan
 
 > **Plan, à construire et tester en recette dans une PR distincte** (05/11/2026, revue Codex
-> `plan-publication-05`). Rien n'est développé ici : aucune migration, aucun envoi groupé réel,
-> aucune acceptation automatique. Le délai de 15 jours (CGU, article 2) part de la **première
-> présentation réelle** de cette annonce à chaque compte ; la date d'effet est arbitrée par l'avocat.
+> `plan-publication-05`). Aucun envoi groupé réel, aucune acceptation automatique. Le délai de
+> 15 jours (CGU, article 2) part de la **première présentation réelle** de cette annonce à chaque
+> compte ; la date d'effet est arbitrée par l'avocat.
+
+## État (06/11/2026) : construit, en brouillon
+
+Branche `feat/annonce-0-5`. Texte proposé à l'éditrice : `annonce-0.5-texte.md`.
+
+- **Serveur** (`20261106100000_annonce_conditions.sql`, tests `supabase/tests/40`) :
+  `annonces_conditions` (texte FR / EN, `publiee_le` nul = brouillon, `date_effet` **ou**
+  `delai_jours`) et `annonces_presentations` (première présentation : canal, build ; fermeture :
+  canal) — RLS, aucune écriture par l'API, **aucune colonne « acceptée »**.
+  `mon_annonce_conditions()` (l'annonce à montrer, avec la date d'effet du compte ; tant qu'elle
+  n'est pas présentée, le délai se compte depuis aujourd'hui),
+  `noter_annonce_conditions(v, 'presentee' | 'fermee', canal, pour, build)` (rien d'autre ; `pour`
+  = le compte qui a vu l'annonce, refusé s'il n'est pas celui de la session : hint
+  `annonce_autre_compte`), `admin_publier_annonce_conditions(v, raison)` (Super Admin,
+  journalisée, une notification `annonce` par compte concerné, nombre gardé dans
+  `annonces_conditions.notifiees`, **refusée sans date d'effet arbitrée** : hint
+  `annonce_sans_date`), suivi en nombres `admin_annonce_conditions_suivi(v)` (« notifiés » = ceux
+  de cette version). Le type `annonce` ne part ni en push ni en e-mail. Concerné = version
+  acceptée différente de la 0.5 (0.4, ou aucune) ; `profils` n'est jamais écrit.
+- **Présentée = réellement vue.** Site : le bandeau à moitié à l'écran (`IntersectionObserver`)
+  et la page visible (`visibilityState`). Application : onglet Accueil affiché (`useIsFocused`,
+  les onglets étant montés d'avance), appli au premier plan, au moins la moitié de la carte dans
+  la fenêtre (`measureInWindow`, revérifiée au défilement) ; une mesure qui revient après un
+  changement d'onglet ou un passage en arrière-plan ne compte pas. Charger l'annonce ne note rien.
+- **Changement de compte** : chaque lecture et chaque note portent leur compte ; une réponse
+  arrivée après un changement de compte ou une déconnexion est ignorée, une note en attente d'un
+  compte n'est jamais envoyée sous la session d'un autre (site : composant remonté par compte).
+- **Site** : bandeau en tête des pages d'un compte concerné (`components/AnnonceConditions.tsx`),
+  liens vers les quatre textes et vers la version 0.4 ; la notification mène à `/conditions`.
+- **Application** : carte en tête de l'accueil (`components/AnnonceConditions.tsx`,
+  `lib/annonce.ts`, numéro de build noté) ; la notification ouvre les conditions.
+- **Version 0.4 consultable** : `/conditions/0.4`, `/confidentialite/0.4`, `/mentions-legales/0.4`
+  (`docs/legal/archives/0.4/`, compilées par `scripts/juridique.mjs`, `VERSION_PRECEDENTE` dans
+  `@presta/schemas`) ; `noindex`, canonique vers la version applicable, bandeau « version
+  précédente » et lien vers la 0.5. Texte de la dernière publication de la 0.4 (commit `6291152`,
+  hébergeur corrigé le 05/11/2026), identique au caractère près à ce que le site servait, sauf
+  ses deux liens vers `/confidentialite`, dirigés vers `/confidentialite/0.4`. Le détail des
+  cookies n'existe qu'en 0.5. Ouvertes en mode « construction », comme les autres textes.
+- **Hors ligne** : la note attend en mémoire (aucune clé de stockage nouvelle, donc rien à ajouter
+  au détail des cookies) et repart au retour du réseau (site) ou au premier plan (application).
+- **Builds déjà distribuées** (vérifié avec le code de `main`, edee681, sur simulateur) : pas de
+  carte ; la notification `annonce` s'affiche dans la couleur de repli, et la toucher la marque lue
+  sans rien ouvrir. Son texte dit donc où trouver les conditions, au lieu de « touchez pour lire ».
+- **Reste ouvert** : quelle version de la 0.4 archiver si l'avocat juge que la correction de
+  l'hébergeur du 05/11 en fait une autre (question 7 de `annonce-0.5-texte.md`) ; le suivi donne
+  des nombres, pas de date d'effet par compte. Essais menés sur la base locale (comptes jetables),
+  pas sur le backend de recette distant.
 
 ## Ce que l'annonce doit faire
 
