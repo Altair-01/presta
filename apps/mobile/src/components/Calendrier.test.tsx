@@ -48,8 +48,6 @@ function rendre(jours: Record<string, never> | null) {
         debut: null,
         onChoisir: () => {},
         onMois: () => {},
-        toutSelectionnable: true,
-        sansLegende: true,
       }),
     );
   });

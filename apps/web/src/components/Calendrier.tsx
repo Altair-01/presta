@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { etatAffiche, jourChoisissable } from '@presta/schemas';
+import { etatAffiche, jourChoisissable, joursDeLivraison } from '@presta/schemas';
 import type { JourCalendrier } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { iso } from '@/lib/calendrier';
@@ -44,7 +44,9 @@ export function Calendrier({
   // ne s'affichent jamais sur celui-ci, même un instant.
   const cle = `${prestataireId}/${mois.a}-${mois.m}`;
   const [charge, setCharge] = useState<{ cle: string; jours: Record<string, JourCalendrier> } | null>(null);
-  const jours = charge?.cle === cle ? charge.jours : null;
+  const bruts = charge?.cle === cle ? charge.jours : null;
+  // Une livraison voit un jour « complet » comme libre (règle partagée avec l'appli).
+  const jours = useMemo(() => (bruts && livraison ? joursDeLivraison(bruts) : bruts), [bruts, livraison]);
   const aujourdhui = iso(maintenant);
 
   useEffect(() => {
@@ -119,7 +121,7 @@ export function Calendrier({
             ? jour >= aujourdhui
               ? 'libre'
               : 'passe'
-            : (jours?.[jour] ? etatAffiche(livraison && jours[jour].etat === 'pris' ? { ...jours[jour], etat: 'libre' } : jours[jour]) : null) ?? 'passe';
+            : (jours?.[jour] ? etatAffiche(jours[jour]) : null) ?? 'passe';
           const choisi = jour === debut || jour === fin || (debut && fin && jour > debut && jour < fin);
           const libelle = {
             libre: o.t('libre'),

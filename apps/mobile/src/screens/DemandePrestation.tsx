@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
-import type { Reprise } from '@presta/schemas';
+import { joursDeLivraison, type Reprise } from '@presta/schemas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
+import type { PrestationAvecOptions, TypeCreneau } from '@presta/types';
 import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, QuestionDemande, ChampsAdresse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
@@ -41,16 +41,6 @@ const ERREURS: Record<string, string> = {
   bloque: t('Ce prestataire n’est pas joignable.'),
   propre_fiche: t('Vous ne pouvez pas réserver votre propre fiche.'),
 };
-
-/**
- * Date de livraison : une livraison n'occupe pas de créneau, un jour « complet » reste donc
- * choisissable ; un jour fermé ou passé, non (07/11/2026, le serveur refuse aussi un jour fermé).
- */
-function joursDeLivraison(jours: Record<string, JourCalendrier>): Record<string, JourCalendrier> {
-  const r: Record<string, JourCalendrier> = {};
-  for (const [cle, j] of Object.entries(jours)) r[cle] = j.etat === 'pris' ? { ...j, etat: 'libre' } : j;
-  return r;
-}
 
 /** Un jour AAAA-MM-JJ tel qu'il s'écrit dans le fuseau du téléphone. */
 function jourLocal(d: Date): string {

@@ -46,7 +46,6 @@ export const en: Record<string, string> = {
   '{n} actives': '{n} active',
   'Horaires publiés': 'Hours published',
   'Sans horaires': 'No hours',
-  'Vos jours s’affichent « À confirmer » aux clients.': 'Clients see your days as “To confirm”.',
   'Publiez vos jours et heures d’ouverture : sans eux, vos jours s’affichent « À confirmer » aux clients.': 'Publish your opening days and hours: without them, clients see your days as “To confirm”.',
   'Les clients voient votre fiche une fois vérifiée par l’équipe.': 'Clients see your listing once our team has verified it.',
   'Modifications non enregistrées.': 'Unsaved changes.',
