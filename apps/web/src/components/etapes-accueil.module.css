@@ -1,0 +1,37 @@
+/* « Comment ça marche » : trois cartes, le dessin au-dessus du texte ; sur téléphone, le dessin
+   à gauche. L'état de repos est l'état final. */
+.etapes { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.etape { background: var(--surface); border: 1px solid var(--trait); border-radius: 18px; padding: 14px 14px 20px; display: grid; gap: 14px; align-content: start; }
+.scene { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--surface-haute); }
+.texte { padding-inline: 6px; }
+.texte h3 { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+.texte p { margin: 0; color: var(--creme-2); font-size: 15px; line-height: 1.5; }
+.numero { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--laiton-pale); color: var(--laiton-clair); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .etapes { grid-template-columns: 1fr; gap: 10px; }
+  .etape { grid-template-columns: 116px minmax(0, 1fr); align-items: center; padding: 12px; }
+  .texte { padding-inline: 0; }
+}
+
+.carte { fill: var(--surface); stroke: var(--trait-fort); stroke-width: 1; }
+.encre { fill: var(--creme); opacity: 0.82; }
+.encrePale { fill: var(--creme); opacity: 0.22; }
+.jour { fill: var(--surface-haute); }
+.etoile { fill: var(--laiton); }
+.trace { fill: none; stroke: var(--creme); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; }
+.coche { fill: none; stroke: var(--creme); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.pose { transform-box: fill-box; transform-origin: center; }
+
+@keyframes ea-tracer { from { stroke-dashoffset: 1; } }
+@keyframes ea-poser { from { opacity: 0; transform: scale(0.9); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .etape { view-timeline-name: --etape; --debut: 10%; --fin: 32%; }
+    /* Côte à côte, les trois cartes entrent ensemble : chacune part un peu après la précédente. */
+    .etape:nth-child(2) { --debut: 30%; --fin: 38%; }
+    .etape:nth-child(3) { --debut: 50%; --fin: 44%; }
+    .pose { animation: ea-poser linear both; }
+    .trace, .coche { animation: ea-tracer linear both; }
+    .pose, .trace, .coche { animation-timeline: --etape; animation-range: entry var(--debut) cover var(--fin); }
+  }
+}

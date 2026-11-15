@@ -2516,4 +2516,10 @@ export const en: Record<string, string> = {
   'Fiche non vérifiée': 'Unverified listing',
   'Suivre ma vérification': 'Check my verification',
   'À suivre aujourd’hui': 'To follow up today',
+  'Cherchez': 'Search',
+  'Un métier, un lieu, une date : seuls les prestataires vérifiés par l’équipe apparaissent.': 'A trade, a place, a date: only providers checked by our team show up.',
+  'Demandez une date': 'Request a date',
+  'Le prestataire répond sous {heures} heures, et vous échangez dans la messagerie.': 'The provider replies within {heures} hours, and you talk it through in messages.',
+  'Donnez votre avis': 'Leave a review',
+  'Après la prestation, votre note aide les prochains clients à choisir.': 'After the service, your rating helps the next customers choose.',
 };

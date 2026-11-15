@@ -11,6 +11,7 @@ import { Carrousel, CaseCarrousel } from '@/components/Carrousel';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { PictoFamille, famillesParMetier } from '@/components/PictoFamille';
 import { IllustrationAccueil } from '@/components/IllustrationAccueil';
+import { EtapesAccueil } from '@/components/EtapesAccueil';
 import { JsonLd } from '@/components/JsonLd';
 import { donneesSeo } from '@/lib/seo-serveur';
 import { lien, metadonnees, organisation } from '@/lib/seo';
@@ -133,6 +134,21 @@ export default async function Accueil() {
           </p> : null}
         </div>
       </section>
+
+      {!connecte ? (
+        <section className={s.bloc} id="fonctionnement" aria-labelledby="titre-fonctionnement">
+          <div className={s.dedans}>
+            <EtapesAccueil
+              titre={<h2 className={s.titreBloc} id="titre-fonctionnement">{t('Comment ça marche')}</h2>}
+              etapes={[
+                { titre: t('Cherchez'), texte: t('Un métier, un lieu, une date : seuls les prestataires vérifiés par l’équipe apparaissent.') },
+                { titre: t('Demandez une date'), texte: t('Le prestataire répond sous {heures} heures, et vous échangez dans la messagerie.', { heures }) },
+                { titre: t('Donnez votre avis'), texte: t('Après la prestation, votre note aide les prochains clients à choisir.') },
+              ]}
+            />
+          </div>
+        </section>
+      ) : null}
 
       {vedettes.length ? (
         <section className={s.bloc}>
