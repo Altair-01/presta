@@ -519,9 +519,14 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 /* Chargement d'une page (components/Chargement.tsx). */
 .chargement { display: grid; justify-items: center; align-content: start; gap: 10px; padding-block: 56px; color: var(--creme-2); text-align: center; }
 /* Nom propre : « .indicateur » désigne déjà les tuiles de chiffres de l'administration. */
-.roue-chargement { width: 28px; height: 28px; border: 3px solid var(--trait-fort); border-top-color: var(--laiton); border-radius: 50%; animation: tourner 0.8s linear infinite; }
-@keyframes tourner { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .roue-chargement { animation-duration: 2.4s; } }
+/* Chargement : le logo, dont le soleil bat. Avec « réduire les animations », il ne change plus
+   de taille : sa lumière seule varie, plus lentement. */
+.signe-chargement { display: block; width: 40px; height: 40px; }
+.signe-chargement svg { display: block; width: 100%; height: 100%; }
+.signe-chargement circle { transform-box: fill-box; transform-origin: center; animation: battre 0.9s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes battre { from { transform: scale(0.6); opacity: 0.55; } }
+@keyframes battre-doux { from { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .signe-chargement circle { animation: battre-doux 1.8s ease-in-out infinite alternate; } }
 
 /* Hors ligne (components/HorsLigne.tsx, site seulement : l'administration a son
    propre bandeau, .bandeau-hors-ligne) : au-dessus de tout et de la barre du téléphone. */
