@@ -1,0 +1,41 @@
+/* Illustration de l'accueil. L'état de repos est l'état final : sans animation (navigateur
+   ancien, impression), tout est visible. Chaque élément entre une seule fois, à son retard. */
+.scene {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  --va-et-vient: cubic-bezier(0.77, 0, 0.175, 1);
+  display: block; width: 100%; height: auto; overflow: visible;
+}
+
+.carte { fill: var(--surface); stroke: var(--trait); }
+.encre { fill: var(--creme); opacity: 0.82; }
+.encrePale { fill: var(--creme); opacity: 0.22; }
+.filet { stroke: var(--trait-fort); stroke-width: 1; fill: none; }
+.etoile { fill: var(--laiton); }
+.libre { fill: var(--succes); }
+.librePale { fill: #e3f4ea; }
+.lien { fill: none; stroke: #ff9f43; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
+.coche { fill: none; stroke: var(--creme); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.metier { color: var(--creme); }
+.ombre { filter: drop-shadow(0 8px 18px rgba(53, 21, 15, 0.1)); }
+
+/* Les transformations CSS d'un élément SVG partent de sa propre boîte, pas de l'origine du dessin. */
+.halo, .monte, .pose, .etoile { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .halo { animation: ia-eclore 700ms var(--sortie) both; }
+  .monte { animation: ia-monter 600ms var(--sortie) var(--retard, 0ms) both; }
+  .pose { animation: ia-poser 400ms var(--sortie) var(--retard, 0ms) both; }
+  .etoile { animation: ia-poser 300ms var(--sortie) var(--retard, 0ms) both; }
+  .lien { animation: ia-tracer 600ms var(--va-et-vient) var(--retard, 0ms) both; }
+  .coche { animation: ia-tracer 350ms var(--sortie) var(--retard, 0ms) both; }
+}
+/* Mouvement réduit : la scène apparaît d'un bloc, en fondu. */
+@media (prefers-reduced-motion: reduce) {
+  .scene { animation: ia-fondu 300ms ease both; }
+}
+
+@keyframes ia-eclore { from { opacity: 0; transform: scale(0.94); } }
+@keyframes ia-monter { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ia-poser { from { opacity: 0; transform: scale(0.9); } }
+@keyframes ia-tracer { from { stroke-dashoffset: 1; } }
+@keyframes ia-fondu { from { opacity: 0; } }

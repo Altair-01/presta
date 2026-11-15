@@ -10,6 +10,7 @@ import { ChampDate } from '@/components/ChampDate';
 import { Carrousel, CaseCarrousel } from '@/components/Carrousel';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { PictoFamille, famillesParMetier } from '@/components/PictoFamille';
+import { IllustrationAccueil } from '@/components/IllustrationAccueil';
 import { JsonLd } from '@/components/JsonLd';
 import { donneesSeo } from '@/lib/seo-serveur';
 import { lien, metadonnees, organisation } from '@/lib/seo';
@@ -81,11 +82,17 @@ export default async function Accueil() {
       {connecte && moi ? <AccueilConnecte moi={moi} o={o} /> : null}
       <section className={s.ouverture} id="rechercher-accueil">
         <div className={s.dedans}>
-          <p className={s.oeil}>{t('Partout au Sénégal')}</p>
-          <TitreRecherche className={connecte ? s.titreConnecte : s.titre}>
-            {connecte ? t('Trouver un prestataire') : <>{t('Le bon prestataire,')} <em>{t('vérifié avant')}</em> {t('d’arriver chez vous.')}</>}
-          </TitreRecherche>
-          <p className={s.chapeau}>{t('Des professionnels vérifiés par l’équipe, qui répondent sous {heures} heures.', { heures })}</p>
+          <div className={connecte ? undefined : s.tete}>
+            <div className={s.propos}>
+              <p className={s.oeil}>{t('Partout au Sénégal')}</p>
+              <TitreRecherche className={connecte ? s.titreConnecte : s.titre}>
+                {connecte ? t('Trouver un prestataire') : <>{t('Le bon prestataire,')} <em>{t('vérifié avant')}</em> {t('d’arriver chez vous.')}</>}
+              </TitreRecherche>
+              <p className={s.chapeau}>{t('Des professionnels vérifiés par l’équipe, qui répondent sous {heures} heures.', { heures })}</p>
+            </div>
+            {/* Le visiteur seulement : une personne connectée vient chercher, pas découvrir. */}
+            {connecte ? null : <IllustrationAccueil className={s.illustration} />}
+          </div>
 
           <form className={`barre-recherche ${s.recherche}`} action="/recherche" method="get" role="search" aria-label={t('Rechercher un prestataire')}>
             <label className="segment principal">
