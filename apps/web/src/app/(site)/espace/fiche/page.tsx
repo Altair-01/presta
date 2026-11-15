@@ -7,7 +7,7 @@ import type { Prestataire } from '@presta/types';
 import { fichePrestataire } from '@presta/schemas';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { normaliserImage } from '@/lib/client/medias';
-import { cheminVignette, COTE_VIGNETTE } from '@/lib/vignettes';
+import { cheminVignette, cheminVignetteWebp, cheminsVignettes, COTE_VIGNETTE, MARQUE_WEBP } from '@/lib/vignettes';
 import { Visionneuse } from '@/components/Visionneuse';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
@@ -61,7 +61,7 @@ function Formulaire({ moi }: { moi: User }) {
   const effacer = useCallback(
     (urls: string[]) => {
       const chemins = urls.map(cheminDe).filter((c): c is string => !!c);
-      const vignettes = chemins.map(cheminVignette).filter((c): c is string => !!c);
+      const vignettes = chemins.flatMap(cheminsVignettes);
       if (chemins.length) void supabase.storage.from('fiches').remove([...chemins, ...vignettes]);
     },
     [supabase],
@@ -112,16 +112,30 @@ function Formulaire({ moi }: { moi: User }) {
     const image = await normaliserImage(f).catch(() => null);
     if (!image) return { erreur: t('Cette photo n’a pas pu être lue. Envoyez une photo JPEG ou PNG.') };
     if (image.size > 5 * 1024 * 1024) return { erreur: t('Photo trop lourde : 5 Mo au maximum.') };
-    const chemin = `${moi.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const nom = `${moi.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const depot = { upsert: false, cacheControl: '31536000' } as const;
+    // La vignette WebP d'abord (plus légère sur les cartes) : le nom de la photo ne porte la marque
+    // que si elle est bien déposée. Un navigateur qui n'écrit pas le WebP (Safari) s'en passe.
+    const legere = await normaliserImage(f, COTE_VIGNETTE, 0.75, true).catch(() => null);
+    let chemin = `${nom}.jpg`;
+    if (legere?.type === 'image/webp') {
+      const marque = `${nom}${MARQUE_WEBP}.jpg`;
+      const { error: refus } = await supabase.storage.from('fiches').upload(cheminVignetteWebp(marque)!, legere, { contentType: 'image/webp', ...depot });
+      if (!refus) chemin = marque;
+    }
     // Nom unique, jamais réécrit : le navigateur et le CDN peuvent la garder un an.
-    const { error } = await supabase.storage.from('fiches').upload(chemin, image, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
-    if (error) return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
-    // La vignette des cartes (ANO-035) ; sans elle, les cartes montrent l'original.
+    const { error } = await supabase.storage.from('fiches').upload(chemin, image, { contentType: 'image/jpeg', ...depot });
+    if (error) {
+      const orpheline = cheminVignetteWebp(chemin);
+      if (orpheline) void supabase.storage.from('fiches').remove([orpheline]);
+      return { erreur: t('Envoi impossible. Vérifiez votre connexion, puis réessayez.') };
+    }
+    // La vignette JPEG (ANO-035), pour l'application et les navigateurs anciens ; sans elle, l'original.
     const petite = await normaliserImage(f, COTE_VIGNETTE, 0.75).catch(() => null);
     if (petite) {
       await supabase.storage
         .from('fiches')
-        .upload(cheminVignette(chemin)!, petite, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' })
+        .upload(cheminVignette(chemin)!, petite, { contentType: 'image/jpeg', ...depot })
         .catch(() => undefined);
     }
     return { url: supabase.storage.from('fiches').getPublicUrl(chemin).data.publicUrl };

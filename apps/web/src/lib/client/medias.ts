@@ -37,8 +37,12 @@ export function estPdf(chemin: string | null | undefined): boolean {
  * téléphone du correspondant n'a pas à télécharger douze méga-octets pour une
  * facture. Échoue sur un format que le navigateur ne sait pas lire (HEIC
  * hors Safari).
+ *
+ * `webp` (vignettes des photos de fiche seulement) : la photo sort en WebP, plus légère à qualité égale, si le
+ * navigateur sait l'écrire ; sinon en JPEG (Safari rend un PNG quand on lui demande du WebP : on
+ * le refuse). Le type réel est celui du résultat (`blob.type`), jamais celui demandé.
  */
-export async function normaliserImage(fichier: File, cote = COTE_MAX, qualite = 0.82): Promise<Blob> {
+export async function normaliserImage(fichier: File, cote = COTE_MAX, qualite = 0.82, webp = false): Promise<Blob> {
   const image = await createImageBitmap(fichier, { imageOrientation: 'from-image' });
   try {
     const echelle = Math.min(1, cote / Math.max(image.width, image.height));
@@ -46,7 +50,13 @@ export async function normaliserImage(fichier: File, cote = COTE_MAX, qualite = 
     toile.width = Math.round(image.width * echelle);
     toile.height = Math.round(image.height * echelle);
     toile.getContext('2d')!.drawImage(image, 0, 0, toile.width, toile.height);
-    return await new Promise((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error('conversion'))), 'image/jpeg', qualite));
+    const ecrire = (type: string) =>
+      new Promise<Blob>((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error('conversion'))), type, qualite));
+    if (webp) {
+      const leger = await ecrire('image/webp').catch(() => null);
+      if (leger?.type === 'image/webp') return leger;
+    }
+    return await ecrire('image/jpeg');
   } finally {
     image.close();
   }
