@@ -8,6 +8,7 @@ import { Connecte } from '@/components/Connecte';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { famillesParMetier } from '@/components/PictoFamille';
 import { useOutils } from '@/components/Langue';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 type Brut = {
   prestataire: {
@@ -70,6 +71,7 @@ function Liste({ moi }: { moi: User }) {
         <ErreurChargement onReessayer={() => setEssai((n) => n + 1)} />
       ) : fiches === null ? null : fiches.length === 0 ? (
         <div className="vide">
+          <IllustrationVide sujet="favoris" />
           <h2>{o.t('Aucun favori')}</h2>
           <p>{o.t('Touchez le cœur sur la fiche d’un prestataire pour le retrouver ici.')}</p>
           <Link className="bouton vide" href="/recherche">

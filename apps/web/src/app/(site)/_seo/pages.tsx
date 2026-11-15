@@ -12,6 +12,7 @@ import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
 import { famillesParMetier } from '@/components/PictoFamille';
 import { FilAriane } from '@/components/FilAriane';
 import { JsonLd } from '@/components/JsonLd';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 /**
  * Pages publiques du référencement (08/10/2026) : services (familles et
@@ -95,6 +96,7 @@ function Liste({ fiches, d, o, vide }: { fiches: FicheSeo[]; d: DonneesSeo; o: O
     </div>
   ) : (
     <div className="vide">
+      <IllustrationVide sujet="fiche" />
       <h2>{vide}</h2>
       <p>{o.t('Les prestataires s’inscrivent chaque semaine. En attendant, voyez les métiers proches, ou cherchez dans tout le Sénégal.')}</p>
       <div className="ligne" style={{ justifyContent: 'center' }}>
