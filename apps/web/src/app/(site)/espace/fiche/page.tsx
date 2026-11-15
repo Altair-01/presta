@@ -15,6 +15,7 @@ import { Chargement } from '@/components/Chargement';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import { useModifications } from '@/lib/client/useModifications';
 import { AbandonModifications } from '@/components/AbandonModifications';
+import { CocheVerifie } from '@/components/CocheVerifie';
 
 const PHOTOS_MAX = 10;
 const MARQUE = '/object/public/fiches/';
@@ -220,7 +221,7 @@ function Formulaire({ moi }: { moi: User }) {
       {fiche?.verifie ? (
         <div className="carte">
           <span className="verifie" style={{ justifySelf: 'start' }}>
-            ✓ {t('Profil vérifié par l’équipe')}
+            <CocheVerifie />{t('Profil vérifié par l’équipe')}
           </span>
           <p className="tertiaire">
             {t('Changer votre nom d’entreprise, votre métier ou votre région remet la fiche en vérification : le badge garantit ce que l’équipe a contrôlé.')}

@@ -289,6 +289,20 @@ a.carte:hover { background: var(--surface-haute); }
 .statut.annulee, .statut.expiree { border-color: rgba(53, 21, 15, 0.22); color: var(--creme-2); }
 .statut.terminee { background: var(--surface-haute); border-color: var(--trait-fort); color: var(--creme-2); }
 .verifie { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--laiton); color: var(--creme); font-size: 13px; font-weight: 700; }
+/* La coche du badge : elle se trace à l'arrivée sur une fiche (.arrive, le badge se pose d'abord),
+   et de nouveau au survol d'une carte à la souris. Dans une liste, elle ne bouge pas d'elle-même :
+   dix coches qui se tracent ensemble ne disent plus rien. */
+.coche-verifie { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.coche-verifie path { stroke-dasharray: 1; }
+@keyframes tracer-coche { from { stroke-dashoffset: 1; } }
+@keyframes poser-badge { from { opacity: 0; transform: scale(0.9); } }
+@media (prefers-reduced-motion: no-preference) {
+  .verifie.arrive { animation: poser-badge 300ms cubic-bezier(0.23, 1, 0.32, 1) 200ms both; }
+  .verifie.arrive .coche-verifie path { animation: tracer-coche 450ms cubic-bezier(0.77, 0, 0.175, 1) 450ms both; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fiche-carte:hover .coche-verifie path { animation: tracer-coche 400ms cubic-bezier(0.77, 0, 0.175, 1) both; }
+}
 
 /* Fiches dans les listes (lot 3, 05/11/2026) : un seul gabarit — couverture, badge, nom et note,
    métier et lieu, prix en pied. Retour au survol et au focus calé sur les familles de l'accueil :

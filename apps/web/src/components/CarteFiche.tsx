@@ -3,6 +3,7 @@ import type { Outils } from '@/lib/outils';
 import { lien } from '@/lib/seo';
 import { Couverture } from './Couverture';
 import { PictoFamille } from './PictoFamille';
+import { CocheVerifie } from '@/components/CocheVerifie';
 
 export type FicheListee = {
   id: string;
@@ -64,7 +65,7 @@ export function CarteFiche({ p, o, famille }: { p: FicheListee; o: Outils; famil
     <Link href={lien(o.langue, `/prestataires/${p.slug ?? p.id}`)} className="fiche-carte" aria-label={nom}>
       {/* La photo entière, sur un fond flou tiré d'elle-même : rien n'est rogné. */}
       <Couverture photo={p.photo} repli={<PictoFamille famille={famille} />}>
-        <span className="verifie">✓ {t('Vérifié')}</span>
+        <span className="verifie"><CocheVerifie />{t('Vérifié')}</span>
       </Couverture>
       <div className="corps">
         <div className="tete">
