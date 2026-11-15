@@ -1,0 +1,66 @@
+/* « Devenir prestataire » : l'illustration à côté du titre, et le parcours d'inscription en frise. */
+.tete { display: grid; gap: 20px; }
+.tete .illustration { width: min(100%, 240px); margin-inline: auto; }
+@media (min-width: 720px) {
+  .tete { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; align-items: center; }
+  .tete .illustration { width: 100%; margin: 0; }
+}
+.propos { display: grid; gap: 20px; min-width: 0; }
+
+/* Illustration. L'état de repos est l'état final. */
+.scene {
+  --sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  display: block; height: auto; overflow: visible;
+}
+.carte { fill: var(--surface); stroke: var(--trait); }
+.encre { fill: var(--creme); opacity: 0.82; }
+.encrePale { fill: var(--creme); opacity: 0.22; }
+.prix { fill: var(--laiton-pale); }
+.etoile { fill: var(--laiton); }
+.libre { fill: var(--succes); }
+.librePale { fill: #e3f4ea; }
+.coche { fill: none; stroke: var(--creme); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.ombre { filter: drop-shadow(0 8px 18px rgba(53, 21, 15, 0.1)); }
+.halo, .monte, .pose, .glisse, .etoile { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .halo { animation: dp-eclore 700ms var(--sortie) both; }
+  .monte { animation: dp-monter 600ms var(--sortie) var(--retard, 0ms) both; }
+  .glisse { animation: dp-glisser 600ms var(--sortie) var(--retard, 0ms) both; }
+  .pose { animation: dp-poser 400ms var(--sortie) var(--retard, 0ms) both; }
+  .etoile { animation: dp-poser 300ms var(--sortie) var(--retard, 0ms) both; }
+  .coche { animation: dp-tracer 350ms var(--sortie) var(--retard, 0ms) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene { animation: dp-fondu 300ms ease both; }
+}
+@keyframes dp-eclore { from { opacity: 0; transform: scale(0.94); } }
+@keyframes dp-monter { from { opacity: 0; transform: translateY(14px); } }
+@keyframes dp-glisser { from { opacity: 0; transform: translateX(18px); } }
+@keyframes dp-poser { from { opacity: 0; transform: scale(0.9); } }
+@keyframes dp-tracer { from { stroke-dashoffset: 1; } }
+@keyframes dp-fondu { from { opacity: 0; } }
+
+/* Le parcours : une frise numérotée, dont le fil relie les étapes. */
+.parcours { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: etape; }
+.parcours li { position: relative; padding: 0 0 22px 50px; counter-increment: etape; min-height: 34px; }
+.parcours li:last-child { padding-bottom: 0; }
+.parcours li::before {
+  content: counter(etape); position: absolute; left: 0; top: -3px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--laiton-pale); color: var(--laiton-clair);
+  font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.parcours li:not(:last-child)::after {
+  content: ''; position: absolute; left: 16px; top: 35px; bottom: 1px; width: 2px; border-radius: 1px;
+  background: var(--laiton); transform-origin: top;
+}
+.parcours p { margin: 4px 0 0; }
+/* Au défilement, le fil descend d'une étape à la suivante, et chaque numéro se pose. */
+@keyframes dp-descendre { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .parcours li { view-timeline-name: --etape; }
+    .parcours li::before { animation: dp-poser linear both; animation-timeline: --etape; animation-range: entry 0% entry 100%; }
+    .parcours li::after { animation: dp-descendre linear both; animation-timeline: --etape; animation-range: entry 60% cover 45%; }
+  }
+}
