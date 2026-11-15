@@ -49,7 +49,7 @@ test('CAPTCHA-003 mot de passe oublié : le jeton part avec la demande', async (
   const appel = page.waitForRequest((r) => r.method() === 'POST' && !!r.headers()['next-action']);
   await page.getByRole('button', { name: 'Envoyer le lien' }).click();
   expect((await appel).postData()).toContain(JETON_ESSAI);
-  await expect(page.getByText('Si un compte existe pour personne@audit.test')).toBeVisible();
+  await expect(page.getByText('Si un compte correspond à personne@audit.test')).toBeVisible();
 });
 
 test('CAPTCHA-004 widget invisible tant que Cloudflare ne demande rien : pas d’espace en plus', async ({ page }) => {

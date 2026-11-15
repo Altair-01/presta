@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { z } from 'zod';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connexionIdentifiant, inscription, numeroInternational, VERSION_CONDITIONS, type RoleInscription } from '@presta/schemas';
 import { Typo, Button, Champ, ChampTelephone, Icone, useCaptcha, ZoneCaptcha, messageCaptcha } from '../components';
@@ -295,7 +296,7 @@ export function AuthScreen({ navigation, route }: Props) {
             <Button
               variante="discret"
               label={t('Mot de passe oublié')}
-              onPress={() => navigation.navigate('MotDePasseOublie')}
+              onPress={() => navigation.navigate('MotDePasseOublie', z.email().safeParse(email.trim()).success ? { adresse: email.trim() } : undefined)}
             />
           )}
           <Button

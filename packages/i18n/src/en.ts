@@ -574,12 +574,18 @@ export const en: Record<string, string> = {
   // Mot de passe
   'Adresse e-mail invalide': 'Invalid email address',
   'Envoi impossible pour le moment. Réessayez dans un instant.': 'Can’t send right now. Try again in a moment.',
-  'Lien envoyé': 'Link sent',
-  'Si un compte existe pour {adresse}, un lien de réinitialisation vient d’y être envoyé. Il expire dans 30 minutes.':
-    'If an account exists for {adresse}, a reset link has just been sent there. It expires in 30 minutes.',
-  'Pensez à regarder les indésirables.': 'Remember to check your spam folder.',
+  'Demande reçue': 'Request received',
+  'Si un compte correspond à {adresse}, vous allez recevoir un e-mail avec les instructions pour réinitialiser votre mot de passe. Le lien expire dans 30 minutes.':
+    'If an account matches {adresse}, you will receive an email with instructions to reset your password. The link expires in 30 minutes.',
+  'Si vous ne recevez rien (pensez à regarder les indésirables), aucun compte ne correspond à cette adresse : créez-en un.':
+    'If you do not receive an email (check your spam folder too), no account matches this address: please create a new account.',
   'Renvoyer dans {attente} s': 'Resend in {attente} s',
   'Renvoyer le lien': 'Resend the link',
+  'Changer d’adresse': 'Use a different address',
+  'Envoi en cours…': 'Sending…',
+  'Vous vous connectez avec votre numéro ? Indiquez l’adresse e-mail de votre compte.': 'Do you sign in with your phone number? Enter the email address of your account.',
+  'Si un compte correspond à cette adresse, un nouveau lien est parti. Seul le dernier lien reçu fonctionne.': 'If an account matches this address, a new link is on its way. Only the latest link works.',
+  'Ouvrez le lien sur ce téléphone : c’est le seul qui peut l’utiliser.': 'Open the link on this phone: it is the only one that can use it.',
   'Retour à la connexion': 'Back to sign-in',
   'Nous envoyons un lien de réinitialisation à votre adresse e-mail.': 'We’ll send a reset link to your email address.',
   'Adresse e-mail': 'Email address',

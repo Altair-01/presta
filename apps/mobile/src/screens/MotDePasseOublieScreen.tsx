@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { AccessibilityInfo, View, StyleSheet } from 'react-native';
 import * as Linking from 'expo-linking';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { z } from 'zod';
@@ -13,16 +13,20 @@ import { t } from '../lib/langue';
 type Props = NativeStackScreenProps<RootStackParamList, 'MotDePasseOublie'>;
 
 const email = z.email(t('Adresse e-mail invalide'));
-const ATTENTE = 45;
+// Supabase refuse un second envoi vers la même adresse avant 60 s (`max_frequency`, par défaut) :
+// un renvoi plus tôt serait accepté sans rien envoyer.
+const ATTENTE = 60;
 
 /**
  * Envoi du lien de réinitialisation. Le lien ouvre l'application sur
  * « Nouveau mot de passe » (schéma presta://).
  */
-export function MotDePasseOublieScreen({ navigation }: Props) {
+export function MotDePasseOublieScreen({ navigation, route }: Props) {
   const { c } = useTheme();
   const { session } = useSession();
-  const [adresse, setAdresse] = useState('');
+  // Adresse déjà tapée sur l'écran de connexion (un numéro n'est pas repris).
+  const [adresse, setAdresse] = useState(route.params?.adresse ?? '');
+  const [renvoye, setRenvoye] = useState(false);
   const [touche, setTouche] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -37,8 +41,8 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
   // sans jamais écraser ce que la personne a commencé à écrire.
   const courriel = session?.user.email;
   useEffect(() => {
-    if (courriel && !touche) setAdresse(courriel);
-  }, [courriel, touche]);
+    if (courriel && !touche && !route.params?.adresse) setAdresse(courriel);
+  }, [courriel, touche, route.params?.adresse]);
 
   async function envoyer() {
     const saisie = email.safeParse(adresse.trim());
@@ -65,8 +69,13 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
     if (error && error.status !== 429) {
       return setErreur(t('Envoi impossible pour le moment. Réessayez dans un instant.'));
     }
+    setRenvoye(envoye);
     setEnvoye(true);
+    AccessibilityInfo.announceForAccessibility(
+      envoye ? t('Si un compte correspond à cette adresse, un nouveau lien est parti. Seul le dernier lien reçu fonctionne.') : t('Demande reçue'),
+    );
     setAttente(ATTENTE);
+    if (minuteur.current) clearInterval(minuteur.current);
     minuteur.current = setInterval(
       () =>
         setAttente((s) => {
@@ -80,15 +89,24 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
   if (envoye) {
     return (
       <Screen>
-        <EnTete titre={t('Lien envoyé')} />
+        <EnTete titre={t('Demande reçue')} />
         <View style={[styles.bloc, { backgroundColor: c.surface }]}>
           <Icone nom="mail-outline" taille={26} couleur={c.laitonTexte} />
           <Typo niveau="body">
-            {t('Si un compte existe pour {adresse}, un lien de réinitialisation vient d’y être envoyé. Il expire dans 30 minutes.', { adresse: adresse.trim() })}
+            {t('Si un compte correspond à {adresse}, vous allez recevoir un e-mail avec les instructions pour réinitialiser votre mot de passe. Le lien expire dans 30 minutes.', { adresse: adresse.trim() })}
           </Typo>
           <Typo niveau="footnote" ton="secondaire">
-            {t('Pensez à regarder les indésirables.')}</Typo>
+            {t('Si vous ne recevez rien (pensez à regarder les indésirables), aucun compte ne correspond à cette adresse : créez-en un.')}
+          </Typo>
+          <Typo niveau="footnote" ton="secondaire">
+            {t('Ouvrez le lien sur ce téléphone : c’est le seul qui peut l’utiliser.')}
+          </Typo>
         </View>
+        {renvoye ? (
+          <Typo niveau="footnote" ton="secondaire">
+            {t('Si un compte correspond à cette adresse, un nouveau lien est parti. Seul le dernier lien reçu fonctionne.')}
+          </Typo>
+        ) : null}
         <ZoneCaptcha captcha={captcha} />
         {erreur ? (
           <Typo niveau="footnote" ton="erreur">
@@ -102,6 +120,18 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
           loading={envoi}
           onPress={envoyer}
         />
+        <Button
+          variante="discret"
+          label={t('Changer d’adresse')}
+          onPress={() => {
+            setEnvoye(false);
+            setRenvoye(false);
+            setErreur(null);
+          }}
+        />
+        {!session ? (
+          <Button variante="secondaire" label={t('Créer un compte')} onPress={() => navigation.replace('Auth', { mode: 'inscription' })} />
+        ) : null}
         <Button variante="discret" label={t('Retour à la connexion')} onPress={() => navigation.goBack()} />
       </Screen>
     );
@@ -127,6 +157,7 @@ export function MotDePasseOublieScreen({ navigation }: Props) {
         returnKeyType="send"
         onSubmitEditing={envoyer}
         erreur={erreur ?? undefined}
+        aide={t('Vous vous connectez avec votre numéro ? Indiquez l’adresse e-mail de votre compte.')}
       />
       <ZoneCaptcha captcha={captcha} />
       <Button label={t('Envoyer le lien')} onPress={envoyer} loading={envoi} />

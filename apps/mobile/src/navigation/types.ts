@@ -60,7 +60,8 @@ export type RootStackParamList = {
   ModifierProfil: undefined;
   Telephone: undefined;
   MesDonnees: undefined;
-  MotDePasseOublie: undefined;
+  /** `adresse` : celle tapée sur la connexion, si c'en est une. */
+  MotDePasseOublie: { adresse?: string } | undefined;
   NouveauMotDePasse: undefined;
   /** `versAccueil` : une fois connecté, ouvrir l'accueil plutôt que revenir en arrière. */
   Auth: { mode?: 'connexion' | 'inscription'; versAccueil?: boolean } | undefined;

@@ -2,6 +2,7 @@
 import { evenement } from '@/lib/evenements';
 import { useState } from 'react';
 import Link from 'next/link';
+import { retenirAdresse } from '@/lib/client/adresse-oubliee';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { connexionIdentifiant, INDICATIFS, inscription, numeroInternational, VERSION_CONDITIONS } from '@presta/schemas';
 import { clientIdentification, sessionChangee } from '@/lib/supabase/client';
@@ -298,7 +299,14 @@ export function FormulaireAuth({ mode }: { mode: 'connexion' | 'inscription' }) 
             <Link className="lien" href={`/inscription?retour=${encodeURIComponent(retour)}`}>
               {t('Pas encore de compte ? S’inscrire')}
             </Link>
-            <Link className="lien" href={`/mot-de-passe-oublie?retour=${encodeURIComponent(retour)}`}>
+            <Link
+              className="lien"
+              href={`/mot-de-passe-oublie?retour=${encodeURIComponent(retour)}`}
+              onClick={(e) => {
+                const champ = e.currentTarget.closest('form')?.elements.namedItem('email');
+                if (champ instanceof HTMLInputElement) retenirAdresse(champ.value);
+              }}
+            >
               {t('Mot de passe oublié')}
             </Link>
           </>
