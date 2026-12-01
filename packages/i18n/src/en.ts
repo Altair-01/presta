@@ -46,7 +46,7 @@ export const en: Record<string, string> = {
   '{n} actives': '{n} active',
   'Horaires publiés': 'Hours published',
   'Sans horaires': 'No hours',
-  'Vos jours s’affichent « À confirmer » aux clients.': 'Clients see your days as “To confirm”.',
+  'Publiez vos jours et heures d’ouverture : sans eux, vos jours s’affichent « À confirmer » aux clients.': 'Publish your opening days and hours: without them, clients see your days as “To confirm”.',
   'Les clients voient votre fiche une fois vérifiée par l’équipe.': 'Clients see your listing once our team has verified it.',
   'Modifications non enregistrées.': 'Unsaved changes.',
   'Planning modifié, pas encore enregistré.': 'Schedule changed, not saved yet.',
@@ -2492,6 +2492,8 @@ export const en: Record<string, string> = {
   "Expirée sans réponse": "Expired without a reply",
   "Expirée sans réponse du prestataire · vous pouvez en faire une autre": "Expired without a reply from the provider · you can send another one",
   "Demande expirée": "Request expired",
+  "Ouverture supposée d’un prestataire sans horaires publiés (minutes depuis minuit, 480 = 08:00)": "Assumed opening time of a provider without published hours (minutes after midnight, 480 = 08:00)",
+  "Fermeture supposée d’un prestataire sans horaires publiés (minutes depuis minuit, 1200 = 20:00)": "Assumed closing time of a provider without published hours (minutes after midnight, 1200 = 20:00)",
   "Expiration automatique des demandes dépassées (0 : non, 1 : oui ; seulement quand plus aucune version 27 ou antérieure de l’appli n’est utilisée)": "Automatic expiry of past requests (0: no, 1: yes; only once no app version 27 or earlier is in use)",
   // Accueil connecté — prochaine action
   "Trouver un prestataire": "Find a professional",

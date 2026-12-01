@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
-import type { Reprise } from '@presta/schemas';
+import { joursDeLivraison, type Reprise } from '@presta/schemas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
+import type { PrestationAvecOptions, TypeCreneau } from '@presta/types';
 import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, QuestionDemande, ChampsAdresse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
@@ -85,9 +85,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   const livraison = p.forme === 'delai';
   const rendezVous = p.forme === 'creneau';
-  // Une date de livraison n'est pas un rendez-vous : le calendrier du
-  // prestataire ne s'applique pas, tout jour à venir se choisit.
-  const joursAffiches: Record<string, JourCalendrier> | null = livraison ? null : jours;
+  // Une date de livraison n'est pas un rendez-vous : aucune heure, et un jour « complet » se
+  // choisit ; les jours fermés du prestataire restent exclus. `null` tant que le mois charge.
+  const joursAffiches = useMemo(() => (jours && livraison ? joursDeLivraison(jours) : jours), [jours, livraison]);
   // La même prestation à intervalle régulier : ménage du mardi, cours du samedi.
   const serieOuverte = p.accepte_recurrence && !urgence && !livraison && periode === 'journee';
   const serie = serieOuverte && repetition ? { frequence: repetition, occurrences: fois } : null;
@@ -334,8 +334,6 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                 fin={fin}
                 onChoisir={choisir}
                 onMois={changerMois}
-                toutSelectionnable={livraison}
-                sansLegende={livraison}
               />
               {rendezVous && debut ? (
                 heures.length > 0 ? (

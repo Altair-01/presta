@@ -165,8 +165,15 @@ l'instant).
   sur cette date (paramètre `date`, application et site).
 - **Disponibilités** : planning hebdomadaire (`disponibilites_hebdo`) plus
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
-  hebdomadaire, le prestataire est réputé toujours disponible. Seules les
-  réservations confirmées occupent un créneau.
+  hebdomadaire, le prestataire est réputé ouvert tous les jours, mais **dans la plage par
+  défaut** (07/11/2026, `plage_par_defaut()`, paramètres `disponibilites.ouverture_defaut` et
+  `disponibilites.fermeture_defaut`, 480 et 1 200 minutes : 08:00–20:00, réglables par le Super
+  Admin) — de même pour une exception « ouvert » sans heures. Avant, la journée allait de 00:00 à
+  24:00 (un rendez-vous de couture à 22 h). Seules les réservations confirmées occupent un créneau.
+  **Livraison** (`forme = 'delai'`, hors urgence) : la date tombe un jour d'ouverture
+  (`jour_ouvert()`, contrôlé à l'envoi par `reservations_verifier_creneau`, detail `ferme`) ; un
+  jour complet reste choisissable, une livraison n'occupant pas de créneau. Les horaires sont une
+  étape « À faire » de la préparation de l'activité (appli et site), plus seulement conseillée.
   Un jour « libre » sans horaires publiés (ni semaine type, ni exception ce jour-là)
   s'affiche **« À confirmer »**, jamais « Libre » ni « Disponible » (27/10/2026,
   `horaires_publies` rendu par `calendrier_prestataire` et `rechercher_prestataires`,

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { etatAffiche, jourChoisissable } from '@presta/schemas';
+import { etatAffiche, jourChoisissable, joursDeLivraison } from '@presta/schemas';
 import type { JourCalendrier } from '@presta/types';
 import { supabaseNavigateur } from '@/lib/supabase/client';
 import { iso } from '@/lib/calendrier';
@@ -8,7 +8,9 @@ import { useOutils } from './Langue';
 
 /**
  * Mois du prestataire : jours libres, complets, fermés. `toutSelectionnable`
- * ignore son planning (une date de livraison n'est pas un rendez-vous).
+ * ignore son planning (le prestataire qui règle ses exceptions). `livraison` : une
+ * date de livraison n'occupe pas de créneau, un jour complet se choisit, un jour
+ * fermé non (07/11/2026, le serveur le refuse aussi).
  */
 export function Calendrier({
   prestataireId,
@@ -17,6 +19,7 @@ export function Calendrier({
   onChoisir,
   onJours,
   toutSelectionnable = false,
+  livraison = false,
   recharge = 0,
   depart,
 }: {
@@ -28,6 +31,7 @@ export function Calendrier({
   onChoisir: (jour: string) => void;
   onJours?: (jours: Record<string, JourCalendrier>) => void;
   toutSelectionnable?: boolean;
+  livraison?: boolean;
   recharge?: number;
 }) {
   const o = useOutils();
@@ -40,7 +44,9 @@ export function Calendrier({
   // ne s'affichent jamais sur celui-ci, même un instant.
   const cle = `${prestataireId}/${mois.a}-${mois.m}`;
   const [charge, setCharge] = useState<{ cle: string; jours: Record<string, JourCalendrier> } | null>(null);
-  const jours = charge?.cle === cle ? charge.jours : null;
+  const bruts = charge?.cle === cle ? charge.jours : null;
+  // Une livraison voit un jour « complet » comme libre (règle partagée avec l'appli).
+  const jours = useMemo(() => (bruts && livraison ? joursDeLivraison(bruts) : bruts), [bruts, livraison]);
   const aujourdhui = iso(maintenant);
 
   useEffect(() => {
@@ -145,7 +151,7 @@ export function Calendrier({
           {jours && Object.values(jours).some((j) => etatAffiche(j) === 'a_confirmer') ? (
             <span className="libre a_confirmer">{o.t('à confirmer')}</span>
           ) : null}
-          <span className="pris">{o.t('déjà réservé')}</span>
+          {!livraison ? <span className="pris">{o.t('déjà réservé')}</span> : null}
           <span className="ferme">{o.t('fermé')}</span>
         </p>
       ) : null}

@@ -4,8 +4,9 @@ import type { NomIcone } from '../components/Icone';
 /**
  * Préparation de l'activité d'un prestataire : quatre étapes lues dans ses
  * vraies données, jamais supposées. Seule la vérification par l'équipe rend la
- * fiche visible des clients ; les horaires sont conseillés (sans eux, les jours
- * s'affichent « À confirmer »).
+ * fiche visible des clients. Les horaires sont demandés dès la création (07/11/2026) : sans
+ * eux, les jours s'affichent « À confirmer » et les rendez-vous se limitent à la plage par
+ * défaut du serveur.
  */
 export type CleEtape = 'fiche' | 'prestations' | 'disponibilites' | 'verification';
 /**
@@ -62,7 +63,7 @@ export function etapesPreparation(d: DonneesPreparation, l: Libelles): Etape[] {
       ? { cle: 'disponibilites', etat: 'inconnu', valeur: inconnu }
       : d.horairesPublies
         ? { cle: 'disponibilites', etat: 'fait', valeur: l.horairesPublies }
-        : { cle: 'disponibilites', etat: 'conseille', valeur: l.horairesAbsents, detail: l.aConfirmer },
+        : { cle: 'disponibilites', etat: 'a_faire', valeur: l.horairesAbsents, detail: l.aConfirmer },
     verification,
   ];
 }
