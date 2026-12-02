@@ -34,3 +34,4 @@ export { Historique } from './Historique';
 export { MonActivite } from './MonActivite';
 export { ChampsAdresse } from './ChampsAdresse';
 export { Report } from './Report';
+export { CommentCaMarche } from './CommentCaMarche';

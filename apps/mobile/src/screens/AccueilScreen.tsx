@@ -1,7 +1,7 @@
 import { grille, useMiseEnPage } from '../lib/miseEnPage';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
+import { View, ScrollView, TextInput, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import {
   Screen,
   Typo,
@@ -14,6 +14,7 @@ import {
   Halo,
   BoutonIcone,
   CartePrestataire,
+  CommentCaMarche,
   ChoixJour,
   ChoixRegion,
   libelleJour,
@@ -94,10 +95,33 @@ export function AccueilScreen() {
   const largeurTuile = mep.tablette ? tuiles.largeur : Math.floor((utile - 3 * 10) / 3.5);
   const vedettes = (populaires.resultats ?? []).slice(0, mep.colonnes * 2);
 
+  // « Comment ça marche » (visiteur seulement) se compose quand la section entre dans l'écran,
+  // une seule fois : on compare sa position au défilement, puis on n'écoute plus.
+  const hauteurFenetre = useWindowDimensions().height;
+  const [etapesVues, setEtapesVues] = useState(false);
+  const hautEtapes = useRef<number | null>(null);
+  const defilement = useRef(0);
+  const verifierEtapes = () => {
+    if (hautEtapes.current !== null && defilement.current + hauteurFenetre > hautEtapes.current + 140) setEtapesVues(true);
+  };
+  const largeurEtape = mep.tablette ? Math.floor((utile - 2 * spacing.ecran - 2 * 10) / 3) : Math.min(264, utile - 2 * spacing.ecran - 36);
+
   return (
     <Screen padded={false} largeur="large">
       <Halo />
-      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.contenu}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={64}
+        onScroll={
+          session || etapesVues
+            ? undefined
+            : (e) => {
+                defilement.current = e.nativeEvent.contentOffset.y;
+                verifierEtapes();
+              }
+        }
+      >
         <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: spacing.ecran + coin.gauche }]}>
           <Logo taille={34} />
           <Typo niveau="title3" style={[styles.plein, styles.marque]}>
@@ -224,6 +248,21 @@ export function AccueilScreen() {
             <Chargement />
           )}
         </View>
+
+        {session ? null : (
+          <View
+            style={styles.section}
+            onLayout={(e) => {
+              hautEtapes.current = e.nativeEvent.layout.y;
+              verifierEtapes();
+            }}
+          >
+            <EnTeteSection titre={t('Comment ça marche')} />
+            <Defile grille={mep.tablette} ecart={10}>
+              <CommentCaMarche joue={etapesVues} largeur={largeurEtape} />
+            </Defile>
+          </View>
+        )}
 
         <View style={styles.section}>
           <EnTeteSection
