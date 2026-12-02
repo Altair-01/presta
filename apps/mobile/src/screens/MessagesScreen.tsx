@@ -5,6 +5,7 @@ import { useMiseEnPage } from '../lib/miseEnPage';
 
 type FilProps = ComponentProps<typeof FilScreen>;
 import { Screen, Typo, Etat, Chargement, EnTete } from '../components';
+import { useMargeSousTabBar } from '../lib/tabBar';
 import { mise, radius, size, spacing, useTheme } from '../theme';
 import { useSession } from '../lib/useSession';
 import { useFils, interlocuteur, texteMessage } from '../lib/messagerie';
@@ -27,6 +28,7 @@ export function Avatar({ nom }: { nom: string }) {
 
 /** Onglet Messages : un fil par réservation, le plus récemment actif en tête. */
 export function MessagesScreen() {
+  const margeTabBar = useMargeSousTabBar();
   const navigation = useNav();
   const { c } = useTheme();
   const { session } = useSession();
@@ -58,7 +60,7 @@ export function MessagesScreen() {
         onEndReached={plusAnciens}
         onEndReachedThreshold={0.5}
         keyExtractor={(f) => f.conversation.id}
-        contentContainerStyle={styles.liste}
+        contentContainerStyle={[styles.liste, { paddingBottom: margeTabBar }]}
         ItemSeparatorComponent={() => (
           <View style={[styles.separateur, { backgroundColor: c.separateur }]} />
         )}
@@ -170,7 +172,7 @@ export function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-  liste: { paddingHorizontal: spacing.ecran, paddingBottom: size.sousTabBar, flexGrow: 1 },
+  liste: { paddingHorizontal: spacing.ecran, flexGrow: 1 },
   panneaux: { flex: 1, flexDirection: 'row' },
   panneauListe: { width: mise.panneau, borderRightWidth: StyleSheet.hairlineWidth },
   panneauFil: { flex: 1 },

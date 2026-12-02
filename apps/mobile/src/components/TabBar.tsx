@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { View, Pressable, StyleSheet, AccessibilityInfo, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typo } from './Typo';
 import { Icone, type NomIcone } from './Icone';
 import { elevation, glass, radius, size, spacing, useTheme } from '../theme';
 import type { OngletsParamList } from '../navigation/types';
 import { t } from '../lib/langue';
 import { useMiseEnPage } from '../lib/miseEnPage';
+import { useBasTabBar } from '../lib/tabBar';
 
 const onglets: Record<
   keyof OngletsParamList,
@@ -41,7 +41,7 @@ function useReduireTransparence() {
  */
 export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
   const { c } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bas = useBasTabBar();
   const opaque = useReduireTransparence();
   // Tablette : une barre de la largeur d'un téléphone, centrée, plutôt qu'étirée sur tout l'écran.
   const { tablette, largeurFenetre } = useMiseEnPage();
@@ -51,7 +51,7 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
     <View
       style={[
         styles.flottante,
-        { bottom: Math.max(insets.bottom, 20), left: marge, right: marge },
+        { bottom: bas, left: marge, right: marge },
         { shadowColor: c.ombre },
         elevation.flottant,
       ]}

@@ -29,9 +29,8 @@ export const radius = {
 export const size = {
   bouton: 50,
   cible: 44,
+  /** Marge basse d'un écran racine : `useMargeSousTabBar()`, qui suit la zone sûre. */
   tabBar: 70,
-  /** Marge basse des écrans racine, pour passer sous la tab bar flottante. */
-  sousTabBar: 104,
 } as const;
 
 /**

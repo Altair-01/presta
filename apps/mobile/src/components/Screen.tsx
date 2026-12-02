@@ -1,8 +1,9 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { StyleSheet, View, ScrollView, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { size, spacing, useTheme } from '../theme';
+import { spacing, useTheme } from '../theme';
 import { LARGEUR, useMiseEnPage, type Largeur } from '../lib/miseEnPage';
+import { useMargeSousTabBar } from '../lib/tabBar';
 
 // Une zone de contenu intégrée (fil sur tablette) hérite des marges déjà consommées.
 const MargesAppliquees = createContext({ haut: false, cotes: false });
@@ -26,7 +27,8 @@ export function Screen({ children, scroll, padded = true, sousTabBar, largeur = 
   const insets = useSafeAreaInsets();
   const margesParentes = useContext(MargesAppliquees);
   const { tablette } = useMiseEnPage();
-  const bas = sousTabBar ? size.sousTabBar : spacing.xl;
+  const margeTabBar = useMargeSousTabBar();
+  const bas = sousTabBar ? margeTabBar : spacing.xl;
 
   // flex: 1 hors défilement, sinon listes et états centrés s'écrasent.
   const inner = (

@@ -19,6 +19,7 @@ import {
   libelleJour,
   aujourdhui,
 } from '../components';
+import { useMargeSousTabBar } from '../lib/tabBar';
 import { elevation, mise, radius, size, spacing, typeScale, useTheme } from '../theme';
 import { iconeFamille } from '../lib/illustrations';
 import { useCatalogue, chercherMetiers } from '../lib/catalogue';
@@ -57,6 +58,7 @@ function EnTeteSection({ titre, onToutVoir }: { titre: string; onToutVoir?: () =
  * titre à mot accentué, carte de recherche blanche, tuiles pastel sans compteur.
  */
 export function AccueilScreen() {
+  const margeTabBar = useMargeSousTabBar();
   const navigation = useNav();
   const { c } = useTheme();
   const coin = useCoinFenetre();
@@ -97,7 +99,7 @@ export function AccueilScreen() {
   return (
     <Screen padded={false} largeur="large">
       <Halo />
-      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeTabBar }]} keyboardShouldPersistTaps="handled">
         <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: spacing.ecran + coin.gauche }]}>
           <Logo taille={34} />
           <Typo niveau="title3" style={[styles.plein, styles.marque]}>
@@ -271,7 +273,7 @@ export function AccueilScreen() {
 }
 
 const styles = StyleSheet.create({
-  contenu: { paddingBottom: size.sousTabBar, gap: spacing.lg },
+  contenu: { gap: spacing.lg },
   barre: {
     flexDirection: 'row',
     alignItems: 'center',
