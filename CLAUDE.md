@@ -379,6 +379,14 @@ Textes venus des données, pas du code :
   destinataire, `langue_de(personne)` + `selon_langue(langue, fr, en)` ; les
   apps envoient la langue par `definir_langue`. Les messages d'un fil, partagés
   par deux personnes, restent en français et sont redits par `texteMessage()`.
+- **Notifications bilingues** (04/11/2026, `20261104100000_notifications_bilingues.sql`) : toute
+  insertion dans `notifications` porte aussi `textes` = `textes_notification(titre_fr, corps_fr,
+  titre_en, corps_en)` ; `titre` / `corps` restent dans la langue du destinataire (push, builds
+  ≤ iOS 29 / Android 22). Les écrans affichent `texteNotification(langue, n)` (`@presta/i18n`) :
+  la langue de l'écran, sinon (notification d'avant) le titre traduit dans les deux sens et le corps
+  d'origine — rien n'est réécrit en base. Une fonction qui notifie sans `textes` fait échouer
+  `supabase/tests/39_notifications_bilingues.test.sql` ; un titre nouveau va aussi dans `TITRES`
+  (`packages/i18n/src/notifications.ts`).
 
 En développement, `apps/web/.env.development.local` pointe la base locale
 (`supabase start`) ; la production lit `.env.local` et les variables du projet

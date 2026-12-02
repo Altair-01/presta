@@ -120,3 +120,5 @@ export function slugifier(texte: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
 }
+
+export { texteNotification, type TextesNotification } from './notifications';
