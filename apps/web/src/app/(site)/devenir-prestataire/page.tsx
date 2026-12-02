@@ -5,6 +5,8 @@ import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 import { moiServeur } from '@/lib/session-serveur';
 import { metadonnees } from '@/lib/seo';
 import { langueServeur } from '@/lib/langue-serveur';
+import { Illustration } from './Illustration';
+import s from './devenir.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, langue] = await Promise.all([tServeur(), langueServeur()]);
@@ -60,20 +62,25 @@ export default async function DevenirPrestataire() {
 
   return (
     <div className="page etroite">
-      <div className="pile">
-        <p className="titre-section">{t('Pour les professionnels')}</p>
-        <h1>{t('Devenir prestataire')}</h1>
-        <p className="secondaire">{t('Montrez votre travail, tenez votre calendrier, recevez des demandes précises.')}</p>
+      <div className={s.tete}>
+        <div className={s.propos}>
+          <div className="pile">
+            <p className="titre-section">{t('Pour les professionnels')}</p>
+            <h1>{t('Devenir prestataire')}</h1>
+            <p className="secondaire">{t('Montrez votre travail, tenez votre calendrier, recevez des demandes précises.')}</p>
+          </div>
+          {appel}
+        </div>
+        <Illustration className={s.illustration} />
       </div>
-      {appel}
 
       <section className="carte pile">
         <h2>{t('Comment ça se passe')}</h2>
-        <ol className="pile" style={{ margin: 0, paddingLeft: 20 }}>
+        <ol className={s.parcours}>
           {etapes.map(([titre, texte]) => (
             <li key={titre}>
               <strong>{titre}</strong>
-              <p className="secondaire" style={{ margin: '4px 0 0' }}>
+              <p className="secondaire">
                 {texte}
               </p>
             </li>
