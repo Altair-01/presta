@@ -69,6 +69,11 @@ export async function envoyerPhoto(uri: string, uid: string): Promise<{ url: str
 /** Retire des fichiers du stockage. Silencieux : c'est du ménage. */
 export async function supprimerPhotos(urls: string[]): Promise<void> {
   const chemins = urls.map(cheminDepuisUrl).filter((c): c is string => !!c);
-  const vignettes = chemins.map(cheminVignette).filter((c): c is string => !!c);
+  // Une photo envoyée du site (nom en « -w.jpg ») a aussi une vignette WebP : elle part avec.
+  const vignettes = chemins.flatMap((c) => {
+    const jpeg = cheminVignette(c);
+    if (!jpeg) return [];
+    return c.endsWith('-w.jpg') ? [jpeg, `${jpeg.slice(0, -'.jpg'.length)}.webp`] : [jpeg];
+  });
   if (chemins.length) await supabase.storage.from(BUCKET).remove([...chemins, ...vignettes]);
 }
