@@ -9,6 +9,7 @@ import { dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
 import { Connecte } from '@/components/Connecte';
 import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 function Liste({ moi }: { moi: User }) {
   const o = useOutils();
@@ -58,6 +59,7 @@ function Liste({ moi }: { moi: User }) {
       </div>
       {etat.prestations.length === 0 ? (
         <div className="vide">
+          <IllustrationVide sujet="fiche" />
           <h2>{t('Aucune prestation pour l’instant')}</h2>
           <p>{t('Ajoutez ce que vous proposez : les clients verront le prix, la durée et pourront vous réserver.')}</p>
         </div>

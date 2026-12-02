@@ -10,6 +10,7 @@ import { useOutils } from '@/components/Langue';
 import { Chargement } from '@/components/Chargement';
 import { useActivite } from '@/components/ContexteActivite';
 import { useToast } from '@/components/Toasts';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 type Categorie = 'messages' | 'demandes' | 'reservations' | 'litiges' | 'emails_reservations';
 type Preferences = Record<Categorie, boolean>;
@@ -221,6 +222,7 @@ function Liste({ moi }: { moi: User }) {
       {echec ? <ErreurChargement onReessayer={charger} /> : null}
       {notifications === null ? (echec ? null : <Chargement enLigne />) : notifications.length === 0 ? (
         <div className="vide">
+          <IllustrationVide sujet="notifications" />
           <h2>{t('Rien de nouveau')}</h2>
           <p>{t('Confirmations, refus et relances de vos réservations apparaîtront ici.')}</p>
         </div>

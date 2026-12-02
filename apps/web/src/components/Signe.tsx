@@ -27,7 +27,10 @@ export function Signe() {
       </defs>
       <rect x="6" y="4" width="9" height="24" rx="4.5" fill="url(#pk-fut)" />
       <rect x="6" y="4" width="20" height="16" rx="8" fill="url(#pk-panse)" />
-      <circle cx="11.5" cy="10.5" r="7" fill="url(#pk-soleil)" clipPath="url(#pk-p)" />
+      {/* La découpe est sur le groupe : le soleil peut bouger (chargement) sans l'emporter. */}
+      <g clipPath="url(#pk-p)">
+        <circle cx="11.5" cy="10.5" r="7" fill="url(#pk-soleil)" />
+      </g>
     </svg>
   );
 }

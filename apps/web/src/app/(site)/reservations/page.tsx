@@ -13,6 +13,7 @@ import { AnnulerDemande } from '@/components/AnnulerDemande';
 import { Chargement } from '@/components/Chargement';
 import { MonActivite } from '@/components/MonActivite';
 import type { MonActivite as Activite } from '@presta/types';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 /** La ligne d'état sous chaque réservation, selon le côté où l'on se trouve. */
 function noteDe(o: Outils, r: ReservationListee, pourLePrestataire: boolean, tete = true): string {
@@ -151,6 +152,7 @@ function Liste({ moi }: { moi: User }) {
       ) : null}
       {triees.length === 0 ? (
         <div className="vide">
+          <IllustrationVide sujet="reservations" />
           <h2>{t('Aucune réservation')}</h2>
           <p>{t('Choisissez un prestataire dans Découvrir pour envoyer votre première demande.')}</p>
           <Link className="bouton vide" href="/recherche">

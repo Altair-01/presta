@@ -10,6 +10,7 @@ import { natureDemande, momentDemande, SELECTION_RESERVATION, type ReservationLi
 import { Chargement } from '@/components/Chargement';
 import { ErreurChargement } from '@/components/ErreurChargement';
 import { useOutils } from '@/components/Langue';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 type Conversation = {
   id: string;
@@ -117,6 +118,7 @@ export function ListeConversations({ moi, actif }: { moi: User; actif?: string |
         echec ? <ErreurChargement onReessayer={charger} /> : <Chargement enLigne />
       ) : fils.length === 0 ? (
         <div className="vide">
+          <IllustrationVide sujet="messages" />
           <h2>{t('Aucune conversation')}</h2>
           <p>{t('La conversation avec un prestataire démarre avec votre demande de réservation.')}</p>
           <Link className="bouton vide" href="/recherche">

@@ -9,6 +9,7 @@ import { famillesParMetier } from '@/components/PictoFamille';
 import { ChampSuggestions } from '@/components/ChampSuggestions';
 import { NON_INDEXEE } from '@/lib/seo';
 import { Evenement } from '@/components/Evenement';
+import { IllustrationVide } from '@/components/IllustrationVide';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await tServeur();
@@ -179,6 +180,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
         </div>
       ) : resultats.length === 0 ? (
         <div className="vide">
+          <IllustrationVide sujet="recherche" />
           <h2>{p.q ? t('Aucun « {terme} » {ou}', { terme: p.q, ou: t('au Sénégal') }) : t('Aucun résultat avec ces filtres')}</h2>
           <p>{t('Élargissez la zone, ou essayez un métier proche.')}</p>
           <Link className="bouton vide" href="/services">
