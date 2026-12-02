@@ -34,3 +34,13 @@ test('bandeau anglais : le lien de confidentialité conserve la langue', async (
   await expect(page).toHaveURL(/\/confidentialite\?langue=en$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+// Détail des cookies (05/11/2026) : publié avec la version 0.5, la politique y renvoie.
+test('détail des cookies : publié et lié depuis la politique', async ({ page }) => {
+  const reponse = await page.goto('/cookies');
+  expect(reponse?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1, name: 'Détail des cookies' })).toBeVisible();
+  await expect(page.getByText('consentement', { exact: true }).first()).toBeVisible();
+  await page.goto('/confidentialite');
+  await expect(page.locator('a[href="/cookies"]').first()).toBeVisible();
+});

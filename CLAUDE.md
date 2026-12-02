@@ -165,8 +165,15 @@ l'instant).
   sur cette date (paramètre `date`, application et site).
 - **Disponibilités** : planning hebdomadaire (`disponibilites_hebdo`) plus
   exceptions datées (`disponibilites`), qui priment. Sans aucun horaire
-  hebdomadaire, le prestataire est réputé toujours disponible. Seules les
-  réservations confirmées occupent un créneau.
+  hebdomadaire, le prestataire est réputé ouvert tous les jours, mais **dans la plage par
+  défaut** (07/11/2026, `plage_par_defaut()`, paramètres `disponibilites.ouverture_defaut` et
+  `disponibilites.fermeture_defaut`, 480 et 1 200 minutes : 08:00–20:00, réglables par le Super
+  Admin) — de même pour une exception « ouvert » sans heures. Avant, la journée allait de 00:00 à
+  24:00 (un rendez-vous de couture à 22 h). Seules les réservations confirmées occupent un créneau.
+  **Livraison** (`forme = 'delai'`, hors urgence) : la date tombe un jour d'ouverture
+  (`jour_ouvert()`, contrôlé à l'envoi par `reservations_verifier_creneau`, detail `ferme`) ; un
+  jour complet reste choisissable, une livraison n'occupant pas de créneau. Les horaires sont une
+  étape « À faire » de la préparation de l'activité (appli et site), plus seulement conseillée.
   Un jour « libre » sans horaires publiés (ni semaine type, ni exception ce jour-là)
   s'affiche **« À confirmer »**, jamais « Libre » ni « Disponible » (27/10/2026,
   `horaires_publies` rendu par `calendrier_prestataire` et `rechercher_prestataires`,
@@ -185,7 +192,9 @@ l'instant).
   l'e-mail. Ils alimentent la note moyenne, le tri et les filtres.
 - **Remboursement après annulation** : le délai dépend de l'agrégateur de
   paiement (Wave ou Orange Money). Ne jamais afficher un délai codé en dur.
-- **Taux d'acompte** : non arrêté (30, 40 ou 50 %), à confirmer avec le client.
+- **Taux d'acompte** : 40 % (décision de l'éditrice, 05/11/2026) ; le paiement ira à l'agrégateur,
+  jamais à la plateforme. Fonctionnalité future : `docs/legal/projets/paiement-acompte.md` (conditions
+  d'activation) ; aucun texte publié ne le présente comme disponible.
 
 ## Notifications push
 Les notifications partent de la base : un trigger sur `notifications` appelle
@@ -574,6 +583,11 @@ conditions d'utilisation, politique de confidentialité, dossier CDP et note au
 client. Les encadrés (lignes `>`) sont des notes de travail : ils ne sont pas
 publiés. `node scripts/juridique.mjs` recopie les trois textes publics dans
 `apps/web/src/contenu/juridique.ts` (rien n'est lu sur le disque à l'exécution) ;
+**`docs/legal/` = textes applicables** (version de `VERSION_CONDITIONS`, 0.5 du 05/11/2026,
+procédure et reste à faire : `publication-0.5.md`) ; une version proposée vivrait dans
+`docs/legal/proposition-<x.y>/`, une fonctionnalité future vit dans `docs/legal/projets/`. Le
+**détail des cookies** (`06-detail-des-cookies.md`, page `/cookies`) : tout cookie ou clé de stockage nouveau y prend sa
+ligne (`src/lib/inventaire-cookies.test.ts` lit le code, `e2e/inventaire-stockage.spec.ts` les parcours) ;
 le relancer à chaque modification. Pages : `/mentions-legales`, `/conditions`,
 `/confidentialite`, avec un bandeau « projet » tant que la version n'est pas
 validée ; les champs entre crochets y sont surlignés. L'application les ouvre dans
@@ -1097,7 +1111,9 @@ la consultation des fiches restent ouvertes aux visiteurs.
 - ~~Acompte en ligne~~ : écarté le 16/10/2026, **réintégré au premier déploiement le 17/10/2026** à la
   demande de l'éditrice (contrat, article 3.4 et annexe A, partie 2 bis), avec l'agrégateur qu'elle
   choisira. Rien n'est développé : on attend l'agrégateur, le compte marchand, le taux et les règles
-  de remboursement. D'ici là, le client règle le prestataire directement, et les textes le disent au futur.
+  de remboursement. D'ici là, le client règle le prestataire directement, et les textes disent qu'aucun
+  paiement ne transite par la plateforme ; les clauses de l'acompte attendent dans
+  `docs/legal/projets/paiement-acompte.md`.
 - Statistiques de performance prestataire
 - Abonnement / commission avancée
 - Espace administrateur (reporté juste après la bêta)

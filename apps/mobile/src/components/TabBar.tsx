@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Pressable, StyleSheet, AccessibilityInfo } from 'react-native';
+import { View, Pressable, StyleSheet, AccessibilityInfo, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,9 @@ const onglets: Record<
   Messages: { libelle: t('Messages'), actif: 'chatbubbles', inactif: 'chatbubbles-outline' },
   Profil: { libelle: t('Profil'), actif: 'person-circle', inactif: 'person-circle-outline' },
 };
+
+/** Rôle du conteneur des onglets : `tabbar` sur iOS seulement (voir le rendu). */
+export const roleBarre = Platform.OS === 'ios' ? ('tabbar' as const) : undefined;
 
 function useReduireTransparence() {
   const [actif, setActif] = useState(false);
@@ -53,7 +56,11 @@ export function TabBar({ state, navigation, descriptors }: BottomTabBarProps) {
         elevation.flottant,
       ]}
     >
-      <View style={[styles.coque, { borderColor: c.bordure }]}>
+      {/* iOS : le rôle `tab` des onglets ne porte aucun trait ; c'est la barre (`tabbar`) qui fait
+          annoncer « Onglet, 2 sur 4 » par VoiceOver et les expose comme onglets (audit iOS du 05/11/2026).
+          iOS seulement : le natif Android (RN 0.86) refuse `tabbar` (« Invalid accessibility role
+          value ») ; il y garde son comportement d'avant, sans rôle, ses onglets portant `tab`. */}
+      <View accessibilityRole={roleBarre} style={[styles.coque, { borderColor: c.bordure }]}>
         {opaque ? (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface }]} />
         ) : (

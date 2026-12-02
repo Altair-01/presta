@@ -3,7 +3,7 @@ import { adresseTexteJuridique, langueTexteJuridique, type TexteJuridique } from
 
 describe('langue des textes ouverts depuis le mobile', () => {
   it('conserve une même page de texte et transmet le choix français ou anglais', () => {
-    for (const texte of ['conditions', 'confidentialite', 'mentions-legales'] as TexteJuridique[]) {
+    for (const texte of ['conditions', 'confidentialite', 'mentions-legales', 'cookies'] as TexteJuridique[]) {
       for (const langue of ['fr', 'en'] as const) {
         const url = new URL(adresseTexteJuridique('https://prestakonnect.com', texte, langue));
         expect(url.pathname).toBe(`/${texte}`);

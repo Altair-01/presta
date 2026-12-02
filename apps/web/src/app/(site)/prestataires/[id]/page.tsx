@@ -5,11 +5,12 @@ import type { JourCalendrier, PrestationAvecOptions } from '@presta/types';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur } from '@/lib/langue-serveur';
 import { actionDe, actionPrincipale, dureeAffichee, libelleForme, prixAffiche } from '@/lib/outils';
-import { ActionsFiche } from './ActionsFiche';
+import { ActionsFiche, BarreActionFiche } from './ActionsFiche';
 import { Signaler } from '@/components/Signaler';
 import { Galerie } from '@/components/Visionneuse';
 import { ProchainesDates } from '@/components/ProchainesDates';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { famillesParMetier } from '@/components/PictoFamille';
 import { FilAriane } from '@/components/FilAriane';
 import { JsonLd } from '@/components/JsonLd';
 import { Evenement } from '@/components/Evenement';
@@ -116,6 +117,7 @@ export default async function Fiche({ params }: Params) {
   const metier = d.services.find((x) => x.id === fiche.category_id) ?? null;
   const region = d.region(fiche.region ?? '');
   const similaires = metier ? await voisins(id, metier.id, metier.parent_id) : [];
+  const familleDe = famillesParMetier(d.services);
   const etapes: Etape[] = [
     { nom: t('Accueil'), chemin: lien(o.langue, '/') },
     ...(metier ? [{ nom: o.catalogue(metier.label), chemin: lien(o.langue, `/services/${d.slug(metier, o.langue)}`) }] : []),
@@ -266,7 +268,7 @@ export default async function Fiche({ params }: Params) {
           </section>
         </div>
 
-        <aside className="carte" style={{ position: 'sticky', top: 84 }}>
+        <aside className="carte fiche-reservation" style={{ position: 'sticky', top: 84 }}>
           {fiche.a_partir_de_fcfa !== null ? (
             <div>
               <span className="tertiaire">{t('Tarif indicatif')}</span>
@@ -281,8 +283,17 @@ export default async function Fiche({ params }: Params) {
             action={actionPrincipale(o, prestations)}
             prestationUnique={prestations.length === 1 ? prestations[0].id : null}
           />
-          <Signaler cible="prestataire" id={id} libelle={t('Signaler cette fiche')} />
+          <div className="signaler-fiche">
+            <Signaler cible="prestataire" id={id} libelle={t('Signaler cette fiche')} />
+          </div>
         </aside>
+        <BarreActionFiche
+          prestataireId={id}
+          proprietaireId={fiche.profil_id}
+          action={actionPrincipale(o, prestations)}
+          prestationUnique={prestations.length === 1 ? prestations[0].id : null}
+          tarif={fiche.a_partir_de_fcfa !== null ? t('à partir de {prix}', { prix: o.fcfa(fiche.a_partir_de_fcfa) }) : t('Prix à préciser')}
+        />
       </div>
 
       {similaires.length ? (
@@ -290,7 +301,7 @@ export default async function Fiche({ params }: Params) {
           <h2 id="similaires">{t('Prestataires similaires')}</h2>
           <div className="grille">
             {similaires.map((p) => (
-              <CarteFiche key={p.id} p={p} o={o} />
+              <CarteFiche key={p.id} p={p} o={o} famille={familleDe.get(p.metier)} />
             ))}
           </div>
         </section>

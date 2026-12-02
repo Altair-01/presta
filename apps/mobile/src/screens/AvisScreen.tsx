@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, ScrollView, TextInput, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { Platform, View, ScrollView, TextInput, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Button, EnTete, Etoiles, Etat, Chargement } from '../components';
@@ -8,7 +8,7 @@ import { chargerReservation, resumeCreneau, type ReservationListee } from '../li
 import { deposerAvis, useMonAvis } from '../lib/avis';
 import { useSession } from '../lib/useSession';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Avis'>;
@@ -18,7 +18,7 @@ export function AvisScreen({ route, navigation }: Props) {
   const { reservationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
   const dejaDepose = useMonAvis(reservationId);
 
@@ -83,7 +83,11 @@ export function AvisScreen({ route, navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={t('Votre avis')}
@@ -116,7 +120,7 @@ export function AvisScreen({ route, navigation }: Props) {
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur }]}>
           {erreur ? (
             <Typo niveau="footnote" ton="erreur">
               {erreur}

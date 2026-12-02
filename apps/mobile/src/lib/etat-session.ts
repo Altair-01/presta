@@ -8,7 +8,7 @@ type SourceSession = {
 };
 
 /** Un état partagé en mémoire : une nouvelle vue lit la session déjà restaurée. */
-export function creerEtatSession(source: SourceSession) {
+export function creerEtatSession(source: SourceSession, changementDeCompte?: () => void) {
   let etat: EtatSession = { session: null, loading: true };
   let actif = true;
   const ecouteurs = new Set<() => void>();
@@ -16,6 +16,7 @@ export function creerEtatSession(source: SourceSession) {
   // Aucune seconde lecture par écran : elle recréerait un état « non connecté » provisoire.
   const { data } = source.onAuthStateChange((_evenement, session) => {
     if (!actif) return;
+    if (etat.session?.user.id !== session?.user.id) changementDeCompte?.();
     etat = { session, loading: false };
     ecouteurs.forEach((ecouter) => ecouter());
   });

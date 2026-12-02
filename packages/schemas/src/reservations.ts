@@ -16,6 +16,17 @@ export function etatAffiche(j: { etat: string | null; horaires_publies?: boolean
   return j.etat === 'pris' || j.etat === 'ferme' ? j.etat : 'passe';
 }
 
+/**
+ * Date de livraison (07/11/2026) : une livraison n'occupe pas de créneau, un jour « complet » reste
+ * donc choisissable ; un jour fermé ou passé, non. Reflet de `jour_ouvert` dans
+ * `reservations_verifier_creneau`, qui fait foi.
+ */
+export function joursDeLivraison<J extends { etat: string | null }>(jours: Record<string, J>): Record<string, J> {
+  const r: Record<string, J> = {};
+  for (const [cle, j] of Object.entries(jours)) r[cle] = j.etat === 'pris' ? { ...j, etat: 'libre' } : j;
+  return r;
+}
+
 /** Un jour qu'on peut choisir pour une demande : libre ou à confirmer. */
 export function jourChoisissable(etat: EtatAffiche | null): boolean {
   return etat === 'libre' || etat === 'a_confirmer';

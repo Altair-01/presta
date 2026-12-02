@@ -3,10 +3,13 @@ import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { ADRESSE_CONTACT, completionProfil } from '@presta/schemas';
-import { Screen, Typo, Rangee, Button, EnTete, PhotoProfil, Banniere, Chargement, EtatEchec } from '../components';
+import { Screen, Typo, Rangee, Button, EnTete, PhotoProfil, Banniere, Chargement, EtatEchec, Icone } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { useCoordonnees, useProfil, useSmsActif } from '../lib/profil';
 import { useMaFiche } from '../lib/prestataire';
+import { ICONES_ETAPE, etapesPreparation, prochaineEtape, type CleEtape, type EtatEtape } from '../lib/etapes-preparation';
+import { usePreparation } from '../lib/preparation';
+import type { Verification } from '@presta/types';
 import { seDeconnecter } from '../lib/deconnexion';
 import { LIBELLES_STATUT_VERIFICATION, useDossiersAExaminer, useMaVerification, useMonEquipe } from '../lib/verification';
 import { useNav } from '../navigation/hooks';
@@ -36,6 +39,92 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
   );
 }
 
+const TITRES_ETAPE: Record<CleEtape, string> = {
+  fiche: t('Ma fiche'),
+  prestations: t('Mes prestations'),
+  disponibilites: t('Mes disponibilités'),
+  verification: t('Vérification'),
+};
+const ECRANS_ETAPE = { fiche: 'MaFiche', prestations: 'MesPrestations', disponibilites: 'MesDisponibilites', verification: 'Verification' } as const;
+const MOTS_ETAT: Record<EtatEtape, string> = {
+  fait: t('Fait'),
+  a_faire: t('À faire'),
+  en_cours: t('En cours'),
+  conseille: t('Conseillé'),
+  bloque: t('Plus tard'),
+  // Le mot est dans la valeur (« Chargement… », « Lecture impossible »).
+  inconnu: '',
+};
+
+/**
+ * L'activité du prestataire, à part de son profil personnel : quatre étapes et
+ * leur état réel (forme, mot et couleur), puis la prochaine à faire.
+ */
+function PreparationActivite({ fiche, statutDossier, preparation, onReessayer }: {
+  fiche: { verifie: boolean } | null;
+  statutDossier: Verification['statut'] | null | undefined;
+  preparation: { prestationsActives: number | undefined; horairesPublies: boolean | undefined; echec: boolean };
+  onReessayer: () => void;
+}) {
+  const navigation = useNav();
+  const { c } = useTheme();
+  const etapes = etapesPreparation({ fiche, statutDossier, ...preparation }, {
+    aCreer: t('À créer'),
+    creee: fiche?.verifie ? t('Publiée') : t('Non publiée'),
+    ficheDabord: t('Créez d’abord votre fiche'),
+    aucunePrestation: t('Aucune active'),
+    prestationsActives: (n) => (n === 1 ? t('1 active') : t('{n} actives', { n })),
+    ajouterPrestation: t('Ce que vos clients peuvent réserver'),
+    horairesPublies: t('Horaires publiés'),
+    horairesAbsents: t('Sans horaires'),
+    aConfirmer: t('Publiez vos jours et heures d’ouverture : sans eux, vos jours s’affichent « À confirmer » aux clients.'),
+    verifiee: t('Vérifiée'),
+    dossier: LIBELLES_STATUT_VERIFICATION,
+    invisible: t('Les clients voient votre fiche une fois vérifiée par l’équipe.'),
+    enLecture: t('Chargement…'),
+    illisible: t('Lecture impossible'),
+  });
+  const faites = etapes.filter((e) => e.etat === 'fait').length;
+  const suivante = prochaineEtape(etapes);
+  const couleur: Record<EtatEtape, string> = {
+    fait: c.succes, a_faire: c.accent, en_cours: c.laitonTexte, conseille: c.texteSecondaire, bloque: c.texteTertiaire, inconnu: c.texteTertiaire,
+  };
+  return (
+    <Groupe titre={t('Espace prestataire')}>
+      <View style={[styles.carte, { backgroundColor: c.surface }]}>
+        <Typo niveau="headline">{faites === etapes.length ? t('Votre activité est en place') : t('Préparez votre activité')}</Typo>
+        <Typo niveau="footnote" ton="secondaire" chiffres>
+          {t('{n} sur {total} étapes terminées', { n: faites, total: etapes.length })}
+          {fiche && !fiche.verifie ? ` · ${t('Fiche non visible des clients pour l’instant')}` : ''}
+        </Typo>
+        {preparation.echec ? (
+          // Lecture ratée : un nouvel essai, pas une étape tirée de données non lues.
+          <View style={styles.actions} accessibilityLiveRegion="polite">
+            <Typo niveau="footnote" ton="secondaire">{t('Impossible de charger ces informations.')}</Typo>
+            <Button variante="secondaire" label={t('Réessayer')} onPress={onReessayer} />
+          </View>
+        ) : suivante ? (
+          <View style={styles.actions}>
+            <Button
+              label={t('Continuer : {etape}', { etape: TITRES_ETAPE[suivante.cle] })}
+              onPress={() => navigation.navigate(ECRANS_ETAPE[suivante.cle])}
+            />
+          </View>
+        ) : null}
+      </View>
+      {etapes.map((e) => (
+        <Rangee
+          key={e.cle}
+          titre={e.cle === 'fiche' && !fiche ? t('Créer ma fiche') : TITRES_ETAPE[e.cle]}
+          avant={<Icone nom={ICONES_ETAPE[e.etat]} taille={22} couleur={couleur[e.etat]} />}
+          detail={[MOTS_ETAT[e.etat], e.valeur, e.detail].filter(Boolean).join(' · ')}
+          onPress={e.etat === 'bloque' ? undefined : () => navigation.navigate(ECRANS_ETAPE[e.cle])}
+        />
+      ))}
+    </Groupe>
+  );
+}
+
 export function ProfilScreen() {
   const mep = useMiseEnPage();
   const navigation = useNav();
@@ -44,7 +133,9 @@ export function ProfilScreen() {
   const { fiche, erreur: erreurFiche, recharger } = useMaFiche();
   const { contact, recharger: rechargerContact } = useCoordonnees(session?.user.id);
   const smsActif = useSmsActif();
-  const { verification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
+  const { verification, echec: echecVerification, recharger: rechargerVerification } = useMaVerification(fiche?.id);
+  const preparation = usePreparation(profil?.role === 'prestataire' ? fiche?.id : undefined);
+  const rechargerPreparation = preparation.recharger;
   // L'équipe se reconnaît comme sur le site (admin_moi) : consulter les
   // prestataires suffit pour voir les dossiers à examiner.
   const { equipe, peut, recharger: rechargerEquipe } = useMonEquipe();
@@ -53,16 +144,17 @@ export function ProfilScreen() {
   const { dossiers, recharger: rechargerDossiers } = useDossiersAExaminer(voitDossiers);
   // Retour de « Ma fiche », du dossier ou des réglages : l'état (fiche créée,
   // dossier soumis, nom changé) doit suivre.
-  useFocusEffect(
-    useCallback(() => {
-      rechargerProfil();
-      rechargerContact();
-      recharger();
-      rechargerVerification();
-      rechargerEquipe();
-      if (voitDossiers) rechargerDossiers();
-    }, [rechargerProfil, rechargerContact, recharger, rechargerVerification, rechargerEquipe, rechargerDossiers, voitDossiers]),
-  );
+  // « Réessayer » relit tout, comme le retour sur l'écran : un seul geste après une coupure.
+  const toutRecharger = useCallback(() => {
+    rechargerProfil();
+    rechargerContact();
+    recharger();
+    rechargerVerification();
+    rechargerPreparation();
+    rechargerEquipe();
+    if (voitDossiers) rechargerDossiers();
+  }, [rechargerProfil, rechargerContact, recharger, rechargerVerification, rechargerPreparation, rechargerEquipe, rechargerDossiers, voitDossiers]);
+  useFocusEffect(toutRecharger);
 
   const preferences = (
     <Groupe titre={t('Préférences')}>
@@ -113,7 +205,7 @@ export function ProfilScreen() {
       <Screen scroll sousTabBar style={styles.sansEcart}>
         <EnTete racine titre={t('Profil')} />
         <View style={styles.carte}>
-          {erreurProfil ? <EtatEchec onReessayer={rechargerProfil} /> : <Chargement />}
+          {erreurProfil ? <EtatEchec onReessayer={toutRecharger} /> : <Chargement />}
         </View>
         {preferences}
         {aide}
@@ -129,15 +221,18 @@ export function ProfilScreen() {
   const completion = completionProfil({
     ...profil,
     telephone_verifie: smsActif ? !!contact?.verifie : undefined,
-    prestataire: profil?.role === 'prestataire' ? { fiche: !!fiche, verifiee: !!fiche?.verifie } : null,
+    prestataire: null,
   });
+  const libelleCompletion = profil.role === 'prestataire'
+    ? t('Profil personnel complété à {n} %', { n: completion.pourcentage })
+    : t('Profil complété à {n} %', { n: completion.pourcentage });
   // Deux colonnes quand il y a de quoi remplir la gauche (prestataire, équipe).
   const deuxColonnes = mep.large && (profil?.role === 'prestataire' || !!facteurAValider || voitDossiers);
 
   return (
     <Screen scroll sousTabBar largeur={deuxColonnes ? 'large' : 'lecture'} style={styles.sansEcart}>
       <EnTete racine titre={t('Profil')} />
-      {profil.role === 'prestataire' && erreurFiche ? <EtatEchec onReessayer={recharger} /> : null}
+      {profil.role === 'prestataire' && erreurFiche ? <EtatEchec onReessayer={toutRecharger} /> : null}
       <View style={[styles.identite, { backgroundColor: c.surface }]}>
         <Banniere url={profil?.banniere_url} />
         <View style={styles.identiteCorps}>
@@ -166,10 +261,10 @@ export function ProfilScreen() {
             ) : null}
           </View>
           {profil && !ficheEnLecture && completion.pourcentage < 100 ? (
-            <View style={styles.completion} accessible accessibilityLabel={t('Profil complété à {n} %', { n: completion.pourcentage })}>
+            <View style={styles.completion} accessible accessibilityLabel={libelleCompletion}>
               <View style={styles.ligneCompletion}>
                 <Typo niveau="footnote" style={styles.gras}>
-                  {t('Profil complété à {n} %', { n: completion.pourcentage })}
+                  {libelleCompletion}
                 </Typo>
               </View>
               <View style={[styles.jauge, { backgroundColor: c.surfaceAlt }]}>
@@ -189,29 +284,7 @@ export function ProfilScreen() {
         <View style={styles.colonnes}>
           <View style={styles.colonne}>
           {profil?.role === 'prestataire' && !ficheEnLecture ? (
-            <Groupe titre={t('Espace prestataire')}>
-              <Rangee
-                titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
-                valeur={fiche ? (fiche.verifie ? t('Publiée') : t('Non publiée')) : undefined}
-                onPress={() => navigation.navigate('MaFiche')}
-              />
-              <Rangee
-                titre={t('Vérification')}
-                valeur={fiche ? (fiche.verifie ? t('Vérifiée') : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
-                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-                onPress={fiche ? () => navigation.navigate('Verification') : undefined}
-              />
-              <Rangee
-                titre={t('Mes prestations')}
-                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-                onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
-              />
-              <Rangee
-                titre={t('Mes disponibilités')}
-                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-                onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
-              />
-            </Groupe>
+            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={{ ...preparation, echec: preparation.echec || echecVerification }} onReessayer={toutRecharger} />
           ) : null}
 
           {facteurAValider ? (
@@ -246,29 +319,7 @@ export function ProfilScreen() {
       ) : (
         <>
           {profil?.role === 'prestataire' && !ficheEnLecture ? (
-            <Groupe titre={t('Espace prestataire')}>
-              <Rangee
-                titre={fiche ? t('Ma fiche') : t('Créer ma fiche')}
-                valeur={fiche ? (fiche.verifie ? t('Publiée') : t('Non publiée')) : undefined}
-                onPress={() => navigation.navigate('MaFiche')}
-              />
-              <Rangee
-                titre={t('Vérification')}
-                valeur={fiche ? (fiche.verifie ? t('Vérifiée') : LIBELLES_STATUT_VERIFICATION[verification?.statut ?? 'brouillon']) : undefined}
-                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-                onPress={fiche ? () => navigation.navigate('Verification') : undefined}
-              />
-              <Rangee
-                titre={t('Mes prestations')}
-                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-                onPress={fiche ? () => navigation.navigate('MesPrestations') : undefined}
-              />
-              <Rangee
-                titre={t('Mes disponibilités')}
-                detail={fiche ? undefined : t('Créez d’abord votre fiche')}
-                onPress={fiche ? () => navigation.navigate('MesDisponibilites') : undefined}
-              />
-            </Groupe>
+            <PreparationActivite fiche={fiche ?? null} statutDossier={verification === undefined ? undefined : verification?.statut ?? null} preparation={{ ...preparation, echec: preparation.echec || echecVerification }} onReessayer={toutRecharger} />
           ) : null}
 
           {facteurAValider ? (

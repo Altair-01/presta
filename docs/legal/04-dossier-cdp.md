@@ -4,7 +4,8 @@
 > personnelles (CDP) demande pour déclarer les traitements de Presta Konnect. Les formulaires
 > officiels sont ceux de la CDP (cdp.sn) : les reprendre à la date du dépôt, ils priment sur
 > ce document. Le régime applicable à chaque traitement est à **confirmer avec la CDP et
-> l'avocat**. Version 0.4 — 27 octobre 2026.
+> l'avocat**. Mis à jour le 5 novembre 2026, avec la version 0.5 des textes
+> (`docs/legal/01` à `03` et `06`, date retenue : 5 novembre 2026 ; `publication-0.5.md`).
 
 ## 1. Pourquoi, et quand
 
@@ -17,14 +18,31 @@ l'exposition est faible ; l'ouverture au public doit attendre le récépissé.
 Le délai d'instruction n'étant pas maîtrisé, **déposer dès que les informations de
 l'entreprise sont réunies** (section 6).
 
+**État factuel au 5 novembre 2026** :
+
+| Point | État | Source |
+|---|---|---|
+| Déclaration des traitements à la CDP | **En cours** | Éditrice, 05/11/2026 |
+| Demande d'autorisation (T3, transferts) | **En cours** | Éditrice, 05/11/2026 |
+| Site prestakonnect.com | Ouvert au public, référencement ouvert depuis le 12/10/2026 ; hébergé chez Netlify depuis le 03/11/2026 | `CLAUDE.md`, `docs/exploitation/netlify-production.md` |
+| Applications | iOS : build 29 en **TestFlight interne**, sans groupe externe ni lien public ; installation par chaque testeur et diffusion Android Play non établies | Lecture App Store Connect du 05/11/2026 à 20 h 41 (revue Codex, `verification-bilan-mvp/`) |
+| Inscriptions réelles | Possibles sur le site et dans les applications | Fonctionnement actuel |
+| NINEA, RCCM, adresse de l'éditrice | Fournis par l'éditrice le 05/11/2026 (proposition 0.5) | Sa version Word |
+
+> **À arbitrer par l'avocat** : les traitements fonctionnent déjà (site public, inscriptions
+> ouvertes) alors que la formalité devait les précéder. Conséquences sur l'exploitation (continuer,
+> limiter les inscriptions, repasser le site en construction jusqu'au récépissé), calendrier de
+> dépôt, et rédaction de la politique sur ce point (la proposition 0.5 dit que les formalités sont
+> en cours).
+
 ## 2. Régime proposé, traitement par traitement
 
 | Traitement | Régime proposé | Pourquoi |
 |---|---|---|
 | T1 à T11 (section 3), sauf T3 | **Déclaration** | Gestion de clientèle et de service, sans donnée sensible |
 | **T3 — Vérification des prestataires** | **Demande d'autorisation**, à confirmer | Copie de pièces d'identité portant un **numéro d'identification national**, et photo de la personne tenant sa pièce, conservées le seul temps du contrôle (effacées à la validation, 30 jours au plus) ; la photo est examinée à l'œil, sans traitement biométrique. La loi soumet à autorisation les traitements portant sur un identifiant national : **demander à la CDP si un examen sans conservation relève encore de l'autorisation** |
-| **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Hébergement dans l'Union européenne ; notifications par des services américains |
-| **T13 — Mesure d'audience du site** | **Déclaration**, à confirmer | Statistiques de fréquentation et de rapidité, sans cookie ; fondement à trancher avant activation (voir T13) |
+| **Transferts hors du Sénégal** (section 4) | **Autorisation de transfert**, à confirmer | Base et e-mails dans l'Union européenne ; site servi par Netlify (fonctions aux États-Unis) ; notifications et anti-robot par des services américains |
+| **T13 — Mesure d'audience du site** | **Déclaration**, au moment de l'activation (décidée, au consentement ; inactive) | À déclarer avant l'activation, avec l'outil réellement livré (voir T13) |
 
 > **Question à poser à la CDP** : un dépôt unique couvrant l'ensemble (déclaration avec volet
 > autorisation pour T3 et les transferts), ou des dossiers séparés.
@@ -59,7 +77,7 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Personnes** : prestataires.
 - **Données** : nom d'entreprise, métier, présentation, région, ville, quartier, zones,
   tarifs, prestations, photos, horaires et jours de fermeture, note moyenne.
-- **Destinataires** : public (fiches vérifiées) ; Supabase, Vercel.
+- **Destinataires** : public (fiches vérifiées) ; Supabase, Netlify et Vercel (hébergement du site).
 - **Durée** : tant que la fiche est publiée ou que le compte existe.
 - **Fondement** : exécution du contrat.
 
@@ -70,8 +88,8 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
 - **Personnes** : prestataires.
 - **Données** : pièce d'identité recto et verso (dont numéro, photo, date de naissance),
   justificatif NINEA ou RCCM, photos de réalisations, décision et motif ; NINEA et numéro
-  RCCM saisis (lisibles par l'équipe seule ; un NINEA ou RCCM vérifié ouvre l'acompte en
-  ligne) ; photo du prestataire tenant sa pièce (examinée à l'œil, sans traitement
+  RCCM saisis (lisibles par l'équipe seule ; un NINEA ou RCCM vérifié ouvrira l'acompte en
+  ligne, voir T12) ; photo du prestataire tenant sa pièce (examinée à l'œil, sans traitement
   biométrique) ; nature de la pièce, indiquée par le prestataire ; attestation du contrôle
   (mode : document, téléphone ou appel vidéo sans enregistrement ; type de pièce ; date ;
   membre de l'équipe).
@@ -189,45 +207,64 @@ présentation) peut en contenir si une personne l'y écrit d'elle-même.
   d'erreurs, refus de permission en série, changements dans l'équipe, réinitialisations ou
   connexions suspectes), sans adresse e-mail ni IP dans le message.
 
-### T12 — Paiement de l'acompte *(à venir)*
+### T12 — Paiement de l'acompte *(à venir, non déclaré)*
 
-À ajouter à l'ouverture du paiement en ligne : références de transaction Wave / Orange Money,
-montants, statuts ; aucune donnée bancaire conservée ; durée comptable de [10] ans.
+Projet : `projets/paiement-acompte.md` (acompte de 40 %, payé par l'agrégateur de Presta Konnect,
+PayDunya ou PayTech ; commission de 10 % du prix convenu — décisions de l'éditrice du 05/11/2026). À déclarer (ou à ajouter par modification) à
+l'ouverture du paiement : références de transaction, montants, statuts ; aucune donnée bancaire
+conservée ; destinataire : [AGRÉGATEUR, PAYS] ; durée comptable de 10 ans.
 
-### T13 — Mesure d'audience et de performance du site *(prête, inactive)*
+### T13 — Mesure d'audience et de performance du site *(activation décidée, pas encore active)*
 
-- **Finalité** : connaître la fréquentation des pages du site et leur rapidité, pour
-  l'améliorer.
-- **Personnes** : visiteurs du site prestakonnect.com (pas des applications), sauf refus
-  exprimé par le navigateur (Global Privacy Control, « Ne pas me pister ») ; l'espace de
-  l'équipe n'est pas mesuré.
-- **Données** : adresse de la page réduite à son modèle (sans identifiant ni paramètre), site
-  de provenance extérieur, pays, région et ville déduits de l'adresse IP, type d'appareil,
-  système, navigateur, qualité de la connexion, temps de chargement et de réaction. Selon
-  Vercel, une visite est reconnue par une empreinte de la requête effacée après 24 heures.
-  Aucun cookie, rien d'écrit sur l'appareil.
-- **Destinataires** : Vercel (Web Analytics et Speed Insights) ; l'équipe, sous forme de
-  statistiques.
-- **Durée proposée** : [À CONFIRMER auprès de Vercel].
-- **Fondement** : [À DÉTERMINER : consentement, ou fondement admis par la loi n° 2008-12 ; voir
-  la politique, 2.5]. La mesure reste inactive tant que ce point n'est pas tranché.
+Décision de l'éditrice (05/11/2026) : activée au choix du visiteur (bandeau, cookie
+`consentement` ; GPC et « Ne pas me pister » valent refus). Outils : Vercel Web Analytics et Speed
+Insights (adresse réduite à son modèle, provenance, pays / région / ville déduits de l'IP, type
+d'appareil et de connexion, temps de chargement ; empreinte de visite de 24 heures, sans cookie).
+Ils ne fonctionnent que si Vercel sert le site (pas chez Netlify). Fondement : consentement.
+Destinataire : Vercel Inc. (États-Unis). Durée : [À CONFIRMER, DPA Vercel]. Conditions :
+`projets/mesure-audience.md`.
 
 ## 4. Sous-traitants et transferts
 
-| Sous-traitant | Rôle | Pays des données | Garantie à joindre |
-|---|---|---|---|
-| Supabase Inc. | Base, authentification, fichiers | Allemagne (AWS Francfort) | Accord de traitement (DPA) Supabase |
-| Vercel Inc. | Hébergement du site ; mesure d'audience du site (T13) | Allemagne (Francfort) ; mesures : [LIEU À CONFIRMER] | DPA Vercel |
-| Resend | E-mails de compte et de réservation | Irlande | DPA Resend |
-| IONOS SE | Messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
-| Cloudflare, Inc. | Vérification anti-robot (Turnstile) des formulaires d'identification | États-Unis (réseau mondial) | Conditions et DPA Cloudflare |
-| Expo (650 Industries, Inc.) | Acheminement des notifications | États-Unis | Conditions et DPA Expo |
-| Apple Inc., Google LLC | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
+| Sous-traitant (entité contractante) | Siège | Rôle | Pays des données | Garantie à joindre |
+|---|---|---|---|---|
+| **Supabase Pte. Ltd.** (pas « Supabase Inc. », sauf achat par AWS Marketplace) | 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 | Base, authentification, fichiers | Allemagne (AWS Francfort, région `eu-central-1` du projet) | DPA Supabase |
+| **Netlify, Inc.** | 101 2nd Street, San Francisco, CA 94105, États-Unis | Hébergement du site (toutes les requêtes : adresse IP, pages, cookies du site, formulaires) | Fonctions aux États-Unis : région `us-east-2` (Ohio) dans la configuration du site, lue le 05/11/2026 ; réseau de diffusion mondial. Changer de région demande l'offre Pro | DPA Netlify |
+| **Vercel Inc.** | 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis | Second hébergeur du site (projet conservé, peut servir le site à la place de Netlify : mêmes données) | Société aux États-Unis ; fonctions réglées à Francfort (`apps/web/vercel.json`, `fra1`) quand il sert le site ; réseau de diffusion mondial | DPA Vercel |
+| **Plus Five Five, Inc.** (Resend) | [ADRESSE : non publiée dans ses conditions] , États-Unis | E-mails de compte et de réservation | Irlande (région d'envoi `eu-west-1` choisie) ; société américaine | DPA Resend |
+| IONOS SE | Elgendorfer Str. 57, 56410 Montabaur, Allemagne | Nom de domaine, messagerie contact@ | Union européenne | Contrat de sous-traitance IONOS |
+| Cloudflare, Inc. | 101 Townsend St., San Francisco, CA 94107, États-Unis | Vérification anti-robot (Turnstile) ; protection du stockage Supabase (`__cf_bm`) | États-Unis (réseau mondial) | DPA Cloudflare |
+| 650 Industries, Inc. (Expo) | 624 University Ave FL1, Palo Alto, CA 94301, États-Unis (adresse des avis de droit d'auteur ; litiges : PO Box 205, Burlingame, CA 94011) | Acheminement des notifications | États-Unis | DPA Expo |
+| Apple Inc., Google LLC | — | Notifications, distribution des applications | États-Unis | Conditions des développeurs |
+
+Vérification des entités et sièges le 5 novembre 2026, sur les pages officielles : conditions de
+Supabase (supabase.com/terms, art. 1(j)) et sa politique (supabase.com/privacy : « Supabase Pte.
+Ltd. is the data controller ») ; politique de Netlify (netlify.com/privacy : « Netlify, Inc. », sans pays de traitement nommé)
+et sa documentation des fonctions (région par défaut des nouveaux sites : Ohio ; choix de la
+région réservé aux offres Pro et Enterprise) ; configuration du site `presta-konnect` lue par
+l'API de Netlify (`functions_region: us-east-2`), en lecture seule ;
+conditions de Resend (resend.com/legal/terms-of-service, art. 1, sans adresse) ; conditions
+d'Expo (expo.dev/terms) ; politique de Cloudflare (cloudflare.com/privacypolicy) ; mentions
+d'IONOS (ionos.de/impressum). Les DPA eux-mêmes sont à télécharger depuis les comptes (section 6).
+
+> **Conséquence** : la proposition 0.5 nomme Supabase Pte. Ltd. et Plus Five Five, Inc. (Resend) ;
+> les textes applicables 0.4 disent « Supabase Inc. » et « Resend ». À faire confirmer par
+> l'avocat avec les contrats réellement acceptés dans les tableaux de bord.
 
 Données transférées vers les États-Unis : l'identifiant de notification de l'appareil, le nom
 de l'expéditeur et le début du message (140 caractères au plus) ; pour la vérification
 anti-robot, l'adresse IP et les caractéristiques techniques du navigateur ou du téléphone.
-Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
+Site : chaque requête passe par Netlify (États-Unis), dont les cookies de session et l'adresse IP ;
+aucun pays de traitement n'est garanti au-delà de la région configurée.
+
+> **Écart avec les textes en ligne** : la politique 0.4 publiée annonce Vercel à Francfort et des
+> données dans l'Union européenne. Depuis le 03/11/2026, le site est chez Netlify et ses fonctions
+> s'exécutent aux États-Unis. **Corrigé le 05/11/2026** dans les textes 0.4 (mentions légales,
+> politique, sections 5 et 6 ; correction factuelle, version inchangée, sans nouvelle acceptation)
+> et dans la version 0.5 ; en ligne au prochain déploiement du site.
+>
+> Vercel Inc. reste cité comme second hébergeur (décision du 05/11/2026) : son projet est conservé
+> pour le retour arrière (`docs/exploitation/netlify-production.md`) et peut servir le site.
 
 ## 5. Mesures de sécurité (à décrire dans le formulaire)
 
@@ -249,11 +286,12 @@ Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 
 ## 6. Pièces et informations à réunir
 
-- [ ] RCCM (ou déclaration d'entreprenant) et NINEA de l'entreprise individuelle.
+- [x] NINEA (013461231) et RCCM (SN.DKR.2026.A.38775), donnés par l'éditrice le 05/11/2026 ;
+      pièces justificatives à joindre.
 - [ ] Pièce d'identité de Khady Drame, qui exploite l'entreprise et répond des traitements.
-- [ ] Nom et coordonnées du service chargé des droits (adresse dédiée à créer :
-      [donnees@prestakonnect.com]).
-- [ ] Désignation éventuelle d'un correspondant à la protection des données.
+- [x] Contact pour les droits : contact@prestakonnect.com (choix de l'éditrice, 05/11/2026 ; plus
+      d'adresse donnees@ à créer).
+- [x] Correspondant à la protection des données : non désigné (éditrice, 05/11/2026).
 - [ ] Politique de confidentialité validée (document 03).
 - [ ] Accords de traitement des sous-traitants (section 4), téléchargés depuis leurs comptes.
 - [ ] Schéma des flux de données (application, site, base, notifications, e-mails).
@@ -264,7 +302,7 @@ Mesure d'audience du site (T13) : lieu de traitement chez Vercel [À CONFIRMER].
 Ces engagements figurent dans la politique ; ils doivent être tenus par le code avant
 l'ouverture au public :
 
-Fait (état au 27/10/2026) :
+Fait (état au 05/11/2026) :
 
 - **Pièces de vérification** effacées à la validation, au plus tard 30 jours après le dépôt
   (tâche quotidienne, 13/10/2026).
@@ -273,9 +311,18 @@ Fait (état au 27/10/2026) :
   l'administration (Paramètres → Confidentialité) : il suffit d'y reporter les durées arrêtées.
 - **Version des CGU acceptée** enregistrée à l'inscription, avec sa date.
 - Module « Données personnelles » de l'administration (file des demandes, échéance de 30 jours).
+- **Adresse du client** (D4) : avant confirmation, le prestataire n'en lit que la zone. Vérifié sur
+  la **base locale** par `supabase/tests/34_adresse_privee.test.sql` et
+  `39_adresse_balayage.test.sql` (05/11/2026) : les 28 tables et vues de `public` lisibles par
+  `authenticated`, lues sous les règles du prestataire (une lecture en erreur fait échouer le
+  test), quatre fonctions de lecture (`mes_reservations`, `mes_conversations`, `mon_activite`,
+  `historique_reservation`) et `adresse_reservation`. Les autres fonctions ne sont pas appelées ;
+  la production n'est pas vérifiée par ces tests.
 
 Reste à faire :
 
-1. **Purge ou anonymisation** des réservations, conversations et historiques au-delà de [3]
-   ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
-2. Adresse **donnees@** à créer chez IONOS, puis à indiquer dans la politique.
+1. **Purge ou anonymisation** des réservations, conversations, historiques et du journal de
+   l'équipe au-delà de 3 ans (un avis y est rattaché : à décider avant les premières échéances, en 2029).
+2. Acceptation des conditions : la base enregistre la version qu'envoie le client à
+   l'inscription, sans lien vérifié avec le texte présenté ; mécanisme proposé dans
+   `publication-0.5.md` (sans migration à ce stade).

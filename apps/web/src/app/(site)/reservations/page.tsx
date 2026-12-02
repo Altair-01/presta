@@ -173,7 +173,7 @@ function Liste({ moi }: { moi: User }) {
                 <span className="tertiaire">{noteDe(o, r, pro, teteDeSerie(r, reservations))}</span>
                 <div className="ligne">
                   {r.conversation_id ? (
-                    <Link className={`bouton ${aRepondre(r) ? 'plein' : 'vide'} petit`} href={`/messages/${r.conversation_id}`}>
+                    <Link className={`bouton ${aRepondre(r) ? 'plein' : 'vide'} petit`} href={`/messages/${r.conversation_id}?reservation=${r.id}`}>
                       {aRepondre(r)
                         ? t('Confirmer') + ' / ' + t('Refuser')
                         : !pro && r.etat_prestation === 'declaree_terminee'

@@ -184,15 +184,23 @@ test('WEB-015 perte de réseau pendant l’envoi : message d’erreur, puis envo
   const d = lire();
   await seConnecter(page, d.comptes.clientA, `/messages/${d.conversations.AA}`);
   const texte = `Hors ligne ${Date.now()}`;
-  await page.getByRole('textbox', { name: 'Message' }).fill(texte);
+  const champ = page.getByRole('textbox', { name: 'Message' });
+  const envoyer = page.getByRole('button', { name: 'Envoyer', exact: true });
+  await champ.fill(texte);
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
-  await expect(page.getByText(/connexion|réseau|réessayez/i).first()).toBeVisible();
-  await context.setOffline(false);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
-  await page.waitForTimeout(2000);
-  const { count } = await service().from('messages').select('id', { count: 'exact', head: true }).eq('contenu', texte);
-  expect(count).toBe(1);
+  try {
+    await envoyer.click();
+    // Le bandeau « hors ligne » est immédiat : il ne prouve pas l'échec de l'envoi.
+    // Garder le réseau coupé jusqu'au résultat de cette requête évite un premier envoi réussi
+    // pendant que le test croit préparer une seconde tentative.
+    await expect(page.getByText('Message non envoyé. Vérifiez votre connexion.', { exact: true })).toBeVisible();
+    await expect(champ).toHaveValue(texte);
+    await expect(envoyer).toBeEnabled();
+  } finally {
+    await context.setOffline(false);
+  }
+  await envoyer.click();
+  await expect.poll(async () => (await service().from('messages').select('id', { count: 'exact', head: true }).eq('contenu', texte)).count).toBe(1);
 });
 
 test('WEB-016 erreur du serveur : la page le dit au lieu de rester vide', async ({ page }) => {

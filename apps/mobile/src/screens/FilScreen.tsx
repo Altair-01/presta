@@ -1,8 +1,12 @@
 import { contexteFil } from '../lib/contexte-fil';
 import { presDuBas } from '../lib/pagination-fil';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLectureFil } from '../lib/lecture-fil';
+import { useBrouillonFil } from '../lib/useBrouillonFil';
+import { apresEnvoiBrouillonFil } from '../lib/brouillons-fil';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AppState,
+  Platform,
   Alert,
   StyleSheet,
   FlatList,
@@ -40,7 +44,7 @@ import {
   type ReservationListee,
 } from '../lib/reservations';
 import { fcfa } from '../lib/format';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { choisirPiecesJointes, envoyerPieceJointe, useUrlSignee } from '../lib/pieceJointe';
 import { ouvrirDocument } from '../lib/document';
 import type { Message, Proposition } from '@presta/types';
@@ -357,6 +361,18 @@ function CarteDevis({
   );
 }
 
+function JourDuFil({ date, precedente, children }: { date: string; precedente?: string; children: ReactNode }) {
+  const jour = new Date(date);
+  const separer = !precedente || jour.toDateString() !== new Date(precedente).toDateString();
+  const maintenant = new Date();
+  const hier = new Date(maintenant);
+  hier.setDate(hier.getDate() - 1);
+  const libelle = jour.toDateString() === maintenant.toDateString() ? t('Aujourd’hui')
+    : jour.toDateString() === hier.toDateString() ? t('Hier')
+      : jour.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', ...(jour.getFullYear() !== maintenant.getFullYear() ? { year: 'numeric' } : {}) });
+  return <View>{separer ? <Typo niveau="caption1" ton="secondaire" centre style={styles.jour}>{libelle}</Typo> : null}{children}</View>;
+}
+
 export function FilScreen({ route, navigation, integre }: Props) {
   const params = route.params;
   const { c } = useTheme();
@@ -369,18 +385,70 @@ export function FilScreen({ route, navigation, integre }: Props) {
   );
   const [conversation, setConversation] = useState<ConversationListee | null>(null);
   const [reservations, setReservations] = useState<ReservationListee[]>([]);
-  const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens, echec, recharger: rechargerFil } = useFil(conversationId);
+  const { messages, envoyer, uid, plusAnciens, toutCharge, enCours: chargementAnciens, echec, recharger: rechargerFil, marquerLus } = useFil(conversationId);
+  const { viewabilityConfigCallbackPairs, visibles } = useLectureFil(marquerLus);
+  const [auBas, setAuBas] = useState(true);
+  const dernierVisible = (messages ?? []).reduce((dernier, message, index) => visibles.includes(message.id) ? index : dernier, -1);
+  const nouveaux = (messages ?? []).slice(dernierVisible + 1).filter((m) => m.auteur_id !== uid && !m.lu_le).length;
   // Des messages précédents ajoutés en haut : la vue reste où elle est.
   const suivreBas = useRef(true);
   const gesteEnCours = useRef(false);
-  const garderPosition = () => { suivreBas.current = false; };
+  const garderPosition = () => { suivreBas.current = false; setAuBas(false); };
+  const suivrePosition = (position: Parameters<typeof presDuBas>[0]) => {
+    const pres = presDuBas(position);
+    suivreBas.current = pres;
+    setAuBas(pres);
+  };
+  // Ouvert sur des messages non lus : le premier en haut de l'écran, sous un
+  // séparateur, plutôt que le bas du fil, où ceux du dessus resteraient non lus.
+  const [nonLuInitial, setNonLuInitial] = useState<{ fil: string | null; id: string | null } | null>(null);
+  const aPlacer = useRef(false);
+  const essaisPlacement = useRef(0);
+  if (messages && uid && nonLuInitial?.fil !== conversationId) {
+    setNonLuInitial({ fil: conversationId, id: messages.find((m) => m.auteur_id !== uid && !m.lu_le)?.id ?? null });
+  }
+  // Avant les événements de mise en page de la liste, qui descendraient au bas.
+  useLayoutEffect(() => {
+    aPlacer.current = !!nonLuInitial?.id;
+    essaisPlacement.current = 0;
+    if (nonLuInitial?.id) suivreBas.current = false;
+  }, [nonLuInitial]);
+  const allerAuMessage = (index: number) => {
+    liste.current?.scrollToIndex({ index, viewPosition: 0, animated: false });
+    // Un saut sans geste ne relance pas toujours le calcul de ce qui est visible.
+    setTimeout(() => liste.current?.recordInteraction(), 120);
+  };
+  // Après un saut, le suivi du bas est coupé : si le dernier message était en vue,
+  // celui qui arrive y reste, comme avant.
+  const visiblesCourants = useRef(visibles);
+  useEffect(() => { visiblesCourants.current = visibles; }, [visibles]);
+  const dernierId = messages?.[messages.length - 1]?.id;
+  const dernierPrecedent = useRef(dernierId);
+  useEffect(() => {
+    const avant = dernierPrecedent.current;
+    dernierPrecedent.current = dernierId;
+    if (!avant || !dernierId || avant === dernierId || suivreBas.current || gesteEnCours.current) return;
+    if (!visiblesCourants.current.includes(avant)) return;
+    suivreBas.current = true;
+    setAuBas(true);
+    requestAnimationFrame(() => liste.current?.scrollToEnd({ animated: false }));
+  }, [dernierId]);
   const descendreSiSuivi = () => {
+    if (aPlacer.current) {
+      aPlacer.current = false;
+      const index = (messages ?? []).findIndex((m) => m.id === nonLuInitial?.id);
+      if (index >= 0) {
+        setAuBas(false);
+        requestAnimationFrame(() => allerAuMessage(index));
+      }
+      return;
+    }
     if (!suivreBas.current || gesteEnCours.current) return;
     requestAnimationFrame(() => {
       if (suivreBas.current && !gesteEnCours.current) liste.current?.scrollToEnd({ animated: false });
     });
   };
-  const [saisie, setSaisie] = useState('');
+  const [saisie, setSaisie] = useBrouillonFil(uid, conversationId);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [reponse, setReponse] = useState<{ encours: boolean; erreur?: string }>({ encours: false });
@@ -392,7 +460,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
       { text: t('Annuler'), style: 'cancel' },
       { text: t('Signaler'), style: 'destructive', onPress: () => signalement.ouvrir('message', id) },
     ]);
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(integre ? size.sousTabBar : insets.bottom);
 
   const reservationChoisie = 'reservationId' in params ? params.reservationId : undefined;
   const conversationChoisie = 'conversationId' in params ? params.conversationId : undefined;
@@ -411,7 +479,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
   const nbMessages = messages?.length ?? 0;
   const chargementFil = messages === null;
   useEffect(() => {
-    if (chargementFil) { suivreBas.current = true; gesteEnCours.current = false; }
+    if (chargementFil) { suivreBas.current = true; gesteEnCours.current = false; setNonLuInitial(null); setAuBas(true); }
   }, [chargementFil]);
   const recharger = useCallback(() => {
     if (!conversationId) return;
@@ -533,22 +601,30 @@ export function FilScreen({ route, navigation, integre }: Props) {
   async function soumettre() {
     suivreBas.current = true;
     setEnvoi(true);
-    const probleme = await envoyer(saisie);
+    const envoye = saisie;
+    // Ce qui est tapé pendant l'envoi reste dans le brouillon de ce fil, sauf déconnexion entre-temps.
+    const finir = uid && conversationId ? apresEnvoiBrouillonFil(uid, conversationId) : null;
+    const probleme = await envoyer(envoye);
     setEnvoi(false);
     setErreur(probleme);
-    if (!probleme) setSaisie('');
+    if (!probleme) finir?.(envoye);
   }
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <View style={[styles.entete, { borderBottomColor: c.separateur }]}>
           <EnTete
+            compact
             sansRetour={integre}
             titre={conversation ? interlocuteur(conversation, uid) : '…'}
             sousTitre={
               conversation
-                ? [courante ? momentDemande(courante) : null, conversation.categorie].filter(Boolean).join(' · ')
+                ? [!reservationChoisie && reservations.length > 1 ? t('{nombre} réservations', { nombre: reservations.length }) : courante ? momentDemande(courante) : null, conversation.categorie].filter(Boolean).join(' · ')
                 : undefined
             }
             droite={
@@ -568,7 +644,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
               ) : undefined
             }
           />
-          {courante ? <PastilleStatut statut={courante.statut} /> : null}
+          {courante && (reservationChoisie || reservations.length === 1) ? <PastilleStatut statut={courante.statut} /> : null}
         </View>
 
         {echec ? (
@@ -579,15 +655,21 @@ export function FilScreen({ route, navigation, integre }: Props) {
           <FlatList
             ref={liste}
             data={messages}
+            viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs}
+            // Message pas encore rendu (hauteurs variables) : s'en approcher, puis réessayer.
+            onScrollToIndexFailed={({ index, averageItemLength }) => {
+              liste.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
+              if (essaisPlacement.current++ < 5) setTimeout(() => allerAuMessage(index), 80);
+            }}
             keyExtractor={(m) => m.id}
             contentContainerStyle={styles.messages}
             // La lecture et la pagination désactivent durablement le suivi du bas,
             // y compris pendant les changements de hauteur successifs des cartes.
             onContentSizeChange={descendreSiSuivi}
             onScrollBeginDrag={() => { gesteEnCours.current = true; suivreBas.current = false; }}
-            onScrollEndDrag={({ nativeEvent }) => { gesteEnCours.current = false; suivreBas.current = presDuBas(nativeEvent); }}
+            onScrollEndDrag={({ nativeEvent }) => { gesteEnCours.current = false; suivrePosition(nativeEvent); }}
             onMomentumScrollBegin={() => { gesteEnCours.current = true; }}
-            onMomentumScrollEnd={({ nativeEvent }) => { gesteEnCours.current = false; suivreBas.current = presDuBas(nativeEvent); }}
+            onMomentumScrollEnd={({ nativeEvent }) => { gesteEnCours.current = false; suivrePosition(nativeEvent); }}
             maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
             ListHeaderComponent={
               !toutCharge && messages.length ? (
@@ -608,10 +690,22 @@ export function FilScreen({ route, navigation, integre }: Props) {
               <Typo niveau="subheadline" ton="tertiaire" centre style={styles.vide}>
                 {t('Posez vos questions avant de réserver : disponibilités, tarif, lieu.')}</Typo>
             }
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
+              const dater = (contenu: ReactNode) => (
+                <JourDuFil date={item.created_at} precedente={messages[index - 1]?.created_at}>
+                  {item.id === nonLuInitial?.id ? (
+                    <View style={styles.separateurNonLus} accessibilityRole="header">
+                      <View style={[styles.trait, { backgroundColor: c.accent }]} />
+                      <Typo niveau="caption1" couleur={c.accent}>{t('Nouveaux messages')}</Typo>
+                      <View style={[styles.trait, { backgroundColor: c.accent }]} />
+                    </View>
+                  ) : null}
+                  {contenu}
+                </JourDuFil>
+              );
               if (item.type === 'demande') {
                 const demandee = item.reservation_id ? parId.get(item.reservation_id) : undefined;
-                return demandee ? (
+                return demandee ? dater(
                   <CarteDemande
                     reservation={demandee}
                     horodatage={item.created_at}
@@ -628,12 +722,12 @@ export function FilScreen({ route, navigation, integre }: Props) {
               if (item.type === 'proposition') {
                 const devis = item.proposition_id ? parProposition.get(item.proposition_id) : undefined;
                 if (devis) {
-                  return <CarteDevis proposition={devis} horodatage={item.created_at} pourLeClient={jeSuisClient} principale={principale} />;
+                  return dater(<CarteDevis proposition={devis} horodatage={item.created_at} pourLeClient={jeSuisClient} principale={principale} />);
                 }
                 // Devis pas encore chargé : son texte le résume, comme dans les versions précédentes.
               }
               const deMoi = item.auteur_id === uid;
-              return (
+              return dater(
                 <View style={[styles.rangee, deMoi && styles.rangeeMoi]}>
                   <Pressable
                     // Appui long sur un message reçu : le signaler (ce message seul part à l'équipe).
@@ -664,6 +758,30 @@ export function FilScreen({ route, navigation, integre }: Props) {
             }}
           />
         )}
+
+        {!auBas && nouveaux > 0 ? (
+          <View style={styles.nouveaux}>
+            <Button
+              compact
+              icone="arrow-down"
+              label={nouveaux === 1 ? t('Nouveau message') : t('{nombre} nouveaux messages', { nombre: nouveaux })}
+              // Au premier message non lu sous l'écran, pas au bas du fil : on le lit en entier.
+              onPress={() => {
+                const tous = messages ?? [];
+                const cible = tous.findIndex((m, i) => i > dernierVisible && m.auteur_id !== uid && !m.lu_le);
+                essaisPlacement.current = 0;
+                if (cible < 0 || cible === tous.length - 1) {
+                  suivreBas.current = true;
+                  setAuBas(true);
+                  liste.current?.scrollToEnd({ animated: false });
+                } else {
+                  suivreBas.current = false;
+                  allerAuMessage(cible);
+                }
+              }}
+            />
+          </View>
+        ) : null}
 
         {aRepondre ? (
           <View style={[styles.reponse, { borderTopColor: c.separateur, backgroundColor: c.fond }]}>
@@ -804,7 +922,7 @@ export function FilScreen({ route, navigation, integre }: Props) {
         <View
           style={[
             styles.composeur,
-            { borderTopColor: c.separateur, paddingBottom: (clavier || (integre ? size.sousTabBar : insets.bottom)) + spacing.xs },
+            { borderTopColor: c.separateur, paddingBottom: margeClavier + spacing.xs },
           ]}
         >
           {erreur ? (
@@ -876,6 +994,10 @@ export function FilScreen({ route, navigation, integre }: Props) {
 }
 
 const styles = StyleSheet.create({
+  jour: { paddingVertical: spacing.sm },
+  separateurNonLus: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
+  trait: { flex: 1, height: StyleSheet.hairlineWidth },
+  nouveaux: { alignItems: 'center', paddingHorizontal: spacing.ecran, paddingVertical: spacing.xxs },
   actionsEntete: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   reponse: {
     paddingHorizontal: spacing.ecran,

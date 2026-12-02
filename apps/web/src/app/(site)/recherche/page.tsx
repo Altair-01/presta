@@ -4,6 +4,8 @@ import { termeDeRecherche } from '@presta/i18n';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { outilsServeur, tServeur } from '@/lib/langue-serveur';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { ChampDate } from '@/components/ChampDate';
+import { famillesParMetier } from '@/components/PictoFamille';
 import { ChampSuggestions } from '@/components/ChampSuggestions';
 import { NON_INDEXEE } from '@/lib/seo';
 import { Evenement } from '@/components/Evenement';
@@ -30,7 +32,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
 
   const [{ data: regions }, { data: categories }, { data, error }] = await Promise.all([
     supabase.from('regions').select('code, nom').order('sort_order'),
-    supabase.from('categories').select('id, label, parent_id').order('sort_order'),
+    supabase.from('categories').select('id, key, label, parent_id').order('sort_order'),
     supabase.rpc('rechercher_prestataires', {
       terme: p.q?.trim() ? termeDeRecherche(o.langue, p.q.trim()) : undefined,
       zone: p.zone?.trim() || undefined,
@@ -47,6 +49,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   // Un critère mal formé (date, nombre) ne trouve rien ; une vraie panne s'affiche comme telle.
   if (error && !error.code?.startsWith('22')) throw new Error('Recherche impossible');
   const resultats = (data ?? []) as FicheListee[];
+  const familleDe = famillesParMetier(categories ?? []);
   // Rien d'établi ce jour-là : combien de prestataires restent « à confirmer », pour proposer de
   // les montrer (seulement quand le filtre a tout écarté).
   const filtreDispo = p.dispo === '1' && Boolean(jour);
@@ -108,14 +111,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
             <input name="zone" defaultValue={p.zone} placeholder={t('Quartier, ville ou zone')} />
           </span>
         </label>
-        <label className="segment">
-          <span className="segment-texte">
-            <span className="segment-titre">
-              {t('Quand')} <span className="facultatif">· {t('facultatif')}</span>
-            </span>
-            <input type="date" name="jour" defaultValue={jour} min={aujourdhui} />
-          </span>
-        </label>
+        <ChampDate defaultValue={jour} min={aujourdhui} />
         <button className="bouton plein" type="submit">
           {t('Rechercher')}
         </button>
@@ -196,7 +192,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
           </p>
           <div className="grille">
             {resultats.map((r) => (
-              <CarteFiche key={r.id} p={r} o={o} />
+              <CarteFiche key={r.id} p={r} o={o} famille={familleDe.get(r.metier)} />
             ))}
           </div>
         </>

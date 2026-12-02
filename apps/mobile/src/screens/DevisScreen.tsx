@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Pressable } from 'react-native';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Screen, Typo, Button, EnTete, Segment, Champ, Chargement, Icone } from '../components';
@@ -10,7 +10,7 @@ import { interlocuteur } from '../lib/messagerie';
 import { useSession } from '../lib/useSession';
 import { fcfa } from '../lib/format';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { t } from '../lib/langue';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Devis'>;
@@ -34,7 +34,7 @@ export function DevisScreen({ route, navigation }: Props) {
   const { reservationId } = route.params;
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
   const [reservation, setReservation] = useState<ReservationListee | null | undefined>(undefined);
   const [lignes, setLignes] = useState<Ligne[]>([{ libelle: '', montant: '' }]);
@@ -100,7 +100,11 @@ export function DevisScreen({ route, navigation }: Props) {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete
             titre={remplace ? t('Modifier le devis') : t('Envoyer un devis')}
@@ -174,7 +178,7 @@ export function DevisScreen({ route, navigation }: Props) {
           />
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           <View style={[styles.recap, { backgroundColor: c.surface }]}>
             <Typo niveau="subheadline" chiffres>
               {t('Total : {prix}', { prix: fcfa(total) })}

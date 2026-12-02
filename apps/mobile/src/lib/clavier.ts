@@ -3,7 +3,9 @@ import { Keyboard, LayoutAnimation, Platform } from 'react-native';
 
 /**
  * Hauteur du clavier sur iOS, 0 quand il est fermé (et toujours 0 sur Android,
- * où la fenêtre se redimensionne d'elle-même).
+ * où KeyboardAvoidingView règle le décalage IME).
+ * Sur Android bord à bord, la fenêtre ne rétrécit plus automatiquement :
+ * ses vues d'évitement doivent avoir un behavior explicite.
  *
  * Les écrans à barre d'action posent cette hauteur en marge basse, à la place
  * de la zone sûre. KeyboardAvoidingView laissait la barre en partie sous le
@@ -30,4 +32,21 @@ export function useHauteurClavier(): number {
   }, []);
 
   return hauteur;
+}
+
+/**
+ * Marge d'une barre fixe. iOS la déplace manuellement ; Android utilise déjà
+ * KeyboardAvoidingView. Quand l'IME Android couvre la barre système du bas,
+ * on retire sa zone sûre pour ne pas la compter une deuxième fois.
+ */
+export function useMargeClavier(fermee: number): number {
+  const hauteur = useHauteurClavier();
+  const [ouvert, setOuvert] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const montrer = Keyboard.addListener('keyboardDidShow', () => setOuvert(true));
+    const cacher = Keyboard.addListener('keyboardDidHide', () => setOuvert(false));
+    return () => { montrer.remove(); cacher.remove(); };
+  }, []);
+  return Platform.OS === 'android' ? (ouvert ? 0 : fermee) : hauteur || fermee;
 }

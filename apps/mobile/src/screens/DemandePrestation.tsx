@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
-import type { Reprise } from '@presta/schemas';
+import { Platform, View, StyleSheet, ScrollView, KeyboardAvoidingView, Switch, Pressable } from 'react-native';
+import { joursDeLivraison, type Reprise } from '@presta/schemas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { JourCalendrier, PrestationAvecOptions, TypeCreneau } from '@presta/types';
+import type { PrestationAvecOptions, TypeCreneau } from '@presta/types';
 import { Screen, Typo, Button, EnTete, Calendrier, Segment, Chip, Champ, Mention, QuestionDemande, ChampsAdresse } from '../components';
 import { radius, spacing, useTheme } from '../theme';
 import { supabase } from '../lib/supabase';
@@ -12,7 +12,7 @@ import { useCalendrier, heuresPossibles, heureLisible, hhmm } from '../lib/calen
 import { dateCourte, fcfa } from '../lib/format';
 import { prixAffiche, dureeAffichee, ACTION_PAR_MECANIQUE } from '../lib/prestations';
 import type { RootStackParamList } from '../navigation/types';
-import { useHauteurClavier } from '../lib/clavier';
+import { useMargeClavier } from '../lib/clavier';
 import { LIBELLES_FREQUENCE, libelleSerie, type FrequenceSerie } from '../lib/reservations';
 import { t, tm, tc } from '../lib/langue';
 
@@ -56,7 +56,7 @@ function jourLocal(d: Date): string {
 export function DemandePrestation({ prestataireId, prestation: p, navigation, onChanger, date, reprise }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const clavier = useHauteurClavier();
+  const margeClavier = useMargeClavier(insets.bottom);
   const { session } = useSession();
 
   // Un jour choisi sur la fiche ouvre le calendrier sur son mois, déjà sélectionné.
@@ -85,9 +85,9 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   const livraison = p.forme === 'delai';
   const rendezVous = p.forme === 'creneau';
-  // Une date de livraison n'est pas un rendez-vous : le calendrier du
-  // prestataire ne s'applique pas, tout jour à venir se choisit.
-  const joursAffiches: Record<string, JourCalendrier> | null = livraison ? null : jours;
+  // Une date de livraison n'est pas un rendez-vous : aucune heure, et un jour « complet » se
+  // choisit ; les jours fermés du prestataire restent exclus. `null` tant que le mois charge.
+  const joursAffiches = useMemo(() => (jours && livraison ? joursDeLivraison(jours) : jours), [jours, livraison]);
   // La même prestation à intervalle régulier : ménage du mardi, cours du samedi.
   const serieOuverte = p.accepte_recurrence && !urgence && !livraison && periode === 'journee';
   const serie = serieOuverte && repetition ? { frequence: repetition, occurrences: fois } : null;
@@ -273,7 +273,11 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.plein}>
+      <KeyboardAvoidingView
+        style={styles.plein}
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}
+      >
         <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
           <EnTete titre={tc(p.titre)} sousTitre={sousTitre} />
           {reprise ? (
@@ -330,8 +334,6 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
                 fin={fin}
                 onChoisir={choisir}
                 onMois={changerMois}
-                toutSelectionnable={livraison}
-                sansLegende={livraison}
               />
               {rendezVous && debut ? (
                 heures.length > 0 ? (
@@ -457,7 +459,7 @@ export function DemandePrestation({ prestataireId, prestation: p, navigation, on
           </View>
         </ScrollView>
 
-        <View style={[styles.action, { paddingBottom: (clavier || insets.bottom) + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
+        <View style={[styles.action, { paddingBottom: margeClavier + spacing.xs, borderTopColor: c.separateur, backgroundColor: c.fond }]}>
           {recap || estimation ? (
             <View style={[styles.recap, { backgroundColor: c.surface }]}>
               {recap ? (

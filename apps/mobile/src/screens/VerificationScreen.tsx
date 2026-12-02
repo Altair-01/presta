@@ -140,18 +140,19 @@ export function Vignette({
 export function VerificationScreen({ navigation }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { fiche } = useMaFiche();
+  const { fiche, erreur: erreurFiche, recharger: rechargerFiche } = useMaFiche();
   const { verification, pieces, echec, recharger } = useMaVerification(fiche?.id);
   const [enCours, setEnCours] = useState<TypePiece | 'envoi' | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   // Nature de la pièce d'identité : celle du dernier envoi, tant qu'on n'en choisit pas une autre.
   const [natureChoisie, setNature] = useState<string | null>(null);
 
-  if (echec) {
+  // Fiche illisible (hors ligne) : on le dit, plutôt qu'un chargement sans fin.
+  if (echec || (erreurFiche && fiche === undefined)) {
     return (
       <Screen>
         <EnTete titre={t('Vérification')} />
-        <EtatEchec onReessayer={recharger} />
+        <EtatEchec onReessayer={() => { rechargerFiche(); void recharger(); }} />
       </Screen>
     );
   }
@@ -178,10 +179,19 @@ export function VerificationScreen({ navigation }: Props) {
     );
   }
 
-  const modifiable = dossierModifiable(verification);
-  const statut = verification?.statut ?? 'brouillon';
+  // Le badge fait foi, comme dans le Profil : une fiche vérifiée n'a plus de dossier à envoyer,
+  // même si l'équipe l'a validée sans dossier en base.
+  const modifiable = !fiche.verifie && dossierModifiable(verification);
+  const statut = fiche.verifie ? 'validee' : verification?.statut === 'validee' ? 'brouillon' : verification?.statut ?? 'brouillon';
   const nature = natureChoisie ?? (verification as { identite_piece?: string | null } | null)?.identite_piece ?? '';
   const complet = PIECES.filter((p) => p.requise).every((p) => pieces.some((x) => x.type === p.type)) && !!nature;
+  // Ce qu'il faut rassembler, avant les blocs de dépôt : la nature de la pièce, puis chaque pièce.
+  const aRassembler = [
+    { cle: 'nature', titre: t('Nature de la pièce d’identité'), requise: true, fait: !!nature },
+    ...PIECES.map((p) => ({ cle: p.type, titre: p.titre, requise: p.requise, fait: pieces.some((x) => x.type === p.type) })),
+  ];
+  const requisesFaites = aRassembler.filter((x) => x.requise && x.fait).length;
+  const requises = aRassembler.filter((x) => x.requise).length;
 
   // Plusieurs réalisations d'un coup ; une seule photo ou un seul PDF ailleurs.
   async function ajouter(type: TypePiece, source: SourceImage | 'pdf', multiple?: boolean) {
@@ -255,6 +265,22 @@ export function VerificationScreen({ navigation }: Props) {
           <Typo niveau="footnote" ton="tertiaire">
             {t('Vos pièces restent privées : seule l’équipe Presta Konnect peut les consulter. Elles sont effacées dès que l’équipe a validé votre dossier, au plus tard 30 jours après leur dépôt ; il ne reste que la mention de la vérification. Si une correction vous est demandée, rien n’est supprimé : complétez seulement ce qui manque.')}</Typo>
         </View>
+
+        {modifiable ? (
+          <View style={[styles.bloc, { backgroundColor: c.surface, borderColor: c.surface }]}>
+            <Typo niveau="headline">{t('À rassembler')}</Typo>
+            <Typo niveau="footnote" ton="secondaire" chiffres>
+              {t('{n} sur {total} éléments obligatoires', { n: requisesFaites, total: requises })}</Typo>
+            {aRassembler.map((x) => (
+              <View key={x.cle} style={styles.ligneRecap} accessible accessibilityLabel={[x.titre, x.requise ? t('obligatoire') : t('facultatif'), x.fait ? t('Fait') : t('À faire')].join(', ')}>
+                <Icone nom={x.fait ? 'checkmark-circle' : x.requise ? 'ellipse-outline' : 'remove-circle-outline'} taille={20} couleur={x.fait ? c.succes : x.requise ? c.accent : c.texteSecondaire} />
+                <Typo niveau="subheadline" style={styles.plein}>{x.titre}</Typo>
+                <Typo niveau="footnote" ton={x.fait ? 'succes' : 'secondaire'}>
+                  {x.fait ? t('Fait') : x.requise ? t('À faire') : t('Facultatif')}</Typo>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Typo niveau="headline">{t('Nature de la pièce d’identité')}</Typo>
@@ -415,6 +441,8 @@ const styles = StyleSheet.create({
   contenu: { paddingHorizontal: spacing.ecran, paddingBottom: spacing.xxl, gap: spacing.md },
   bloc: { borderRadius: radius.carte, borderWidth: 1, padding: spacing.md, gap: spacing.xs },
   section: { gap: spacing.xs, marginTop: spacing.xs },
+  ligneRecap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 32 },
+  plein: { flex: 1 },
   vignettes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   vignette: {
     width: 96,

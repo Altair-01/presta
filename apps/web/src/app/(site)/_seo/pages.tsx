@@ -9,6 +9,7 @@ import { ADRESSE_SITE } from '@/lib/indexation';
 import { PRESENTATIONS } from '@/lib/presentations';
 import type { Outils } from '@/lib/outils';
 import { CarteFiche, type FicheListee } from '@/components/CarteFiche';
+import { famillesParMetier } from '@/components/PictoFamille';
 import { FilAriane } from '@/components/FilAriane';
 import { JsonLd } from '@/components/JsonLd';
 
@@ -84,11 +85,12 @@ function faits(o: Outils, fiches: FicheSeo[], d: DonneesSeo, avecRegions: boolea
   return phrases.join(' ');
 }
 
-function Liste({ fiches, o, vide }: { fiches: FicheSeo[]; o: Outils; vide: string }) {
+function Liste({ fiches, d, o, vide }: { fiches: FicheSeo[]; d: DonneesSeo; o: Outils; vide: string }) {
+  const familleDe = famillesParMetier(d.services);
   return fiches.length ? (
     <div className="grille">
       {fiches.map((f) => (
-        <CarteFiche key={f.id} p={f} o={o} />
+        <CarteFiche key={f.id} p={f} o={o} famille={familleDe.get(f.metier)} />
       ))}
     </div>
   ) : (
@@ -179,21 +181,40 @@ export async function PageServices() {
                 {o.catalogue(f.label)}
               </Link>
             </h2>
-            <div className="puces">
-              {d.metiersDe(f).map((m) => {
-                const nb = d.nbService(m);
-                const nom = o.catalogue(m.label);
-                return nb > 0 ? (
-                  <Link key={m.id} className="puce" href={cheminService(d, m, o)}>
-                    {nom}
-                  </Link>
-                ) : (
-                  <span key={m.id} className="puce" aria-disabled="true" style={{ opacity: 0.45 }} title={t('bientôt')}>
-                    {nom}
-                  </span>
-                );
-              })}
-            </div>
+            {(() => {
+              // Métiers pourvus : liens, avec leur vrai nombre de fiches. Les
+              // autres sont nommés sur une ligne, sans lien ni promesse.
+              const metiers = d.metiersDe(f).map((m) => ({ m, nb: d.nbService(m), nom: o.catalogue(m.label) }));
+              const pourvus = metiers.filter((x) => x.nb > 0);
+              const vides = metiers.filter((x) => x.nb === 0);
+              return (
+                <>
+                  {pourvus.length ? (
+                    <ul className="puces metiers-pourvus">
+                      {pourvus.map(({ m, nb, nom }) => (
+                        <li key={m.id}>
+                          <Link
+                            className="puce"
+                            href={cheminService(d, m, o)}
+                            aria-label={`${nom}, ${nb > 1 ? t('{n} prestataires vérifiés', { n: nb }) : t('{n} prestataire vérifié', { n: nb })}`}
+                          >
+                            {nom}
+                            <span className="nombre" aria-hidden="true">{nb}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {vides.length ? (
+                    <p className="metiers-vides">
+                      {t('Aucun prestataire vérifié actuellement : {metiers}', {
+                        metiers: new Intl.ListFormat(o.langue, { style: 'long', type: 'conjunction' }).format(vides.map((x) => x.nom)),
+                      })}
+                    </p>
+                  ) : null}
+                </>
+              );
+            })()}
           </section>
         ))}
       </div>
@@ -270,7 +291,7 @@ export async function PageService({ slug }: { slug: string }) {
         {x.presentation ? <p className="introduction">{x.presentation}</p> : null}
         {fiches.length ? <p className="secondaire">{faits(o, fiches, d, true)}</p> : null}
       </div>
-      <Liste fiches={fiches} o={o} vide={t('Pas encore de prestataire vérifié pour ce service')} />
+      <Liste fiches={fiches} d={d} o={o} vide={t('Pas encore de prestataire vérifié pour ce service')} />
       <Voisins titre={t('Par région')} liens={regions} />
       <Voisins titre={famille ? t('Métiers proches') : t('Les métiers de cette famille')} liens={proches} />
       <CommentReserver o={o} heures={heures} />
@@ -340,7 +361,7 @@ export async function PageRegion({ code }: { code: string }) {
         {description ? <p className="introduction">{description}</p> : null}
       </div>
       <Voisins titre={t('Services dans la région de {region}', { region: r.nom })} liens={metiers} />
-      <Liste fiches={fiches} o={o} vide={t('Pas encore de prestataire vérifié dans cette région')} />
+      <Liste fiches={fiches} d={d} o={o} vide={t('Pas encore de prestataire vérifié dans cette région')} />
       <Voisins titre={t('Autres régions')} liens={autres} />
       <CommentReserver o={o} heures={heures} />
     </div>
@@ -408,7 +429,7 @@ export async function PageServiceRegion({ code, slug }: { code: string; slug: st
           </Link>
         </p>
       </div>
-      <Liste fiches={fiches} o={o} vide={t('Pas encore de prestataire vérifié pour ce service dans cette région')} />
+      <Liste fiches={fiches} d={d} o={o} vide={t('Pas encore de prestataire vérifié pour ce service dans cette région')} />
       <Voisins titre={t('Ailleurs au Sénégal')} liens={ailleurs} />
       <Voisins titre={t('Autres services dans la région de {region}', { region: r.nom })} liens={autres} />
       <CommentReserver o={o} heures={heures} />

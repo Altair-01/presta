@@ -335,7 +335,7 @@ export function Demande({
               fin={fin}
               onChoisir={choisir}
               onJours={(j) => setJours((x) => ({ ...x, ...j }))}
-              toutSelectionnable={livraison}
+              livraison={livraison}
               recharge={recharge}
             />
             {rendezVous && debut ? (

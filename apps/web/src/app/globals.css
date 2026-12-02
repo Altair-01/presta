@@ -65,6 +65,17 @@ p { margin: 0; }
 
 .page { max-width: var(--large); margin: 0 auto; padding: 24px var(--gouttiere) 72px; display: grid; gap: 24px; }
 .page.etroite { max-width: 720px; }
+.preparation-etapes { list-style: none; display: grid; gap: 16px; margin: 0; padding: 0; }
+.preparation-etape { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; align-items: start; }
+.preparation-etape .pile { gap: 6px; }
+.preparation-etape h2 a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.preparation-numero { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--trait-fort); border-radius: 50%; font-weight: 700; }
+.preparation-etape.fait .preparation-numero { color: var(--succes); background: #edf8f1; }
+.preparation-etape.bloque { background: var(--nuit); }
+.formulaire-activite { display: grid; gap: 24px; min-width: 0; padding: 0; margin: 0; border: 0; }
+.formulaire-activite:disabled { opacity: .8; }
+dialog.abandon-modifications[open] { display: grid; gap: 16px; }
+progress { width: 100%; height: 10px; accent-color: var(--accent); }
 .pile { display: grid; gap: 12px; }
 .pile.large { gap: 20px; }
 .ligne { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -102,6 +113,21 @@ p { margin: 0; }
 .entete .barre > nav a:hover { color: var(--creme); }
 .entete .barre > nav a[aria-current='page'] { color: var(--creme); background: var(--surface); }
 .entete .compte { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.actions-compte { display: flex; align-items: center; gap: 8px; }
+.signal-activite { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--trait); border-radius: 999px; color: var(--creme); text-decoration: none; touch-action: manipulation; user-select: none; }
+.signal-activite:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.compteur-activite { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; min-height: 20px; padding: 1px 5px; border-radius: 999px; background: var(--rose); color: var(--sur-rose); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin-left: 6px; }
+.signal-activite .compteur-activite { position: absolute; right: -3px; top: -3px; margin: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .signal-activite:hover { background: var(--surface-haute); } }
+.signal-activite:active { background: var(--surface-haute); }
+.notification-rangee { border-inline-start: 4px solid var(--info); align-items: flex-start; }
+.notification-rangee .plein { min-width: 0; overflow-wrap: anywhere; }
+.notification-rangee[data-type='reservation_confirmee'] { border-inline-start-color: var(--succes); }
+.notification-rangee[data-type='reservation_refusee'], .notification-rangee[data-type='reservation_annulee'] { border-inline-start-color: var(--erreur); }
+.notification-rangee[data-type='rappel'], .notification-rangee[data-type='litige'] { border-inline-start-color: var(--laiton-clair); }
+.notification-rangee[data-nouveau='true'] { background: var(--surface-haute); }
+@media (max-width: 560px) { .notification-rangee { flex-direction: column; gap: 8px; } }
+@media (min-width: 721px) { .signal-messages { display: none; } }
 /* Le compte à la hauteur de la recherche (40 px), pour une ligne régulière. */
 .entete .compte .bouton { min-height: 40px; }
 .bouton-connexion svg { flex: none; }
@@ -131,10 +157,17 @@ p { margin: 0; }
   .entete .recherche-entete, .entete .recherche-mobile { display: none !important; }
   .entete .marque svg { margin-left: 0; width: 26px; height: 26px; }
   .entete .marque { font-size: 17px; gap: 6px; }
+  .entete-connectee .barre { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .entete-connectee .actions-compte { gap: 4px; }
   .entete .compte .bouton { white-space: nowrap; padding: 0 14px; }
   /* Connexion : l'icône seule, dans un rond de 44 px comme le bouton Menu. */
   .entete .compte .bouton-connexion { width: 44px; min-height: 44px; padding: 0; }
   .entete .bouton-connexion .libelle-connexion { display: none; }
+}
+@media (max-width: 560px) {
+  .entete-connectee .marque span { display: none; }
+  .entete .menu-compte-bouton { width: 44px; height: 44px; padding: 4px; justify-content: center; }
+  .entete .chevron-compte { display: none; }
 }
 @media (max-width: 340px) {
   .entete .marque span { display: none; }
@@ -160,7 +193,7 @@ p { margin: 0; }
 .choix-langue { display: flex; gap: 6px; }
 .choix-langue button { background: none; border: 1px solid var(--trait); color: var(--creme-2); border-radius: 999px; padding: 5px 13px; font: inherit; font-size: 14px; cursor: pointer; }
 .choix-langue button:hover { color: var(--creme); }
-.choix-langue button[aria-pressed='true'] { color: var(--creme); border-color: var(--laiton); cursor: default; }
+.choix-langue button[aria-pressed='true'] { color: var(--creme); border-color: var(--creme); box-shadow: inset 0 0 0 1px var(--creme); cursor: default; }
 
 /* Boutons */
 .bouton {
@@ -228,18 +261,23 @@ a.carte:hover { background: var(--surface-haute); }
 /* Puces de choix */
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .puce {
-  min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--trait-fort);
+  min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--trait-fort);
   background: transparent; color: var(--creme); font: inherit; font-size: 15px; cursor: pointer;
   display: inline-flex; align-items: center; text-decoration: none;
 }
 /* Choix fait : bouton enfoncé (aria-pressed) ou option cochée (aria-checked, le
    type de compte à l'inscription). La coche le dit aussi par la forme, pas
-   seulement par la couleur ; les lecteurs d'écran lisent déjà l'état. */
-.puce[aria-pressed='true'], .puce[aria-checked='true'] { background: var(--surface-haute); border-color: var(--laiton); }
+   seulement par la couleur ; les lecteurs d'écran lisent déjà l'état.
+   Fond blanc, contour brun de 2 px (le second pixel en ombre intérieure, sans
+   décaler la mise en page), coche brune : le jaune soleil reste à ce qui
+   atteste (badge « Vérifié »), une sélection ne s'en sert pas. */
+.puce[aria-pressed='true'], .puce[aria-checked='true'] {
+  background: var(--surface); border-color: var(--creme); box-shadow: inset 0 0 0 1px var(--creme);
+}
 .puce[aria-pressed='true']::before, .puce[aria-checked='true']::before {
   content: '✓';
   content: '✓' / '';
-  margin-right: 6px; color: var(--laiton); font-weight: 600;
+  margin-right: 6px; color: var(--creme); font-weight: 700;
 }
 .puce[disabled] { opacity: 0.35; cursor: default; }
 
@@ -252,18 +290,58 @@ a.carte:hover { background: var(--surface-haute); }
 .statut.terminee { background: var(--surface-haute); border-color: var(--trait-fort); color: var(--creme-2); }
 .verifie { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--laiton); color: var(--creme); font-size: 13px; font-weight: 700; }
 
-/* Fiches dans les listes */
-.fiche-carte { background: var(--surface); border-radius: var(--rayon); overflow: hidden; text-decoration: none; display: grid; grid-template-rows: auto 1fr; transition: background-color 0.15s ease; }
-.fiche-carte:hover { background: var(--surface-haute); }
+/* Fiches dans les listes (lot 3, 05/11/2026) : un seul gabarit — couverture, badge, nom et note,
+   métier et lieu, prix en pied. Retour au survol et au focus calé sur les familles de l'accueil :
+   transitions nommées une à une (jamais « all »), 180 ms ; sans mouvement si l'on réduit les
+   animations. Le survol ne vaut que sur un vrai pointeur (sinon il colle au doigt). */
+.fiche-carte {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); overflow: hidden;
+  text-decoration: none; color: inherit; display: grid; grid-template-rows: auto 1fr;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+.fiche-carte .nom { transition: color 180ms ease-out; }
+.fiche-carte:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fiche-carte:focus-visible,
+.fiche-carte:active { border-color: rgba(255, 107, 61, 0.45); box-shadow: 0 10px 24px rgba(53, 21, 15, 0.09); }
+.fiche-carte:focus-visible .nom { color: var(--lien); }
+@media (hover: hover) and (pointer: fine) {
+  .fiche-carte:hover { border-color: rgba(255, 107, 61, 0.45); box-shadow: 0 10px 24px rgba(53, 21, 15, 0.09); }
+  .fiche-carte:hover .nom { color: var(--lien); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fiche-carte:focus-visible { transform: translateY(-2px); }
+  .fiche-carte:active { transform: scale(0.98); }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .fiche-carte { transition: background-color 0.15s ease, transform 0.2s ease; }
   .fiche-carte:hover { transform: translateY(-2px); }
+  .fiche-carte:hover:active { transform: translateY(-2px) scale(0.98); }
 }
 .fiche-carte .couverture { aspect-ratio: 16 / 7; background: var(--surface-haute); position: relative; overflow: hidden; }
 .fiche-carte .couverture::before { content: ''; position: absolute; inset: -24px; background: var(--photo) center / cover no-repeat; filter: blur(18px) brightness(0.65); }
 .fiche-carte .couverture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.fiche-carte .couverture .repli { position: absolute; inset: 0; display: grid; place-items: center; color: var(--lien); }
+.fiche-carte .couverture .repli svg { width: 44px; height: 44px; }
 .fiche-carte .couverture .verifie { position: absolute; top: 10px; left: 10px; z-index: 1; }
-.fiche-carte .corps { padding: 14px 16px 16px; display: grid; gap: 4px; align-content: start; }
+.fiche-carte .corps { padding: 14px 16px 16px; display: grid; gap: 4px; grid-template-rows: auto auto 1fr; }
+.fiche-carte .tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+/* Le nom entier, à la ligne s'il le faut : jamais rogné ni « … ». */
+.fiche-carte .nom { font-size: 17px; line-height: 1.3; margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+.fiche-carte .note { color: var(--creme-2); font-size: 14px; white-space: nowrap; }
+.fiche-carte .metier { color: var(--creme-2); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.fiche-carte .pied { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; align-self: end; padding-top: 8px; }
+.fiche-carte .prix { color: var(--laiton-clair); font-weight: 600; }
+.fiche-carte .etat { font-size: 14px; }
+/* Téléphone, dans une grille (recherche, familles, régions, similaires, favoris) : la carte se
+   couche — vignette à gauche, texte à droite —, deux fois moins haute, même ordre de lecture.
+   Le carrousel de l'accueil garde ses cartes debout : une case étroite n'a pas la place. */
+@media (max-width: 767px) {
+  .grille > .fiche-carte { grid-template-rows: none; grid-template-columns: 116px minmax(0, 1fr); }
+  .grille > .fiche-carte .couverture { aspect-ratio: auto; min-height: 116px; height: 100%; }
+  .grille > .fiche-carte .couverture .repli svg { width: 36px; height: 36px; }
+  .grille > .fiche-carte .corps { padding: 12px 14px; }
+  .grille > .fiche-carte .tete { grid-template-columns: minmax(0, 1fr); }
+  .grille > .fiche-carte .nom { font-size: 16px; }
+}
 
 /* Recherche */
 .recherche { display: grid; gap: 10px; grid-template-columns: 2fr 1.4fr 1fr auto; align-items: end; background: var(--surface); padding: 14px; border-radius: 20px; }
@@ -292,6 +370,10 @@ a.carte:hover { background: var(--surface-haute); }
 
 /* Conversation */
 .fil { display: grid; gap: 10px; }
+.fil-message { display: grid; gap: 4px; scroll-margin-top: calc(var(--hauteur-entete, 122px) + 16px); }
+.fil-jour { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 4px; font-size: 13px; color: var(--creme-3); }
+.fil-jour::before, .fil-jour::after { content: ''; height: 1px; background: var(--trait); flex: 1; }
+.fil-non-lus { color: var(--lien); font-weight: 600; text-align: center; font-size: 14px; margin: 8px 0; }
 .bulle { max-width: 78%; padding: 10px 14px; border-radius: 18px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 .bulle.moi { justify-self: end; background: var(--surface-haute); border-bottom-right-radius: 6px; }
 .bulle.autre { justify-self: start; border-bottom-left-radius: 6px; }
@@ -380,7 +462,8 @@ dialog.visionneuse .compteur { position: absolute; top: 26px; left: 50%; transfo
    défiler une bande horizontale, retour du 07/10/2026). Sur téléphone, une bande qui défile au doigt. */
 .prochaines-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) {
-  .prochaines-dates { display: flex; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  /* La bande défile : sans marge, elle rognait le contour de focus (3 px + 2 px) d'une date. */
+  .prochaines-dates { display: flex; overflow-x: auto; padding: 6px 6px 10px; margin: -6px; scroll-padding-inline: 6px; scroll-snap-type: x proximity; }
   .prochaines-dates .jour-dispo { flex: none; width: 68px; scroll-snap-align: start; }
 }
 .jour-dispo { min-height: 80px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: var(--rayon-champ); border: 1px solid var(--trait); color: var(--creme-3); text-decoration: none; }
@@ -493,7 +576,33 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 .barre-recherche input::placeholder { color: var(--creme-3); }
 .barre-recherche > .bouton { flex: 1 1 150px; min-height: 60px; border-radius: 20px; font-size: 17px; padding: 0 28px; }
-.barre-recherche > details { flex-basis: 100%; padding: 4px 12px 8px; }
+.barre-recherche > details { flex-basis: 100%; padding: 0 12px 4px; }
+/* F4 (lot 4) : « Filtres » se touche sur 44 px de haut, comme toute commande. */
+.barre-recherche > details > summary { padding-block: 12px; width: fit-content; cursor: pointer; }
+/* Segment « Quand » (lot 4) : la date en toutes lettres, dans la langue de la page ; le champ natif,
+   transparent, reste dessous pour choisir et envoyer « jour ». Au doigt, il reçoit la touche (le
+   système ouvre sa roue) ; à la souris et au clavier, le bouton ouvre le calendrier du navigateur. */
+/* « samedi 14 novembre » et le bouton Effacer tiennent sur une ligne : plus étroite, la barre passe
+   à la ligne plutôt que de couper la date ou l'intitulé. */
+.barre-recherche .segment-date { flex: 1 1 270px; gap: 4px; cursor: pointer; padding-right: 6px; }
+.barre-recherche .segment:has(input[name="zone"]) { flex-basis: 200px; }
+.barre-recherche .segment-date .segment-titre { white-space: nowrap; }
+.barre-recherche .date-choix {
+  appearance: none; border: 0; background: transparent; padding: 0; margin: 0; width: 100%; min-height: 20px;
+  font: inherit; font-size: 16px; line-height: 20px; color: var(--creme); text-align: left; cursor: pointer; outline: none;
+}
+.barre-recherche .date-vide { color: var(--creme-3); }
+.barre-recherche .date-natif { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+@media (pointer: coarse) { .barre-recherche .date-natif { pointer-events: auto; z-index: 1; } }
+.barre-recherche .segment-date.repli .date-choix { display: none; }
+.barre-recherche .segment-date.repli .date-natif { position: static; opacity: 1; pointer-events: auto; height: auto; }
+.barre-recherche .date-effacer {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--creme-2); cursor: pointer; position: relative; z-index: 2;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+.barre-recherche .date-effacer:hover { background: var(--surface-haute); color: var(--creme); }
+.barre-recherche .date-effacer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Fil d'Ariane des pages publiques (référencement, 08/10/2026). */
 .fil-ariane ol { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--creme-3); }
@@ -507,6 +616,9 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .introduction { max-width: 68ch; color: var(--creme-2); font-size: 17px; line-height: 1.6; }
 .liens-voisins { display: flex; flex-wrap: wrap; gap: 8px; }
 .liens-voisins .puce { text-decoration: none; }
+ul.puces { list-style: none; margin: 0; padding: 0; }
+.puces .nombre { color: var(--creme-3); font-variant-numeric: tabular-nums; margin-left: 6px; }
+.metiers-vides { color: var(--creme-3); font-size: 14px; line-height: 1.5; margin: 0; }
 .liens-voisins .nombre { color: var(--creme-3); font-variant-numeric: tabular-nums; margin-left: 4px; }
 .etapes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: etape; padding: 0; margin: 0; list-style: none; }
 .etapes li { counter-increment: etape; }
@@ -523,7 +635,8 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 @media (prefers-reduced-transparency: reduce) {
   .entete { background: var(--nuit) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
-.grille > .fiche-carte { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+.grille > .fiche-carte { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+@media (max-width: 767px) { .grille > .fiche-carte { contain-intrinsic-size: auto 140px; } }
 
 /* Messagerie côte à côte (13/10/2026) : liste à gauche, fil à droite sur grand écran ; sur
    téléphone, la liste seule (/messages) ou le fil seul (/messages/<id>). */
@@ -632,3 +745,35 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
 @media (min-width: 900px) { .grille-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tuile-stat { padding: 14px; gap: 4px; }
 .tuile-stat strong { font-size: 24px; }
+
+/* Fiche : « Signaler cette fiche » à 44 px, comme toute cible (05/11/2026). */
+.signaler-fiche .bouton { min-height: 44px; font-size: 15px; }
+
+/* Fiche sur téléphone (05/11/2026, revue design) : l'action principale reste à portée, en bas.
+   La page s'allonge de la hauteur de la barre (--barre-fiche, mesurée), et le bandeau des cookies
+   s'en écarte : rien n'est masqué. Trop bas (paysage, zoom fort) : pas de barre, le panneau suffit. */
+.barre-action-fiche { display: none; }
+@media (max-width: 767px) and (min-height: 480px) {
+  .barre-action-fiche {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); border-top: 1px solid var(--trait); box-shadow: 0 -8px 24px rgba(53, 21, 15, 0.08);
+  }
+  .barre-action-tarif { display: grid; gap: 2px; margin: 0; min-width: 0; }
+  .barre-action-tarif strong { color: var(--laiton-clair); font-size: 17px; font-weight: 700; }
+  .barre-action-fiche .bouton { flex: 1 1 140px; max-width: 100%; text-align: center; }
+  /* Le panneau de la fiche montre la même action : la barre glisse hors de l'écran (O26-2). */
+  .barre-action-fiche { transition: transform 180ms ease-out, visibility 0s; }
+  .barre-action-fiche.masquee { transform: translateY(100%); visibility: hidden; transition: transform 180ms ease-out, visibility 0s 180ms; }
+  body:has(.barre-action-fiche) { padding-bottom: var(--barre-fiche, 0px); }
+  /* Défilement vers le focus (Tab) : ni sous la barre, ni sous l'en-tête collant ; 8 px pour le contour. */
+  html:has(.barre-action-fiche) {
+    scroll-padding-top: calc(var(--entete-fiche, 0px) + 8px);
+    scroll-padding-bottom: calc(var(--barre-fiche, 0px) + 8px);
+  }
+  body:has(.barre-action-fiche) .bandeau-cookies { bottom: calc(var(--barre-fiche, 0px) + 12px); }
+}
+@media (max-width: 767px) and (min-height: 480px) and (prefers-reduced-motion: reduce) {
+  .barre-action-fiche, .barre-action-fiche.masquee { transition: none; }
+}

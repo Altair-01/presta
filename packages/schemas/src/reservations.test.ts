@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { demandeDepassee, etatAffiche, jourChoisissable, refusCreneau } from './reservations';
+import { demandeDepassee, etatAffiche, jourChoisissable, joursDeLivraison, refusCreneau } from './reservations';
 
 describe('etatAffiche', () => {
   it('« libre » sans horaires publiés devient « à confirmer »', () => {
@@ -160,5 +160,20 @@ describe('teteDeSerie', () => {
     expect(teteDeSerie({ ...s(2, 'en_attente'), tete_de_serie: false }, [s(2, 'en_attente')])).toBe(false);
     expect(teteDeSerie({ ...s(2, 'en_attente'), tete_de_serie: true }, [s(1, 'en_attente'), s(2, 'en_attente')])).toBe(true);
     expect(teteDeSerie({ ...s(2, 'en_attente'), tete_de_serie: null }, [s(2, 'en_attente')])).toBe(true);
+  });
+});
+
+describe('joursDeLivraison', () => {
+  it('un jour complet se choisit pour une livraison ; fermé et passé, non (07/11/2026)', () => {
+    const j = joursDeLivraison({
+      lundi: { etat: 'pris', horaires_publies: true },
+      mardi: { etat: 'pris', horaires_publies: false },
+      dimanche: { etat: 'ferme', horaires_publies: true },
+      hier: { etat: 'passe', horaires_publies: true },
+    });
+    expect(etatAffiche(j.lundi)).toBe('libre');
+    expect(etatAffiche(j.mardi)).toBe('a_confirmer');
+    expect(jourChoisissable(etatAffiche(j.dimanche))).toBe(false);
+    expect(jourChoisissable(etatAffiche(j.hier))).toBe(false);
   });
 });
