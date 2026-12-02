@@ -10,5 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MentionsLegales() {
   const o = await outilsServeur();
-  return <TexteJuridique source={mentions} o={o} />;
+  return <TexteJuridique source={mentions} o={o} adresse="mentions-legales" />;
 }

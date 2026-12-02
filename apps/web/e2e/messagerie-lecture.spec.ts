@@ -15,7 +15,7 @@ async function preparer(nombre: number) {
         user_metadata: { role, nom_complet: `Compte fil ${role}`, telephone: numeroTest() } });
       if (error) throw error; c.id = data.user.id; ids.push(c.id);
     }
-    const { data: categorie, error: ec } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+    const { data: categorie, error: ec } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').limit(1).single();
     if (ec) throw ec;
     const { data: fiche, error: ef } = await s.from('prestataires').insert({ profil_id: prestataire.id, category_id: categorie!.id, nom_entreprise: 'Atelier Fil E2E', ville: 'Dakar', verifie: true }).select('id').single();
     if (ef) throw ef;

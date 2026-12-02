@@ -577,7 +577,11 @@ publiés. `node scripts/juridique.mjs` recopie les trois textes publics dans
 `apps/web/src/contenu/juridique.ts` (rien n'est lu sur le disque à l'exécution) ;
 **`docs/legal/` = textes applicables** (version de `VERSION_CONDITIONS`, 0.5 du 05/11/2026,
 procédure et reste à faire : `publication-0.5.md`) ; une version proposée vivrait dans
-`docs/legal/proposition-<x.y>/`, une fonctionnalité future vit dans `docs/legal/projets/`. Le
+`docs/legal/proposition-<x.y>/`, une fonctionnalité future vit dans `docs/legal/projets/`, une
+**version précédente** dans `docs/legal/archives/<x.y>/` (06/11/2026 : 0.4, servie sous
+`/conditions/0.4`, `/confidentialite/0.4`, `/mentions-legales/0.4`, `noindex` ; l'annonce y renvoie par
+`VERSION_PRECEDENTE`, que le script vérifie). Annonce de la 0.5 aux comptes existants (présentée, fermée,
+jamais acceptée) : `docs/legal/annonce-0.5.md`. Le
 **détail des cookies** (`06-detail-des-cookies.md`, page `/cookies`) : tout cookie ou clé de stockage nouveau y prend sa
 ligne (`src/lib/inventaire-cookies.test.ts` lit le code, `e2e/inventaire-stockage.spec.ts` les parcours) ;
 le relancer à chaque modification. Pages : `/mentions-legales`, `/conditions`,

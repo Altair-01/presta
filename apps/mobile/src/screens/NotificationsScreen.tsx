@@ -6,6 +6,7 @@ import { useNotifications } from '../lib/notifications';
 import { momentRelatif } from '../lib/format';
 import { useNav } from '../navigation/hooks';
 import { t } from '../lib/langue';
+import { ouvrirTexteJuridique } from '../lib/juridique';
 
 const accents: Record<TypeNotification, (c: Palette) => string> = {
   nouvelle_demande: (c) => c.info,
@@ -21,6 +22,7 @@ const accents: Record<TypeNotification, (c: Palette) => string> = {
   securite: (c) => c.avertissement,
   report: (c) => c.laiton,
   demande_expiree: (c) => c.texteSecondaire,
+  annonce: (c) => c.laiton,
 };
 // Un type ajouté plus tard côté serveur ne doit pas faire tomber l'écran.
 const accent = (type: string, c: Palette) => (accents[type as TypeNotification] ?? ((p: Palette) => p.info))(c);
@@ -77,6 +79,8 @@ export function NotificationsScreen() {
               // Sans écran où mener, la toucher suffit à la lire.
               onPress={() => {
                 if (nouvelle) void marquerLue(item.id);
+                // Annonce d'une version des textes : elle ouvre les conditions (rien n'est accepté).
+                if (item.type === 'annonce') return void ouvrirTexteJuridique('conditions');
                 if (!item.reservation_id) return;
                 if (item.type === 'prestation_terminee') navigation.navigate('Avis', { reservationId: item.reservation_id });
                 else if (item.type === 'litige') navigation.navigate('Litige', { reservationId: item.reservation_id });

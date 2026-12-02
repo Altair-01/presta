@@ -49,7 +49,7 @@ test('contexte : une réservation future ne reprend pas la clôture d’une autr
   const prestataire = await compteJetable('prestataire');
   const ids: string[] = [];
   try {
-    const { data: cat, error: eCat } = await s.from('categories').select('id').not('parent_id', 'is', null).limit(1).single();
+    const { data: cat, error: eCat } = await s.from('categories').select('id').not('parent_id', 'is', null).not('slug', 'like', 'autre-%').limit(1).single();
     if (eCat) throw eCat;
     const { data: fiche, error: eFiche } = await s.from('prestataires').insert({ profil_id: prestataire.compte.id, category_id: cat!.id, nom_entreprise: 'Atelier Signaux E2E', ville: 'Dakar', verifie: true }).select('id').single();
     if (eFiche) throw eFiche;

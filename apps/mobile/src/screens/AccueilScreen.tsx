@@ -13,6 +13,7 @@ import {
   SqueletteCartes,
   Halo,
   BoutonIcone,
+  AnnonceConditions,
   CartePrestataire,
   ChoixJour,
   ChoixRegion,
@@ -26,6 +27,7 @@ import { useRecherche } from '../lib/recherche';
 import { useNotifications } from '../lib/notifications';
 import { useRegions, useRegionChoisie, nomRegion } from '../lib/regions';
 import { useSession } from '../lib/useSession';
+import { useAnnonceConditions } from '../lib/annonce';
 import { useNav } from '../navigation/hooks';
 import { t } from '../lib/langue';
 import { useCoinFenetre } from '../../modules/coin-fenetre';
@@ -61,6 +63,9 @@ export function AccueilScreen() {
   const { c } = useTheme();
   const coin = useCoinFenetre();
   const { session } = useSession();
+  const annonce = useAnnonceConditions();
+  // Tant que l'annonce n'est pas vue, chaque défilement lui fait revérifier sa place.
+  const [defilement, setDefilement] = useState(0);
   const { nonLues, recharger: rechargerNotifications } = useNotifications();
   useFocusEffect(useCallback(() => rechargerNotifications(), [rechargerNotifications]));
   const { familles } = useCatalogue();
@@ -97,7 +102,12 @@ export function AccueilScreen() {
   return (
     <Screen padded={false} largeur="large">
       <Halo />
-      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.contenu}
+        keyboardShouldPersistTaps="handled"
+        onScroll={annonce.aPresenter ? () => setDefilement((n) => n + 1) : undefined}
+        scrollEventThrottle={250}
+      >
         <View style={[styles.barre, coin.gauche > 0 && { paddingLeft: spacing.ecran + coin.gauche }]}>
           <Logo taille={34} />
           <Typo niveau="title3" style={[styles.plein, styles.marque]}>
@@ -123,6 +133,16 @@ export function AccueilScreen() {
             </Typo>
           </Pressable>
         </View>
+
+        {session && annonce.annonce ? (
+          <AnnonceConditions
+            annonce={annonce.annonce}
+            aPresenter={annonce.aPresenter}
+            verification={defilement}
+            onPresentee={annonce.presenter}
+            onFermer={annonce.fermer}
+          />
+        ) : null}
 
         <View style={[styles.hero, mep.large && styles.heroTablette]}>
           <Typo niveau="largeTitle" accessibilityRole="header" style={styles.titre}>

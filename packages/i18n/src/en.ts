@@ -2518,4 +2518,15 @@ export const en: Record<string, string> = {
   'Fiche non vérifiée': 'Unverified listing',
   'Suivre ma vérification': 'Check my verification',
   'À suivre aujourd’hui': 'To follow up today',
+  // Annonce d'une nouvelle version des textes (06/11/2026).
+  'Version {version}, en vigueur pour votre compte le {date}.': 'Version {version}, effective for your account on {date}.',
+  'Version précédente : {version}': 'Previous version: {version}',
+  'Version précédente {version} du {date}, consultable pendant la transition. Elle n’est plus celle qui s’applique aux nouveaux comptes.':
+    'Previous version {version} of {date}, available during the transition. It no longer applies to new accounts.',
+  'Lire la version {version}': 'Read version {version}',
+  'version {version}': 'version {version}',
+  'Version {version} : la date d’entrée en vigueur pour votre compte vous sera communiquée.': 'Version {version}: the effective date for your account will be communicated to you.',
+  'Version {version}, en vigueur pour votre compte {jours} jours après la première présentation de cette annonce.': 'Version {version}, effective for your account {jours} days after this notice is first shown to you.',
+  'Version {version}, en vigueur pour votre compte {jours} jour après la première présentation de cette annonce.': 'Version {version}, effective for your account {jours} day after this notice is first shown to you.',
+  'Textes de la version {version}': 'Version {version} documents',
 };

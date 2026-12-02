@@ -777,3 +777,26 @@ details.historique summary { cursor: pointer; color: var(--lien); font-weight: 6
 @media (max-width: 767px) and (min-height: 480px) and (prefers-reduced-motion: reduce) {
   .barre-action-fiche, .barre-action-fiche.masquee { transition: none; }
 }
+
+/* Annonce d'une nouvelle version des textes (06/11/2026) : en tête du contenu, refermable ; la
+   refermer n'est pas une acceptation. */
+.annonce-conditions {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--gouttiere));
+  max-width: var(--large);
+  margin: 16px auto 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+  background: var(--laiton-pale);
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--rayon);
+}
+.annonce-conditions-texte { flex: 1 1 320px; display: grid; gap: 6px; }
+.annonce-conditions-texte h2 { font-size: 17px; margin: 0; }
+.annonce-conditions-texte p { font-size: 14px; margin: 0; }
+.annonce-conditions-date { font-variant-numeric: tabular-nums; font-weight: 600; }
+.annonce-conditions-liens { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.annonce-conditions .bouton { flex: 0 0 auto; min-height: 44px; }

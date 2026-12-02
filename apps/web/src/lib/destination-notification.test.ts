@@ -21,4 +21,7 @@ describe('destination d’une notification sous RLS', () => {
     expect(destinationNotification(notification({ type: 'prestation_terminee' }))).toBe('/avis/reservation-25');
     expect(destinationNotification(notification({ reservation_id: null, reservation: null }))).toBeNull();
   });
+  it('mène l’annonce d’une nouvelle version des textes aux conditions', () => {
+    expect(destinationNotification(notification({ type: 'annonce', reservation_id: null, reservation: null }))).toBe('/conditions');
+  });
 });

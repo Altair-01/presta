@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
-import { VERSION_JURIDIQUE } from '@/contenu/juridique';
+import { ARCHIVES, VERSION_JURIDIQUE, type ArchiveJuridique } from '@/contenu/juridique';
+import type { TexteArchive } from '@presta/schemas';
 import type { Outils } from '@/lib/outils';
 
 /**
@@ -9,9 +10,26 @@ import type { Outils } from '@/lib/outils';
  * paragraphes, listes, tableaux, gras, italique, liens. Un champ encore à
  * compléter ([RAISON SOCIALE]) est surligné, pour qu'on ne le prenne pas pour
  * une information.
+ *
+ * `adresse` : la page du texte (« conditions »…), pour relier la version applicable et ses
+ * versions précédentes. `archive` : la page montre une version précédente (/conditions/0.4,
+ * 06/11/2026), consultable pendant la transition — jamais présentée comme applicable.
  */
-export function TexteJuridique({ source, o }: { source: string; o: Outils }) {
+export function TexteJuridique({
+  source,
+  o,
+  adresse,
+  archive,
+}: {
+  source: string;
+  o: Outils;
+  adresse?: TexteArchive;
+  archive?: ArchiveJuridique;
+}) {
   const { t } = o;
+  const date = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(o.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const precedentes = adresse && !archive ? Object.keys(ARCHIVES).sort().reverse() : [];
   // Sommaire replié (audit UX du 05/10/2026) : un texte long se parcourt par ses sections.
   const sections = source
     .split('\n')
@@ -19,15 +37,34 @@ export function TexteJuridique({ source, o }: { source: string; o: Outils }) {
     .map((l) => l.slice(3).trim());
   return (
     <article className="page etroite juridique">
-      <p className="carte avertissement" role="note">
-        {t('Projet de document, version {version} du {date}, en cours de validation juridique. Les éléments surlignés seront complétés avant la publication définitive.', {
-          version: VERSION_JURIDIQUE.numero,
-          date: new Date(`${VERSION_JURIDIQUE.dateIso}T12:00:00Z`).toLocaleDateString(o.locale, {
-            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-          }),
-        })}
-        {o.locale.startsWith('en') ? <> {t('Ce document n’existe qu’en français.')}</> : null}
-      </p>
+      {archive && adresse ? (
+        <p className="carte avertissement" role="note">
+          {t('Version précédente {version} du {date}, consultable pendant la transition. Elle n’est plus celle qui s’applique aux nouveaux comptes.', {
+            version: archive.numero,
+            date: date(archive.dateIso),
+          })}{' '}
+          <Link className="lien" href={`/${adresse}`}>
+            {t('Lire la version {version}', { version: VERSION_JURIDIQUE.numero })}
+          </Link>
+          {o.locale.startsWith('en') ? <> {t('Ce document n’existe qu’en français.')}</> : null}
+        </p>
+      ) : (
+        <p className="carte avertissement" role="note">
+          {t('Projet de document, version {version} du {date}, en cours de validation juridique. Les éléments surlignés seront complétés avant la publication définitive.', {
+            version: VERSION_JURIDIQUE.numero,
+            date: date(VERSION_JURIDIQUE.dateIso),
+          })}
+          {o.locale.startsWith('en') ? <> {t('Ce document n’existe qu’en français.')}</> : null}
+          {precedentes.map((v) => (
+            <Fragment key={v}>
+              {' '}
+              <Link className="lien" href={`/${adresse}/${v}`}>
+                {t('Version précédente : {version}', { version: v })}
+              </Link>
+            </Fragment>
+          ))}
+        </p>
+      )}
       {sections.length > 3 ? (
         <nav aria-label={t('Sommaire')}>
           <details className="carte question sommaire">
@@ -47,6 +84,14 @@ export function TexteJuridique({ source, o }: { source: string; o: Outils }) {
       {blocs(source)}
     </article>
   );
+}
+
+const CLE_ARCHIVE = { conditions: 'conditions', confidentialite: 'confidentialite', 'mentions-legales': 'mentions' } as const;
+
+/** Le texte d'une version précédente, ou null (version inconnue : la page répond 404). */
+export function texteArchive(adresse: TexteArchive, version: string): { archive: ArchiveJuridique; source: string } | null {
+  const archive = Object.hasOwn(ARCHIVES, version) ? ARCHIVES[version] : undefined;
+  return archive ? { archive, source: archive[CLE_ARCHIVE[adresse]] } : null;
 }
 
 function blocs(source: string): ReactNode[] {

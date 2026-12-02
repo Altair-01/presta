@@ -4,6 +4,8 @@ export type NotificationLiee = Notification & {
 };
 /** Les relations embarquées sont lues sous la session et les règles RLS du destinataire. */
 export function destinationNotification(n: NotificationLiee): string | null {
+  // Annonce d'une nouvelle version des textes : les conditions (06/11/2026).
+  if (n.type === 'annonce') return '/conditions';
   if (!n.reservation_id) return n.type === 'litige' ? '/litiges' : null;
   if (!n.reservation) return null;
   if (n.type === 'litige') {

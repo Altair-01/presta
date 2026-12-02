@@ -11,16 +11,22 @@ import { langueServeur, tServeur } from '@/lib/langue-serveur';
 import { lien } from '@/lib/seo';
 import { moiServeur } from '@/lib/session-serveur';
 import { FournisseurActivite } from '@/components/FournisseurActivite';
+import { AnnonceConditions } from '@/components/AnnonceConditions';
+import { annonceServeur } from '@/lib/annonce-serveur';
 
 /** La plateforme : en-tête, contenu, pied de page (aide, textes juridiques, contact, langue). */
 export default async function Site({ children }: { children: React.ReactNode }) {
   const [moi, t, langue] = await Promise.all([moiServeur(), tServeur(), langueServeur()]);
+  const annonce = moi ? await annonceServeur() : null;
   const contenu = (
     <>
       <Entete moi={moi} />
       <SynchroLangue compte={moi?.id ?? null} />
       <TelephoneRequis manquant={!!moi && !moi.telephone} />
-      <main className="contenu-page">{children}</main>
+      <main className="contenu-page">
+        <AnnonceConditions key={moi?.id ?? 'visiteur'} annonce={annonce} profil={moi?.id ?? null} />
+        {children}
+      </main>
       {/* L'administration a son propre bandeau (Coque). */}
       <HorsLigne />
       {/* Pied de page allégé (08/10/2026) : une rangée (marque, aide et textes juridiques, contact,

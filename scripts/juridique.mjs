@@ -7,7 +7,7 @@
 // destinées à la relecture : ils ne partent pas sur le site.
 //
 //   node scripts/juridique.mjs
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -55,6 +55,47 @@ if (declaree !== version.numero) {
   throw new Error(`VERSION_CONDITIONS vaut ${declaree} dans @presta/schemas, les textes sont en ${version.numero} : aligner les deux`);
 }
 
+// Versions précédentes (docs/legal/archives/<x.y>/, 06/11/2026) : consultables pendant la transition
+// vers la version applicable (docs/legal/annonce-0.5.md), aux adresses /<texte>/<x.y>. Le texte est
+// celui que le site a réellement servi en dernier sous ce numéro (0.4 : source 169843b, compilée à
+// l'identique dans 4a674e8) — une correction écrite ensuite sans être publiée n'y entre pas (revue
+// Codex R33-2). Seuls ses liens vers un autre texte juridique restent dans la même version (une
+// archive ne renvoie pas vers la version suivante).
+const archives = {};
+const dossierArchives = join(racine, 'docs/legal/archives');
+if (existsSync(dossierArchives)) {
+  for (const numero of readdirSync(dossierArchives).sort()) {
+    if (!/^\d+\.\d+$/.test(numero)) continue;
+    if (numero === version.numero) throw new Error(`archives/${numero} : c'est la version applicable, pas une archive`);
+    const archive = {};
+    for (const cle of ['mentions', 'conditions', 'confidentialite']) {
+      const brut = readFileSync(join(dossierArchives, numero, sources[cle]), 'utf8');
+      const trouvee = brut.match(/Version (\d+\.\d+) — ([^.\n]+)\./);
+      if (trouvee?.[1] !== numero) throw new Error(`archives/${numero}/${sources[cle]} : ligne « Version ${numero} — date. » introuvable`);
+      const date = trouvee[2].match(/^(\d{1,2}) (\S+) (\d{4})$/);
+      if (!date || !mois.includes(date[2])) throw new Error(`archives/${numero}/${sources[cle]} : date de version illisible`);
+      if (archive.date && archive.date !== trouvee[2]) throw new Error(`archives/${numero} : dates de version différentes`);
+      archive.numero = numero;
+      archive.date = trouvee[2];
+      archive.dateIso = `${date[3]}-${String(mois.indexOf(date[2]) + 1).padStart(2, '0')}-${date[1].padStart(2, '0')}`;
+      archive[cle] = brut
+        .split('\n')
+        .filter((ligne) => !ligne.startsWith('>'))
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .replace(/\]\(\/(mentions-legales|conditions|confidentialite)\)/g, `](/$1/${numero})`);
+    }
+    archives[numero] = archive;
+  }
+}
+
+// La version précédente annoncée (@presta/schemas) doit être une archive publiée.
+const precedente = readFileSync(join(racine, 'packages/schemas/src/juridique.ts'), 'utf8').match(/VERSION_PRECEDENTE = '(\d+\.\d+)'/)?.[1];
+if (precedente && !archives[precedente]) {
+  throw new Error(`VERSION_PRECEDENTE vaut ${precedente} dans @presta/schemas, mais docs/legal/archives/${precedente} n'existe pas`);
+}
+
 const sortie = join(racine, 'apps/web/src/contenu/juridique.ts');
 mkdirSync(dirname(sortie), { recursive: true });
 writeFileSync(
@@ -67,6 +108,8 @@ writeFileSync(
     Object.keys(facultatifs)
       .filter((cle) => !(cle in textes))
       .map((cle) => `\nexport const ${cle}: string | null = null;\n`)
-      .join(''),
+      .join('') +
+    `\nexport type ArchiveJuridique = { numero: string; date: string; dateIso: string; mentions: string; conditions: string; confidentialite: string };\n` +
+    `export const ARCHIVES: Record<string, ArchiveJuridique> = ${JSON.stringify(archives)};\n`,
 );
-console.log(`${sortie.replace(racine + '/', '')} : version ${version.numero} du ${version.date}`);
+console.log(`${sortie.replace(racine + '/', '')} : version ${version.numero} du ${version.date}, archives : ${Object.keys(archives).join(', ') || 'aucune'}`);
