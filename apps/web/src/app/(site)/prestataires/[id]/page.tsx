@@ -18,6 +18,7 @@ import { filAriane, lien, metadonnees, resume, type Etape } from '@/lib/seo';
 import { donneesSeo } from '@/lib/seo-serveur';
 import { ADRESSE_SITE } from '@/lib/indexation';
 import type { Outils } from '@/lib/outils';
+import { CocheVerifie } from '@/components/CocheVerifie';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -142,7 +143,7 @@ export default async function Fiche({ params }: Params) {
             <h1>{fiche.nom_entreprise}</h1>
             <p className="secondaire">{[fiche.metier_libre || o.catalogue(fiche.categories?.label), lieu].filter(Boolean).join(' · ')}</p>
             <div className="ligne">
-              {fiche.verifie ? <span className="verifie">✓ {t('Profil vérifié par l’équipe')}</span> : null}
+              {fiche.verifie ? <span className="verifie arrive"><CocheVerifie />{t('Profil vérifié par l’équipe')}</span> : null}
               <span className="secondaire chiffres">
                 {nbAvis > 0
                   ? `★ ${Number(notes?.note_moyenne).toLocaleString(o.locale, { minimumFractionDigits: 1 })} ${t('· {n} avis', { n: nbAvis })}`
