@@ -280,6 +280,28 @@ a.carte:hover { background: var(--surface-haute); }
   margin-right: 6px; color: var(--creme); font-weight: 700;
 }
 .puce[disabled] { opacity: 0.35; cursor: default; }
+/* Survol (06/11/2026) : la puce visée se détache des autres — fond chaud, contour orange,
+   libellé couleur lien (4,5:1 ; l'orange accentué ne sert pas de texte à cette taille), légère
+   élévation. Souris seulement (pas d'état collant au toucher) ; le mouvement, seulement sans
+   « réduire les animations ». Le clavier reçoit le même retour que la souris. Une puce choisie
+   ou désactivée garde son apparence. */
+.puce { transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out, box-shadow 0.15s ease-out, transform 0.15s ease-out; }
+.puce:not([disabled]):not([aria-pressed='true']):not([aria-checked='true']):focus-visible {
+  background: var(--surface-haute); border-color: var(--accent); color: var(--lien);
+}
+@media (hover: hover) and (pointer: fine) {
+  .puce:not([disabled]):not([aria-pressed='true']):not([aria-checked='true']):hover {
+    background: var(--surface-haute); border-color: var(--accent); color: var(--lien);
+    box-shadow: 0 4px 12px rgba(229, 83, 42, 0.14);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puce:not([disabled]):active { transform: scale(0.97); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .puce:not([disabled]):not([aria-pressed='true']):not([aria-checked='true']):hover { transform: translateY(-1px); }
+  .puce:not([disabled]):not([aria-pressed='true']):not([aria-checked='true']):hover:active { transform: translateY(-1px) scale(0.97); }
+}
 
 /* Statuts */
 .statut { display: inline-block; padding: 2px 12px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 500; white-space: nowrap; }
